@@ -1,0 +1,163 @@
+@using Higgs.Blazor
+@using Higgs.Blazor.Models
+@inherits HiggsComponent
+
+<div class="otp-verification-wrapper">
+    <div class="verification-header">
+        <h1 class="verification-title">OTP Verification</h1>
+        <p class="verification-description">
+            Enter the 6-digit code sent to<br/>
+            <strong>@CountryCode @FormattedMobileNumber</strong>
+        </p>
+    </div>
+
+    <div class="otp-verification-container @GetProductClass()">
+        <div class="otp-verification-content">
+            <div class="otp-input-section">
+            <div class="otp-inputs">
+                @for (int i = 0; i < 6; i++)
+                {
+                    var index = i;
+                    <input type="text" 
+                           class="otp-box @GetOTPBoxClass(index)"
+                           maxlength="1"
+                           pattern="[0-9]*"
+                           inputmode="numeric"
+                           @bind="otpDigits[index]"
+                           @bind:event="oninput"
+                           @onkeydown="@(e => HandleKeyDown(e, index))"
+                           @ref="otpInputs[index]" />
+                }
+            </div>
+
+            @if (!string.IsNullOrEmpty(errorMessage))
+            {
+                <p class="error-message">@errorMessage</p>
+            }
+        </div>
+
+        <div class="resend-section">
+            @if (CanResend)
+            {
+                <button class="link-button" @onclick="HandleResend">
+                    Resend OTP
+                </button>
+            }
+            else
+            {
+                <p class="resend-timer">
+                    Resend OTP in <span class="timer">@GetResendTimer()</span>
+                </p>
+            }
+        </div>
+
+        <div class="action-section">
+            <button class="btn-primary @GetButtonClass()" 
+                    @onclick="HandleVerifyOTP"
+                    disabled="@(!IsOTPComplete())">
+                Verify OTP
+            </button>
+        </div>
+
+        <div class="info-section">
+            <div class="info-box">
+                <i class="fa fa-info-circle"></i>
+                <p>Please check your SMS for the verification code</p>
+            </div>
+        </div>
+    </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string MobileNumber { get; set; }
+    [Parameter] public string OTP { get; set; }
+    [Parameter] public string CountryCode { get; set; } = "+91";
+    [Parameter] public Product ProductType { get; set; } = Product.Konnect;
+    [Parameter] public string BackgroundImage { get; set; }
+    [Parameter] public int ResendTimeoutSeconds { get; set; } = 30;
+    [Parameter] public EventCallback<string> OnVerify { get; set; }
+    [Parameter] public EventCallback OnResend { get; set; }
+    [Parameter] public EventCallback OnBack { get; set; }
+
+    private string[] otpDigits = new string[6];
+    private ElementReference[] otpInputs = new ElementReference[6];
+    private string errorMessage;
+    private DateTime otpSentTime = DateTime.UtcNow;
+    private bool CanResend => (DateTime.UtcNow - otpSentTime).TotalSeconds >= ResendTimeoutSeconds;
+    private System.Threading.Timer timer;
+
+    private string FormattedMobileNumber
+    {
+        get
+        {
+            if (string.IsNullOrEmpty(MobileNumber) || MobileNumber.Length != 10)
+                return MobileNumber;
+            return $"{MobileNumber.Substring(0, 5)} {MobileNumber.Substring(5)}";
+        }
+    }
+
+    protected override void OnInitialized()
+    {
+        // Start timer for resend countdown
+        timer = new System.Threading.Timer((_) =>
+        {
+            InvokeAsync(StateHasChanged);
+        }, null, TimeSpan.Zero, TimeSpan.FromSeconds(1));
+
+        base.OnInitialized();
+    }
+
+    private bool IsOTPComplete() => otpDigits.All(d => !string.IsNullOrEmpty(d) && d.Length == 1);
+
+    private string GetResendTimer()
+    {
+        var remainingSeconds = Math.Max(0, ResendTimeoutSeconds - (int)(DateTime.UtcNow - otpSentTime).TotalSeconds);
+        return $"00:{remainingSeconds:D2}";
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e, int index)
+    {
+        if (e.Key == "Backspace" && string.IsNullOrEmpty(otpDigits[index]) && index > 0)
+        {
+            // Move to previous input on backspace
+            await otpInputs[index - 1].FocusAsync();
+        }
+        else if (!string.IsNullOrEmpty(otpDigits[index]) && index < 5 && char.IsDigit(e.Key[0]))
+        {
+            // Move to next input when digit is entered
+            await Task.Delay(10); // Small delay to ensure the value is set
+            await otpInputs[index + 1].FocusAsync();
+        }
+    }
+
+    private async Task HandleVerifyOTP()
+    {
+        if (!IsOTPComplete())
+        {
+            errorMessage = "Please enter complete OTP";
+            return;
+        }
+
+        var otpValue = string.Join("", otpDigits);
+        errorMessage = string.Empty;
+        await OnVerify.InvokeAsync(otpValue);
+    }
+
+    private async Task HandleResend()
+    {
+        otpSentTime = DateTime.UtcNow;
+        otpDigits = new string[6];
+        errorMessage = string.Empty;
+        await OnResend.InvokeAsync();
+    }
+
+    private string GetProductClass() => ProductType == Product.Konnect ? "konnect-theme" : "default-theme";
+    private string GetButtonClass() => ProductType == Product.Konnect ? "btn-konnect" : "btn-default";
+    private string GetOTPBoxClass(int index) => !string.IsNullOrEmpty(otpDigits[index]) ? "filled" : "";
+
+    public void Dispose()
+    {
+        timer?.Dispose();
+    }
+}

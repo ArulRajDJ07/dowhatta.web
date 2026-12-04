@@ -1,0 +1,13 @@
+/* Konnect Footer Styles */
+.konnect-footer {
+    margin-top: 24px;
+}
+
+.konnect-footer-secondary {
+    text-align: right;
+    margin-bottom: 12px;
+}
+
+.konnect-footer-primary {
+    text-align: center;
+}

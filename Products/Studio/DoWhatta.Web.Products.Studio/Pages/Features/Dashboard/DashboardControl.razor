@@ -1,0 +1,302 @@
+@page "/home"
+@layout StudioLayout
+@using Microsoft.AspNetCore.Components
+@using Higgs.Blazor.Foundation.Services
+@inject NavigationManager NavigationManager
+@inject LayoutManagerService LayoutManager
+@implements IDisposable
+
+<div class="dashboard-control" style="background: #f3f2f1; min-height: 100vh; padding: 24px; position: relative; overflow: hidden;">
+
+    <style>
+        .card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15) !important;
+        }
+    </style>
+
+    <div class="container-fluid" style="position: relative; z-index: 1;">
+        <div class="mb-5">
+            <div class="text-center mb-5">
+                <p class="text-uppercase mb-3" style="font-size: 11px; font-weight: 600; letter-spacing: 1.5px; color: #6e6e6e;">DOWHATTA AI BUILDER </p>
+                <h1 class="mb-3" style="font-size: 2.0rem; font-weight: 700; color: #1f1f1f; line-height: 1.2; font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;">What do you want to build today?</h1>
+                <p class="mb-4" style="font-size: 1.2rem; color: #323130; max-width: 800px; margin-left: auto; margin-right: auto; line-height: 1.6; font-weight: 400;">Create custom applications in seconds with AI-powered tools, advanced workflow builders, and intelligent form generation.</p>
+
+                <div class="mx-auto" style="max-width: 720px;">
+                    <div style="position: relative;">
+                        <textarea class="form-control mb-3" 
+                                  rows="3" 
+                                  placeholder="Describe your app idea to create a custom application in seconds..."
+                                  style="background: #ffffff; border: 1px solid #d2d0ce; border-radius: 4px; padding: 16px 40px 16px 16px; font-size: 15px; resize: none; box-shadow: 0 2px 4px rgba(0,0,0,0.1); transition: all 0.3s; color: #323130;"
+                                  @bind="AppDescription"></textarea>
+
+                        <button type="button" 
+                                class="btn btn-link" 
+                                style="position: absolute; bottom: 16px; left: 12px; padding: 4px 8px; color: #605e5c; font-size: 16px; text-decoration: none; background: transparent; border: none; cursor: pointer; transition: color 0.2s;"
+                                title="Add workflow or agent">
+                            <i class="fas fa-plus"></i>
+                        </button>
+
+                        <button type="button" 
+                                class="btn btn-link" 
+                                style="position: absolute; bottom: 16px; right: 12px; padding: 4px 8px; color: #605e5c; font-size: 16px; text-decoration: none; background: transparent; border: none; cursor: pointer; transition: color 0.2s;"
+                                title="Voice input">
+                            <i class="fas fa-microphone"></i>
+                        </button>
+                    </div>
+
+                    <div class="d-flex justify-content-center align-items-center" style="gap: 12px;">
+                        <button class="btn btn-light d-flex align-items-center" style="background: #ffffff; border: 1px solid #8a8886; padding: 10px 20px; border-radius: 4px; font-weight: 500; color: #323130; box-shadow: none; transition: all 0.3s;" @onclick="NavigateToPlan">
+                            <i class="fas fa-bolt me-2"></i> Plan <i class="fas fa-chevron-right ms-2"></i>
+                        </button>
+
+                        <button class="btn btn-primary d-flex align-items-center" style="background: #2879FF; border: none; padding: 10px 24px; border-radius: 4px; font-weight: 600; color: #ffffff; box-shadow: none; transition: all 0.3s;" @onclick="GenerateApp">
+                            <i class="fas fa-rocket me-2"></i> Generate App
+                        </button>
+
+                        <div class="dropdown">
+                            <button class="btn btn-light dropdown-toggle d-flex align-items-center" 
+                                    type="button" 
+                                    data-bs-toggle="dropdown" 
+                                    style="background: #ffffff; border: 1px solid #8a8886; padding: 10px 20px; border-radius: 4px; font-weight: 500; color: #323130; box-shadow: none; transition: all 0.3s;">
+                                <i class="fas fa-folder me-2"></i> Templates
+                            </button>
+                            <ul class="dropdown-menu">
+                                <li><a class="dropdown-item" href="#" @onclick="BrowseTemplates" @onclick:preventDefault="true">Browse all templates</a></li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <a href="#" class="d-block mt-3" style="color: #0067b8; text-decoration: none; font-size: 14px; font-weight: 500;" @onclick="BrowseTemplates" @onclick:preventDefault="true">
+                        Browse templates
+                    </a>
+                </div>
+            </div>
+        </div>
+
+        <div class="card shadow-sm" style="border: none; border-radius: 8px; background: #ffffff; box-shadow: 0 2px 4px rgba(0,0,0,0.1);">
+            <div class="card-body p-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <div>
+                        <h5 class="mb-0" style="font-weight: 600; color: #323130;">Your Projects</h5>
+                    </div>
+                    <div class="d-flex align-items-center" style="gap: 12px;">
+                        <button class="btn btn-light d-flex align-items-center" style="background: #ffffff; border: 1px solid #8a8886; border-radius: 4px; padding: 8px 16px; color: #323130; box-shadow: none; transition: all 0.3s;" @onclick="CreateNewProduct">
+                            <i class="fas fa-plus me-2"></i> New Product
+                        </button>
+                        <button class="btn btn-light" style="background: #ffffff; border: 1px solid #8a8886; border-radius: 4px; padding: 8px 12px; color: #323130; box-shadow: none; transition: all 0.3s;">
+                            <i class="fas fa-ellipsis-h"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <ul class="nav nav-tabs mb-4" style="border-bottom: 1px solid #edebe9;">
+                    <li class="nav-item">
+                        <a class="nav-link @(ActiveTab == ProjectTab.All ? "active" : "")" 
+                           href="#" 
+                           @onclick="() => SetTab(ProjectTab.All)" 
+                           @onclick:preventDefault="true"
+                           style="color: @(ActiveTab == ProjectTab.All ? "#605e5c" : "#8a8886"); border-bottom: @(ActiveTab == ProjectTab.All ? "2px solid #605e5c" : "none"); font-weight: 500; transition: all 0.3s; padding-bottom: 12px;">
+                            All
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ActiveTab == ProjectTab.InProgress ? "active" : "")" 
+                           href="#" 
+                           @onclick="() => SetTab(ProjectTab.InProgress)" 
+                           @onclick:preventDefault="true"
+                           style="color: @(ActiveTab == ProjectTab.InProgress ? "#605e5c" : "#8a8886"); border-bottom: @(ActiveTab == ProjectTab.InProgress ? "2px solid #605e5c" : "none"); font-weight: 500; transition: all 0.3s; padding-bottom: 12px;">
+                            In-Progress
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ActiveTab == ProjectTab.Completed ? "active" : "")" 
+                           href="#" 
+                           @onclick="() => SetTab(ProjectTab.Completed)" 
+                           @onclick:preventDefault="true"
+                           style="color: @(ActiveTab == ProjectTab.Completed ? "#605e5c" : "#8a8886"); border-bottom: @(ActiveTab == ProjectTab.Completed ? "2px solid #605e5c" : "none"); font-weight: 500; transition: all 0.3s; padding-bottom: 12px;">
+                            Completed
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link @(ActiveTab == ProjectTab.Recent ? "active" : "")" 
+                           href="#" 
+                           @onclick="() => SetTab(ProjectTab.Recent)" 
+                           @onclick:preventDefault="true"
+                           style="color: @(ActiveTab == ProjectTab.Recent ? "#605e5c" : "#8a8886"); border-bottom: @(ActiveTab == ProjectTab.Recent ? "2px solid #605e5c" : "none"); font-weight: 500; transition: all 0.3s; padding-bottom: 12px;">
+                            Recent
+                        </a>
+                    </li>
+                </ul>
+
+                <div class="row">
+                    @foreach (var project in FilteredProjects)
+                    {
+                        <div class="col-md-6 col-lg-4 mb-4">
+                            <div class="card h-100 shadow-sm" style="border: 1px solid #edebe9; border-radius: 8px; transition: all 0.3s; background: #ffffff; box-shadow: 0 1px 3px rgba(0,0,0,0.1);">
+                                <div class="card-body">
+                                    <div class="d-flex align-items-start mb-3">
+                                        <div class="avatar me-3" style="width: 60px; height: 60px; background: @project.Color; display: flex; align-items: center; justify-content: center; color: white; font-weight: 700; border-radius: 8px; font-size: 24px; box-shadow: 0 2px 8px rgba(0,0,0,0.15);">
+                                            @project.Short
+                                        </div>
+                                        <div class="flex-grow-1">
+                                            <h6 class="mb-1" style="font-weight: 600; color: #323130;">@project.Name</h6>
+                                            <p class="text-muted small mb-0" style="font-size: 13px; color: #605e5c;">@project.Description</p>
+                                        </div>
+                                    </div>
+
+                                    <div class="d-flex flex-wrap" style="gap: 8px;">
+                                        <button class="btn btn-sm btn-outline-primary d-flex align-items-center" style="border-radius: 4px; padding: 6px 12px; border-color: #8a8886; color: #323130; transition: all 0.3s;" @onclick="() => OpenProject(project)">
+                                            <i class="fas fa-external-link-alt me-1" style="font-size: 12px;"></i> Open
+                                        </button>
+                                        <button class="btn btn-sm btn-outline-secondary d-flex align-items-center" style="border-radius: 4px; padding: 6px 12px; border-color: #8a8886; color: #323130; transition: all 0.3s;" @onclick="() => EnhanceProject(project)">
+                                            <i class="fas fa-magic me-1" style="font-size: 12px;"></i> Enhance
+                                        </button>
+                                        @if (project.Name == "WEDNESDAY.API")
+                                        {
+                                            <button class="btn btn-sm btn-outline-secondary d-flex align-items-center" style="border-radius: 4px; padding: 6px 12px; border-color: #8a8886; color: #323130; transition: all 0.3s;" @onclick="() => ViewStructure(project)">
+                                                <i class="fas fa-sitemap me-1" style="font-size: 12px;"></i> Structure
+                                            </button>
+                                        }
+                                        <button class="btn btn-sm btn-light" style="border-radius: 4px; padding: 6px 10px; background: #ffffff; border: 1px solid #8a8886; color: #605e5c; transition: all 0.3s;">
+                                            <i class="fas fa-ellipsis-h" style="font-size: 12px;"></i>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    private enum ProjectTab
+    {
+        All,
+        InProgress,
+        Completed,
+        Recent
+    }
+
+    private ProjectTab ActiveTab { get; set; } = ProjectTab.All;
+    private string AppDescription { get; set; } = string.Empty;
+
+    private List<ProjectCardItem> Projects { get; } = new()
+    {
+        new("THEAPPSTARS", "AI-first application generation.", "#b21fae"),
+        new("WEDNESDAY.API", "Serverless data integration service", "#3949ab")
+    };
+
+    private IEnumerable<ProjectCardItem> FilteredProjects
+        => ActiveTab switch
+        {
+            ProjectTab.All => Projects,
+            ProjectTab.InProgress => Projects.Take(1),
+            ProjectTab.Completed => Enumerable.Empty<ProjectCardItem>(),
+            ProjectTab.Recent => Projects,
+            _ => Projects
+        };
+
+    protected override void OnInitialized()
+    {
+        NavigationManager.LocationChanged += OnLocationChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            UpdateBreadcrumb();
+            StateHasChanged();
+        }
+        await base.OnAfterRenderAsync(firstRender);
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        StateHasChanged();
+        UpdateBreadcrumb();
+    }
+
+    public void Dispose()
+    {
+        LayoutManager.ClearBreadcrumb();
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+
+    private void UpdateBreadcrumb()
+    {
+        LayoutManager.SetBreadcrumb("Dashboard Control Center",
+            @<div>
+                <button class="breadcrumb-action-btn" @onclick="CreateNewProduct">
+                    <i class="fas fa-plus"></i> New Product
+                </button>
+                <button class="breadcrumb-action-btn" @onclick="BrowseTemplates">
+                    <i class="fas fa-folder"></i> Templates
+                </button>
+                <button class="breadcrumb-action-btn primary" @onclick="GenerateApp">
+                    <i class="fas fa-rocket"></i> Generate App
+                </button>
+            </div>
+        );
+    }
+
+    private void SetTab(ProjectTab tab)
+    {
+        ActiveTab = tab;
+    }
+
+    private void NavigateToPlan()
+    {
+        NavigationManager.NavigateTo("/studio/plan");
+    }
+
+    private void GenerateApp()
+    {
+        var description = Uri.EscapeDataString(AppDescription ?? string.Empty);
+        NavigationManager.NavigateTo($"/studio/builder/generate?description={description}");
+    }
+
+    private void BrowseTemplates()
+    {
+        NavigationManager.NavigateTo("/studio/templates");
+    }
+
+    private void CreateNewProduct()
+    {
+        NavigationManager.NavigateTo("/studio/builder/create");
+    }
+
+    private void OpenProject(ProjectCardItem project)
+    {
+        NavigationManager.NavigateTo($"/studio/projects/{Uri.EscapeDataString(project.Name)}");
+    }
+
+    private void EnhanceProject(ProjectCardItem project)
+    {
+        NavigationManager.NavigateTo($"/studio/projects/{Uri.EscapeDataString(project.Name)}/enhance");
+    }
+
+    private void ViewStructure(ProjectCardItem project)
+    {
+        NavigationManager.NavigateTo($"/studio/projects/{Uri.EscapeDataString(project.Name)}/structure");
+    }
+
+    private sealed class ProjectCardItem
+    {
+        public ProjectCardItem(string name, string description, string color)
+        {
+            Name = name;
+            Description = description;
+            Color = color;
+        }
+
+        public string Name { get; }
+        public string Description { get; }
+        public string Color { get; }
+        public string Short => string.IsNullOrEmpty(Name) ? "?" : Name.Substring(0, 1).ToUpperInvariant();
+    }
+}

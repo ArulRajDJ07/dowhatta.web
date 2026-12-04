@@ -1,0 +1,52 @@
+﻿1. Builder Mode (default)
+
+HiggsProperty appears as a right-side panel (like we have now).
+
+Uses HiggsTabControl.
+
+Fully inline content (Appearance, General, Events).
+
+Shows Save icon inside header.
+
+Behavior matches PageBuilder/FormBuilder on web.
+
+2. Mobile Mode (Sticky Mobile Edition)
+
+HiggsProperty must be shown inside a Sticky SideMenu
+exactly like:
+https://www.enableds.com/products/sticky/v53/sidebars.html
+
+Opens from left or right depending on config.
+
+Contains the same content — but stacked vertically
+(mobile-first).
+
+HiggsProperty appears as a right-side panel (like we have now).
+
+Uses HiggsTabControl.
+
+Fully inline content (Appearance, General, Events).
+
+Shows Save icon inside header.
+
+Behavior matches PageBuilder/FormBuilder on web.
+
+2. Mobile Mode (Sticky Mobile Edition)
+
+
+
+
+Nice, let’s lock this in as a proper HiggsBuilder pack.
+Here’s what I’ll give you now:
+
+✅ HiggsProperty.razor – Builder + Mobile modes, Sticky-only classes
+
+✅ HiggsSlideMenu.razor – your sidebar, cleaned & usable
+
+✅ HiggsSideMenuItem.razor – list-style side menu items
+
+✅ HiggsTabControl.razor + HiggsTabItem.razor + HiggsTabStyle – simple, Sticky-style tabs
+
+✅ How to wire them together for Builder and Mobile
+
+I will not add custom CSS – everything relies on the Sticky v53 template classes.

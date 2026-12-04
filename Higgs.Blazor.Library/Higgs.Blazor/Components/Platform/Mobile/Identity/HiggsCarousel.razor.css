@@ -1,0 +1,116 @@
+/* HiggsCarousel Styles */
+
+.carousel-container {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+}
+
+.carousel-slide {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    transition: opacity 0.5s ease-in-out;
+}
+
+.carousel-slide.active {
+    opacity: 1;
+    z-index: 1;
+}
+
+.carousel-slide:not(.active) {
+    opacity: 0;
+    z-index: 0;
+}
+
+/* Ensure background image displays properly */
+.carousel-slide .cover-header {
+    position: relative;
+    width: 100%;
+    height: 100vh;
+    min-height: 100vh;
+}
+
+.carousel-slide .caption-center {
+    position: relative;
+    z-index: 3;
+    text-align: center;
+}
+
+.carousel-slide .caption-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 2;
+}
+
+.carousel-slide .caption-bg {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 1;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* Pagination Dots */
+.konnect-pagination {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+    position: relative;
+    z-index: 4;
+}
+
+.konnect-pagination .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background-color: rgba(255, 255, 255, 0.4);
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+.konnect-pagination .dot.active {
+    background-color: #fff;
+    width: 12px;
+    height: 12px;
+}
+
+.konnect-pagination .dot:hover {
+    background-color: rgba(255, 255, 255, 0.7);
+    transform: scale(1.1);
+}
+
+/* Brand Name Styling */
+.brand-name {
+    color: #ff6b35;
+    font-weight: 700;
+}
+
+/* Custom Container for Konnect */
+.konnect-getstarted {
+    /* Add any specific container styles */
+}
+
+.konnect-logo {
+    max-width: 280px !important;
+    object-fit: contain !important;
+}
+
+.btn-getstarted {
+    /* Add any specific button styles */
+    padding: 12px 40px;
+    font-size: 16px;
+    font-weight: 600;
+}

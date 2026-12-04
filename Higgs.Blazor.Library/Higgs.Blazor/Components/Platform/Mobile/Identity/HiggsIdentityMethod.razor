@@ -1,0 +1,456 @@
+﻿@using Higgs.Blazor.Components.Platform.Basic
+@using Higgs.Blazor.Components.Platform.Identity
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+
+@if (RenderMode == IdentityRenderMode.Web)
+{
+    @if (AuthMethod == IdentityAuthMethod.Basic)
+    {
+        @if (identityStage == IdentityStage.Login)
+        {
+            <HiggsIdentityInput Label="Enter your phone number"
+                                InputType="text"
+                                IconClass="fas fa-mobile-alt"
+                                RenderMode="@RenderMode">
+
+                <InputField>
+                    <input type="text"
+                           class="form-control"
+                           @bind="@AppState.UserProfile.PhoneNumber"
+                           placeholder="Enter your phone number" />
+                </InputField>
+
+                <Action>
+                    <HiggsButton Click="@UserNameVerification"
+                                 Text="Continue"
+                                 Class="btn btn-primary w-100 mb-3"
+                                 ButtonType="ButtonType.Submit" />
+                </Action>
+
+                <HiggsIdentityFooter>
+                    <FooterActions RenderMode="@RenderMode">
+                        <PrimaryAction>
+                            <a href="#" class="text-primary fw-medium">
+                                Forgot your password?
+                            </a>
+                        </PrimaryAction>
+                        <SecondaryAction>
+                            <a href="#" class="text-primary fw-medium">
+                                Trouble logging in?
+                            </a>
+                        </SecondaryAction>
+                        <OptionalText>
+                            New to doWhatta.api ?
+                        </OptionalText>
+                        <OptionalTag>
+                            Get a free account.
+                        </OptionalTag>
+                        <OptionalAction>
+                            <a href="#" class="text-primary fw-semibold">
+                                Sign up now
+                            </a>
+                        </OptionalAction>
+                    </FooterActions>
+                </HiggsIdentityFooter>
+            </HiggsIdentityInput>
+        }
+
+        @if (identityStage == IdentityStage.Password)
+        {
+            <HiggsIdentityInput Label="Enter your password"
+                                InputType="password"
+                                IconClass="fas fa-lock"
+                                RenderMode="@RenderMode">
+
+                <InputField>
+                    <input type="password"
+                           class="form-control"
+                           @bind="@AppState.UserProfile.Password"
+                           placeholder="Enter your password" />
+                </InputField>
+
+                <Action>
+                    <HiggsButton Click="@PasswordVerification"
+                                 Text="Login"
+                                 Class="btn btn-primary w-100"
+                                 ButtonType="ButtonType.Submit" />
+                </Action>
+                <HiggsIdentityFooter>
+                    <FooterActions RenderMode="@RenderMode">
+                        <PrimaryAction>
+                            <a href="#" class="text-primary fw-medium">
+                                Forgot your password?
+                            </a>
+                        </PrimaryAction>
+                        <SecondaryAction>
+                            <a href="#" class="text-primary fw-medium">
+                                Trouble logging in?
+                            </a>
+                        </SecondaryAction>
+                        <OptionalText>
+                            New to doWhatta.api ?
+                        </OptionalText>
+                        <OptionalTag>
+                            Get a free account.
+                        </OptionalTag>
+                        <OptionalAction>
+                            <a href="#" class="text-primary fw-semibold">
+                                Sign up now
+                            </a>
+                        </OptionalAction>
+                    </FooterActions>
+                </HiggsIdentityFooter>
+
+            </HiggsIdentityInput>
+        }
+    }
+    @if (AuthMethod == IdentityAuthMethod.TwoFactor && identityStage == IdentityStage.Verify)
+    {
+        <HiggsIdentityInput Label="Enter verification code"
+                            InputType="text"
+                            IconClass="fas fa-unlock-alt"
+                            RenderMode="@RenderMode">
+
+            <InputField>
+                <input type="text"
+                       class="form-control"
+                       @bind="@AppState.UserProfile.OTP"
+                       placeholder="Enter verification code" />
+            </InputField>
+
+            <Action>
+                <HiggsButton Click="@OTPVerification"
+                             Text="Verify"
+                             Class="btn btn-primary w-100"
+                             ButtonType="ButtonType.Submit" />
+            </Action>
+        </HiggsIdentityInput>
+    }
+}
+else
+{
+    @if (ProductType == Product.Konnect)
+    {
+        <div class="konnect-identity-container">
+            @* Background image *@
+            @if (!string.IsNullOrWhiteSpace(BackgroundImage))
+            {
+                <div class="caption-bg" style="@BackgroundImage"></div>
+            }
+
+            @* Header with back button and logo *@
+            <div class="konnect-header">
+                @if (ShowBackButton)
+                {
+                    <button class="back-button" @onclick="@BackButton">
+                        <i class="fa fa-arrow-left"></i>
+                    </button>
+                }
+                @if (ShowLogo && !string.IsNullOrWhiteSpace(LogoUrl))
+                {
+                    <img src="@LogoUrl" alt="Logo" class="konnect-logo" style="height: @(LogoHeight)px; width: @(LogoWidth)px;" />
+                }
+            </div>
+
+            @* Title and Description area *@
+            @if (!string.IsNullOrWhiteSpace(FormName) || !string.IsNullOrWhiteSpace(FormDescription))
+            {
+                <div class="konnect-title-section">
+                    @if (!string.IsNullOrWhiteSpace(FormName))
+                    {
+                        <h1 class="konnect-form-title">@((MarkupString)FormName)</h1>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(FormDescription))
+                    {
+                        <p class="konnect-form-description">@((MarkupString)FormDescription)</p>
+                    }
+                </div>
+            }
+
+            @* Content area *@
+            <div class="konnect-content">
+                @switch (AuthMethod)
+                {
+                    case IdentityAuthMethod.Basic:
+                        if (identityStage == IdentityStage.Login)
+                        {
+                            <HiggsIdentityInput Label="Mobile Number"
+                                                InputType="text"
+                                                IconClass="fas fa-mobile-alt"
+                                                RenderMode="@RenderMode"
+                                                ProductType="@ProductType">
+
+                                <InputField>
+                                    <div class="mobile-input-group">
+                                        <div class="country-code-selector">
+                                            <img src="https://flagcdn.com/w40/in.png" alt="IN" class="flag-icon" />
+                                            <span>+91</span>
+                                            <i class="fa fa-chevron-down"></i>
+                                        </div>
+                                        <input type="tel"
+                                               @bind="@AppState.UserProfile.PhoneNumber"
+                                               placeholder="Enter mobile number"
+                                               maxlength="10" />
+                                    </div>
+                                </InputField>
+
+                                <Action>
+                                    <HiggsButton Click="@UserNameVerification"
+                                                 Text="@ActionName"
+                                                 Class="konnect-button"
+                                                 ButtonType="ButtonType.Submit" />
+                                </Action>
+
+                                <HiggsIdentityFooter>
+                                    <FooterActions>
+                                        <PrimaryAction>
+                                            <span @onclick="@InitateRegistration"
+                                                  class="konnect-link">
+                                                New user? <span class="konnect-link-bold">Register</span>
+                                            </span>
+                                        </PrimaryAction>
+                                    </FooterActions>
+                                </HiggsIdentityFooter>
+                            </HiggsIdentityInput>
+                        }
+
+                        if (identityStage == IdentityStage.Password)
+                        {
+                            <HiggsIdentityInput Label="Password"
+                                                InputType="password"
+                                                IconClass="fas fa-lock"
+                                                RenderMode="@RenderMode"
+                                                ProductType="@ProductType">
+
+                                <InputField>
+                                    <div class="password-input-group">
+                                        <i class="fa fa-lock input-icon"></i>
+                                        <input type="password"
+                                               @bind="@AppState.UserProfile.Password"
+                                               placeholder="Enter your password" />
+                                        <button type="button" class="toggle-password">
+                                            <i class="fa fa-eye-slash"></i>
+                                        </button>
+                                    </div>
+                                </InputField>
+
+                                <Action>
+                                    <HiggsButton Click="@PasswordVerification"
+                                                 Text="@ActionName"
+                                                 Class="konnect-button"
+                                                 ButtonType="ButtonType.Submit" />
+                                </Action>
+
+                                <HiggsIdentityFooter>
+                                    <FooterActions>
+                                        <SecondaryAction>
+                                            <span @onclick="@ForgetCredential"
+                                                  class="konnect-link-forgot">
+                                                Forgot Password?
+                                            </span>
+                                        </SecondaryAction>
+                                        <PrimaryAction>
+                                            <span @onclick="@InitateRegistration"
+                                                  class="konnect-link">
+                                                New user? <span class="konnect-link-bold">Register</span>
+                                            </span>
+                                        </PrimaryAction>
+                                    </FooterActions>
+                                </HiggsIdentityFooter>
+                            </HiggsIdentityInput>
+                        }
+                        break;
+
+                    case IdentityAuthMethod.TwoFactor:
+                        if (identityStage == IdentityStage.Verify)
+                        {
+                            <HiggsIdentityInput Label="Enter verification code"
+                                                InputType="text"
+                                                IconClass="fas fa-unlock-alt"
+                                                RenderMode="@RenderMode">
+
+                                <InputField>
+                                    <input type="text"
+                                           @bind="@AppState.UserProfile.OTP"
+                                           placeholder="Enter verification code" />
+                                </InputField>
+
+                                <Action>
+                                    <HiggsButton Click="@OTPVerification"
+                                                 Text="@ActionName"
+                                                 Class="konnect-button"
+                                                 ButtonType="ButtonType.Submit" />
+                                </Action>
+                            </HiggsIdentityInput>
+                        }
+                        break;
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+    <div class="content identity-mobile">
+        <div class="left-20 right-20 bottom-20 top-40">
+
+            @switch (AuthMethod)
+            {
+                case IdentityAuthMethod.Basic:
+                    if (identityStage == IdentityStage.Login)
+                    {
+                        <HiggsIdentityInput Label="Enter your phone number"
+                                            InputType="text"
+                                            IconClass="fas fa-mobile-alt"
+                                            RenderMode="@RenderMode">
+
+                            <InputField>
+                                <input type="text"
+                                       @bind="@AppState.UserProfile.PhoneNumber"
+                                       placeholder="Enter your phone number" />
+                            </InputField>
+
+                            <Action>
+                                <HiggsButton Click="@UserNameVerification"
+                                             Text="@ActionName"
+                                             Class="back-button button button-full button-s button-round-small bg-highlight top-30 bottom-30"
+                                             ButtonType="ButtonType.Submit" />
+                            </Action>
+
+                            <HiggsIdentityFooter>
+                                <FooterActions>
+                                    <PrimaryAction>
+                                        <span @onclick="@InitateRegistration"
+                                              class="Cursor-Pointer font-11 color-theme opacity-50">
+                                            Don’t have an account yet? Register
+                                        </span>
+                                    </PrimaryAction>
+                                    <SecondaryAction>
+                                        <span @onclick="@ForgetCredential"
+                                              class="text-right font-11 color-theme opacity-50">
+                                            Forgot Credentials
+                                        </span>
+                                    </SecondaryAction>
+                                </FooterActions>
+                            </HiggsIdentityFooter>
+                        </HiggsIdentityInput>
+                    }
+
+                    if (identityStage == IdentityStage.Password)
+                    {
+                        <HiggsIdentityInput Label="Enter your password"
+                                            InputType="password"
+                                            IconClass="fas fa-lock"
+                                            RenderMode="@RenderMode">
+
+                            <InputField>
+                                <input type="password"
+                                       @bind="@AppState.UserProfile.Password"
+                                       placeholder="Enter your password" />
+                            </InputField>
+
+                            <Action>
+                                <HiggsButton Click="@PasswordVerification"
+                                             Text="@ActionName"
+                                             Class="back-button button button-full button-s button-round-small bg-highlight top-30 bottom-30"
+                                             ButtonType="ButtonType.Submit" />
+                            </Action>
+                        </HiggsIdentityInput>
+                    }
+                    break;
+
+                case IdentityAuthMethod.TwoFactor:
+                    if (identityStage == IdentityStage.Verify)
+                    {
+                        <HiggsIdentityInput Label="Enter verification code"
+                                            InputType="text"
+                                            IconClass="fas fa-unlock-alt"
+                                            RenderMode="@RenderMode">
+
+                            <InputField>
+                                <input type="text"
+                                       @bind="@AppState.UserProfile.OTP"
+                                       placeholder="Enter verification code" />
+                            </InputField>
+
+                            <Action>
+                                <HiggsButton Click="@OTPVerification"
+                                             Text="@ActionName"
+                                             Class="back-button button button-full button-s button-round-small bg-highlight top-30 bottom-30"
+                                             ButtonType="ButtonType.Submit" />
+                            </Action>
+                        </HiggsIdentityInput>
+                    }
+                    break;
+            }
+
+        </div>
+    </div>
+    }
+}
+
+@code {
+    /* ========================= */
+    /* PARAMETERS (PUBLIC API)   */
+    /* ========================= */
+
+    [Parameter] public IdentityAuthMethod AuthMethod { get; set; }
+    [Parameter] public IdentityStage identityStage { get; set; }
+    [Parameter] public string ActionName { get; set; }
+    [Parameter] public ApplicationState AppState { get; set; }
+    [Parameter] public Product ProductType { get; set; } = Product.Joshbrains;
+    [Parameter] public bool ShowBackButton { get; set; } = false;
+    [Parameter] public string LogoUrl { get; set; }
+    [Parameter] public bool ShowLogo { get; set; } = false;
+    [Parameter] public int LogoHeight { get; set; } = 40;
+    [Parameter] public int LogoWidth { get; set; } = 200;
+    [Parameter] public string BackgroundImage { get; set; }
+    [Parameter] public string FormName { get; set; }
+    [Parameter] public string FormDescription { get; set; }
+
+    [Parameter] public EventCallback<(IdentityStage, ApplicationState)> OnLogin { get; set; }
+    [Parameter] public EventCallback<(IdentityStage, ApplicationState)> OnRegister { get; set; }
+    [Parameter] public EventCallback<(IdentityStage, ApplicationState)> OnUserNameVerification { get; set; }
+    [Parameter] public EventCallback<(IdentityStage, ApplicationState)> OnPasswordVerification { get; set; }
+    [Parameter] public EventCallback<(IdentityStage, ApplicationState)> OnOTPVerification { get; set; }
+    [Parameter] public EventCallback<(IdentityStage, ApplicationState)> OnSetPassword { get; set; }
+    [Parameter] public EventCallback<(IdentityStage, ApplicationState)> OnInitateRegistration { get; set; }
+    [Parameter] public EventCallback<(IdentityStage, ApplicationState)> OnForgetCredential { get; set; }
+    [Parameter] public EventCallback OnBackClicked { get; set; }
+
+    [Parameter]
+    public IdentityRenderMode RenderMode { get; set; } = IdentityRenderMode.Mobile;
+
+    /* ========================= */
+    /* HANDLERS (INLINE SAFE)    */
+    /* ========================= */
+
+    private Task UserNameVerification(MouseEventArgs e)
+        => OnUserNameVerification.InvokeAsync((identityStage, AppState));
+
+    private Task PasswordVerification(MouseEventArgs e)
+        => OnPasswordVerification.InvokeAsync((identityStage, AppState));
+
+    private Task OTPVerification(MouseEventArgs e)
+        => OnOTPVerification.InvokeAsync((identityStage, AppState));
+
+    private Task Login(MouseEventArgs e)
+        => OnLogin.HasDelegate
+            ? OnLogin.InvokeAsync((identityStage, AppState))
+            : Task.CompletedTask;
+
+    private Task Register(MouseEventArgs e)
+        => OnRegister.InvokeAsync((identityStage, AppState));
+
+    private Task SetPassword(MouseEventArgs e)
+        => OnSetPassword.InvokeAsync((identityStage, AppState)); // ✅ FIXED
+
+    private Task InitateRegistration(MouseEventArgs e)
+        => OnInitateRegistration.InvokeAsync((identityStage, AppState));
+
+    private Task ForgetCredential(MouseEventArgs e)
+        => OnForgetCredential.InvokeAsync((identityStage, AppState));
+
+    private Task BackButton(MouseEventArgs e)
+        => OnBackClicked.InvokeAsync();
+}

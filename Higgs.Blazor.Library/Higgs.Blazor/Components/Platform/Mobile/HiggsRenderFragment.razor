@@ -1,0 +1,41 @@
+﻿@typeparam TItem
+
+@if (Items != null && Items.Any())
+{
+    foreach (var item in Items)
+    {
+        var template = ItemTemplate ?? ElseTemplate;
+        if (template != null)
+        {
+            @template(item)
+        }
+    }
+}
+else if (Item != null)
+{
+    var template = ItemTemplate ?? ElseTemplate;
+    if (template != null)
+    {
+        @template(Item)
+    }
+}
+else
+{
+    <div class="list-group list-custom-small list-icon-0">
+        <a href="#">
+            <i class="fa fa-info-circle font-15 color-gray-dark"></i>
+            <span>No Record Available</span>
+            <i class="fa fa-angle-right"></i>
+        </a>
+    </div>
+}
+
+@code {
+    [Parameter] public IEnumerable<TItem>? Items { get; set; }
+
+    [Parameter] public TItem? Item { get; set; }
+
+    [Parameter] public RenderFragment<TItem>? ItemTemplate { get; set; }
+
+    [Parameter] public RenderFragment<TItem>? ElseTemplate { get; set; }
+}

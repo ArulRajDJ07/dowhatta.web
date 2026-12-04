@@ -1,0 +1,202 @@
+@namespace Higgs.Blazor.Components.Feedback
+
+@if (Type == HiggsLoaderType.FullPage || Type == HiggsLoaderType.Overlay)
+{
+    <div class="azure-loader-overlay @GetLoaderClass() @GetThemeClass()" style="@GetLoaderStyle()" role="progressbar" aria-live="polite" aria-busy="true">
+        <div class="azure-loader-backdrop"></div>
+        
+        <div class="azure-loader-container">
+            <div class="azure-loader-card">
+                <!-- Azure-style Spinner -->
+                <div class="azure-spinner @GetSpinnerSizeClass()">
+                    <div class="azure-spinner-circle"></div>
+                    <div class="azure-spinner-circle"></div>
+                    <div class="azure-spinner-circle"></div>
+                    <div class="azure-spinner-circle"></div>
+                </div>
+                
+                @if (!string.IsNullOrWhiteSpace(Message))
+                {
+                    <div class="azure-loader-message">@Message</div>
+                }
+                
+                @if (ShowProgress && Progress > 0)
+                {
+                    <div class="azure-progress-container">
+                        <div class="azure-progress-track">
+                            <div class="azure-progress-fill" style="width: @(Progress)%">
+                                <div class="azure-progress-glow"></div>
+                            </div>
+                        </div>
+                        @if (ShowProgressText)
+                        {
+                            <div class="azure-progress-text">@Progress%</div>
+                        }
+                    </div>
+                }
+                
+                @if (CustomContent != null)
+                {
+                    <div class="azure-loader-content">
+                        @CustomContent
+                    </div>
+                }
+            </div>
+        </div>
+    </div>
+}
+else if (Type == HiggsLoaderType.Section)
+{
+    <div class="azure-section-loader @GetLoaderClass() @GetThemeClass()" style="@GetLoaderStyle()" role="progressbar" aria-live="polite" aria-busy="true">
+        <div class="azure-spinner @GetSpinnerSizeClass()">
+            <div class="azure-spinner-circle"></div>
+            <div class="azure-spinner-circle"></div>
+            <div class="azure-spinner-circle"></div>
+            <div class="azure-spinner-circle"></div>
+        </div>
+        
+        @if (!string.IsNullOrWhiteSpace(Message))
+        {
+            <div class="azure-loader-message">@Message</div>
+        }
+        
+        @if (ShowProgress && Progress > 0)
+        {
+            <div class="azure-progress-container">
+                <div class="azure-progress-track">
+                    <div class="azure-progress-fill" style="width: @(Progress)%">
+                        <div class="azure-progress-glow"></div>
+                    </div>
+                </div>
+                @if (ShowProgressText)
+                {
+                    <div class="azure-progress-text">@Progress%</div>
+                }
+            </div>
+        }
+        
+        @if (CustomContent != null)
+        {
+            <div class="azure-loader-content">
+                @CustomContent
+            </div>
+        }
+    </div>
+}
+else
+{
+    <div class="azure-inline-loader @GetLoaderClass() @GetThemeClass()" style="@GetLoaderStyle()" role="status" aria-live="polite">
+        <div class="azure-spinner azure-spinner-inline">
+            <div class="azure-spinner-circle"></div>
+            <div class="azure-spinner-circle"></div>
+            <div class="azure-spinner-circle"></div>
+            <div class="azure-spinner-circle"></div>
+        </div>
+        
+        @if (!string.IsNullOrWhiteSpace(Message))
+        {
+            <span class="azure-loader-message">@Message</span>
+        }
+    </div>
+}
+
+@code {
+    /// <summary>
+    /// The type of loader to display (FullPage, Overlay, Section, or Inline).
+    /// </summary>
+    [Parameter] 
+    public HiggsLoaderType Type { get; set; } = HiggsLoaderType.Inline;
+    
+    /// <summary>
+    /// The size of the spinner.
+    /// </summary>
+    [Parameter] 
+    public HiggsLoaderSize Size { get; set; } = HiggsLoaderSize.Medium;
+    
+    /// <summary>
+    /// The theme of the loader (Light or Dark).
+    /// </summary>
+    [Parameter]
+    public HiggsLoaderTheme Theme { get; set; } = HiggsLoaderTheme.Light;
+    
+    /// <summary>
+    /// The loading message to display.
+    /// </summary>
+    [Parameter] 
+    public string Message { get; set; } = string.Empty;
+    
+    /// <summary>
+    /// Whether to show the progress bar.
+    /// </summary>
+    [Parameter] 
+    public bool ShowProgress { get; set; } = false;
+    
+    /// <summary>
+    /// The current progress value (0-100).
+    /// </summary>
+    [Parameter] 
+    public int Progress { get; set; } = 0;
+    
+    /// <summary>
+    /// Whether to show the progress percentage text.
+    /// </summary>
+    [Parameter] 
+    public bool ShowProgressText { get; set; } = true;
+    
+    /// <summary>
+    /// The CSS class for the spinner icon (legacy support, not used in Azure style).
+    /// </summary>
+    [Parameter] 
+    public string SpinnerIcon { get; set; } = "fe fe-loader";
+    
+    /// <summary>
+    /// Custom content to display below the progress bar.
+    /// </summary>
+    [Parameter] 
+    public RenderFragment? CustomContent { get; set; }
+    
+    /// <summary>
+    /// Additional CSS classes to apply to the loader.
+    /// </summary>
+    [Parameter] 
+    public string? CssClass { get; set; }
+
+    /// <summary>
+    /// Gets the combined CSS classes for the loader.
+    /// </summary>
+    private string GetLoaderClass()
+    {
+        return !string.IsNullOrWhiteSpace(CssClass) ? CssClass : string.Empty;
+    }
+
+    /// <summary>
+    /// Gets the theme CSS class.
+    /// </summary>
+    private string GetThemeClass()
+    {
+        return Theme == HiggsLoaderTheme.Dark ? "azure-loader-dark" : "azure-loader-light";
+    }
+
+    /// <summary>
+    /// Gets the spinner size CSS class.
+    /// </summary>
+    private string GetSpinnerSizeClass()
+    {
+        return Size switch
+        {
+            HiggsLoaderSize.Small => "azure-spinner-sm",
+            HiggsLoaderSize.Medium => "azure-spinner-md",
+            HiggsLoaderSize.Large => "azure-spinner-lg",
+            HiggsLoaderSize.ExtraLarge => "azure-spinner-xl",
+            _ => "azure-spinner-md"
+        };
+    }
+
+    /// <summary>
+    /// Gets the inline styles for the loader.
+    /// </summary>
+    private string GetLoaderStyle()
+    {
+        return string.Empty;
+    }
+}

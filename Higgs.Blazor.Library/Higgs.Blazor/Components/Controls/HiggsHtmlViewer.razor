@@ -1,0 +1,66 @@
+﻿@using System.Text.RegularExpressions
+
+@if (RenderMode == FormBuilderRenderMode.Mobile)
+{
+    <div class="input-style input-style-1 @CssClass" style="@Style">
+        @if (!string.IsNullOrEmpty(DisplayName))
+        {
+            <label class="color-highlight">@DisplayName</label>
+        }
+
+        <div class="form-control bg-light p-3 rounded-2 shadow-none"
+             style="min-height: 100px; white-space: normal; overflow-wrap: break-word;"
+             @attributes="AdditionalAttributes">
+            @((MarkupString)SanitizedHtml)
+        </div>
+
+        @if (!string.IsNullOrEmpty(ValidationMessage))
+        {
+            <small class="text-danger">@ValidationMessage</small>
+        }
+    </div>
+}
+else
+{
+    <div class="mb-3 @CssClass" style="@Style">
+        @if (!string.IsNullOrEmpty(DisplayName))
+        {
+            <label class="form-label">@DisplayName</label>
+        }
+
+        <div class="form-control bg-light p-3 rounded"
+             style="min-height: 100px; white-space: normal; overflow-wrap: break-word;"
+             @attributes="AdditionalAttributes">
+            @((MarkupString)SanitizedHtml)
+        </div>
+
+        @if (!string.IsNullOrEmpty(ValidationMessage))
+        {
+            <small class="text-danger d-block mt-1">@ValidationMessage</small>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public string? DisplayName { get; set; }
+    [Parameter] public string? HtmlContent { get; set; }
+    [Parameter] public HiggsField? Field { get; set; }
+    [Parameter] public FormBuilderRenderMode RenderMode { get; set; } = FormBuilderRenderMode.Mobile;
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter] public string? Style { get; set; }
+    [Parameter] public string? ValidationMessage { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string SanitizedHtml => SanitizeHtml(HtmlContent ?? Field?.Value ?? string.Empty);
+
+    private string SanitizeHtml(string html)
+    {
+        if (string.IsNullOrEmpty(html))
+            return string.Empty;
+
+        // Basic sanitization (you can replace this with a stronger sanitizer like Ganss.XSS if needed)
+        html = Regex.Replace(html, "<script.*?</script>", "", RegexOptions.Singleline | RegexOptions.IgnoreCase);
+        html = Regex.Replace(html, "on[a-zA-Z]+\\s*=\\s*\"[^\"]*\"", "", RegexOptions.IgnoreCase);
+        return html;
+    }
+}

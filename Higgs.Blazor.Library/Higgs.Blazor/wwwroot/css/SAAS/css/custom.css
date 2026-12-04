@@ -1,0 +1,53 @@
+/*! Place your custom styles here */
+
+
+/*! Place your custom styles here */
+
+
+.priceingcontainer {
+    width: 100%;
+    padding-right: 15px;
+    padding-left: 15px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+
+.bg-image-container {
+   /* position: absolute;*/
+    /* height: 100%; */
+    /* top: 0; */
+    left: 0;
+    background-size: cover !important;
+    background-position: 50% 50% !important;
+    z-index: 0;
+    transition: opacity .3s linear;
+    -webkit-transition: opacity .3s linear;
+    opacity: 0;
+    background: #252525;
+}
+
+
+@media (min-width: 576px) {
+    .priceingcontainer {
+        max-width: 540px;
+    }
+}
+
+@media (min-width: 768px) {
+    .contapriceingcontaineriner {
+        max-width: 720px;
+    }
+}
+
+@media (min-width: 992px) {
+    .priceingcontainer {
+        max-width: 960px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .priceingcontainer {
+        max-width: 1300px;
+    }
+}

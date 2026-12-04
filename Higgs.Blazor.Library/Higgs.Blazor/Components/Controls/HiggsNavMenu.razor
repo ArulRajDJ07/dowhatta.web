@@ -1,0 +1,72 @@
+﻿@using System.Linq.Expressions
+@typeparam TItem
+@inherits NavMenuDataBind<TItem>
+
+
+@if (Visible)
+{
+	<aside class="app-sidebar ps ps--active-y">
+
+		@if (!this.IsToogled)
+		{
+			<div class="app-sidebar-header active">
+				<a @onclick="@OnButtonClick" class="appstudio-logo  desktop-logo" href="/theappstars">
+					<HiggsImage Class="appstudio-logo  desktop-logo" ImageType="ImageRender.Logo" ImageSource="@Logo"></HiggsImage>					
+				</a>
+			</div>
+		}
+		else
+		{
+			<div class="app-sidebar-header-min active">
+				<a @onclick="@OnButtonClick" class="appstudio-logo  desktop-logo" href="/theappstars">
+					<HiggsImage Class="appstudio-logo-min  desktop-logo" ImageType="ImageRender.Logo" ImageSource="@Logo"></HiggsImage>
+				</a>
+			</div>
+		}
+
+		<CascadingValue Value="@IsToogled" Name="IsSidebarToggled">
+			@if (Data != null)
+			{
+				<div class="@GetCssClass()">
+					<ul class="side-menu open" style="margin-right: 0px;">
+						@foreach (var item in Data )
+						{
+							@if (Template != null)
+							{
+								@Template(item)
+							}
+							else
+							{
+								<span>Template</span>
+							}
+						}
+					</ul>
+				</div>
+
+				
+				
+			}
+			else
+			{
+
+				<div class="@GetCssClass()">
+					<ul class="side-menu open" style="margin-right: 0px;">
+						@if (ChildContent != null)
+						{
+							@ChildContent
+						}
+					</ul>
+				</div>
+			}
+		</CascadingValue>
+
+		
+	</aside>
+}
+
+
+@code {
+
+}
+
+

@@ -1,0 +1,66 @@
+@namespace Higgs.Blazor.Components.Builder
+@inherits Higgs.Blazor.HiggsComponent
+
+@if (IsVisible && Items != null && Items.Any())
+{
+    <div class="context-menu-popup @CssClass" style="position: absolute; z-index: 9999999;" @onclick:stopPropagation="true" @attributes="Attributes">
+        @foreach (var item in Items)
+        {
+            @if (item.IsDivider)
+            {
+                <div class="menu-divider"></div>
+            }
+            else if (item.IsVisible)
+            {
+                <div class="menu-item @(item.IsDanger ? "danger" : "") @(item.IsEnabled ? "" : "disabled") @item.CssClass" 
+                     @onclick="() => HandleMenuItemClick(item)"
+                     @onclick:stopPropagation="true">
+                    @if (!string.IsNullOrEmpty(item.IconClass))
+                    {
+                        <i class="@item.IconClass"></i>
+                    }
+                    @item.Label
+                </div>
+            }
+        }
+    </div>
+}
+
+@code {
+    /// <summary>
+    /// Whether the context menu is visible.
+    /// </summary>
+    [Parameter]
+    public bool IsVisible { get; set; }
+
+    /// <summary>
+    /// Collection of menu items to display.
+    /// </summary>
+    [Parameter]
+    public IEnumerable<HiggsContextMenuItem>? Items { get; set; }
+
+    /// <summary>
+    /// Event raised when a menu item is clicked.
+    /// </summary>
+    [Parameter]
+    public EventCallback<HiggsContextMenuItem> OnItemClick { get; set; }
+
+    /// <summary>
+    /// Custom CSS class to apply to the context menu.
+    /// </summary>
+    [Parameter]
+    public string? CssClass { get; set; }
+
+    private void HandleMenuItemClick(HiggsContextMenuItem item)
+    {
+        if (!item.IsEnabled)
+            return;
+            
+        item.Action?.Invoke();
+
+        if (OnItemClick.HasDelegate)
+        {
+            _ = OnItemClick.InvokeAsync(item);
+        }
+    }
+}

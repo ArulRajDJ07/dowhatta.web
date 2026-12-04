@@ -1,0 +1,74 @@
+﻿@using System.Text.Json
+@using System.Text.RegularExpressions
+
+@if (RenderMode == FormBuilderRenderMode.Mobile)
+{
+    <div class="input-style input-style-1 @(Field?.IsRequired == true ? "input-required" : "") @(Field?.CssClass)">
+        <label class="color-highlight">@Field?.FieldName</label>
+        @if (Field?.IsRequired == true)
+        {
+            <em>(required)</em>
+        }
+
+        <textarea class="form-control"
+                  placeholder="@Field?.Placeholder"
+                  rows="@Rows"
+                  maxlength="@(MaxLength > 0 ? MaxLength : null)"
+                  readonly="@(Field?.IsReadOnly ?? false)"
+                  style="@Field?.Style"
+                  @bind="Field.Value"
+                  @bind:event="oninput"
+                  @attributes="ValidationAttributes">
+        </textarea>
+
+        @if (MaxLength > 0)
+        {
+            <div class="text-end font-12 opacity-60 mt-1">
+                @($"{(Field?.Value?.Length ?? 0)}/{MaxLength}")
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(ValidationMessage))
+        {
+            <small class="text-danger">@ValidationMessage</small>
+        }
+    </div>
+}
+else
+{
+    <div class="mb-3">
+        <label class="form-label">@Field?.FieldName</label>
+        
+        <textarea class="form-control @(Field?.CssClass)"
+                  placeholder="@Field?.Placeholder"
+                  rows="@Rows"
+                  maxlength="@(MaxLength > 0 ? MaxLength : null)"
+                  readonly="@(Field?.IsReadOnly ?? false)"
+                  style="@Field?.Style"
+                  @bind="Field.Value"
+                  @bind:event="oninput"
+                  @attributes="ValidationAttributes">
+        </textarea>
+
+        @if (MaxLength > 0)
+        {
+            <div class="text-end small text-muted mt-1">
+                @($"{(Field?.Value?.Length ?? 0)}/{MaxLength}")
+            </div>
+        }
+
+        @if (!string.IsNullOrEmpty(ValidationMessage))
+        {
+            <small class="text-danger d-block mt-1">@ValidationMessage</small>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public HiggsField Field { get; set; } = new();
+    [Parameter] public int Rows { get; set; } = 4;
+    [Parameter] public int MaxLength { get; set; } = 0;
+    [Parameter] public string? ValidationMessage { get; set; }
+    [Parameter] public Dictionary<string, object>? ValidationAttributes { get; set; }
+    [Parameter] public FormBuilderRenderMode RenderMode { get; set; } = FormBuilderRenderMode.Mobile;
+}

@@ -1,0 +1,42 @@
+@page "/"
+@using Higgs.Blazor.Components.Platform.Identity
+@layout StudioLandingLayout
+
+@inject ThemeService iThemeService
+@inject IBrowserService BrowserService
+@inject IDoWhattaContextService AppContextService
+@inject IUserAgentService UserService
+@inject ITokenService TokenService
+@inject DoWhattaAPISetting ServiceSettings
+@inject IHttpServiceClient HttpServiceClient
+
+@inherits HiggsPageActionBase<UserResponse>
+
+@if (IsLogin)
+{
+    <HiggsIdentityForm FormView="@AppView.Login"
+                       FormName="Login to your DoWhatta Studio"
+                       AppState="@AppState"
+                       ShowLogo="true"
+                       LogoUrl="@iThemeService.url("images/dowhatta-logo.png")"
+                       FormDescription="Let the Brand Connected"
+                       RenderMode="IdentityRenderMode.Web"
+                       AuthType="@IdentityAuthMethod.Basic"
+                       OnFormActionEvents="@OnActionHandler"
+                       Stage="@IdentityStage.Login" />
+
+    }
+
+@if (IsPassword)
+{
+    <HiggsIdentityForm FormView="@AppView.Login"
+                       FormName="Enter Your Password"
+                       ShowLogo="true"
+                       LogoUrl="@iThemeService.url("images/dowhatta-logo.png")"
+                       AppState="@AppState"
+                       FormDescription="To continue, first verify it’s you"
+                       RenderMode="IdentityRenderMode.Web"
+                       AuthType="@IdentityAuthMethod.Basic"
+                       OnFormActionEvents="@OnActionHandler"
+                       Stage="@IdentityStage.Password" />
+}

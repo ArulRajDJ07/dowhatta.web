@@ -1,0 +1,14 @@
+﻿<div class="row mb-0">
+    <div class="col-12 pr-1">
+
+        <p>@Description</p>
+        <div @onclick="() =>OnClickEvent.InvokeAsync(UniqueKey)" class="back-button button button-full button-s button-round-small bg-highlight top-30 bottom-30">@Name</div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Name { get; set; }
+    [Parameter] public string Description { get; set; }
+    [Parameter] public string UniqueKey { get; set; }
+    [Parameter] public EventCallback<string> OnClickEvent { get; set; }
+}

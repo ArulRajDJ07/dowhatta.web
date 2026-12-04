@@ -1,0 +1,40 @@
+﻿@inherits HiggsComponentWithChildren
+
+@if (Visible)
+{
+
+    @if (ProductListingType == ProductListingType.ListingwithImage)
+    {
+        <HiggsPanel RenderType="Responsive.Container" Allign="Allign.CenterAndJustify" PanelType="PanelType.Cover" Background="Background.Medium">
+            <HiggsRow>
+                <HiggsColumn Class="col-md-6 col-lg-6 mt-0">
+                    <span class="inline-block typed-text">@AppTag</span>
+                    <h1>
+                        @Title  <br class="hidden-xs">Workflows
+                        <br class="hidden-xs">
+                        <div class="input-wrapper">
+                            <span class="placeholder inline-block typed-text typed-text--cursor color--primary"></span>
+                        </div>
+
+                    </h1>
+                    <br class="hidden-xs">
+                    <p class="lead">
+
+                        @Description
+                    </p>
+                    <HiggsButton @onclick="@OnButtonClick" Text="Get Started" ButtonType="ButtonType.Submit" ButtonStyle="ButtonStyle.Colored" Transform="TextTransform.UpperCase" />
+
+                </HiggsColumn>
+                <HiggsColumn Class="col-md-6" Style="height: 60vh;margin-top: 100px;">
+                    <img alt="Image" class="border--round box-shadow-wide" src="img/software-4.jpg">
+                </HiggsColumn>
+            </HiggsRow>
+        </HiggsPanel>
+    }
+
+
+}
+
+@code {
+
+}

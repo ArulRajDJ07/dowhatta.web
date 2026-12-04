@@ -1,0 +1,602 @@
+@page "/booking"
+@layout KonnectINMaster
+@using Higgs.Blazor
+@using Higgs.Blazor.Components.Platform.Basic
+@using Higgs.Blazor.Components.Platform.Mobile
+@using Higgs.Blazor.Components.Platform.Mobile.Layout
+@inject NavigationManager NavigationManager
+@inject HiggsAppStateService AppStateService
+@implements IDisposable
+
+<div class="booking-page">
+
+    <!-- Header Section -->
+    <div class="header-section">
+        <h1 class="page-title">Promote Your Brand</h1>
+        <p class="page-subtitle">Reach people in apartments, schools<br/>& local communities</p>
+    </div>
+
+    <!-- Search Bar -->
+    <div class="search-section">
+        <div class="search-container">
+            <svg class="search-icon" width="18" height="18" viewBox="0 0 24 24" fill="none">
+                <path d="M21 21L15 15M17 10C17 13.866 13.866 17 10 17C6.13401 17 3 13.866 3 10C3 6.13401 6.13401 3 10 3C13.866 3 17 6.13401 17 10Z" stroke="#8E8E93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+            <input type="text" 
+                   class="search-input" 
+                   placeholder="Search events or locations"
+                   @bind="SearchQuery"
+                   @bind:event="oninput" />
+        </div>
+        <button class="filter-btn" @onclick="ToggleFilters">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                <path d="M3 7H21M6 12H18M9 17H15" stroke="#1A1A1A" stroke-width="2" stroke-linecap="round"/>
+            </svg>
+        </button>
+    </div>
+
+    <!-- Category Filters -->
+    <div class="category-section">
+        <button class="category-btn @(SelectedCategory == "College" ? "category-active" : "")" 
+                @onclick="@(() => SetCategory("College"))">College</button>
+        <button class="category-btn @(SelectedCategory == "Apartment" ? "category-active" : "")" 
+                @onclick="@(() => SetCategory("Apartment"))">Apartment</button>
+        <button class="category-btn @(SelectedCategory == "School" ? "category-active" : "")" 
+                @onclick="@(() => SetCategory("School"))">School</button>
+        <button class="category-btn @(SelectedCategory == "Restaurant" ? "category-active" : "")" 
+                @onclick="@(() => SetCategory("Restaurant"))">Restaurant</button>
+    </div>
+
+    <!-- Available Apartments -->
+    <div class="content-section">
+        <h2 class="section-title">Available @SelectedCategory@(SelectedCategory == "Apartment" ? "s" : "s")</h2>
+
+        <div class="location-list">
+            @foreach (var location in FilteredLocations)
+            {
+                <div class="location-card @(SelectedLocations.Contains(location.Id) ? "location-selected" : "")" 
+                     @onclick="@(() => ToggleLocationSelection(location.Id))">
+                    <div class="location-image" style="background-image: url('@location.ImageUrl')">
+                        @if (SelectedLocations.Contains(location.Id))
+                        {
+                            <div class="selected-overlay">
+                                <svg width="32" height="32" viewBox="0 0 24 24" fill="none">
+                                    <circle cx="12" cy="12" r="10" fill="white"/>
+                                    <path d="M8 12L11 15L16 9" stroke="#E63946" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                                </svg>
+                            </div>
+                        }
+                    </div>
+                    <div class="location-info">
+                        <h3 class="location-name">@location.Name</h3>
+                        <p class="location-meta">@location.Households Households • @location.Area</p>
+                        <div class="location-status">
+                            @if (location.Status == LocationStatus.Available)
+                            {
+                                <span class="status-badge available-badge">Available</span>
+                            }
+                            else if (location.Status == LocationStatus.FewSlots)
+                            {
+                                <span class="status-badge fewslots-badge">Few Slots</span>
+                            }
+                            else
+                            {
+                                <span class="status-badge booked-badge">Booked</span>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+
+        @if (FilteredLocations.Count == 0)
+        {
+            <div class="empty-state">
+                <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+                    <path d="M20 21V19C20 17.9391 19.5786 16.9217 18.8284 16.1716C18.0783 15.4214 17.0609 15 16 15H8C6.93913 15 5.92172 15.4214 5.17157 16.1716C4.42143 16.9217 4 17.9391 4 19V21M16 7C16 9.20914 14.2091 11 12 11C9.79086 11 8 9.20914 8 7C8 4.79086 9.79086 3 12 3C14.2091 3 16 4.79086 16 7Z" stroke="#AEAEB2" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+                <p class="empty-label">No @SelectedCategory.ToLower()s available</p>
+            </div>
+        }
+    </div>
+
+    <!-- Floating Action Button -->
+    @if (SelectedLocations.Count > 0)
+    {
+        <div class="fab-container">
+            <button class="fab-button" @onclick="InitiateBooking">
+                <span class="fab-text">Initiate Booking (@SelectedLocations.Count)</span>
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+                    <path d="M5 12H19M19 12L12 5M19 12L12 19" stroke="white" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+        </div>
+    }
+
+</div>
+
+<!-- Bottom Nav -->
+<div class="bottom-nav">
+    <button class="nav-item" @onclick="@(() => NavigationManager.NavigateTo("/home"))">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M3 12L12 3L21 12V20C21 20.55 20.55 21 20 21H15V16H9V21H4C3.45 21 3 20.55 3 20V12Z" stroke="#8E8E93" stroke-width="1.8" fill="none" stroke-linejoin="round"/>
+        </svg>
+        <span class="nav-label">Dashboard</span>
+    </button>
+    <button class="nav-item" @onclick="@(() => NavigationManager.NavigateTo("/my-tasks"))">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01" stroke="#8E8E93" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="nav-label">Tasks</span>
+    </button>
+    <button class="nav-item nav-item-active">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <path d="M8 7V3M16 7V3M7 11H17M5 21H19C20.1046 21 21 20.1046 21 19V7C21 5.89543 20.1046 5 19 5H5C3.89543 5 3 5.89543 3 7V19C3 20.1046 3.89543 21 5 21Z" stroke="#E63946" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span class="nav-label nav-label-active">Booking</span>
+    </button>
+    <button class="nav-item" @onclick="@(() => NavigationManager.NavigateTo("/profile"))">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+            <circle cx="12" cy="8" r="4" stroke="#8E8E93" stroke-width="1.8" fill="none"/>
+            <path d="M4 20C4 17.79 7.58 16 12 16C16.42 16 20 17.79 20 20" stroke="#8E8E93" stroke-width="1.8" stroke-linecap="round" fill="none"/>
+        </svg>
+        <span class="nav-label">Profile</span>
+    </button>
+</div>
+
+<style>
+    .booking-page {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: #F2F2F7;
+        min-height: 100vh;
+        padding-top: 60px;
+        padding-bottom: 140px;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    /* Header */
+    .header-section {
+        background: white;
+        padding: 24px 16px;
+        border-bottom: 1px solid #E5E5EA;
+    }
+
+    .page-title {
+        font-size: 24px;
+        font-weight: 800;
+        color: #1A1A1A;
+        margin: 0 0 8px 0;
+        letter-spacing: -0.5px;
+    }
+
+    .page-subtitle {
+        font-size: 14px;
+        color: #3A3A3C;
+        margin: 0;
+        line-height: 1.5;
+    }
+
+    /* Search Section */
+    .search-section {
+        display: flex;
+        gap: 12px;
+        padding: 16px;
+        background: white;
+        border-bottom: 1px solid #E5E5EA;
+    }
+
+    .search-container {
+        position: relative;
+        flex: 1;
+        display: flex;
+        align-items: center;
+    }
+
+    .search-icon {
+        position: absolute;
+        left: 14px;
+        pointer-events: none;
+    }
+
+    .search-input {
+        width: 100%;
+        padding: 12px 14px 12px 44px;
+        border: 1.5px solid #E5E5EA;
+        border-radius: 12px;
+        font-size: 15px;
+        background: #F9F9F9;
+        transition: all 0.2s;
+    }
+
+    .search-input:focus {
+        outline: none;
+        border-color: #E63946;
+        background: white;
+    }
+
+    .filter-btn {
+        width: 48px;
+        height: 48px;
+        border: 1.5px solid #E5E5EA;
+        border-radius: 12px;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .filter-btn:hover {
+        background: #F9F9F9;
+        border-color: #1A1A1A;
+    }
+
+    /* Category Section */
+    .category-section {
+        display: flex;
+        gap: 8px;
+        padding: 12px 16px;
+        background: white;
+        border-bottom: 1px solid #E5E5EA;
+        overflow-x: auto;
+        white-space: nowrap;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .category-section::-webkit-scrollbar {
+        display: none;
+    }
+
+    .category-btn {
+        padding: 8px 18px;
+        border-radius: 20px;
+        border: 1.5px solid #E5E5EA;
+        background: white;
+        font-size: 14px;
+        font-weight: 600;
+        color: #3A3A3C;
+        cursor: pointer;
+        transition: all 0.2s;
+        flex-shrink: 0;
+    }
+
+    .category-btn.category-active {
+        background: #1A1A1A;
+        color: white;
+        border-color: #1A1A1A;
+    }
+
+    .category-btn:hover:not(.category-active) {
+        background: #F9F9F9;
+        border-color: #8E8E93;
+    }
+
+    /* Content Section */
+    .content-section {
+        padding: 16px;
+    }
+
+    .section-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1A1A1A;
+        margin: 0 0 16px 0;
+    }
+
+    /* Location List */
+    .location-list {
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .location-card {
+        background: white;
+        border-radius: 14px;
+        overflow: hidden;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+        cursor: pointer;
+        transition: all 0.2s;
+        border: 2px solid transparent;
+    }
+
+    .location-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+    }
+
+    .location-card.location-selected {
+        border-color: #E63946;
+        box-shadow: 0 4px 16px rgba(230,57,70,0.2);
+    }
+
+    .location-image {
+        width: 100%;
+        height: 160px;
+        background-size: cover;
+        background-position: center;
+        background-color: #E5E5EA;
+        position: relative;
+    }
+
+    .selected-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(230, 57, 70, 0.15);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .location-info {
+        padding: 14px;
+    }
+
+    .location-name {
+        font-size: 17px;
+        font-weight: 700;
+        color: #1A1A1A;
+        margin: 0 0 4px 0;
+    }
+
+    .location-meta {
+        font-size: 13px;
+        color: #3A3A3C;
+        margin: 0 0 8px 0;
+    }
+
+    .location-status {
+        display: flex;
+    }
+
+    /* Status Badges */
+    .status-badge {
+        display: inline-flex;
+        padding: 5px 12px;
+        border-radius: 12px;
+        font-size: 12px;
+        font-weight: 700;
+    }
+
+    .available-badge {
+        background: #E8F5E9;
+        color: #34C759;
+    }
+
+    .fewslots-badge {
+        background: #FFF3E0;
+        color: #FF9500;
+    }
+
+    .booked-badge {
+        background: #FFEBEE;
+        color: #FF3B30;
+    }
+
+    /* Empty State */
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 64px 16px;
+        gap: 16px;
+    }
+
+    .empty-label {
+        font-size: 15px;
+        color: #AEAEB2;
+        margin: 0;
+        font-weight: 500;
+    }
+
+    /* Floating Action Button */
+    .fab-container {
+        position: fixed;
+        bottom: 90px;
+        left: 0;
+        right: 0;
+        padding: 0 16px;
+        z-index: 100;
+        pointer-events: none;
+    }
+
+    .fab-button {
+        width: 100%;
+        max-width: 500px;
+        margin: 0 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 12px;
+        padding: 16px 24px;
+        background: linear-gradient(135deg, #E63946 0%, #FF6B6B 100%);
+        color: white;
+        border: none;
+        border-radius: 14px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        box-shadow: 0 8px 24px rgba(230, 57, 70, 0.4);
+        transition: all 0.2s;
+        pointer-events: all;
+    }
+
+    .fab-button:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 12px 32px rgba(230, 57, 70, 0.5);
+    }
+
+    .fab-button:active {
+        transform: translateY(0);
+    }
+
+    .fab-text {
+        flex: 1;
+        text-align: center;
+    }
+
+    /* Bottom Nav */
+    .bottom-nav {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        background: white;
+        border-top: 1px solid #E5E5EA;
+        display: flex;
+        z-index: 200;
+        padding-bottom: env(safe-area-inset-bottom);
+    }
+
+    .nav-item {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 10px 4px;
+        background: none;
+        border: none;
+        cursor: pointer;
+        gap: 3px;
+        transition: opacity 0.2s;
+    }
+
+    .nav-item:hover {
+        opacity: 0.7;
+    }
+
+    .nav-label {
+        font-size: 10px;
+        color: #8E8E93;
+        font-weight: 500;
+    }
+
+    .nav-label-active {
+        color: #E63946;
+        font-weight: 700;
+    }
+
+    /* Responsive */
+    @@media (min-width: 768px) {
+        .booking-page {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+    }
+</style>
+
+@code {
+    private string SearchQuery = "";
+    private string SelectedCategory = "Apartment";
+    private HashSet<int> SelectedLocations = new();
+
+    private enum LocationStatus { Available, FewSlots, Booked }
+
+    private record LocationItem(
+        int Id,
+        string Name,
+        int Households,
+        string Area,
+        LocationStatus Status,
+        string ImageUrl,
+        string Category
+    );
+
+    // ── Location Data ─────────────────────────────────────────────────
+
+    private List<LocationItem> AllLocations = new()
+    {
+        // Apartments
+        new(1, "Sunshine Heights", 120, "Andheri", LocationStatus.Available, 
+            "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=400", "Apartment"),
+        new(2, "Green Valley Residency", 85, "Goregaon", LocationStatus.FewSlots, 
+            "https://images.unsplash.com/photo-1512917774080-9991f1c4c750?w=400", "Apartment"),
+        new(3, "Royal Apartments", 200, "Bandra", LocationStatus.Available, 
+            "https://images.unsplash.com/photo-1460317442991-0ec209397118?w=400", "Apartment"),
+        new(4, "Ocean View Towers", 150, "Juhu", LocationStatus.Booked, 
+            "https://images.unsplash.com/photo-1558036117-15d82a90b9b1?w=400", "Apartment"),
+
+        // Schools
+        new(5, "Delhi Public School", 800, "Borivali", LocationStatus.Available, 
+            "https://images.unsplash.com/photo-1580582932707-520aed937b7b?w=400", "School"),
+        new(6, "St. Mary's Academy", 600, "Vile Parle", LocationStatus.FewSlots, 
+            "https://images.unsplash.com/photo-1509062522246-3755977927d7?w=400", "School"),
+
+        // Colleges
+        new(7, "Mumbai University", 2000, "Kalina", LocationStatus.Available, 
+            "https://images.unsplash.com/photo-1562774053-701939374585?w=400", "College"),
+        new(8, "IIT Bombay", 5000, "Powai", LocationStatus.FewSlots, 
+            "https://images.unsplash.com/photo-1541339907198-e08756dedf3f?w=400", "College"),
+
+        // Restaurants
+        new(9, "The Great India Place", 300, "Malad", LocationStatus.Available, 
+            "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=400", "Restaurant"),
+        new(10, "Cafe Paradise", 150, "Santacruz", LocationStatus.Available, 
+            "https://images.unsplash.com/photo-1466978913421-dad2ebd01d17?w=400", "Restaurant"),
+    };
+
+    private List<LocationItem> FilteredLocations => AllLocations
+        .Where(l => l.Category == SelectedCategory)
+        .Where(l => string.IsNullOrWhiteSpace(SearchQuery) || 
+                   l.Name.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
+                   l.Area.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase))
+        .ToList();
+
+    // ── Lifecycle ─────────────────────────────────────────────────────
+
+    protected override void OnInitialized()
+    {
+        AppStateService.SetCustomTitle("Booking");
+    }
+
+    public void Dispose()
+    {
+        AppStateService.ClearCustomTitle();
+    }
+
+    // ── Actions ───────────────────────────────────────────────────────
+
+    private void SetCategory(string category)
+    {
+        SelectedCategory = category;
+        SelectedLocations.Clear();
+    }
+
+    private void ToggleLocationSelection(int locationId)
+    {
+        if (SelectedLocations.Contains(locationId))
+            SelectedLocations.Remove(locationId);
+        else
+            SelectedLocations.Add(locationId);
+    }
+
+    private void ToggleFilters()
+    {
+        // TODO: Implement advanced filters modal
+    }
+
+    private void InitiateBooking()
+    {
+        var selectedItems = AllLocations.Where(l => SelectedLocations.Contains(l.Id)).ToList();
+
+        if (selectedItems.Count == 1)
+        {
+            // Single selection - go directly to booking details
+            var selectedLocation = selectedItems.First();
+            // Default event ID = 1, can be changed to show event selection page
+            NavigationManager.NavigateTo($"/booking-details/{selectedLocation.Id}/1");
+        }
+        else if (selectedItems.Count > 1)
+        {
+            // Multiple selections - show event selection or summary page
+            var ids = string.Join(",", selectedItems.Select(l => l.Id));
+            NavigationManager.NavigateTo($"/booking-confirm?locations={ids}");
+        }
+    }
+}

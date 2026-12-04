@@ -1,0 +1,65 @@
+@namespace Higgs.Blazor.Components.Builder
+@typeparam TItem
+
+<div class="slide-inspector-overlay @(IsVisible ? "active" : "")" @onclick="HandleOverlayClick"></div>
+<div class="slide-inspector-panel @(IsVisible ? "active" : "")">
+    <div class="slide-inspector-header">
+        <h2 class="slide-inspector-title">@Title</h2>
+        <button class="btn-slide-inspector-close" @onclick="HandleClose">
+            <i class="fe fe-x"></i>
+        </button>
+    </div>
+    
+    @if (Tabs != null && Tabs.Any())
+    {
+        <div class="slide-inspector-tabs">
+            @foreach (var tab in Tabs)
+            {
+                <button class="slide-tab @(ActiveTab == tab ? "active" : "")" 
+                        @onclick="() => HandleTabClick(tab)">
+                    @tab
+                </button>
+            }
+        </div>
+    }
+    
+    <div class="slide-inspector-body" @onclick:stopPropagation>
+        @if (ContentTemplate != null)
+        {
+            @ContentTemplate(SelectedItem)
+        }
+        else if (EmptyMessage != null)
+        {
+            <div class="slide-inspector-empty">
+                <p>@EmptyMessage</p>
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool IsVisible { get; set; }
+    [Parameter] public string Title { get; set; } = "Inspector";
+    [Parameter] public List<string>? Tabs { get; set; }
+    [Parameter] public string? ActiveTab { get; set; }
+    [Parameter] public TItem? SelectedItem { get; set; }
+    [Parameter] public string? EmptyMessage { get; set; }
+    [Parameter] public RenderFragment<TItem?>? ContentTemplate { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback<string> OnTabChanged { get; set; }
+    
+    private async Task HandleClose()
+    {
+        await OnClose.InvokeAsync();
+    }
+    
+    private async Task HandleOverlayClick()
+    {
+        await OnClose.InvokeAsync();
+    }
+    
+    private async Task HandleTabClick(string tab)
+    {
+        await OnTabChanged.InvokeAsync(tab);
+    }
+}

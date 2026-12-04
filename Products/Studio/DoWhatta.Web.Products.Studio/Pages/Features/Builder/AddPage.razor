@@ -1,0 +1,72 @@
+@page "/AddPage"
+@using DoWhatta.Web.Products.Studio.Components.Features.Builder
+
+<div class="studio-builder-page">
+    <aside class="studio-builder-explorer">
+        <Explorer />
+    </aside>
+
+    <main class="studio-builder-main">
+        <div class="studio-builder-main-inner">
+            <div class="page-header">
+                <div>
+                    <h1 class="page-title">Add Page</h1>
+                    <nav class="breadcrumb">Studio • Feature • Add Page</nav>
+                </div>
+                <div>
+                    <button class="btn-new">+ New Page</button>
+                </div>
+            </div>
+
+            <div class="templates-grid">
+                @foreach (var t in Templates)
+                {
+                    <div class="template-card">
+                        <div class="template-thumb"> 
+                            <img src="@t.ImageUrl" alt="@t.Name" />
+                        </div>
+                        <div class="template-body">
+                            <div class="template-title">@t.Name</div>
+                            <div class="template-actions">
+                                <button class="btn-preview">Preview</button>
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+        </div>
+    </main>
+</div>
+
+@code {
+    class TemplateItem { public string Name { get; set; } public string ImageUrl { get; set; } }
+
+    List<TemplateItem> Templates = new()
+    {
+        new TemplateItem { Name = "Approval Request", ImageUrl = "_content/Higgs.Blazor.Theme/images/template-1.png" },
+        new TemplateItem { Name = "Welcome screen", ImageUrl = "_content/Higgs.Blazor.Theme/images/template-2.png" },
+        new TemplateItem { Name = "Header and Gallery", ImageUrl = "_content/Higgs.Blazor.Theme/images/template-3.png" },
+        new TemplateItem { Name = "Header and Table", ImageUrl = "_content/Higgs.Blazor.Theme/images/template-4.png" },
+        new TemplateItem { Name = "Header and Form", ImageUrl = "_content/Higgs.Blazor.Theme/images/template-5.png" },
+        new TemplateItem { Name = "Table and Form", ImageUrl = "_content/Higgs.Blazor.Theme/images/template-6.png" },
+    };
+}
+
+<style>
+/* Layout similar to existing builder page */
+.page-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+.page-title{font-size:26px;margin:0}
+.breadcrumb{color:#6b6b6b;font-size:13px}
+.btn-new{background:#fff;border:1px solid #e6e6ee;padding:8px 12px;border-radius:6px;cursor:pointer}
+
+.templates-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:18px}
+.template-card{background:#fff;border:1px solid #ececec;border-radius:8px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.template-thumb{height:140px;background:#f4f6f8;border-radius:6px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.template-thumb img{width:100%;height:100%;object-fit:cover;opacity:.9}
+.template-body{display:flex;justify-content:space-between;align-items:center}
+.template-title{font-weight:600}
+.btn-preview{background:#f3f4f6;border-radius:999px;padding:6px 10px;border:1px solid #e8e8ee;font-size:13px;cursor:pointer}
+
+/* Responsive adjustments */
+
+</style>

@@ -1,0 +1,31 @@
+﻿@inherits HiggsComponentWithChildren
+
+@if (Visible)
+{
+	<div class="page">
+		<div>
+			<div class="main-header side-header sticky nav nav-item" style="margin-bottom: -63.2px;">
+				@appheader
+			</div>
+			<div class="jumps-prevent" style="padding-top: 63.2px;"></div>
+			<div class="sticky" style="margin-bottom: -63.2px;">
+			@appsidebar
+			</div>
+			<div class="jumps-prevent" style="padding-top: 63.2px;"></div>
+		</div>
+		<div class=" main-content @(this.IsToogled ? "apppage-content-toogled " : "apppage-content" )">
+			<!-- container -->
+			<div class="main-container container-fluid">
+				@apptitle
+				@appbody
+			</div>
+			<!-- /Container -->
+		</div>	
+</div>
+
+}
+
+
+@code {
+
+}

@@ -1,0 +1,197 @@
+﻿@if (AppState.IsAuthenticated)
+{
+    @if (AppState.CurrentPage.IsCategory)
+    {
+        <div class="header header-fixed header-logo-app">
+            <div @onclick="@ShowHumbergerMenu" class="header-title">STOREWINGS</div>
+            <div class="header-icon header-icon-1" data-menu="menu-navigation"><i class="fas fa-bars"></i></div>
+            <div class="header-sale  ">Today Sales ₹ @TotalSales</div>
+            @*<div class="header-icon header-icon-2"><i class="fas fa-shopping-cart"></i></div>
+                <div class="header-icon header-icon-4"><i class="fas fa-ticket-alt"></i> </div>*@
+        </div>
+    }
+
+
+    @if (AppState.CurrentPage.IsProductList || AppState.CurrentPage.IsExpressBilling || AppState.CurrentPage.IsOrderList)
+    {
+        <div class="header header-fixed header-logo-app">
+            <div class="header-title">BACK TO CATEGORY </div>
+            <div @onclick="@GoBack" class="header-icon header-icon-1" data-menu="menu-navigation"><i class="fas fa-arrow-left"></i></div>
+
+        </div>
+    }
+
+    @if (AppState.CurrentPage.IsAdminAcccount )
+    {
+        <div class="header header-fixed header-logo-app">
+            @if (AppState.View == AppView.AdminAcccount || AppState.View == AppView.ManageSales)
+            {
+                <div class="header-title">Manage Menu</div>
+            }
+
+            @if (AppState.View == AppView.AddNewDish || AppState.View == AppView.AddNewMenu)
+            {
+                <div class="header-title">Back to Manage Menu</div>
+            }
+
+            <div @onclick="@GoBack" class="header-icon header-icon-1" data-menu="menu-navigation"><i class="fas fa-arrow-left"></i></div>
+
+        </div>
+    }
+
+    @if (AppState.CurrentPage.IsManageUser || AppState.CurrentPage.IsInventory)
+    {
+        <div class="header header-fixed header-logo-app">
+            @if (AppState.View == AppView.ManageUser)
+            {
+                <div class="header-title">Manage User</div>
+            }
+
+            @if (AppState.View == AppView.Inventory)
+            {
+                <div class="header-title">Manage Inventory</div>
+            }
+
+            @if (AppState.View == AppView.AddNewUser)
+            {
+                <div class="header-title">Back to Manage User</div>
+            }
+
+            <div @onclick="@GoBack" class="header-icon header-icon-1" data-menu="menu-navigation"><i class="fas fa-arrow-left"></i></div>
+
+        </div>
+    }
+
+    @if (AppState.CurrentPage.IsManagePage)
+    {
+        <div class="header header-fixed header-logo-app">
+                       <div @onclick="@GoBack" class="header-icon header-icon-1" data-menu="menu-navigation"><i class="fas fa-arrow-left"></i></div>
+
+        </div>
+    }
+
+    @if (AppState.CurrentPage.IsConformation)
+    {
+        <div class="header header-fixed header-logo-app">
+            <div class="header-title">Conform Order</div>
+            <div @onclick="@GoBack" class="header-icon header-icon-1" data-menu="menu-navigation"><i class="fas fa-arrow-left"></i></div>
+            <div class="header-icon header-icon-2"><i class="fas fa-shopping-cart"></i></div>
+        </div>
+    }
+
+    @if (AppState.CurrentPage.IsCheckout)
+    {
+        <div class="header header-fixed header-logo-app">
+            <div class="header-title">BILL PAYMENT : ₹ @OrderInfo.TotalPrice</div>
+            <div @onclick="@GoBack" class="header-icon header-icon-1" data-menu="menu-navigation"><i class="fas fa-arrow-left"></i></div>
+            <div class="header-icon header-icon-2"><i class="fas fa-shopping-cart"></i></div>
+        </div>
+    }
+
+    @if (AppState.CurrentPage.IsInvoice)
+    {
+        <div class="header header-fixed header-logo-app">
+            <div class="header-title">Invoice</div>
+            <div @onclick="@GoBack" class="header-icon header-icon-1" data-menu="menu-navigation"><i class="fas fa-arrow-left"></i></div>
+            <div class="header-icon header-icon-2"><i class="fas fa-shopping-cart"></i></div>
+        </div>
+    }
+
+}
+else
+{
+    <div class="header header-fixed header-logo-app">
+        <div @onclick="@onSetLocation" class="header-title">STOREWINGS</div>
+        <div class="header-icon header-icon-1"><i class="fas fa-bars"></i></div>
+        <div class="header-icon header-icon-1"><i class="fas fa-bars"></i></div>
+        <div class="header-icon header-icon-2"><i class="fas fa-shopping-cart"></i></div>
+        <div class="header-icon header-icon-3"><i class="fas fa-user-cog"></i>  </div>
+        <div class="header-icon header-icon-4"><i class="fas fa-ticket-alt"></i> </div>
+    </div>
+
+}
+
+
+@code {
+
+    [Parameter] public SystemState AppState { get; set; }
+    [Parameter] public string TotalSales { get; set; }
+    [Parameter] public EventCallback OnShowHumbergerMenu { get; set; }
+    [Parameter] public EventCallback OnRefresh { get; set; }
+    [Parameter] public EventCallback OnBacktoProductList { get; set; }
+    [Parameter] public EventCallback OnSetLocation { get; set; }
+    [Parameter] public OrderDetail OrderInfo { get; set; }
+
+
+    protected async override Task OnInitializedAsync()
+    {
+
+        SetinitiatedView();
+
+        this.StateHasChanged();
+    }
+
+
+    private void SetinitiatedView()
+    {
+        Toogle();
+        SetTotalSaleAmmount();
+        @if (AppState != null)
+        {
+
+            @switch (AppState.View)
+            {
+                case AppView.CategoryListing:
+                    AppState.CurrentPage.IsCategory = true;
+                    break;
+                case AppView.ProductListing:
+                    AppState.CurrentPage.IsProductList = true;
+                    break;
+            }
+        }
+    }
+
+    private void SetTotalSaleAmmount()
+    {
+        double TotalValue = 0;
+
+        if (AppState.RestaurantInfo != null)
+        {
+            if (AppState.RestaurantInfo.OrderList != null)
+            {
+                foreach (Orders item in AppState.RestaurantInfo.OrderList)
+                {
+                    TotalValue = TotalValue + item.Amount;
+                }
+            }
+        }
+        TotalSales = TotalValue.ToString();
+    }
+
+    private void Toogle()
+    {
+        AppState.CurrentPage.IsCategory = AppState.CurrentPage.IsProductList = false;
+    }
+
+    private void ShowHumbergerMenu()
+    {
+        OnShowHumbergerMenu.InvokeAsync();
+    }
+
+
+    private void GoBack()
+    {
+        OnRefresh.InvokeAsync();
+    }
+
+    private void GoBacktoProductList()
+    {
+        OnBacktoProductList.InvokeAsync();
+    }
+
+    private void onSetLocation()
+    {
+        OnSetLocation.InvokeAsync();
+    }
+
+}

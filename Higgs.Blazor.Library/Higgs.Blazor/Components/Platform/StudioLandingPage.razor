@@ -1,0 +1,56 @@
+﻿@inherits HiggsComponentWithChildren
+
+<div class="page">
+    <div class="container-fluid">
+        <div class="row g-0 vh-100">
+
+            <!-- LEFT PANEL -->
+            <div class="col-lg-4 col-md-6 col-12 d-flex align-items-center justify-content-center bg-white">
+                <div class="card shadow-none border-0 w-75">
+                    <div class="card-body">
+
+                        @if (Header != null)
+                        {
+                            @Header
+                        }
+
+                        @if (LeftPanel != null)
+                        {
+                            @LeftPanel
+                        }
+
+                        @if (Footer != null)
+                        {
+                            @Footer
+                        }
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- RIGHT PANEL -->
+            @if (!string.IsNullOrWhiteSpace(BackgroundImage))
+            {
+                <div class="col-lg-8 d-none d-lg-block position-relative h-100"
+                     style="@BackgroundStyle">
+
+                    @if (UseOverlay)
+                    {
+                        <div class="position-absolute top-0 start-0 w-100 h-100"
+                             style="background:rgba(0,0,0,0.65)">
+                        </div>
+                    }
+
+                </div>
+            }
+            else
+            {
+                <div class="col-lg-8 d-none d-lg-block landing-image">
+                    @RightPanel
+                </div>
+            }
+
+        </div>
+    </div>
+</div>
+

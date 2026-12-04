@@ -1,0 +1,72 @@
+﻿@using Higgs.Blazor.Components.Platform.Basic
+
+
+
+<div id="page">
+
+    @if (Type == HiggsMainPageType.Custom)
+    {
+        @Header
+    }
+    else
+    {
+        <HiggsPageHeader Title="@PageData.Header.Title"
+          AppState="@State"
+          IsVisible="@(Type == HiggsMainPageType.Custom && Header == null)" />
+    }
+
+    @if (NavMenu != null)
+    {
+        @NavMenu
+    }
+
+  
+    @if (Body != null)
+    {
+        @Body
+    }
+
+    <div id="footer-menu" class="footer-menu-5-icons footer-menu-style-1 global-transition-effect mt-4">
+
+        @if (Footer != null)
+        {
+            @Footer
+        }
+    </div>
+
+</div>
+
+@code {
+
+    [Parameter]
+    public RenderFragment Header { get; set; }
+
+    [Parameter]
+    public RenderFragment Banner { get; set; }
+
+    [Parameter]
+    public RenderFragment Conent { get; set; }
+
+    [Parameter]
+    public RenderFragment NavMenu { get; set; }
+
+    [Parameter]
+    public RenderFragment Body { get; set; }
+
+    [Parameter]
+    public RenderFragment Footer { get; set; }
+
+    [Parameter]
+    public HiggsMainPageType Type { get; set; }
+
+    [Parameter]
+    public string  HeaderTitle { get; set; }
+
+    [Parameter] 
+    public ApplicationState State { get; set; }
+
+    [Parameter]
+    public HiggsControlData PageData { get; set; }
+
+
+}

@@ -1,0 +1,157 @@
+@namespace Higgs.Blazor.Components.Builder
+@inherits ComponentBase
+@typeparam TFieldTemplate
+
+<div class="higgs-field-palette @CssClass">
+    <div class="palette-header">
+        <div class="palette-title">@Title</div>
+        @if (ShowSearch)
+        {
+            <input type="text" 
+                   class="palette-search" 
+                   placeholder="@SearchPlaceholder" 
+                   @bind="SearchQuery"
+                   @bind:event="oninput"
+                   @onkeyup="HandleSearchChanged" />
+        }
+    </div>
+    <div class="palette-content">
+        @if (FilteredTemplates == null || !FilteredTemplates.Any())
+        {
+            @if (EmptyTemplate != null)
+            {
+                @EmptyTemplate
+            }
+            else
+            {
+                <div class="palette-empty">
+                    <i class="fe fe-inbox"></i>
+                    <p>No fields found</p>
+                </div>
+            }
+        }
+        else
+        {
+            @if (GroupByCategory)
+            {
+                @foreach (var category in GroupedTemplates)
+                {
+                    <div class="palette-category">
+                        <div class="palette-category-title">@category.Key</div>
+                        @foreach (var template in category)
+                        {
+                            <div class="palette-field-item" @onclick="() => HandleTemplateClick(template)">
+                                <div class="palette-field-icon">
+                                    <i class="fe @GetTemplateIcon(template)"></i>
+                                </div>
+                                <div class="palette-field-info">
+                                    <span class="palette-field-label">@GetTemplateLabel(template)</span>
+                                    @if (GetTemplateDescription != null)
+                                    {
+                                        <span class="palette-field-desc">@GetTemplateDescription(template)</span>
+                                    }
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+            }
+            else
+            {
+                @foreach (var template in FilteredTemplates)
+                {
+                    <div class="palette-field-item" @onclick="() => HandleTemplateClick(template)">
+                        <div class="palette-field-icon">
+                            <i class="fe @GetTemplateIcon(template)"></i>
+                        </div>
+                        <div class="palette-field-info">
+                            <span class="palette-field-label">@GetTemplateLabel(template)</span>
+                            @if (GetTemplateDescription != null)
+                            {
+                                <span class="palette-field-desc">@GetTemplateDescription(template)</span>
+                            }
+                        </div>
+                    </div>
+                }
+            }
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public IEnumerable<TFieldTemplate>? FieldTemplates { get; set; }
+
+    [Parameter, EditorRequired]
+    public Func<TFieldTemplate, string>? GetTemplateLabel { get; set; }
+
+    [Parameter]
+    public Func<TFieldTemplate, string>? GetTemplateDescription { get; set; }
+
+    [Parameter]
+    public Func<TFieldTemplate, string>? GetTemplateIcon { get; set; }
+
+    [Parameter]
+    public Func<TFieldTemplate, string>? GetTemplateCategory { get; set; }
+
+    [Parameter]
+    public EventCallback<TFieldTemplate> OnTemplateClick { get; set; }
+
+    [Parameter]
+    public string Title { get; set; } = "Field Palette";
+
+    [Parameter]
+    public bool ShowSearch { get; set; } = true;
+
+    [Parameter]
+    public string SearchPlaceholder { get; set; } = "Search...";
+
+    [Parameter]
+    public bool GroupByCategory { get; set; } = true;
+
+    [Parameter]
+    public string? CssClass { get; set; }
+
+    [Parameter]
+    public RenderFragment? EmptyTemplate { get; set; }
+
+    private string SearchQuery { get; set; } = "";
+
+    private IEnumerable<TFieldTemplate>? FilteredTemplates
+    {
+        get
+        {
+            if (FieldTemplates == null)
+                return null;
+
+            if (string.IsNullOrWhiteSpace(SearchQuery))
+                return FieldTemplates;
+
+            return FieldTemplates.Where(t =>
+                GetTemplateLabel(t).Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) ||
+                (GetTemplateDescription != null && GetTemplateDescription(t)?.Contains(SearchQuery, StringComparison.OrdinalIgnoreCase) == true));
+        }
+    }
+
+    private IEnumerable<IGrouping<string, TFieldTemplate>> GroupedTemplates
+    {
+        get
+        {
+            if (FilteredTemplates == null || GetTemplateCategory == null)
+                return Enumerable.Empty<IGrouping<string, TFieldTemplate>>();
+
+            return FilteredTemplates.GroupBy(GetTemplateCategory);
+        }
+    }
+
+    private async Task HandleSearchChanged()
+    {
+        StateHasChanged();
+        await Task.CompletedTask;
+    }
+
+    private async Task HandleTemplateClick(TFieldTemplate template)
+    {
+        await OnTemplateClick.InvokeAsync(template);
+    }
+}

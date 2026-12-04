@@ -1,0 +1,894 @@
+/*! Place your custom styles here - Shared across all products */
+
+/* ============================================ */
+/* COMMON UTILITY CLASSES */
+/* ============================================ */
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    text-align: center;
+    padding: 3rem 2rem;
+    background: transparent;
+}
+
+.empty-state .empty-icon {
+    font-size: 4rem;
+    color: var(--text-muted, #d1d5db);
+    margin-bottom: 1.5rem;
+    opacity: 0.5;
+}
+
+.empty-state .empty-icon i {
+    font-size: 4rem;
+    color: var(--text-muted, #d1d5db);
+}
+
+.empty-state h3 {
+    margin: 0 0 0.5rem;
+    color: var(--text-primary, #1f2937);
+    font-size: 1.5rem;
+    font-weight: 600;
+}
+
+.empty-state p {
+    margin: 0 0 1.5rem;
+    color: var(--text-secondary, #6b7280);
+    font-size: 1rem;
+    line-height: 1.5;
+}
+
+.empty-state .btn {
+    padding: 0.75rem 1.5rem;
+    font-size: 1rem;
+}
+
+.empty-state .btn-primary {
+    background: #3b82f6;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 0.75rem 1.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.empty-state .btn-primary:hover {
+    background: #2563eb;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+.empty-state-inspector {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--text-secondary, #6b7280);
+}
+
+.btn-primary {
+    background: var(--primary-color, #3b82f6);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-weight: 500;
+}
+
+.btn-primary:hover {
+    background: var(--primary-dark, #2563eb);
+}
+
+.priceingcontainer {
+    width: 100%;
+    padding-right: 15px;
+    padding-left: 15px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+@media (min-width: 576px) {
+    .priceingcontainer {
+        max-width: 540px;
+    }
+}
+
+@media (min-width: 768px) {
+    .contapriceingcontaineriner {
+        max-width: 720px;
+    }
+}
+
+@media (min-width: 992px) {
+    .priceingcontainer {
+        max-width: 960px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .priceingcontainer {
+        max-width: 1300px;
+    }
+}
+
+/* ================================================
+   HIGGS LOADER - THEME-AWARE AZURE-STYLE COMPONENT
+   Shared loader component with automatic theme detection
+   ================================================ */
+
+/* ================================================
+   Overlay and Full Page Loaders
+   ================================================ */
+
+.azure-loader-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.azure-loader-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    backdrop-filter: blur(3px);
+    background: rgba(255, 255, 255, 0.9);
+    transition: background 0.2s ease;
+}
+
+/* Dark Theme Backdrop */
+.dark-theme .azure-loader-backdrop {
+    background: rgba(0, 0, 0, 0.85);
+}
+
+.azure-loader-container {
+    position: relative;
+    z-index: 10000;
+}
+
+.azure-loader-card {
+    background: var(--higgs-bg-primary, #ffffff);
+    border-radius: var(--higgs-border-radius-md, 8px);
+    padding: 3rem 2.5rem;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.06);
+    text-align: center;
+    min-width: 280px;
+    max-width: 400px;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid var(--higgs-border-color, #e5e7eb);
+}
+
+/* Dark Theme Card */
+.dark-theme .azure-loader-card {
+    background: var(--higgs-dark-bg-secondary, #1f2937);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
+    border-color: var(--higgs-dark-border-color, #4b5563);
+}
+
+/* ================================================
+   Section Loader
+   ================================================ */
+
+.azure-section-loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 2rem;
+    min-height: 200px;
+    text-align: center;
+}
+
+/* ================================================
+   Inline Loader
+   ================================================ */
+
+.azure-inline-loader {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    vertical-align: middle;
+}
+
+/* ================================================
+   Azure Spinner Animation
+   ================================================ */
+
+.azure-spinner {
+    position: relative;
+    margin: 0 auto;
+}
+
+.azure-spinner-circle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--higgs-accent-color, #3b82f6);
+    animation: azure-pulse 1.5s ease-in-out infinite;
+    transition: background 0.2s ease;
+}
+
+/* Dark Theme Spinner */
+.dark-theme .azure-spinner-circle {
+    background: #4dabf7;
+}
+
+/* Spinner Sizes */
+.azure-spinner-sm {
+    width: 32px;
+    height: 32px;
+}
+
+.azure-spinner-sm .azure-spinner-circle {
+    width: 8px;
+    height: 8px;
+}
+
+.azure-spinner-md {
+    width: 48px;
+    height: 48px;
+}
+
+.azure-spinner-md .azure-spinner-circle {
+    width: 12px;
+    height: 12px;
+}
+
+.azure-spinner-lg {
+    width: 64px;
+    height: 64px;
+}
+
+.azure-spinner-lg .azure-spinner-circle {
+    width: 16px;
+    height: 16px;
+}
+
+.azure-spinner-xl {
+    width: 80px;
+    height: 80px;
+}
+
+.azure-spinner-xl .azure-spinner-circle {
+    width: 20px;
+    height: 20px;
+}
+
+.azure-spinner-inline {
+    width: 20px;
+    height: 20px;
+}
+
+.azure-spinner-inline .azure-spinner-circle {
+    width: 5px;
+    height: 5px;
+}
+
+/* Circle Positions and Animations */
+.azure-spinner-circle:nth-child(1) {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    animation-delay: 0s;
+}
+
+.azure-spinner-circle:nth-child(2) {
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    animation-delay: 0.375s;
+}
+
+.azure-spinner-circle:nth-child(3) {
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    animation-delay: 0.75s;
+}
+
+.azure-spinner-circle:nth-child(4) {
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    animation-delay: 1.125s;
+}
+
+@keyframes azure-pulse {
+    0%, 100% {
+        opacity: 0.4;
+        transform: scale(0.8);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+
+/* ================================================
+   Message Styles
+   ================================================ */
+
+.azure-loader-message {
+    margin-top: 1.5rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--higgs-text-primary, #1f2937);
+    transition: color 0.2s ease;
+}
+
+/* Dark Theme Message */
+.dark-theme .azure-loader-message {
+    color: var(--higgs-dark-text-primary, #f9fafb);
+}
+
+.azure-inline-loader .azure-loader-message {
+    font-size: 0.875rem;
+    margin-top: 0;
+}
+
+/* ================================================
+   Progress Bar
+   ================================================ */
+
+.azure-progress-container {
+    margin-top: 1.5rem;
+    width: 100%;
+}
+
+.azure-progress-track {
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+    background: var(--higgs-border-color, #e5e7eb);
+    transition: background 0.2s ease;
+}
+
+/* Dark Theme Progress Track */
+.dark-theme .azure-progress-track {
+    background: var(--higgs-dark-border-color, #4b5563);
+}
+
+.azure-progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(90deg, var(--higgs-accent-color, #3b82f6), var(--higgs-accent-hover, #2563eb));
+}
+
+/* Dark Theme Progress Fill */
+.dark-theme .azure-progress-fill {
+    background: linear-gradient(90deg, #4dabf7, #339af0);
+}
+
+.azure-progress-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: azure-glow 2s ease-in-out infinite;
+}
+
+@keyframes azure-glow {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.azure-progress-text {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--higgs-text-primary, #1f2937);
+    transition: color 0.2s ease;
+}
+
+/* Dark Theme Progress Text */
+.dark-theme .azure-progress-text {
+    color: var(--higgs-dark-text-primary, #f9fafb);
+}
+
+/* ================================================
+   Custom Content
+   ================================================ */
+
+.azure-loader-content {
+    margin-top: 1.5rem;
+}
+
+.azure-loader-content h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--higgs-text-primary, #1f2937);
+    transition: color 0.2s ease;
+}
+
+.azure-loader-content p {
+    margin: 0.5rem 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--higgs-text-secondary, #6b7280);
+    transition: color 0.2s ease;
+}
+
+/* Dark Theme Content */
+.dark-theme .azure-loader-content h3 {
+    color: var(--higgs-dark-text-primary, #f9fafb);
+}
+
+.dark-theme .azure-loader-content p {
+    color: var(--higgs-dark-text-secondary, #d1d5db);
+}
+
+/* ================================================
+   Legacy Theme Class Support (for compatibility)
+   ================================================ */
+
+/* These override the default theme if explicitly set */
+.azure-loader-light .azure-loader-backdrop {
+    background: rgba(255, 255, 255, 0.9);
+}
+
+.azure-loader-dark .azure-loader-backdrop {
+    background: rgba(0, 0, 0, 0.85);
+}
+
+.azure-loader-light .azure-loader-card {
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.azure-loader-dark .azure-loader-card {
+    background: rgba(30, 30, 30, 0.95);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.azure-loader-light .azure-spinner-circle {
+    background: #0078d4;
+}
+
+.azure-loader-dark .azure-spinner-circle {
+    background: #4dabf7;
+}
+
+.azure-loader-light .azure-loader-message,
+.azure-loader-light .azure-progress-text,
+.azure-loader-light .azure-loader-content h3 {
+    color: #323130;
+}
+
+.azure-loader-dark .azure-loader-message,
+.azure-loader-dark .azure-progress-text,
+.azure-loader-dark .azure-loader-content h3 {
+    color: #f3f2f1;
+}
+
+.azure-loader-light .azure-loader-content p {
+    color: #605e5c;
+}
+
+.azure-loader-dark .azure-loader-content p {
+    color: #d1d5db;
+}
+
+.azure-loader-light .azure-progress-track {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.azure-loader-dark .azure-progress-track {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.azure-loader-light .azure-progress-fill {
+    background: linear-gradient(90deg, #0078d4, #0063b1);
+}
+
+.azure-loader-dark .azure-progress-fill {
+    background: linear-gradient(90deg, #4dabf7, #339af0);
+}
+
+/* ================================================
+   Responsive Adjustments
+   ================================================ */
+
+@media (max-width: 768px) {
+    .azure-loader-card {
+        padding: 2rem 1.5rem;
+        min-width: 240px;
+    }
+
+    .azure-section-loader {
+        padding: 2rem 1rem;
+        min-height: 150px;
+    }
+
+    .azure-spinner-xl {
+        width: 64px;
+        height: 64px;
+    }
+
+    .azure-spinner-xl .azure-spinner-circle {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+/* ================================================
+   Accessibility
+   ================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    .azure-spinner-circle,
+    .azure-progress-glow {
+        animation: none;
+    }
+}
+
+/* ============================================ */
+/* HIGGS NAV MENU ITEM - TEAMS APP STYLE */
+/* ============================================ */
+
+/* Category Item - Default (Not Toggled) */
+.side-item-category {
+    display: flex;
+    align-items: center;
+    padding: 12px 20px;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #7b8191;
+    margin-top: 16px;
+    margin-bottom: 8px;
+    border-bottom: none;
+    transition: all 0.2s ease;
+}
+
+.side-item-category .category-icon-wrapper {
+    display: none;
+    margin-right: 0;
+}
+
+.side-item-category .category-text {
+    display: inline-block;
+    width: 100%;
+}
+
+/* Category Item - Toggled State (Teams Style - Hidden) */
+.side-item-category-toggled {
+    display: none !important;
+}
+
+/* Teams-style collapsed sidebar with hidden categories */
+.app-sidebar.sidenav-toggled .side-item-category {
+    display: none !important;
+}
+
+/* Dark Theme Support */
+.dark-theme .side-item-category {
+    color: var(--higgs-dark-text-secondary, #9ca3af);
+}
+
+/* Ensure sidebar in toggled state has proper width and overflow */
+.app-sidebar.sidenav-toggled {
+    overflow-x: visible !important;
+    overflow-y: auto !important;
+    background: #292929;
+    width: 72px;
+}
+
+.dark-theme .app-sidebar.sidenav-toggled {
+    background: #292929;
+}
+
+.app-sidebar.sidenav-toggled .main-sidemenu {
+    overflow-x: visible !important;
+    overflow-y: auto !important;
+    padding: 8px 0;
+}
+
+.app-sidebar.sidenav-toggled .side-menu {
+    overflow-x: visible !important;
+    overflow-y: auto !important;
+}
+
+/* ============================================ */
+/* GENERAL SIDEBAR & LAYOUT BORDERS */
+/* ============================================ */
+
+/* Menu items in toggled state - Teams Style */
+.app-sidebar.sidenav-toggled .slide,
+.sidenav-toggled .slide {
+    margin-bottom: 0;
+    position: relative;
+}
+
+.app-sidebar.sidenav-toggled .side-menu__item,
+.sidenav-toggled .side-menu__item {
+    display: flex !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    padding: 12px 0 !important;
+    text-align: center !important;
+    gap: 4px !important;
+    min-height: 64px !important;
+    border-radius: 0 !important;
+    background: transparent !important;
+    color: #d1d1d1 !important;
+    position: relative;
+    transition: background-color 0.2s ease;
+}
+
+/* Active state - Teams style with left border */
+.app-sidebar.sidenav-toggled .side-menu__item.active,
+.sidenav-toggled .side-menu__item.active {
+    background: rgba(255, 255, 255, 0.1) !important;
+    color: #ffffff !important;
+}
+
+.app-sidebar.sidenav-toggled .side-menu__item.active::before,
+.sidenav-toggled .side-menu__item.active::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 3px;
+    background: #5b5fc7;
+    transition: all 0.2s ease;
+}
+
+/* Hover state */
+.app-sidebar.sidenav-toggled .side-menu__item:hover,
+.sidenav-toggled .side-menu__item:hover {
+    background: rgba(255, 255, 255, 0.08) !important;
+    color: #ffffff !important;
+}
+
+.app-sidebar.sidenav-toggled .side-appmenu__icon,
+.sidenav-toggled .side-appmenu__icon {
+    margin-right: 0 !important;
+    margin-bottom: 0 !important;
+    width: 100% !important;
+    height: 28px !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    background: transparent !important;
+    border-radius: 0 !important;
+    transition: all 0.2s ease;
+}
+
+.app-sidebar.sidenav-toggled .side-appmenu__icon i,
+.sidenav-toggled .side-appmenu__icon i {
+    font-size: 20px !important;
+    color: #d1d1d1 !important;
+    transition: color 0.2s ease;
+}
+
+.app-sidebar.sidenav-toggled .side-menu__item:hover .side-appmenu__icon i,
+.sidenav-toggled .side-menu__item:hover .side-appmenu__icon i,
+.app-sidebar.sidenav-toggled .side-menu__item.active .side-appmenu__icon i,
+.sidenav-toggled .side-menu__item.active .side-appmenu__icon i {
+    color: #ffffff !important;
+}
+
+.app-sidebar.sidenav-toggled .side-menu__label,
+.sidenav-toggled .side-menu__label {
+    font-size: 10px !important;
+    font-weight: 400 !important;
+    letter-spacing: 0 !important;
+    white-space: nowrap !important;
+    word-wrap: normal !important;
+    text-align: center !important;
+    line-height: 1.2 !important;
+    max-width: 100% !important;
+    overflow: hidden !important;
+    text-overflow: ellipsis !important;
+    display: block !important;
+    color: #d1d1d1 !important;
+    transition: color 0.2s ease;
+    padding: 0 4px;
+}
+
+.app-sidebar.sidenav-toggled .side-menu__item:hover .side-menu__label,
+.sidenav-toggled .side-menu__item:hover .side-menu__label,
+.app-sidebar.sidenav-toggled .side-menu__item.active .side-menu__label,
+.sidenav-toggled .side-menu__item.active .side-menu__label {
+    color: #ffffff !important;
+    font-weight: 600 !important;
+}
+
+/* Hide the angle/arrow in toggled state */
+.app-sidebar.sidenav-toggled .angle,
+.sidenav-toggled .angle {
+    display: none !important;
+}
+
+/* Submenu items in toggled state - Teams style tooltip */
+.app-sidebar.sidenav-toggled .slide-menu,
+.sidenav-toggled .slide-menu {
+    position: fixed;
+    left: 72px;
+    top: auto;
+    min-width: 200px;
+    background: #292929;
+    border: 1px solid #3d3d3d;
+    border-radius: 4px;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4);
+    z-index: 1000;
+    display: none !important;
+    padding: 8px 0;
+    margin-left: 0;
+}
+
+.dark-theme .app-sidebar.sidenav-toggled .slide-menu,
+.dark-theme .sidenav-toggled .slide-menu {
+    background: #292929;
+    border-color: #3d3d3d;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.6);
+}
+
+.app-sidebar.sidenav-toggled .slide:hover .slide-menu,
+.sidenav-toggled .slide:hover .slide-menu {
+    display: block !important;
+}
+
+.app-sidebar.sidenav-toggled .slide-menu .slide-item,
+.sidenav-toggled .slide-menu .slide-item {
+    display: block;
+    padding: 10px 16px;
+    font-size: 13px;
+    color: #d1d1d1;
+    text-align: left;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+.dark-theme .app-sidebar.sidenav-toggled .slide-menu .slide-item,
+.dark-theme .sidenav-toggled .slide-menu .slide-item {
+    color: #d1d1d1;
+}
+
+.app-sidebar.sidenav-toggled .slide-menu .slide-item:hover,
+.sidenav-toggled .slide-menu .slide-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.dark-theme .app-sidebar.sidenav-toggled .slide-menu .slide-item:hover,
+.dark-theme .sidenav-toggled .slide-menu .slide-item:hover {
+    background: rgba(255, 255, 255, 0.1);
+    color: #ffffff;
+}
+
+.app-sidebar.sidenav-toggled .slide-menu .slide-item.active,
+.sidenav-toggled .slide-menu .slide-item.active {
+    background: rgba(91, 95, 199, 0.2);
+    color: #ffffff;
+    font-weight: 600;
+}
+
+.dark-theme .app-sidebar.sidenav-toggled .slide-menu .slide-item.active,
+.dark-theme .sidenav-toggled .slide-menu .slide-item.active {
+    background: rgba(91, 95, 199, 0.2);
+    color: #ffffff;
+}
+
+/* Tooltip-style hover titles removed - Teams doesn't show them */
+.app-sidebar.sidenav-toggled .side-menu__item::after,
+.sidenav-toggled .side-menu__item::after {
+    display: none !important;
+}
+
+/* Scrollbar for toggled sidebar - Teams style */
+.app-sidebar.sidenav-toggled .main-sidemenu,
+.sidenav-toggled .main-sidemenu {
+    overflow-y: auto;
+    overflow-x: hidden;
+}
+
+    .app-sidebar.sidenav-toggled .main-sidemenu::-webkit-scrollbar,
+    .sidenav-toggled .main-sidemenu::-webkit-scrollbar {
+        width: 6px;
+    }
+
+    .app-sidebar.sidenav-toggled .main-sidemenu::-webkit-scrollbar-track,
+    .sidenav-toggled .main-sidemenu::-webkit-scrollbar-track {
+        background: transparent;
+    }
+
+    .app-sidebar.sidenav-toggled .main-sidemenu::-webkit-scrollbar-thumb,
+    .sidenav-toggled .main-sidemenu::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.2);
+        border-radius: 3px;
+    }
+
+        .app-sidebar.sidenav-toggled .main-sidemenu::-webkit-scrollbar-thumb:hover,
+        .sidenav-toggled .main-sidemenu::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+/* Animation for toggling */
+.app-sidebar,
+.app-sidebar .main-sidemenu {
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.side-menu__item,
+.side-appmenu__icon,
+.side-menu__label {
+    transition: all 0.2s ease;
+}
+
+/* Notification badge styles - Teams style */
+.side-menu__item {
+    position: relative;
+}
+
+.side-menu__item .notification-badge {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    background: #c4314b;
+    color: white;
+    border-radius: 10px;
+    padding: 2px 6px;
+    font-size: 10px;
+    font-weight: 600;
+    min-width: 18px;
+    height: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.app-sidebar.sidenav-toggled .side-menu__item .notification-badge {
+    top: 6px;
+    right: 8px;
+}
+
+/* Notification dot for simple indicators */
+.side-menu__item .notification-dot {
+    position: absolute;
+    top: 8px;
+    right: 12px;
+    background: #c4314b;
+    border-radius: 50%;
+    width: 8px;
+    height: 8px;
+    box-shadow: 0 0 0 2px #292929;
+}
+
+.app-sidebar.sidenav-toggled .side-menu__item .notification-dot {
+    top: 8px;
+    right: 16px;
+}
+

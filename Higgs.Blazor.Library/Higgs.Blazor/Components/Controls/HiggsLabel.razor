@@ -1,0 +1,6 @@
+﻿@inherits HiggsComponent
+
+@if (Visible)
+{
+    <label @ref="@Element" for="@Component" style="@Style" @attributes="Attributes" class="@GetCssClass()" id="@GetId()">@Text</label>
+}

@@ -1,0 +1,18 @@
+<div class="col-xl-6 col-lg-12 col-md-12">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">@Title</h3>
+        </div>
+
+        <div class="card-body">
+            <div class="chartjs-wrapper-demo">
+                <canvas id="@CanvasId"></canvas>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(FooterNote))
+            {
+                <div class="mt-3 text-muted small">@FooterNote</div>
+            }
+        </div>
+    </div>
+</div>

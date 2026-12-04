@@ -1,0 +1,80 @@
+﻿<div class="content-full">
+    @if (ShowTitleBlock)
+    {
+        <h2 class="bold top-30 bottom-10 center-text"> @Title</h2>
+        <p class="center-text boxed-text-large bottom-30">
+            @Subtitle
+        </p>
+    }
+
+    @if (RenderMode == RenderOption.AllCategoryAlone)
+    {
+        <div class="store-categories bottom-30">
+            @if (DataSource != null)
+            {
+                @foreach (Menu Data in DataSource)
+                {
+                    <CategoryItem Menu="Data" OnCategoryitemSelection="@DoCategorySelection">
+                    </CategoryItem>
+                }
+            }
+        </div>
+    }
+
+    @if (RenderMode == RenderOption.AllCategoryWithDish)
+    {
+        @if (DataSource != null)
+        {
+            @foreach (Menu Data in DataSource)
+            {
+                <div class="content mb-3">
+                    <h2 class="pt-2 mb-0 color-orange-dark">
+                        @Data.Name
+                    </h2>
+                    <p>
+                        @Data.Description
+                    </p>
+                    @if (Data.DishList != null)
+                    {
+                        @foreach (Dish DishInfo in Data.DishList)
+                        {
+                            <div>
+                                <h1 class="vcard-title  text-capitalize">@DishInfo.Name  <i class="fas fa-edit fa-pull-right"></i></h1>
+                                <div class="vcard-title line-height-l pb-3">
+                                    <strong>₹ @DishInfo.Price</strong>
+                                    <a href="tel:+1 234 567 890">@((DishType)DishInfo.Type)</a>
+                                </div>
+                            </div>
+                        }
+                    }
+                    else
+                    {
+                        <a href="page-store-home-1.html">
+                            <i class="fa fa-shopping-bag font-15 color-blue-dark"></i>
+                            <span>No Menu Available</span>
+                            <i class="fa fa-angle-right"></i>
+                        </a>
+                    }
+                </div>
+              
+            }
+        }
+    }
+
+</div>
+<div class=".divider-space  divider-margins"></div>
+
+@code {
+    [Parameter] public string Title { get; set; }
+    [Parameter] public string Subtitle { get; set; }
+    [Parameter] public bool ShowTitleBlock { get; set; }
+    [Parameter] public RenderOption RenderMode { get; set; }
+    [Parameter] public List<Menu> DataSource { get; set; }
+    [Parameter] public RenderFragment List { get; set; }
+    [Parameter] public EventCallback<Menu> OnCategorySelection { get; set; }
+
+    private void DoCategorySelection(Menu Category)
+    {
+        OnCategorySelection.InvokeAsync(Category);
+    }
+}

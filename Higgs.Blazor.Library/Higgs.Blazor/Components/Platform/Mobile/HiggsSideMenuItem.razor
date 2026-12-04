@@ -1,0 +1,28 @@
+﻿<a href="@Path" class="no-effect" @onclick="() => OnClickHandler()">
+    <i class="font-14 @Icon me-2"></i>
+    <span>@Name</span>
+    <i class="fa fa-angle-right ms-auto"></i>
+</a>
+
+@code {
+    [Parameter] public string Name { get; set; }
+    [Parameter] public string Icon { get; set; } = "fa fa-circle";
+    [Parameter] public string Path { get; set; }
+
+    // Callback for the page
+    [Parameter] public EventCallback<string> OnMenuItemClick { get; set; }
+
+    // NEW: Parent menu reference
+    [CascadingParameter] public HiggsSideMenu? ParentMenu { get; set; }
+
+    private async Task OnClickHandler()
+    {
+        // Notify parent
+        if (OnMenuItemClick.HasDelegate)
+            await OnMenuItemClick.InvokeAsync(Name ?? Path);
+
+        // Auto close menu
+        if (ParentMenu is not null)
+            await ParentMenu.Close();
+    }
+}

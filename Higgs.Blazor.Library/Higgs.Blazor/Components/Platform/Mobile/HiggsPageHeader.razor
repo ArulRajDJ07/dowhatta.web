@@ -1,0 +1,250 @@
+﻿@using Higgs.Blazor
+@using Higgs.Blazor.Components.Platform.Basic
+
+@if (IsVisible)
+{
+    @if (ProductType == Product.Konnect && IsDashboardPage)
+    {
+        <!-- Konnet Dashboard Header: Logo + Bell -->
+        <div class="konnect-header">
+            <div class="header-logo-section">
+                <img src="@KonnectLogoPath" 
+                     alt="KONNET" 
+                     class="konnet-logo-image" />
+            </div>
+            <div class="header-icon notification-icon" title="Notifications" @onclick="() => OnNotificationClick.InvokeAsync()">
+                @if (NotificationCount > 0)
+                {
+                    <div class="notification-badge">@NotificationCount</div>
+                }
+                <i class="fas fa-bell"></i>
+            </div>
+        </div>
+    }
+    else if (ProductType == Product.Konnect && !IsDashboardPage)
+    {
+        <!-- Konnet Inner Page Header: Back Arrow + Title -->
+        <div class="konnect-header konnect-inner-header">
+            <div class="konnect-back-btn" title="Go Back" @onclick="() => OnGoBack.InvokeAsync()">
+                <i class="fas fa-arrow-left"></i>
+            </div>
+            <div class="konnect-inner-title">@Title</div>
+            <div class="konnect-header-spacer"></div>
+        </div>
+    }
+    else
+    {
+        <!-- Default Style Header -->
+        <div class="@HeaderContainerClass">
+            <!-- Title -->
+            <div class="header-title">@Title</div>
+
+            <!-- Location Icon -->
+            @if (EnableLocationSelect)
+            {
+                <div class="header-icon header-icon-location"
+                     title="Set Location"
+                     @onclick="() => OnSetLocation.InvokeAsync()">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+            }
+            else
+            {
+                <!-- Dynamic Navigation Icon -->
+                <div class="header-icon header-icon-1"
+                     title="@IconTitle"
+                     @onclick="HandleNavigationIconClick">
+                    <i class="fas @NavigationIcon"></i>
+                </div>
+            }
+
+            <!-- Optional custom header actions -->
+            @if (HeaderAction is not null)
+            {
+                @HeaderAction
+            }
+        </div>
+    }
+}
+
+@code {
+    #region Parameters
+
+    [Parameter] public bool IsVisible { get; set; } = true;
+    [Parameter] public HeaderTextAlignment TextAlignment { get; set; } = HeaderTextAlignment.Left;
+
+    [Parameter] public string Title { get; set; }
+    [Parameter] public bool EnableLocationSelect { get; set; }
+    [Parameter] public bool IsDashboardPage { get; set; } = true;
+    [Parameter] public Product ProductType { get; set; } = Product.Joshbrains;
+    [Parameter] public int NotificationCount { get; set; } = 0;
+    [Parameter] public string LogoUrl { get; set; } = string.Empty;
+
+    [Parameter] public RenderFragment? HeaderAction { get; set; }
+
+    [Parameter] public EventCallback OnMenuClick { get; set; }
+    [Parameter] public EventCallback OnGoBack { get; set; }
+    [Parameter] public EventCallback OnSetLocation { get; set; }
+    [Parameter] public EventCallback OnNotificationClick { get; set; }
+
+    #endregion
+
+    #region Derived Properties
+
+    private string HeaderContainerClass =>
+        TextAlignment == HeaderTextAlignment.Center
+            ? "header header-fixed header-logo-center"
+            : "header header-fixed header-logo-app";
+
+    private string NavigationIcon => IsDashboardPage ? "fa-bars" : "fa-arrow-left";
+    private string IconTitle => IsDashboardPage ? "Menu" : "Go Back";
+
+    private string KonnectLogoPath => 
+        string.IsNullOrEmpty(LogoUrl) 
+            ? GetDefaultLogoPath() 
+            : LogoUrl;
+
+    #endregion
+
+    #region Methods
+
+    private async Task HandleNavigationIconClick()
+    {
+        if (IsDashboardPage)
+        {
+            if (OnMenuClick.HasDelegate)
+                await OnMenuClick.InvokeAsync();
+        }
+        else
+        {
+            if (OnGoBack.HasDelegate)
+                await OnGoBack.InvokeAsync();
+        }
+    }
+
+    private string GetDefaultLogoPath()
+    {
+        var basePath = "_content/Higgs.Blazor.Theme";
+        var themePath = ProductType switch
+        {
+            Product.Konnect => "appthemes/mobile",
+            Product.appstudio => "appthemes/mobile",
+            _ => "appthemes/portal"
+        };
+        return $"{basePath}/{themePath}/images/pictures/konnect_logo.png";
+    }
+
+    #endregion
+}
+
+<style>
+    /* Konnet Header - Exact match to prototype */
+    .konnect-header {
+        background: #FFFFFF;
+        border-bottom: 1px solid #F2F2F7;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        height: 60px;
+        box-sizing: border-box;
+    }
+
+    .header-logo-section {
+        display: flex;
+        align-items: center;
+        flex: 1;
+    }
+
+    .konnet-logo-image {
+        height: 128px;
+        width: auto;
+        object-fit: contain;
+        left: -25px !important;
+    }
+
+    .notification-icon {
+        position: relative;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        transition: background-color 0.2s ease;
+    }
+
+    .notification-icon:hover {
+        background-color: #F2F2F7;
+    }
+
+    .notification-icon i {
+        font-size: 22px;
+        color: #1C1C1E;
+    }
+
+    /* Konnet Inner Page Header */
+    .konnect-inner-header {
+        justify-content: flex-start;
+        gap: 0;
+    }
+
+    .konnect-back-btn {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border-radius: 50%;
+        flex-shrink: 0;
+        transition: background-color 0.2s ease;
+    }
+
+    .konnect-back-btn:hover {
+        background-color: #F2F2F7;
+    }
+
+    .konnect-back-btn i {
+        font-size: 18px;
+        color: #1C1C1E;
+    }
+
+    .konnect-inner-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1C1C1E;
+        margin-left: 8px;
+        flex: 1;
+    }
+
+    .konnect-header-spacer {
+        width: 40px;
+        flex-shrink: 0;
+    }
+
+    .notification-badge {
+        position: absolute;
+        top: 4px;
+        right: 4px;
+        background: #E63946;
+        color: white;
+        border-radius: 10px;
+        min-width: 20px;
+        height: 20px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        font-weight: 700;
+        padding: 0 6px;
+        box-sizing: border-box;
+        border: 2px solid white;
+    }
+</style>

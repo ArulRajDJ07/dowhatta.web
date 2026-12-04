@@ -1,0 +1,139 @@
+@using DoWhatta.Platform.Entities
+@using DoWhatta.Platform.DTO.Features.ProductNavigations.Models
+@using Higgs.Blazor.Theme
+@using Higgs.Blazor.Foundation.Services
+@using DoWhatta.Web.Products.Studio.Core.Interface
+@using DoWhatta.Web.Products.Studio.Core.Services
+@using Higgs.Blazor.Foundation.Session.Context
+@rendermode Higgs.Blazor.Foundation.Extension.RenderModeService.ConfiguredRenderMode
+
+@inject ThemeService iThemeService
+@inject NavigationManager NavigationManager
+@inject IStudio iStudio
+@inject INavigationCacheService NavigationCache
+@inject IDoWhattaContextService AppContextService
+
+@if (NavigationData?.Navigation?.NavMenu?.NavMenuList != null)
+{
+    <HiggsNavMenu IsToogled="@IsToogled"
+                  Data="@NavigationData.Navigation.NavMenu.NavMenuList"
+                  TItem="NavMenuItem"
+                  Logo="@(IsToogled ? iThemeService.url("images/dowhatta-logo-favicon-2.png")
+                                          : iThemeService.url("images/dowhatta-logo.png"))"
+                  OnRefresh="@HandleRefresh">
+
+        <Template Context="menu">
+
+            @if (menu.Type == NavigationType.Category)
+            {
+                <HiggsNavMenuItem Type="@NavMenuType.Category"
+                                  Icon="@menu.Icon"
+                                  Title="@menu.Name" />
+            }
+
+            @if (menu.Type == NavigationType.Menu)
+            {
+                <HiggsNavMenuItem Type="@NavMenuType.Menu"
+                                  Icon="@menu.Icon"
+                                  Title="@menu.Name"
+                                  IsOpen="true">
+
+                    @foreach (var child in menu.SubCategory ?? Enumerable.Empty<SubNavMenuItem>())
+                    {
+                        <HiggsNavMenuItem Type="@NavMenuType.MenuItem"
+                                          Title="@child.Name"
+                                          Path="@child.Path"
+                                          OnRedirect="@HandleRedirect" />
+                    }
+
+                </HiggsNavMenuItem>
+            }
+
+        </Template>
+    </HiggsNavMenu>
+}
+
+@code {
+    [Parameter]
+    public bool IsToogled { get; set; }
+
+    [Parameter]
+    public EventCallback<MouseEventArgs> OnRefresh { get; set; }
+
+    private StudioProduct? NavigationData { get; set; }
+    private bool _hasLoaded = false;
+    private bool _isLoading = false;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!_hasLoaded && !_isLoading)
+        {
+            _isLoading = true;
+            await LoadNavigationAsync();
+            _hasLoaded = true;
+            _isLoading = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadNavigationAsync()
+    {
+        try
+        {
+            await AppContextService.InitializeAsync();
+
+            var isAuthenticated = AppContextService.Current != null &&
+                                 !string.IsNullOrWhiteSpace(AppContextService.Current.Token);
+
+            if (!isAuthenticated)
+            {
+                InitializeEmptyNavigation();
+                return;
+            }
+
+            var cachedNav = await NavigationCache.GetNavigationAsync();
+            if (cachedNav != null)
+            {
+                NavigationData = cachedNav;
+                return;
+            }
+
+            NavigationData = await iStudio.GetProduct();
+
+            if (NavigationData?.Navigation?.NavMenu != null)
+            {
+                await NavigationCache.SetNavigationAsync(NavigationData);
+            }
+            else
+            {
+                InitializeEmptyNavigation();
+            }
+        }
+        catch
+        {
+            InitializeEmptyNavigation();
+        }
+    }
+
+    private void InitializeEmptyNavigation()
+    {
+        NavigationData = new StudioProduct
+        {
+            Product = Higgs.Blazor.Theme.Products.appstudio,
+            Navigation = new DoWhatta.Web.Products.Studio.Core.Entities.Navigation()
+        };
+    }
+
+    private Task HandleRefresh(MouseEventArgs args)
+    {
+        return OnRefresh.InvokeAsync(args);
+    }
+
+    private void HandleRedirect(string path)
+    {
+        if (!string.IsNullOrWhiteSpace(path))
+        {
+            NavigationManager.NavigateTo(path, false);
+        }
+    }
+}

@@ -1,0 +1,118 @@
+@using Higgs.Blazor
+@using Higgs.Blazor.Models
+@inherits HiggsComponent
+
+<div class="vehicle-selection-wrapper">
+    <div class="selection-header">
+        <h1 class="selection-title">Select Vehicle</h1>
+        <p class="selection-description">Choose the vehicle you use</p>
+    </div>
+
+    <div class="vehicle-selection-container @GetProductClass()">
+        <div class="vehicle-selection-content">
+            <div class="vehicle-options">
+            @* Bike Option *@
+            <div class="vehicle-card @GetCardClass(VehicleType.Bike) @GetSelectedClass(VehicleType.Bike)" 
+                 @onclick="() => HandleVehicleClick(VehicleType.Bike)">
+                <div class="vehicle-card-content">
+                    <div class="vehicle-icon">
+                        <i class="fa fa-motorcycle"></i>
+                    </div>
+                    <div class="vehicle-text">
+                        <h3 class="vehicle-title">Bike</h3>
+                        <p class="vehicle-requirement">Driving license required</p>
+                    </div>
+                    <div class="vehicle-radio">
+                        <input type="radio" 
+                               name="vehicle" 
+                               checked="@(currentSelection == VehicleType.Bike)"
+                               @onclick:stopPropagation="true" />
+                    </div>
+                </div>
+            </div>
+
+            @* Electric Bike Option *@
+            <div class="vehicle-card @GetCardClass(VehicleType.ElectricBike) @GetSelectedClass(VehicleType.ElectricBike)" 
+                 @onclick="() => HandleVehicleClick(VehicleType.ElectricBike)">
+                <div class="vehicle-card-content">
+                    <div class="vehicle-icon">
+                        <i class="fa fa-bicycle-electric"></i>
+                    </div>
+                    <div class="vehicle-text">
+                        <h3 class="vehicle-title">Electric Bike</h3>
+                    </div>
+                    <div class="vehicle-radio">
+                        <input type="radio" 
+                               name="vehicle" 
+                               checked="@(currentSelection == VehicleType.ElectricBike)"
+                               @onclick:stopPropagation="true" />
+                    </div>
+                </div>
+            </div>
+
+            @* No Vehicle Option *@
+            <div class="vehicle-card @GetCardClass(VehicleType.NoVehicle) @GetSelectedClass(VehicleType.NoVehicle)" 
+                 @onclick="() => HandleVehicleClick(VehicleType.NoVehicle)">
+                <div class="vehicle-card-content">
+                    <div class="vehicle-icon">
+                        <i class="fa fa-ban"></i>
+                    </div>
+                    <div class="vehicle-text">
+                        <h3 class="vehicle-title">No Vehicle</h3>
+                    </div>
+                    <div class="vehicle-radio">
+                        <input type="radio" 
+                               name="vehicle" 
+                               checked="@(currentSelection == VehicleType.NoVehicle)"
+                               @onclick:stopPropagation="true" />
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-section">
+            <button class="btn-primary @GetButtonClass()" 
+                    @onclick="HandleNext"
+                    disabled="@(currentSelection == VehicleType.None)">
+                Next
+            </button>
+        </div>
+    </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public List<VehicleOption> VehicleOptions { get; set; }
+    [Parameter] public VehicleType SelectedVehicle { get; set; } = VehicleType.None;
+    [Parameter] public Product ProductType { get; set; } = Product.Konnect;
+    [Parameter] public string BackgroundImage { get; set; }
+    [Parameter] public EventCallback<VehicleType> OnSelect { get; set; }
+    [Parameter] public EventCallback OnBack { get; set; }
+
+    private VehicleType currentSelection = VehicleType.None;
+
+    protected override void OnInitialized()
+    {
+        currentSelection = SelectedVehicle;
+        base.OnInitialized();
+    }
+
+    private void HandleVehicleClick(VehicleType vehicleType)
+    {
+        currentSelection = vehicleType;
+        StateHasChanged();
+    }
+
+    private async Task HandleNext()
+    {
+        if (currentSelection != VehicleType.None)
+        {
+            await OnSelect.InvokeAsync(currentSelection);
+        }
+    }
+
+    private string GetProductClass() => ProductType == Product.Konnect ? "konnect-theme" : "default-theme";
+    private string GetButtonClass() => ProductType == Product.Konnect ? "btn-konnect" : "btn-default";
+    private string GetCardClass(VehicleType type) => ProductType == Product.Konnect ? "konnect-card" : "default-card";
+    private string GetSelectedClass(VehicleType type) => currentSelection == type ? "selected" : "";
+}

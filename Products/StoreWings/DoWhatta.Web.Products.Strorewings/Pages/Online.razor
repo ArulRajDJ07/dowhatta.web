@@ -1,0 +1,98 @@
+﻿<div class="page-content header-clear">
+
+
+
+    @if (AppState.IsAuthenticated)
+    {
+        <Restaurants AppState="AppState"></Restaurants>
+    }
+    else
+    {
+        <GetStarted AppState="AppState" ParentCSS="page-content" OnLocationSetSuccess="@SetLocationSucess"></GetStarted>
+
+    }
+
+
+</div>
+
+
+@code {
+
+    private bool IsCategory { get; set; }
+    private bool IsProductList { get; set; }
+    private bool IsShowMenuList { get; set; }
+    private bool IsSetLocation { get; set; }
+    private string SelectedCategory { get; set; }
+    public OrderDetail OrderInfo { get; set; }
+    [Parameter] public SystemState AppState { get; set; }
+    [Parameter] public EventCallback<bool> OnAuthenticationSuccess { get; set; }
+
+    protected async override Task OnInitializedAsync()
+    {
+        if (AppState.IsAuthenticated)
+        {
+            IsCategory = true;
+            IsProductList = false;
+            IsShowMenuList = false;
+        }
+        else
+        {
+            IsCategory = false;
+            IsProductList = false;
+            IsShowMenuList = false;
+            IsSetLocation = true;
+            AppState.View = AppView.SetLocation;
+        }
+
+        this.StateHasChanged();
+    }
+
+    private void DoCategorySelection(EventArgs Key, string Category)
+    {
+        IsCategory = false;
+        IsProductList = true;
+        SelectedCategory = Category;
+        this.StateHasChanged();
+    }
+
+
+    private void Select()
+    {
+        IsCategory = false;
+        IsProductList = true;
+        this.StateHasChanged();
+    }
+
+
+    private void ShowHumbergerMenu()
+    {
+        IsShowMenuList = !IsShowMenuList;
+        this.StateHasChanged();
+    }
+
+    private void GoBack()
+    {
+        IsCategory = !IsCategory;
+        IsProductList = !IsProductList;
+        this.StateHasChanged();
+    }
+
+    private void SetLocation()
+    {
+        IsSetLocation = !IsSetLocation;
+        this.StateHasChanged();
+    }
+
+    private void SetLocationSucess(SystemState AppStatus)
+    {
+        AppState = AppStatus;
+        IsCategory = true;
+        AppState.IsLocationSet = true;
+        AppState.IsAuthenticated = true;
+        AppState.View = AppView.CategoryListing;
+        IsSetLocation = !IsSetLocation;
+        this.StateHasChanged();
+    }
+
+
+}

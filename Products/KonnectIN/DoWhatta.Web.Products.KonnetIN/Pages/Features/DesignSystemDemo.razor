@@ -1,0 +1,291 @@
+@page "/design-system-demo"
+@using Higgs.Blazor.Foundation
+
+<div class="konnect-container">
+    <!-- Header Section -->
+    <div class="konnect-section-header">
+        <h1 class="konnect-display-1">KonnectIN Design System</h1>
+        <p class="konnect-body-large">A comprehensive design system showcase</p>
+    </div>
+
+    <!-- Typography Section -->
+    <section class="konnect-section">
+        <h2 class="konnect-heading-1 konnect-mb-lg">Typography</h2>
+
+        <div class="konnect-card konnect-mb-xl">
+            <div class="konnect-card-body">
+                <h1 class="konnect-display-1 konnect-mb-md">Display Title (42px)</h1>
+                <h2 class="konnect-display-2 konnect-mb-md">Display 2 (32px)</h2>
+                <h3 class="konnect-heading-1 konnect-mb-md">Heading 1 (30px)</h3>
+                <h4 class="konnect-heading-2 konnect-mb-md">Heading 2 (24px)</h4>
+                <h5 class="konnect-heading-3 konnect-mb-md">Heading 3 (20px)</h5>
+                <p class="konnect-body-large konnect-mb-md">Body Large - The quick brown fox jumps over the lazy dog.</p>
+                <p class="konnect-body konnect-mb-md">Body Regular - The quick brown fox jumps over the lazy dog.</p>
+                <p class="konnect-body-small konnect-mb-md">Body Small - The quick brown fox jumps over the lazy dog.</p>
+                <p class="konnect-caption">Caption Text - The quick brown fox jumps over the lazy dog.</p>
+
+                <div class="konnect-mt-xl">
+                    <span class="konnect-text-brand">Brand Colored Text</span> | 
+                    <span class="konnect-text-gradient">Gradient Text Effect</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Buttons Section -->
+    <section class="konnect-section">
+        <h2 class="konnect-heading-1 konnect-mb-lg">Buttons</h2>
+
+        <div class="konnect-card konnect-mb-xl">
+            <div class="konnect-card-body">
+                <div class="konnect-flex" style="gap: 1rem; flex-wrap: wrap; align-items: center;">
+                    <button class="konnect-btn konnect-btn-primary">Primary Button</button>
+                    <button class="konnect-btn konnect-btn-secondary">Secondary Button</button>
+                    <button class="konnect-btn konnect-btn-outline">Outline Button</button>
+                    <button class="konnect-btn konnect-btn-ghost">Ghost Button</button>
+                </div>
+
+                <div class="konnect-divider"></div>
+
+                <div class="konnect-flex" style="gap: 1rem; flex-wrap: wrap; align-items: center;">
+                    <button class="konnect-btn konnect-btn-primary konnect-btn-sm">Small</button>
+                    <button class="konnect-btn konnect-btn-primary">Default</button>
+                    <button class="konnect-btn konnect-btn-primary konnect-btn-lg">Large</button>
+                </div>
+
+                <div class="konnect-divider"></div>
+
+                <button class="konnect-btn konnect-btn-primary konnect-btn-full">Full Width Button</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Cards Section -->
+    <section class="konnect-section">
+        <h2 class="konnect-heading-1 konnect-mb-lg">Cards</h2>
+
+        <div class="konnect-grid konnect-grid-3">
+            <div class="konnect-card">
+                <div class="konnect-card-header">
+                    <h3 class="konnect-card-title">Card Title</h3>
+                    <p class="konnect-card-description">This is a card description</p>
+                </div>
+                <div class="konnect-card-body">
+                    <p>Card content goes here. This is a standard card layout with header, body, and footer.</p>
+                </div>
+                <div class="konnect-card-footer">
+                    <button class="konnect-btn konnect-btn-primary konnect-btn-sm">Action</button>
+                </div>
+            </div>
+
+            <div class="konnect-stat-card">
+                <div class="konnect-stat-icon">📊</div>
+                <div class="konnect-stat-label">Total Sales</div>
+                <div class="konnect-stat-value">$12,345</div>
+                <div class="konnect-stat-change positive">+12.5% ↑</div>
+            </div>
+
+            <div class="konnect-stat-card">
+                <div class="konnect-stat-icon">👥</div>
+                <div class="konnect-stat-label">Active Users</div>
+                <div class="konnect-stat-value">1,234</div>
+                <div class="konnect-stat-change negative">-5.2% ↓</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Form Elements Section -->
+    <section class="konnect-section">
+        <h2 class="konnect-heading-1 konnect-mb-lg">Form Elements</h2>
+
+        <div class="konnect-card">
+            <div class="konnect-card-body">
+                <div class="konnect-input-group">
+                    <label class="konnect-label">Email Address</label>
+                    <input type="email" class="konnect-input" placeholder="you@example.com" />
+                </div>
+
+                <div class="konnect-input-group">
+                    <label class="konnect-label">Password</label>
+                    <input type="password" class="konnect-input" placeholder="Enter your password" />
+                </div>
+
+                <div class="konnect-input-group">
+                    <label class="konnect-label">Search</label>
+                    <div style="position: relative;">
+                        <i class="konnect-input-icon fa fa-search"></i>
+                        <input type="text" class="konnect-input konnect-input-with-icon" placeholder="Search..." />
+                    </div>
+                </div>
+
+                <button class="konnect-btn konnect-btn-primary konnect-btn-full">Submit</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Badges Section -->
+    <section class="konnect-section">
+        <h2 class="konnect-heading-1 konnect-mb-lg">Badges</h2>
+
+        <div class="konnect-card">
+            <div class="konnect-card-body">
+                <div class="konnect-flex" style="gap: 1rem; flex-wrap: wrap;">
+                    <span class="konnect-badge konnect-badge-primary">Primary</span>
+                    <span class="konnect-badge konnect-badge-success">Success</span>
+                    <span class="konnect-badge konnect-badge-warning">Warning</span>
+                    <span class="konnect-badge konnect-badge-error">Error</span>
+                    <span class="konnect-badge konnect-badge-outline">Outline</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Alerts Section -->
+    <section class="konnect-section">
+        <h2 class="konnect-heading-1 konnect-mb-lg">Alerts</h2>
+
+        <div class="konnect-alert konnect-alert-success konnect-mb-md">
+            <div class="konnect-alert-icon">✓</div>
+            <div class="konnect-alert-content">
+                <div class="konnect-alert-title">Success!</div>
+                <div class="konnect-alert-message">Your changes have been saved successfully.</div>
+            </div>
+        </div>
+
+        <div class="konnect-alert konnect-alert-warning konnect-mb-md">
+            <div class="konnect-alert-icon">⚠</div>
+            <div class="konnect-alert-content">
+                <div class="konnect-alert-title">Warning</div>
+                <div class="konnect-alert-message">Please review the information before proceeding.</div>
+            </div>
+        </div>
+
+        <div class="konnect-alert konnect-alert-error konnect-mb-md">
+            <div class="konnect-alert-icon">✕</div>
+            <div class="konnect-alert-content">
+                <div class="konnect-alert-title">Error</div>
+                <div class="konnect-alert-message">An error occurred while processing your request.</div>
+            </div>
+        </div>
+
+        <div class="konnect-alert konnect-alert-info">
+            <div class="konnect-alert-icon">ℹ</div>
+            <div class="konnect-alert-content">
+                <div class="konnect-alert-title">Information</div>
+                <div class="konnect-alert-message">This is an informational message for your reference.</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Avatar Group Section -->
+    <section class="konnect-section">
+        <h2 class="konnect-heading-1 konnect-mb-lg">Avatars</h2>
+
+        <div class="konnect-card">
+            <div class="konnect-card-body">
+                <div class="konnect-avatar-group">
+                    <div class="konnect-avatar">JD</div>
+                    <div class="konnect-avatar">SM</div>
+                    <div class="konnect-avatar">AK</div>
+                    <div class="konnect-avatar">+5</div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Progress Bars Section -->
+    <section class="konnect-section">
+        <h2 class="konnect-heading-1 konnect-mb-lg">Progress Bars</h2>
+
+        <div class="konnect-card">
+            <div class="konnect-card-body">
+                <div class="konnect-mb-xl">
+                    <div class="konnect-progress-label">
+                        <span>Progress</span>
+                        <span>75%</span>
+                    </div>
+                    <div class="konnect-progress">
+                        <div class="konnect-progress-bar" style="width: 75%"></div>
+                    </div>
+                </div>
+
+                <div class="konnect-mb-xl">
+                    <div class="konnect-progress-label">
+                        <span>Thin Progress</span>
+                        <span>50%</span>
+                    </div>
+                    <div class="konnect-progress konnect-progress-thin">
+                        <div class="konnect-progress-bar" style="width: 50%"></div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="konnect-progress-label">
+                        <span>Thick Progress</span>
+                        <span>90%</span>
+                    </div>
+                    <div class="konnect-progress konnect-progress-thick">
+                        <div class="konnect-progress-bar" style="width: 90%"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Loading States Section -->
+    <section class="konnect-section">
+        <h2 class="konnect-heading-1 konnect-mb-lg">Loading States</h2>
+
+        <div class="konnect-card">
+            <div class="konnect-card-body">
+                <div class="konnect-flex" style="gap: 2rem; align-items: center;">
+                    <div class="konnect-spinner"></div>
+                    <div class="konnect-skeleton" style="width: 200px; height: 20px;"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Color Palette Section -->
+    <section class="konnect-section">
+        <h2 class="konnect-heading-1 konnect-mb-lg">Color Palette</h2>
+
+        <div class="konnect-card">
+            <div class="konnect-card-body">
+                <div class="konnect-grid konnect-grid-4">
+                    <div style="text-align: center;">
+                        <div style="background: var(--konnect-primary); height: 80px; border-radius: 8px; margin-bottom: 8px;"></div>
+                        <div class="konnect-caption">Primary</div>
+                        <div class="konnect-caption">#C8102E</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="background: var(--konnect-primary-dark); height: 80px; border-radius: 8px; margin-bottom: 8px;"></div>
+                        <div class="konnect-caption">Primary Dark</div>
+                        <div class="konnect-caption">#8B2500</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="background: var(--konnect-primary-light); height: 80px; border-radius: 8px; margin-bottom: 8px;"></div>
+                        <div class="konnect-caption">Primary Light</div>
+                        <div class="konnect-caption">#E8441F</div>
+                    </div>
+                    <div style="text-align: center;">
+                        <div style="background: var(--konnect-accent); height: 80px; border-radius: 8px; margin-bottom: 8px;"></div>
+                        <div class="konnect-caption">Accent</div>
+                        <div class="konnect-caption">#F7941D</div>
+                    </div>
+                </div>
+
+                <div class="konnect-divider"></div>
+
+                <div>
+                    <div style="background: var(--konnect-gradient-primary); height: 80px; border-radius: 8px; margin-bottom: 8px;"></div>
+                    <div class="konnect-caption konnect-text-center">Primary Gradient</div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@code {
+    // Demo page code-behind
+}

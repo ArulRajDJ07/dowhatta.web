@@ -1,0 +1,391 @@
+﻿@if (!AppState.CurrentPage.IsCheckout)
+{
+    @if (DishList != null)
+    {
+    @foreach (Dish Dish in DishList)
+    {
+            <div class="store-cart-1">
+                @if (IsProductImage)
+                {
+                    <img class="preload-image" src="@GetDishPhoto(Dish.Image)" width="100">
+                }
+
+
+                @if (AppState.CurrentPage.IsProductList || AppState.CurrentPage.IsExpressBilling)
+                {
+                    <strong>@Dish.Name</strong>
+                }
+
+                @if (AppState.CurrentPage.IsConformation)
+                {
+                    @if (OrderInfo.OrderForDB.OrderType == null || OrderInfo.OrderForDB.OrderType == "")
+                    {
+                        <strong>@Dish.Name <br /> @Dish.Price</strong>
+                    }
+                    else
+                    {
+                        @switch (OrderInfo.OrderForDB.OrderType)
+                        {
+                            case "Dinning ":
+                            case "TakeAway":
+                                <strong>@Dish.Name <br /> @Dish.Price</strong>
+                                break;
+                            case "Swiggy":
+                            case "StoreWings":
+                            case "Zomato":
+                                <strong>@Dish.Name <br /> @Dish.PartnerPrice</strong>
+                                break;
+                        }
+                    }
+                }
+
+
+                @if (DishType.Vegetarian == (DishType)Dish.Type)
+                {
+                    <span style="te"><i class="fa fa-stop-circle color-green-dark fa-lg"></i> @((DishType)Dish.Type)</span>
+                }
+                else
+                {
+                    <span><i class="fa fa-stop-circle color-red-dark fa-lg"></i> @((DishType)Dish.Type)</span>
+                }
+
+                @if (AppState.CurrentPage.IsProductList || AppState.CurrentPage.IsExpressBilling)
+                {
+                    @if (Dish.Count <= 0)
+                    {
+                        <em>₹@Dish.Price</em>
+                    }
+                    else
+                    {
+                        <em>₹@Dish.PriceforQuantity</em>
+                    }
+                }
+
+                @if (AppState.CurrentPage.IsConformation)
+                {
+                    @if (IsStoreDelivery)
+                    {
+                        <em>₹@Dish.PriceforQuantity</em>
+                    }
+                    else
+                    {
+                        <em>₹@Dish.PartnerPriceforQuantity</em>
+                    }
+
+                }
+
+                <div class="store-cart-qty">
+                    <i @onclick="@(e => CountMinus(e, Dish))" @onclick:preventDefault><i class="fa fa-minus"></i></i>
+                    @if (Dish.Count > 0)
+                    {
+                        <label>@Dish.Count</label>
+                    }
+                    else
+                    {
+                        <label>ADD</label>
+                    }
+                    <i @onclick="@(e => CountPlus(e, Dish))" @onclick:preventDefault><i class="fa fa-plus"></i></i>
+                </div>
+            </div>
+
+        <div class="divider divider-margins"></div>
+    }
+    }
+}
+
+
+
+@if (AppState.CurrentPage.IsConformation)
+{
+<div class="content">
+    <div class="row mb-3">
+        <div class="divider w-100 divider-margins mt-2 mb-3"></div>
+        <div class="col-6"><h5>Grand Total</h5></div>
+
+        @if (IsStoreDelivery)
+        {
+            <div class="col-6 text-right"><h5>₹ @(@OrderInfo.TotalPrice)</h5></div>
+        }
+        else
+        {
+            <div class="col-6 text-right"><h5>₹ @(@OrderInfo.PartnerTotalPrice)</h5></div>
+        }     
+
+    </div>
+</div>
+    <div class="divider"></div>
+    <div class="content">
+        <h4 class="bold" style="text-transform: uppercase;">Payment Details</h4>
+        <p>This information will be added to your bill as well, so be sure it's absolutely correct.</p>
+
+        <div class="row">
+            <div class="col-12">
+                <div class="input-style input-style-1 input-required">
+                    <span>Order Type</span>
+                    <em>(required)</em>
+                    <select @onchange="@(e => OnSelectionOrderType(e, OrderInfo.OrderForDB))">
+                        <option value="default" disabled selected>Select the Order Type</option>
+                        @if (RestaurantInfo != null)
+                        {
+                            @if (RestaurantInfo.OrderTypeList != null)
+                            {
+                                @foreach (OrderType ordertype in RestaurantInfo.OrderTypeList)
+                                {
+                                    <option value="@ordertype.Name">@ordertype.Name</option>
+                                }
+
+                            }
+                        }
+
+                    </select>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="input-style input-style-1 input-required">
+                    <span class="color-highlight">Phone Number</span>
+                    <em>(required)</em>
+                    <input type="name" placeholder="Phone Number" @bind="@OrderInfo.OrderForDB.CustomerPhone">
+                </div>
+            </div>
+            <div class="col-12">
+                <div class="input-style  input-style-1 input-required">
+                    <span>Name</span>
+                    <em>(required)</em>
+                    <input type="name" placeholder="Customer Name" @bind="@OrderInfo.OrderForDB.CustomerName">
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="input-style has-icon input-style-1 input-required">
+                    <span>Payment Type</span>
+                    <em>(required)</em>
+                    <select @onchange="@(e => OnSelectionPaymentMode(e, OrderInfo.OrderForDB))">
+                        <option value="default" disabled selected>Select the Payment Mode</option>
+                        @if (PaymentMode != null)
+                        {
+                            @foreach (EnumModel Payment in PaymentMode)
+                            {
+                                <option value="@Payment.Value">@Payment.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="content">
+
+        <div class="divider"></div>
+
+        @if (IsStoreDelivery)
+        {
+             <div @onclick="@OnProceedtoPayClick" class="btn btn-full btn-m bg-highlight text-uppercase">Proceed to Pay ₹ @(@OrderInfo.TotalPrice) </div>
+        }
+        else
+        {
+             <div @onclick="@OnProceedtoPayClick" class="btn btn-full btn-m bg-highlight text-uppercase">Proceed to Pay ₹ @(@OrderInfo.PartnerTotalPrice)</div>
+        }
+
+        
+    </div>
+}
+
+
+
+
+
+@code {
+    [Parameter] public bool IsProductImage { get; set; }
+    [Parameter] public bool IsCheckOut { get; set; }
+    [Parameter] public List<Dish> DishList { get; set; }
+    [Parameter] public OrderDetail OrderInfo { get; set; }
+    [Parameter] public RestaurantInfo RestaurantInfo { get; set; }
+    [Parameter] public SystemState AppState { get; set; }
+    [Parameter] public EventCallback<OrderDetail> OnCartSelectionChangeEvent { get; set; }
+    [Parameter] public EventCallback<OrderDetail> OnProceedtoPayEvent { get; set; }
+    [Parameter] public EventCallback<OrderDetail> OnOrderTypeSelectionEvent { get; set; }
+    [Parameter] public Menu SelectedCategory { get; set; }
+    private List<EnumModel> PaymentMode { get; set; }
+    private bool IsStoreDelivery { get; set; }
+
+
+
+    public int Totalcount { get; set; }
+    public decimal TotalPrice { get; set; }
+
+    protected override Task OnInitializedAsync()
+    {
+        if (!AppState.CurrentPage.IsConformation && OrderInfo == null)
+                OrderInfo = new OrderDetail();
+
+        IsStoreDelivery = true;
+        PaymentMode = ((PaymentMode[])Enum.GetValues(typeof(PaymentMode))).Select(c => new EnumModel() { Value = (int)c, Name = c.ToString() }).ToList();
+
+        return Task.CompletedTask;
+    }
+
+    public string GetDishPhoto(string type)
+    {
+        if (type != null && type != string.Empty)
+        {
+            if (!type.Contains("data:image/png;base64"))
+                return "images/pictures/Product/" + type;
+            else
+                return type;
+        }
+        else
+        {
+            if (AppState.CurrentPage.IsProductList)
+            {
+                if (SelectedCategory.ImageType == ImageType.Image && SelectedCategory.Image != "")
+                {
+                    return SelectedCategory.Image;
+                }
+                else
+                {
+                    return AppConstants.NoImageAvailable;
+                }
+            }
+            else
+                return AppConstants.NoImageAvailable;
+        }
+    }
+
+    public string GetDishType(DishType type)
+    {
+        if (type == DishType.Vegetarian)
+        {
+            return "images/pictures/Product/Veg.png";
+        }
+        else
+        {
+            return "images/pictures/Product/NonVeg.png";
+        }
+    }
+
+    public void CountMinus(EventArgs Key, Dish Selected)
+    {
+        Selected.Count--;
+
+        decimal NewPrice = Convert.ToDecimal(Selected.Price) * Selected.Count;
+        decimal NewPartnerPrice = Convert.ToDecimal(Selected.PartnerPrice) * Selected.Count;
+        Selected.PriceforQuantity = NewPrice.ToString();
+        Selected.PartnerPriceforQuantity = NewPartnerPrice.ToString();
+
+        if (OrderInfo.OrderList.Contains(Selected))
+        {
+            if (Selected.Count == 0)
+            {
+                OrderInfo.OrderList.Remove(Selected);
+            }
+            else
+            {
+                (OrderInfo.OrderList.Where(c => c.MenuID == Selected.MenuID).ToList()).ForEach(x => x = Selected);
+
+            }
+        }
+
+        GetTotalPrice();
+
+    }
+
+    public void CountPlus(EventArgs Key, Dish Selected)
+    {
+        Selected.Count++;
+        Totalcount++;
+        decimal NewPrice = Convert.ToDecimal(Selected.Price) * Selected.Count;
+        decimal NewPartnerPrice = Convert.ToDecimal(Selected.PartnerPrice) * Selected.Count;
+        Selected.PriceforQuantity = NewPrice.ToString();
+        Selected.PartnerPriceforQuantity = NewPartnerPrice.ToString();
+
+        if (!OrderInfo.OrderList.Contains(Selected))
+        {
+
+            OrderInfo.OrderList.Add(Selected);
+        }
+        else
+        {
+            (OrderInfo.OrderList.Where(c => c.MenuID == Selected.MenuID).ToList()).ForEach(x => x = Selected);
+
+        }
+
+        GetTotalPrice();
+
+    }
+
+    public void GetTotalPrice()
+    {
+        if (IsStoreDelivery)
+            OrderInfo.TotalPrice = 0;
+        else
+            OrderInfo.PartnerTotalPrice = 0;
+
+        foreach (Dish OrderItem in OrderInfo.OrderList)
+        {
+            if(IsStoreDelivery)
+            {
+                OrderInfo.TotalPrice = OrderInfo.TotalPrice + Convert.ToDecimal(OrderItem.PriceforQuantity);
+            }
+            else
+            {
+                OrderInfo.PartnerTotalPrice = OrderInfo.PartnerTotalPrice + Convert.ToDecimal(OrderItem.PartnerPriceforQuantity);
+            }
+
+        }
+        OnCartSelectionChangeEvent.InvokeAsync(OrderInfo);
+
+    }
+
+    public void OnProceedtoPayClick()
+    {
+
+        OnProceedtoPayEvent.InvokeAsync(OrderInfo);
+
+    }
+
+    private void OnSelectionOrderType(ChangeEventArgs Dropdown, Orders SelectedMenu)
+    {
+        SelectedMenu.OrderType = Dropdown.Value.ToString();
+        switch(SelectedMenu.OrderType)
+        {
+            case "Dinning ":
+            case "TakeAway":
+                IsStoreDelivery = true;
+                break;
+            case "Swiggy":
+            case "StoreWings":
+            case "Zomato":
+                IsStoreDelivery = false;
+                OrderInfo = ApplyRatetariffAsync(OrderInfo);
+                break;
+        }
+
+    }
+
+
+    private OrderDetail ApplyRatetariffAsync(OrderDetail OnSelectedOrder)
+    {
+        List<DeliveryPartner> DeliverPartnerList = new List<DeliveryPartner>();
+
+        DeliveryPartner partner = RestaurantInfo.DeliveryPartnerList.FirstOrDefault(x => x.PartnerName == OnSelectedOrder.OrderForDB.OrderType);
+
+        foreach (Dish orderitem in OnSelectedOrder.OrderList)
+        {
+            decimal percentage = (Convert.ToDecimal(partner.RatePercentage) % 100);
+            decimal sellingprice = percentage + Convert.ToDecimal(orderitem.Price);
+            orderitem.PartnerPrice = sellingprice.ToString();
+            orderitem.PartnerPriceforQuantity = (sellingprice * orderitem.Count).ToString();
+        }
+
+        GetTotalPrice();
+
+        return OnSelectedOrder;
+    }
+
+    private void OnSelectionPaymentMode(ChangeEventArgs Dropdown, Orders SelectedMenu)
+    {
+        SelectedMenu.PaymentMode = Convert.ToInt32( Dropdown.Value.ToString());
+    }
+
+}

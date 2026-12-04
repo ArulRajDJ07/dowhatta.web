@@ -1,0 +1,144 @@
+﻿@typeparam TParent
+@typeparam TChild
+@typeparam TSelected
+
+@if (Type is HiggsControlType.HiggsFormView)
+{
+    @if (DataSource != null)
+    {
+        @foreach (var item in DataSource)
+        {
+            <div class="card card-style">
+                <div class="content mt-3 mb-2">
+                    <div class="d-flex">
+                        @if (ShowIcon)
+                        {
+                            <div class="align-self-center">
+                                @if (HeaderIcon != null)
+                                {
+                                    @HeaderIcon(item)
+                                }
+                                else if (!string.IsNullOrEmpty(Icon))
+                                {
+                                    <i class="@Icon @IconSize bg-blue-dark rounded-s color-blue-dark"></i>
+                                }
+                            </div>
+
+                        }
+
+                        <div class="align-self-center">
+                            @if (HeaderTemplate != null)
+                            {
+                                @HeaderTemplate(item)
+                            }
+                        </div>
+                        <div class="align-self-center ms-auto">
+
+                            @if (ActionTemplate != null)
+                            {
+                                @ActionTemplate(item)
+                            }
+                            else
+                            {
+                                @if (Type is HiggsControlType.HiggsFormView)
+                                {
+                                    @if (OnSave.HasDelegate)
+                                    {
+                                        <HiggsIcon IconType="@IconType.IconAction" Icon="@($"{FontAwesomeIcons.Save } font-20 fa-pull-right color-orange-dark")" OnActionClick="@(() => HandleSaveClick(item))"></HiggsIcon>
+
+                                    }
+                                }
+
+                                @if (Type is HiggsControlType.HiggsListWithAction or HiggsControlType.HiggsListBoxWithAction)
+                                {
+                                    @if (OnActionClick.HasDelegate)
+                                    {
+                                        <HiggsIcon IconType="@IconType.IconAction" Icon="fas fa-plus-circle font-20 fa-pull-right color-orange-dark" OnActionClick="@AddHandleClick"></HiggsIcon>
+
+
+                                    }
+                                }                               
+                            }
+                        </div>
+                    </div>
+                    @if (ShowDivider)
+                    {
+                        <HiggsDivider></HiggsDivider>
+                    }
+                   
+                    <div class="list-group list-custom-large">
+                        @if ((item as dynamic)?.Fields != null)
+                        {
+                            foreach (var child in (IEnumerable<object>)((dynamic)item).Fields)
+                            {
+                                @FormTemplate?.Invoke((TChild)child)
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="list-group list-custom-small list-icon-0">
+            <a href="page-store-home-1.html">
+                <HiggsIcon IconType="@IconType.IconOnly" Icon="fa fa-shopping-bag font-15 color-blue-dark"> </HiggsIcon>
+                <span>No @Title Data Available</span>
+                <i class="fa fa-angle-right"></i>
+            </a>
+        </div>
+    }
+}
+
+@code {
+
+    [Parameter] public HiggsPageControlData<TParent, TChild, TSelected> Builder { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public bool ShowIcon { get; set; } = false;
+    [Parameter] public bool ShowDivider { get; set; } = false;
+    [Parameter] public string? IconSize { get; set; } = FontIconSize.Small;
+    [Parameter] public IconType HeaderIconType { get; set; } = IconType.IconOnly;
+    [Parameter] public HiggsFormType FormType { get; set; } = HiggsFormType.FormView;
+
+    [Parameter] public HiggsControlType Type { get; set; } = HiggsControlType.HiggsFormView;
+    [Parameter] public IEnumerable<TParent>? DataSource { get; set; }
+    [Parameter] public HiggsActionType ActionType { get; set; } = HiggsActionType.None;
+    [Parameter] public RenderFragment<TParent>? HeaderTemplate { get; set; }
+    [Parameter] public RenderFragment<TParent>? HeaderIcon { get; set; }
+    [Parameter] public RenderFragment<TChild>? FormTemplate { get; set; }
+    [Parameter] public RenderFragment<TParent>? ActionTemplate { get; set; }
+
+    [Parameter] public EventCallback<MouseEventArgs> OnActionClick { get; set; }
+    [Parameter] public EventCallback<IEnumerable<TParent>> OnSaveAll { get; set; }
+    [Parameter] public EventCallback<TParent> OnSave { get; set; }
+
+    protected override void OnInitialized()
+    {      
+        base.OnInitialized();
+    }
+
+
+    private async Task AddHandleClick()
+    {
+
+    }
+
+    private async Task HandleSaveClick(TParent Item)
+    {
+        if (OnSave.HasDelegate && Item != null)
+        {
+            await OnSave.InvokeAsync(Item);
+        }
+
+        if (OnSaveAll.HasDelegate && DataSource != null)
+        {
+            await OnSaveAll.InvokeAsync(DataSource);
+        }
+    }
+
+}
+
+

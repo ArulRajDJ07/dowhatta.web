@@ -1,0 +1,242 @@
+﻿@typeparam TParent
+@typeparam TChild
+@typeparam TSelected
+
+
+@if(Type is HiggsControlType.HiggsListView or HiggsControlType.HiggsListWithAction)
+{
+    <div class="card card-style">
+        <div class="mt-4 content mb-0">
+            @if (!string.IsNullOrEmpty(Title))
+            {
+
+                <h4 class="bolder">
+                    @Title
+
+                    @if (Type is HiggsControlType.HiggsListWithAction)
+                    {
+                        @if (ActionTemplate != null)
+                        {
+                            @ActionTemplate(default)
+                        }
+                        else
+                        {
+                            @if (OnActionClick.HasDelegate)
+                            {
+                                <i class="fas fa-plus-circle font-20 fa-pull-right color-orange-dark" @onclick="@((e => AddHandleClick()))"></i>
+
+                            }
+                        }
+                    }
+
+                </h4>
+            }
+
+            @if (!string.IsNullOrEmpty(Description))
+            {
+                <p>@Description</p>
+            }
+
+            @if (DataSource != null)
+            {
+                @foreach (var item in DataSource)
+                {
+                    <div class="list-group list-custom-large short-border check-visited">
+                        <a class="no-effect" @onclick="() => Toggle(item)">
+                            @if (HeaderTemplate != null)
+                            {
+                                @HeaderTemplate(item)
+                            }
+                            else
+                            {
+                                <span class="font-14">@item</span>
+                            }
+
+                            @if (Type is HiggsControlType.HiggsListView or HiggsControlType.HiggsListWithAction)
+                            {
+                                <i class="fa @FontAwesomeIcons.Edit"></i>
+                            }
+
+                        </a>
+                    </div>
+
+                    @if (Type is HiggsControlType.HiggsListView or HiggsControlType.HiggsListWithAction)
+                    {
+                        <div class="list-group list-custom-large short-border check-visited">
+                            @if ((item as dynamic)?.Fields != null)
+                            {
+                                foreach (var child in (IEnumerable<object>)((dynamic)item).Fields)
+                                {
+                                    @ContentTemplate?.Invoke((TChild)child)
+                                }
+                            }
+                        </div>
+                    }
+
+                }
+            }
+            else
+            {
+                <div class="list-group list-custom-small list-icon-0">
+                    <a href="page-store-home-1.html">
+                        <i class="fa fa-shopping-bag font-15 color-blue-dark"></i>
+                        <span>No @Title Data Available</span>
+                        <i class="fa fa-angle-right"></i>
+                    </a>
+                </div>
+            }
+        </div>
+    </div>
+
+}
+
+@if(Type is HiggsControlType.HiggsListBoxWithAction)
+{
+    @if (DataSource != null)
+    {
+        @foreach (var item in DataSource)
+        {
+              <div class="card card-style">
+                 <div class="content mt-3 mb-2">
+
+                    <div class="d-flex">
+
+                        @if(ShowIcon)
+                        {
+                            <div class="align-self-center">
+                                @if (HeaderIcon != null)
+                                {
+                                    @HeaderIcon(item)
+                                }
+                                else if (!string.IsNullOrEmpty(Icon))
+                                {
+                                    <i class="@Icon @IconSize bg-blue-dark rounded-s color-blue-dark"></i>
+                                }
+                            </div>
+                            
+                        }
+                       
+                        <div class="align-self-center">
+                            @if (HeaderTemplate != null)
+                            {
+                                @HeaderTemplate(item)
+                            }                          
+                        </div>
+                        <div class="align-self-center ms-auto">
+                             @if (Type is HiggsControlType.HiggsListWithAction or HiggsControlType.HiggsListBoxWithAction)
+                                {
+                                    @if (ActionTemplate != null)
+                                    {
+                                        @ActionTemplate(default)
+                                    }
+                                    else
+                                    {
+                                        @if (OnActionClick.HasDelegate)
+                                        {                                         
+                                            <HiggsIcon IconType="@IconType.IconAction" Icon="fas fa-plus-circle font-20 fa-pull-right color-orange-dark" OnActionClick="@AddHandleClick" ></HiggsIcon>
+                                        }
+                                    }
+                                }
+                        </div>
+                    </div>
+                    <div class="list-group list-custom-large">
+                        @if ((item as dynamic)?.Fields != null)
+                        {
+                            foreach (var child in (IEnumerable<object>)((dynamic)item).Fields)
+                            {
+                                @ContentTemplate?.Invoke((TChild)child)
+                            }
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="list-group list-custom-small list-icon-0">
+            <a href="page-store-home-1.html">
+                <HiggsIcon IconType="@IconType.IconOnly" Icon="fa fa-shopping-bag font-15 color-blue-dark"> </HiggsIcon>
+                <span>No @Title Data Available</span>
+                <i class="fa fa-angle-right"></i>
+            </a>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public bool ShowIcon { get; set; } = false;
+    [Parameter] public string? IconSize { get; set; } = FontIconSize.Small;
+    [Parameter] public IconType HeaderIconType { get; set; } = IconType.IconOnly;
+
+    [Parameter] public HiggsControlType Type { get; set; } = HiggsControlType.HiggsAccordion;
+    [Parameter] public IEnumerable<TParent>? DataSource { get; set; }
+    [Parameter] public HiggsActionType ActionType { get; set; } = HiggsActionType.None;
+
+    [Parameter] public RenderFragment<TParent>? HeaderTemplate { get; set; }
+    [Parameter] public RenderFragment<TParent>? HeaderIcon { get; set; }
+    [Parameter] public RenderFragment<TChild>? ContentTemplate { get; set; }
+    [Parameter] public RenderFragment<TParent>? ActionTemplate { get; set; }
+    [Parameter] public TSelected? Selected { get; set; }
+
+    [Parameter] public EventCallback<MouseEventArgs> OnActionClick { get; set; }
+
+    /// <summary>
+    /// Event triggered when an item is expanded or collapsed.
+    /// Passes the object (TItem) and its expanded state.
+    /// </summary>
+    [Parameter] public EventCallback<(TParent Item, bool IsExpanded)> OnToggle { get; set; }
+
+    [Parameter] public EventCallback<(TParent Item, HiggsActionType IsExpanded)> OnAction { get; set; }
+
+    private TParent? expandedItem;
+
+    protected override void OnInitialized()
+    {
+        if (Type == HiggsControlType.HiggsListWithAction && !OnActionClick.HasDelegate)
+        {
+            throw new InvalidOperationException("OnActionClick must be provided when using ListWithAction type.");
+        }
+
+        base.OnInitialized();
+    }
+
+    private async Task Toggle(TParent item)
+    {
+        var isExpanding = !EqualityComparer<TParent>.Default.Equals(expandedItem, item);
+        expandedItem = isExpanding ? item : default;
+        if (Type is HiggsControlType.HiggsAccordion or HiggsControlType.HiggsAccordionWithAction)
+        {
+            if (OnToggle.HasDelegate)
+            {
+                await OnToggle.InvokeAsync((item, isExpanding));
+            }
+        }
+
+        if (Type is HiggsControlType.HiggsListWithAction or HiggsControlType.HiggsListView)
+        {
+            if (OnToggle.HasDelegate)
+            {
+                await OnAction.InvokeAsync((item, HiggsActionType.Edit));
+            }
+        }
+
+    }
+
+    private async Task AddHandleClick()
+    {
+        if (OnToggle.HasDelegate)
+        {
+            await OnActionClick.InvokeAsync();
+        }
+    }
+
+
+
+    private bool IsExpanded(TParent item) => EqualityComparer<TParent>.Default.Equals(expandedItem, item);
+}
+
+

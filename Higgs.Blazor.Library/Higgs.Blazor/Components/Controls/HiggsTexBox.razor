@@ -1,0 +1,220 @@
+﻿@using System.Text.Json
+@using System.Text.RegularExpressions
+
+@if (RenderMode == FormBuilderRenderMode.Mobile)
+{
+    <div class="@BuildClass() validate-field mb-4">
+        @if (HasIcon)
+        {
+            <i class="@IconCss"></i>
+        }
+
+        <input id="@Id"
+               type="@InputType"
+               class="form-control validate-text @(Field?.CssClass)"
+               placeholder="@Placeholder"
+               value="@CurrentValue"
+               @oninput="OnInputChanged"
+               readonly="@IsReadOnly"
+               style="@Style"
+               @attributes="ValidationAttributes" />
+
+        <label for="@Id" class="color-highlight">@DisplayName</label>
+
+        <i class="fa fa-times disabled invalid color-red-dark"></i>
+        <i class="fa fa-check disabled valid color-green-dark"></i>
+
+        @if (IsRequired)
+        {
+            <em>(required)</em>
+        }
+
+        @if (!string.IsNullOrEmpty(ValidationMessage))
+        {
+            <small class="text-danger d-block mt-1">@ValidationMessage</small>
+        }
+    </div>
+}
+else
+{
+    <div class="mb-3">
+        <label for="@Id" class="form-label">@DisplayName</label>
+        
+        <input id="@Id"
+               type="@InputType"
+               class="form-control @(Field?.CssClass)"
+               placeholder="@Placeholder"
+               value="@CurrentValue"
+               @oninput="OnInputChanged"
+               readonly="@IsReadOnly"
+               style="@Style"
+               @attributes="ValidationAttributes" />
+
+        @if (!string.IsNullOrEmpty(ValidationMessage))
+        {
+            <small class="text-danger d-block mt-1">@ValidationMessage</small>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public HiggsField? Field { get; set; }
+    [Parameter] public HiggsFieldType FieldType { get; set; } = HiggsFieldType.TextBox;
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public FormBuilderRenderMode RenderMode { get; set; } = FormBuilderRenderMode.Mobile;
+
+    // Sticky UI parameters
+    [Parameter] public HiggsInputStyle InputStyle { get; set; } = HiggsInputStyle.Minimalist;
+    [Parameter] public bool HasIcon { get; set; } = false;
+    [Parameter] public string IconCss { get; set; } = "fa fa-user";
+
+    private string Id => $"txt_{Field?.PageFieldId}_{Guid.NewGuid():N}";
+    private string CurrentValue => Field?.Value ?? string.Empty;
+    private string DisplayName => Field?.FieldName ?? FieldType.ToString();
+    private string Placeholder => Field?.Placeholder ?? DisplayName;
+    private string? Style => Field?.Style;
+    private bool IsReadOnly => Field?.IsReadOnly ?? false;
+    private bool IsRequired => Field?.IsRequired ?? false;
+
+    private string InputType = "text";
+    private string ValidationMessage = string.Empty;
+    private Dictionary<string, object> ValidationAttributes = new();
+
+    protected override void OnParametersSet()
+    {
+        if (Field != null && Field.FieldType != 0)
+            FieldType = (HiggsFieldType)Field.FieldType;
+
+        InputType = GetInputType(FieldType);
+
+        if (Field != null)
+            ValidationAttributes = ParseValidationRules(Field.ValidationRulesJson);
+    }
+
+    private void OnInputChanged(ChangeEventArgs e)
+    {
+        var raw = e.Value?.ToString() ?? "";
+
+        // Sticky input behaviors
+        if (FieldType == HiggsFieldType.SSN)
+            raw = FormatSSN(raw);
+        else if (FieldType == HiggsFieldType.PhoneNumber)
+            raw = FormatPhone(raw);
+
+        if (Field != null)
+            Field.Value = raw;
+
+        Validate(raw);
+        ValueChanged.InvokeAsync(raw);
+    }
+
+    private static string FormatSSN(string input)
+    {
+        var digits = new string(input.Where(char.IsDigit).ToArray());
+        if (digits.Length > 9) digits = digits[..9];
+        return digits.Length switch
+        {
+            > 5 => $"{digits[..3]}-{digits.Substring(3, 2)}-{digits[5..]}",
+            > 3 => $"{digits[..3]}-{digits[3..]}",
+            _ => digits
+        };
+    }
+
+    private static string FormatPhone(string input)
+    {
+        var digits = new string(input.Where(char.IsDigit).ToArray());
+        if (digits.Length > 10) digits = digits[..10];
+        return digits.Length switch
+        {
+            > 6 => $"({digits[..3]}) {digits.Substring(3, 3)}-{digits[6..]}",
+            > 3 => $"({digits[..3]}) {digits[3..]}",
+            _ => digits
+        };
+    }
+
+    private string GetInputType(HiggsFieldType type) =>
+        type switch
+        {
+            HiggsFieldType.Password => "password",
+            HiggsFieldType.Email or HiggsFieldType.EmailAddress => "email",
+            HiggsFieldType.Telephone or HiggsFieldType.PhoneNumber => "tel",
+            HiggsFieldType.Number or HiggsFieldType.Currency or HiggsFieldType.Percentage => "number",
+            HiggsFieldType.Date or HiggsFieldType.BirthDate => "date",
+            HiggsFieldType.Time => "time",
+            HiggsFieldType.Url => "url",
+            HiggsFieldType.Color => "color",
+            _ => "text"
+        };
+
+    private Dictionary<string, object> ParseValidationRules(string? json)
+    {
+        var attrs = new Dictionary<string, object>();
+        if (string.IsNullOrWhiteSpace(json)) return attrs;
+
+        try
+        {
+            var rules = JsonSerializer.Deserialize<Dictionary<string, string>>(json);
+            if (rules == null) return attrs;
+
+            foreach (var rule in rules)
+            {
+                switch (rule.Key.ToLower())
+                {
+                    case "required":
+                        if (bool.TryParse(rule.Value, out var required) && required)
+                            attrs["required"] = true;
+                        break;
+                    case "maxlength":
+                        attrs["maxlength"] = rule.Value;
+                        break;
+                    case "minlength":
+                        attrs["minlength"] = rule.Value;
+                        break;
+                    case "pattern":
+                        attrs["pattern"] = rule.Value;
+                        break;
+                }
+            }
+        }
+        catch { }
+
+        return attrs;
+    }
+
+    private void Validate(string value)
+    {
+        ValidationMessage = string.Empty;
+
+        if (IsRequired && string.IsNullOrWhiteSpace(value))
+        {
+            ValidationMessage = $"{DisplayName} is required.";
+            return;
+        }
+
+        if (FieldType == HiggsFieldType.Email &&
+            !Regex.IsMatch(value ?? "", @"^[^@\s]+@[^@\s]+\.[^@\s]+$"))
+        {
+            ValidationMessage = "Invalid email format.";
+            return;
+        }
+
+        if (FieldType == HiggsFieldType.SSN && !Regex.IsMatch(value ?? "", @"^\d{3}-\d{2}-\d{4}$"))
+        {
+            ValidationMessage = "SSN must be ###-##-####.";
+            return;
+        }
+
+        if (FieldType == HiggsFieldType.PhoneNumber && !Regex.IsMatch(value ?? "", @"^\(\d{3}\)\s\d{3}-\d{4}$"))
+        {
+            ValidationMessage = "Phone must be (###) ###-####.";
+        }
+    }
+
+    private string BuildClass()
+    {
+        var borderClass = InputStyle == HiggsInputStyle.Modern ? "has-borders" : "no-borders";
+        var iconClass = HasIcon ? "has-icon" : "no-icon";
+        return $"input-style input-style-1 {borderClass} {iconClass} {(Field?.IsRequired == true ? "input-required" : "")} {CssClass}";
+    }
+}

@@ -1,0 +1,70 @@
+/*! DoWhatta.Web.Studio Product - Sidebar Border Fix */
+/* 
+ * This file fixes the sidebar border issue where the right border 
+ * incorrectly appears on menu items in the workflow builder page.
+ * 
+ * Issue: The .main-sidemenu.is-expanded .slide > .side-menu__item:has(+ .slide-menu.open.show)
+ *        rule from studio-custom.css was applying a border in unintended scenarios.
+ * 
+ * Solution: We add more specific context to ensure the border only appears when appropriate.
+ */
+
+/* ============================================ */
+/* SIDEBAR BORDER FIX */
+/* ============================================ */
+
+/* Remove the border from sidebar menu items by default in workflow builder context */
+.workflow-modern-layout ~ * .main-sidemenu.is-expanded .slide > .side-menu__item,
+body:has(.workflow-modern-layout) .main-sidemenu.is-expanded .slide > .side-menu__item {
+    border-right: none !important;
+}
+
+/* Only apply border when:
+   1. Sidebar is expanded
+   2. The specific slide has an ACTIVE and OPEN submenu
+   3. NOT in workflow builder context
+*/
+body:not(:has(.workflow-modern-layout)) .main-sidemenu.is-expanded .slide.is-expanded > .side-menu__item:has(+ .slide-menu.open.show) {
+    border-right: 4px solid #3b82f6;
+}
+
+/* Alternative fix: More specific selector that only applies to Builder menu items with actual expanded submenus */
+.main-sidemenu.is-expanded .slide.is-expanded.with-sub:not(.closed) > .side-menu__item {
+    border-right: 4px solid #3b82f6;
+}
+
+/* Remove border from all collapsed menu items */
+.main-sidemenu.is-expanded .slide:not(.is-expanded) > .side-menu__item {
+    border-right: none !important;
+}
+
+/* Ensure border is removed when submenu is closed */
+.main-sidemenu.is-expanded .slide > .side-menu__item:has(+ .slide-menu:not(.open):not(.show)) {
+    border-right: none !important;
+}
+
+/* Dark theme support */
+.dark-theme.main-sidemenu.is-expanded .slide.is-expanded.with-sub:not(.closed) > .side-menu__item {
+    border-right-color: #4299e1;
+}
+
+/* ============================================ */
+/* ADDITIONAL SAFEGUARDS */
+/* ============================================ */
+
+/* Ensure workflow pages don't have the border */
+body[data-page="workflow"] .main-sidemenu.is-expanded .slide > .side-menu__item,
+[data-layout="workflow"] .main-sidemenu.is-expanded .slide > .side-menu__item {
+    border-right: none !important;
+}
+
+/* Only show border on hierarchy/builder pages where it makes sense */
+body[data-page="hierarchy"] .main-sidemenu.is-expanded .slide.is-expanded > .side-menu__item:has(+ .slide-menu.open.show),
+body[data-page="create"] .main-sidemenu.is-expanded .slide.is-expanded > .side-menu__item:has(+ .slide-menu.open.show) {
+    border-right: 4px solid #3b82f6;
+}
+
+.dark-theme body[data-page="hierarchy"] .main-sidemenu.is-expanded .slide.is-expanded > .side-menu__item:has(+ .slide-menu.open.show),
+.dark-theme body[data-page="create"] .main-sidemenu.is-expanded .slide.is-expanded > .side-menu__item:has(+ .slide-menu.open.show) {
+    border-right-color: #4299e1;
+}

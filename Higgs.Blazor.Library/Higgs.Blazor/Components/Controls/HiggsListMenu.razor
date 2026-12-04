@@ -1,0 +1,35 @@
+﻿@inherits HiggsComponentWithChildren
+
+@if (Visible)
+{
+
+	<div class="menu-header-content text-start border-bottom">
+		<div class="d-flex">
+			<h6 class="dropdown-title mb-1 tx-15 font-weight-semibold">@Title</h6>
+			<span class="badge badge-pill badge-warning ms-auto my-auto float-end">@Counter</span>
+		</div>
+		<p class="dropdown-title-text subtext mb-0 op-6 pb-0 tx-12 ">@Description</p>
+	</div>
+
+
+	<div class="main-message-list  ps">
+		@if (ChildContent != null)
+		{
+			@ChildContent
+		}
+	</div>
+
+	@if (this.ShowFooter)
+	{
+		<div class="dropdown-footer text-start">
+			<a class="btn btn-primary btn-sm btn-w-md" href="check-out.html">@FooterTitle</a>
+			<span class="float-end mt-1 tx-semibold">@FooterCounter</span>
+		</div>
+	}
+
+}
+
+
+@code {
+
+}

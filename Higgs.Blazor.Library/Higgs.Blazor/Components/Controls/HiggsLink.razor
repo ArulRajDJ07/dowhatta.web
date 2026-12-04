@@ -1,0 +1,24 @@
+﻿@inherits HiggsComponent
+
+@if (Visible)
+{
+    <Microsoft.AspNetCore.Components.Routing.NavLink style="@Style" href="@Href" @attributes="Attributes" @onclick="@OnActionClickHandler" class="@GenerateCSSClass()" target="@Target" id="@GetId()">
+       
+        @if (!string.IsNullOrWhiteSpace(Icon))
+        {
+            <HiggsIcon Icon="@Icon" IconType="@IconType"></HiggsIcon>
+        }
+        <span @ref="@Element" class="rz-link-text">@Text</span>
+       
+        @if (!string.IsNullOrWhiteSpace(Description))
+        {
+            <strong>@Description</strong>
+        }
+
+        @if (ActionType != HiggsActionType.None && OnActionClick.HasDelegate)
+        {
+            <i class="@GetActionIcon()"></i>
+        }
+
+    </Microsoft.AspNetCore.Components.Routing.NavLink>
+}

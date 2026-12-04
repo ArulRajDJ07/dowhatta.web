@@ -1,0 +1,56 @@
+﻿
+@if (AppState.CurrentPage.IsOrderList)
+{
+    if (ShowOrderList)
+    {
+<div class="content">
+    <h1>Today's Sales</h1>
+    <p class="mb-2">
+        These are your daily Sales. Complete details with whatever order in your Restaurants.
+    </p>
+
+
+    @if (AppState.RestaurantInfo.OrderList != null)
+    {
+        @foreach (Orders DishInfo in AppState.RestaurantInfo.OrderList)
+        {
+            <div>
+                <h1 class="vcard-title  text-capitalize">@DishInfo.InoviceNo  <i class="fas fa-edit fa-pull-right"></i></h1>
+                <div class="vcard-title line-height-l pb-3">
+                    <strong>₹ @DishInfo.Amount</strong>
+                    <a href="tel:+1 234 567 890">@(DishInfo.OrderType)</a>
+                </div>
+            </div>
+            <div class="divider"></div>
+        }
+    }
+    else
+    {
+        <a href="page-store-home-1.html">
+            <i class="fa fa-shopping-bag font-15 color-blue-dark"></i>
+            <span>No Menu Available</span>
+            <i class="fa fa-angle-right"></i>
+        </a>
+    }
+
+</div>
+
+
+    }
+
+}
+
+
+@code {
+    [Parameter] public bool ShowOrderList { get; set; }
+    [Parameter] public bool ShowOrderDetails { get; set; }
+    [Parameter] public SystemState AppState { get; set; }
+
+    protected async override Task OnInitializedAsync()
+    {
+        ShowOrderList = true;
+    }
+
+
+
+}

@@ -1,0 +1,54 @@
+﻿@using Higgs.Blazor
+
+@inherits HiggsComponentWithChildren
+
+@if (Visible)
+{
+
+
+    @if (PanelType == PanelType.Standard)
+    {
+        <div  class="@Class">
+
+            @if (RenderType ==  Responsive.Full)
+            {
+                @ChildContent
+            }
+
+            @if (RenderType ==  Responsive.Container)
+            {
+                <HiggsContainer>
+                    @ChildContent
+                </HiggsContainer>
+
+            }
+
+        </div>
+    }
+    else 
+    {
+        <section  class="@GetComponentCssClass()" style="@Style">
+
+            @if (RenderType ==  Responsive.Full)
+            {
+                @ChildContent
+            }
+
+            @if (RenderType ==  Responsive.Container)
+            {
+                <HiggsContainer>
+                    <ChildContent>
+                        @ChildContent
+                    </ChildContent>
+                </HiggsContainer>
+
+            }
+
+        </section>
+       
+    }
+}
+
+@code {
+
+}

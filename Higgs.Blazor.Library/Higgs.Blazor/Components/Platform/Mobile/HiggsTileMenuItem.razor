@@ -1,0 +1,28 @@
+﻿@inherits HiggsComponentWithChildren
+@typeparam T
+
+
+
+@if (Visible)
+{
+	@if (this.Type == TileMenuType.Tile)
+	{
+		<div @onclick="@(e => OnClick(e,Title))">
+			<HiggsIcon Icon="@Icon" IconType="@IconType.IconOnly" IconSize="@FontIconSize.Fs2x"></HiggsIcon>
+			<em>@Title</em>
+		</div>
+	}
+
+	@if (this.Type == TileMenuType.Listing)
+	{
+		<a class="dropdown-item" href="/@Path">
+			<HiggsIcon IconType="@IconType.TextButton" Icon="@Icon" Text="@Title"></HiggsIcon>
+		</a>
+
+	}
+
+}
+
+@code {
+
+}

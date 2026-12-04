@@ -1,0 +1,278 @@
+@using DoWhatta.Web.Products.Studio.Models
+@using Higgs.Blazor.Components.Builder
+@using Microsoft.AspNetCore.Components
+
+<div class="workflow-builder-inline builder-canvas-wrapper">
+    <!-- Form Canvas Using HiggsFormDesigner -->
+    <div class="workflow-inline-body">
+        <HiggsFormDesigner TSection="FormSectionDefinition"
+                         TField="FormFieldDefinition"
+                         TFieldTemplate="FormFieldTemplate"
+                         FormSections="@FormPage.Sections"
+                         GetSectionFields="@(s => s.Fields)"
+                         GetSectionName="@(s => s.SectionName)"
+                         GetSectionIcon="@(s => s.Icon)"
+                         GetSectionEnabled="@(s => s.Enabled)"
+                         GetSectionCollapsed="@(s => s.Collapsed)"
+                         GetSectionDisplayOrder="@(s => s.DisplayOrder)"
+                         GetFieldName="@(f => f.FieldName)"
+                         GetFieldDescription="@GetFieldDescription"
+                         GetFieldIcon="@GetFieldIcon"
+                         GetFieldEnabled="@(f => f.Enabled)"
+                         GetFieldDisplayOrder="@(f => f.DisplayOrder)"
+                         GetFieldId="@(f => f.Id)"
+                         SelectedFieldId="@SelectedFieldId"
+                         ShowFieldPalette="true"
+                         FieldTemplates="@FieldTemplates"
+                         GetFieldTemplateLabel="@(t => t.Label)"
+                         GetFieldTemplateDescription="@(t => t.Description)"
+                         GetFieldTemplateIcon="@(t => t.Icon)"
+                         GetFieldTemplateCategory="@(t => t.Category)"
+                         OnFieldTemplateClick="OnFieldTemplateClick"
+                         FieldPaletteTitle="Field Palette"
+                         OnAddSection="OnAddSection"
+                         OnAddField="OnAddField"
+                         OnSectionClick="OnSectionClick"
+                         OnSectionVisibilityToggle="OnSectionVisibilityToggle"
+                         OnSectionMoveUp="OnSectionMoveUp"
+                         OnSectionMoveDown="OnSectionMoveDown"
+                         OnSectionCollapseToggle="OnSectionCollapseToggle"
+                         OnSectionDelete="OnSectionDelete"
+                         OnFieldClick="OnFieldClick"
+                         OnFieldVisibilityToggle="OnFieldVisibilityToggle"
+                         OnFieldMoveUp="OnFieldMoveUp"
+                         OnFieldMoveDown="OnFieldMoveDown"
+                         OnFieldDelete="OnFieldDelete" />
+    </div>
+</div>
+
+@* Add Form Section Panel - Using HiggsInspectorPanel *@
+<HiggsInspectorPanel IsCollapsed="@(!ShowFormSectionPanel)"
+                     IsPinned="false"
+                     ShowSubTabs="false"
+                     Tabs="@(new List<string> { "Add Section" })"
+                     ActiveTab="@ActiveFormSectionTab"
+                     SelectedItem="@FormPage"
+                     EmptyMessage="No sections available"
+                     OnTabChanged="HandleFormSectionTabChanged"
+                     OnCollapsedChanged="HandleFormSectionPanelCollapseChanged"
+                     OnPinnedChanged="HandleFormSectionPanelPinChanged"
+                     CssClass="slide-form-section-panel">
+    <PropertiesTemplate Context="item">
+        <div class="inspector-section">
+            <h4 class="inspector-section-title">Choose a section</h4>
+            
+            <div class="inspector-tabs-inline">
+                <button class="tab-inline @(FormSectionTabActive == "template" ? "active" : "")" 
+                        @onclick='() => FormSectionTabActive = "template"'>
+                    Templates
+                </button>
+                <button class="tab-inline @(FormSectionTabActive == "custom" ? "active" : "")" 
+                        @onclick='() => FormSectionTabActive = "custom"'>
+                    Custom
+                </button>
+            </div>
+            
+            @if (FormSectionTabActive == "template")
+            {
+                <div class="action-cards-list">
+                    @foreach (var template in SectionTemplates)
+                    {
+                        <div class="action-card-compact" @onclick="() => AddFormSectionFromTemplate(template)">
+                            <div class="action-card-icon-sm">
+                                <i class="fe @template.Icon"></i>
+                            </div>
+                            <div class="action-card-info">
+                                <div class="action-card-name">@template.Name</div>
+                                <div class="action-card-desc">@template.Description</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="inspector-properties">
+                    <div class="property-row">
+                        <label class="property-label">Section Name</label>
+                        <input type="text" class="property-input" @bind="NewFormSectionName" placeholder="e.g., Personal Information" />
+                    </div>
+                    <div class="property-row">
+                        <label class="property-label">Icon</label>
+                        <input type="text" class="property-input" @bind="NewFormSectionIcon" placeholder="e.g., fe-user" />
+                        <small class="form-text text-muted">Use Feather Icons class names</small>
+                    </div>
+                    <div class="property-row">
+                        <label class="property-label">Layout Style</label>
+                        <select class="property-select" @bind="NewFormSectionLayoutStyle">
+                            <option value="Single">Single Column</option>
+                            <option value="Two Column">Two Column</option>
+                            <option value="Three Column">Three Column</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" @onclick="AddCustomFormSection" disabled="@string.IsNullOrWhiteSpace(NewFormSectionName)">
+                        <i class="fe fe-plus"></i> Create Section
+                    </button>
+                </div>
+            }
+        </div>
+    </PropertiesTemplate>
+</HiggsInspectorPanel>
+
+@code {
+    [Parameter] public string NodeId { get; set; } = string.Empty;
+    [Parameter] public string NodeTitle { get; set; } = string.Empty;
+    [Parameter] public string NodeTypeName { get; set; } = string.Empty;
+    [Parameter] public string ProductName { get; set; } = string.Empty;
+    [Parameter] public FormPageDefinition FormPage { get; set; } = new();
+    [Parameter] public List<FormFieldTemplate> FieldTemplates { get; set; } = new();
+    [Parameter] public List<FormSectionTemplate> SectionTemplates { get; set; } = new();
+    [Parameter] public string? SelectedFieldId { get; set; }
+    
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback OnSave { get; set; }
+    [Parameter] public EventCallback OnAddSection { get; set; }
+    [Parameter] public EventCallback<FormSectionDefinition> OnAddField { get; set; }
+    [Parameter] public EventCallback<FormSectionDefinition> OnSectionClick { get; set; }
+    [Parameter] public EventCallback<FormSectionDefinition> OnSectionVisibilityToggle { get; set; }
+    [Parameter] public EventCallback<FormSectionDefinition> OnSectionMoveUp { get; set; }
+    [Parameter] public EventCallback<FormSectionDefinition> OnSectionMoveDown { get; set; }
+    [Parameter] public EventCallback<FormSectionDefinition> OnSectionCollapseToggle { get; set; }
+    [Parameter] public EventCallback<FormSectionDefinition> OnSectionDelete { get; set; }
+    [Parameter] public EventCallback<FormFieldDefinition> OnFieldClick { get; set; }
+    [Parameter] public EventCallback<FormFieldDefinition> OnFieldVisibilityToggle { get; set; }
+    [Parameter] public EventCallback<FormFieldDefinition> OnFieldMoveUp { get; set; }
+    [Parameter] public EventCallback<FormFieldDefinition> OnFieldMoveDown { get; set; }
+    [Parameter] public EventCallback<FormFieldDefinition> OnFieldDelete { get; set; }
+    [Parameter] public EventCallback<FormFieldTemplate> OnFieldTemplateClick { get; set; }
+
+    // Form Section Panel state
+    private bool ShowFormSectionPanel = false;
+    private string ActiveFormSectionTab = "Add Section";
+    private string FormSectionTabActive = "template";
+    private string NewFormSectionName = "";
+    private string NewFormSectionIcon = "fe-layers";
+    private string NewFormSectionLayoutStyle = "Single";
+
+    /// <summary>
+    /// Provides toolbar actions for the parent to render.
+    /// This implements the Hybrid Approach pattern.
+    /// </summary>
+    public RenderFragment GetToolbarActions() => @<text>
+        <button class="breadcrumb-action-btn" @onclick="HandleAddSection" title="Add Section">
+            <i class="fe fe-plus"></i> Add Section
+        </button>
+        <button class="breadcrumb-action-btn" @onclick="HandleSaveForm" title="Save form">
+            <i class="fe fe-save"></i> Save
+        </button>
+    </text>;
+
+    private async Task HandleAddSection()
+    {
+        ShowFormSectionPanel = true;
+        await OnAddSection.InvokeAsync();
+        StateHasChanged();
+    }
+
+    private async Task HandleSaveForm()
+    {
+        // Component can validate before saving
+        if (ValidateForm())
+        {
+            await OnSave.InvokeAsync();
+        }
+    }
+
+    private bool ValidateForm()
+    {
+        // Add validation logic here
+        // For now, always return true
+        return true;
+    }
+
+    private string GetFieldIcon(FormFieldDefinition field)
+    {
+        var template = FieldTemplates.FirstOrDefault(t => t.Type == field.FieldType);
+        return template?.Icon ?? "fe-square";
+    }
+
+    private string GetFieldDescription(FormFieldDefinition field)
+    {
+        var typeLabel = FieldTemplates.FirstOrDefault(t => t.Type == field.FieldType)?.Label ?? field.FieldType;
+        var required = field.Required ? " | Required" : "";
+        var readOnly = field.ReadOnly ? " | Read Only" : "";
+        return $"{typeLabel}{required}{readOnly}";
+    }
+
+    private void AddFormSectionFromTemplate(FormSectionTemplate template)
+    {
+        var newSection = new FormSectionDefinition
+        {
+            Id = Guid.NewGuid().ToString(),
+            PageId = FormPage.Id,
+            SectionName = template.Name,
+            Icon = template.Icon,
+            LayoutStyle = template.LayoutStyle,
+            DisplayOrder = FormPage.Sections.Count,
+            Fields = new List<FormFieldDefinition>()
+        };
+
+        FormPage.Sections.Add(newSection);
+        ShowFormSectionPanel = false;
+        StateHasChanged();
+    }
+    
+    private void AddCustomFormSection()
+    {
+        if (string.IsNullOrWhiteSpace(NewFormSectionName)) return;
+
+        var newSection = new FormSectionDefinition
+        {
+            Id = Guid.NewGuid().ToString(),
+            PageId = FormPage.Id,
+            SectionName = NewFormSectionName,
+            Icon = NewFormSectionIcon,
+            LayoutStyle = NewFormSectionLayoutStyle,
+            DisplayOrder = FormPage.Sections.Count,
+            Fields = new List<FormFieldDefinition>()
+        };
+
+        FormPage.Sections.Add(newSection);
+        
+        // Reset form
+        NewFormSectionName = "";
+        NewFormSectionIcon = "fe-layers";
+        NewFormSectionLayoutStyle = "Single";
+        FormSectionTabActive = "template";
+        
+        ShowFormSectionPanel = false;
+        StateHasChanged();
+    }
+    
+    private Task HandleFormSectionTabChanged(string tab)
+    {
+        ActiveFormSectionTab = tab;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private Task HandleFormSectionPanelCollapseChanged(bool collapsed)
+    {
+        ShowFormSectionPanel = !collapsed;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private Task HandleFormSectionPanelPinChanged(bool pinned)
+    {
+        ShowFormSectionPanel = false;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    protected override void OnParametersSet()
+    {
+        // Show the panel when OnAddSection is triggered
+        base.OnParametersSet();
+    }
+}

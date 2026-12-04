@@ -1,0 +1,111 @@
+﻿@inherits HiggsComponentWithChildren
+
+@if (Visible)
+{
+    if(HighlighterType == HighlighterType.Highlighter1)
+    {
+             <HiggsPanel RenderType="Responsive.Container" PanelType="PanelType.Highlighter" Background="@Background">
+                <HiggsRow>
+                    <HiggsColumn Class="col-md-12 text-center">
+                    <h2> @((MarkupString)Title) </h2>
+                    </HiggsColumn>
+                </HiggsRow>
+            </HiggsPanel>
+    }
+
+
+
+    if (HighlighterType == HighlighterType.Highlighter2)
+    {
+       
+
+        <section class="bar bar-3 bar--xm bg--primary">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12 text-center">
+                        <span class="label label--inline">New!</span>
+                        <span >
+                            @Title
+                            <a href="#">Purchase Appstars</a> for $17 USD.
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </section>
+    }
+
+
+
+    @if (HighlighterType == HighlighterType.Highlighter3)
+    {
+        <section class="space--xs imagebg background-image-holder" style="background: url('_content/Higgs.Blazor.Theme/img/back-ground.png'); opacity: 1;">
+            <div class="container">
+                <div class="row cta cta--horizontal text-center-xs">
+                    <div class="col-md-4">
+                        <span class="inline-block typed-text">Zero Code Workflow Platform</span>
+                        <h1>
+                            Dowhatta
+                        </h1>
+                    </div>
+                    <div class="col-md-5">
+                        <h2>
+                            if you're going to try? go all the way !!
+                        </h2>
+                    </div>
+                    <div class="col-md-3 text-right text-center-xs">
+                        <a class="btn btn--primary type--uppercase" href="#purhcase-template">
+                            <span class="btn__text">
+                                Get start with flows
+                            </span>
+                        </a>
+                    </div>
+                </div>
+                <!--end of row-->
+            </div>
+            <!--end of container-->
+        </section>
+    }
+
+
+    if (HighlighterType == HighlighterType.FeatureOptions)
+    {
+        <section class="unpad">
+            <div class="row--gapless row">
+                <div class="col-md-4 col-6">
+                    <a href="#" class="block">
+                        <div class="feature feature-7 background-image-holder  boxed text-center imagebg" style="background: url('img/cover/Training.jpg'); opacity: 1;" data-overlay="3">
+
+                            <h2 class="pos-vertical-center">Learning & Training</h2>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4 col-6">
+                    <a href="#" class="block">
+                        <div class="feature feature-7 background-image-holder  boxed text-center imagebg" style="background: url('_content/Higgs.Blazor.Theme/img/cover/lt1.jpg'); opacity: 1;" data-overlay="5">
+
+                            <h2 class="pos-vertical-center">One-to-One Session</h2>
+                        </div>
+                    </a>
+                </div>
+                <div class="col-md-4 col-6">
+                    <a href="#" class="block">
+                        <div class="feature feature-7 background-image-holder  boxed text-center imagebg" data-overlay="5" style="background: url('_content/Higgs.Blazor.Theme/img/cover/remote.jpg'); opacity: 1;">
+
+                            <h2 class="pos-vertical-center">
+                                Express Programming
+                            </h2>
+                        </div>
+                    </a>
+                </div>
+            </div>
+        </section>
+
+
+    }
+
+}
+
+
+@code {
+
+}

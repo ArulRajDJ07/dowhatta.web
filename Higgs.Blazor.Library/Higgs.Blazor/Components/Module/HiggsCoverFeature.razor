@@ -1,0 +1,100 @@
+﻿@inherits HiggsComponentWithChildren
+
+@if (Visible)
+{
+
+    @if (CoverFeatureType == CoverFeatureType.HomeLanding)
+    {
+      <HiggsPanel RenderType="Responsive.Container" Allign="Allign.CenterAndJustify" PanelType="PanelType.Cover" Background="Background.Medium">
+        <HiggsRow>
+            <HiggsColumn Class="col-md-6 col-lg-6 mt-0">
+                <span class="inline-block typed-text">@AppTag</span>
+                <h1>
+                    @Title  <br class="hidden-xs">Workflows
+                    <br class="hidden-xs">
+                    <div class="input-wrapper">
+                        <span class="placeholder inline-block typed-text typed-text--cursor color--primary"></span>
+                    </div>
+
+                </h1>
+                <br class="hidden-xs">
+                <p class="lead">
+
+                    @Description
+                </p>
+                    <HiggsButton Click="OnButtonClick" Text="Get Started" ButtonType="ButtonType.Submit" ButtonStyle="ButtonStyle.Colored" Transform="TextTransform.UpperCase" />
+
+            </HiggsColumn>
+                <HiggsColumn Class="col-md-6" Style="height: 70vh;margin-top: 100px;">
+                    <img alt="Image" class="border--round box-shadow-wide" src="_content/Higgs.Blazor.Theme/img/software-4.jpg">
+            </HiggsColumn>
+        </HiggsRow>
+    </HiggsPanel>
+    }
+
+    @if (CoverFeatureType == CoverFeatureType.Pricing)
+    {
+        <HiggsPanel RenderType="Responsive.Container" Allign="Allign.Center" PanelType="PanelType.CoverTextCenter" Background="Background.Light" Style=" margin-top: 100px!important;">
+            <HiggsRow>
+                <HiggsColumn Class="col-md-12">
+                    <h5 class="type--uppercase">@AppTag  </h5>
+                    <div class="typed-headline">
+                        <span class="h1 inline-block input-Pricing">
+                          @Title <span class="Pricingholder inline-block typed-text typed-text--cursor color--primary">
+                            </span>
+                        </span>
+                    </div>
+                    <br />
+                    <p class="lead">
+                        Start with Appstars flows, set your number of users, and select optional add‑ons to accelerate your workflows..
+                    </p>
+                    <a class="btn btn--primary type--uppercase inner-link" href="#demos">
+                        <span class="btn__text">
+                            Purchase on Appstars flows
+                        </span>
+                    </a>
+                </HiggsColumn>
+            </HiggsRow>
+        </HiggsPanel>
+
+    }
+
+    @if (CoverFeatureType == CoverFeatureType.ImageBlock)
+    {
+        <section class="cover height-90 imagebg parallax bg-image-container" data-overlay="4" style=" margin-top: 120px!important;width:100%; background: url('@Image'); opacity: 10;">
+            <div class="container pos-vertical-center">
+                <div class="row">
+                    <div class="col-md-10 col-lg-7">
+                        <h4 class="type--uppercase">@AppTag  </h4>
+                        <h1>
+                            @Title
+                        </h1>
+                        <h4 class="lead">
+                            @Description
+                        </h4>
+                        <br />
+                        <a class="btn btn--primary type--uppercase inner-link" href="#demos">
+                            <span class="btn__text">
+                                @Action
+                            </span>
+                        </a>
+                        <div class="modal-instance block">
+                           
+                            
+                        </div>
+                        <!--end of modal instance-->
+                    </div>
+                </div>
+                <!--end of row-->
+            </div>
+            <!--end of container-->
+        </section>
+
+    }
+
+
+}
+
+@code {
+
+}

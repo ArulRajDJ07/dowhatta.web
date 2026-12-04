@@ -1,0 +1,95 @@
+@using Higgs.Blazor
+@using Higgs.Blazor.Models
+@inherits HiggsComponent
+
+<div class="mobile-entry-wrapper">
+    <div class="entry-header">
+        <h1 class="entry-title">Enter Mobile</h1>
+        <p class="entry-description">Enter your mobile number to continue</p>
+    </div>
+
+    <div class="mobile-entry-container @GetProductClass()">
+        <div class="mobile-entry-content">
+            <div class="mobile-input-section">
+                <label class="input-label">Mobile Number</label>
+                <div class="mobile-input-group">
+                    <div class="country-code">
+                        <img src="https://flagcdn.com/w20/in.png" alt="India" class="flag-icon" />
+                        <span>@CountryCode</span>
+                    </div>
+                    <input type="tel" 
+                           class="mobile-input" 
+                           placeholder="98765 43210"
+                           @bind="currentMobileNumber"
+                           @bind:event="oninput"
+                           maxlength="10"
+                           pattern="[0-9]*"
+                           inputmode="numeric" />
+                </div>
+                @if (!string.IsNullOrEmpty(errorMessage))
+                {
+                    <p class="error-message">@errorMessage</p>
+                }
+            </div>
+
+            <div class="action-section">
+                <button class="btn-primary @GetButtonClass()" 
+                        @onclick="HandleGetOTP"
+                        disabled="@(!IsValidMobile())">
+                    Get OTP
+                </button>
+            </div>
+
+            <div class="info-section">
+                <div class="info-box">
+                    <i class="fa fa-shield-alt"></i>
+                    <p>Your mobile number is safe and secure with us.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string MobileNumber { get; set; }
+    [Parameter] public string CountryCode { get; set; } = "+91";
+    [Parameter] public Product ProductType { get; set; } = Product.Konnect;
+    [Parameter] public string BackgroundImage { get; set; }
+    [Parameter] public EventCallback<string> OnSubmit { get; set; }
+    [Parameter] public EventCallback OnBack { get; set; }
+
+    private string currentMobileNumber;
+    private string errorMessage;
+
+    protected override void OnInitialized()
+    {
+        currentMobileNumber = MobileNumber;
+        base.OnInitialized();
+    }
+
+    private bool IsValidMobile()
+    {
+        if (string.IsNullOrWhiteSpace(currentMobileNumber))
+            return false;
+
+        // Remove spaces and check if it's exactly 10 digits
+        var cleanNumber = currentMobileNumber.Replace(" ", "");
+        return cleanNumber.Length == 10 && cleanNumber.All(char.IsDigit);
+    }
+
+    private async Task HandleGetOTP()
+    {
+        if (!IsValidMobile())
+        {
+            errorMessage = "Please enter a valid 10-digit mobile number";
+            return;
+        }
+
+        errorMessage = string.Empty;
+        var cleanNumber = currentMobileNumber.Replace(" ", "");
+        await OnSubmit.InvokeAsync(cleanNumber);
+    }
+
+    private string GetProductClass() => ProductType == Product.Konnect ? "konnect-theme" : "default-theme";
+    private string GetButtonClass() => ProductType == Product.Konnect ? "btn-konnect" : "btn-default";
+}

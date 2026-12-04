@@ -1,0 +1,211 @@
+﻿@inherits HiggsComponentWithChildren
+
+
+@if (Visible)
+{
+    @if (PricingPlanType == PricingPlanType.PricingPlan1)
+    {
+        @if (DataSource != null)
+        {
+            <section>
+                <div class="priceingcontainer">
+                    <div class="row">
+                        @foreach (LayoutModel fl in DataSource)
+                        {
+                            <HiggsColumn Class="@Class">
+                                <div class="pricing pricing-1 boxed boxed--lg boxed--border">
+                                    <h3>@fl.Title</h3>
+                                    <span class="h2">
+                                        <strong>@fl.Price</strong>
+                                    </span>
+                                    <span class="type--fine-print">@fl.PriceShortDescription</span>
+                                    <hr>
+                                    <ul>
+                                        <li>
+                                            <span class="checkmark bg--primary-1"></span>
+                                            <span>24/7 Phone Support</span>
+                                        </li>
+                                        <li>
+                                            <span class="checkmark bg--primary-1"></span>
+                                            <span>Unlimited Skips</span>
+                                        </li>
+                                        <li>
+                                            <span class="checkmark bg--primary-1"></span>
+                                            <span>Import CSV Data</span>
+                                        </li>
+                                        <li>
+                                            <span class="checkmark bg--primary-1"></span>
+                                            <span>Automatic Transfer</span>
+                                        </li>
+                                    </ul>
+                                    <a class="btn btn--primary" href="#">
+                                        <span class="btn__text">
+                                            Purchase Plan
+                                        </span>
+                                    </a>
+                                </div>
+                            </HiggsColumn>
+                        }
+
+                        <div class="@Class">
+                            <div class="pricing pricing-1 boxed boxed--lg boxed--border">
+                                <h3>@Title</h3>
+                                <span class="h2">
+                                    <strong>$0</strong>
+                                </span>
+                                <span class="type--fine-print">Per Month, AUD Inlc GST.</span>
+                                <hr>
+                                <ul>
+                                    <li>
+                                        <span class="checkmark bg--primary-1"></span>
+                                        <span>24/7 Phone Support</span>
+                                    </li>
+                                    <li>
+                                        <span class="checkmark bg--primary-1"></span>
+                                        <span>Unlimited Skips</span>
+                                    </li>
+                                    <li>
+                                        <span class="checkmark bg--primary-1"></span>
+                                        <span>Import CSV Data</span>
+                                    </li>
+                                    <li>
+                                        <span class="checkmark bg--primary-1"></span>
+                                        <span>Automatic Transfer</span>
+                                    </li>
+                                </ul>
+                                <a class="btn btn--primary" href="#">
+                                    <span class="btn__text">
+                                        Purchase Plan
+                                    </span>
+                                </a>
+                            </div>
+                            <!--end of pricing-->
+                        </div>
+                        <div class="col-md-3">
+                            <div class="pricing pricing-1 boxed boxed--lg boxed--border boxed--emphasis">
+                                <h3>Basic</h3>
+                                <span class="h2">
+                                    <strong>$10.99</strong>
+                                </span>
+                                <span class="type--fine-print">Per Month, AUD Inlc GST.</span>
+                                <span class="label">Value</span>
+                                <hr>
+                                <ul>
+                                    <li>
+                                        <span class="checkmark bg--primary-1"></span>
+                                        <span>24/7 Phone Support</span>
+                                    </li>
+                                    <li>
+                                        <span class="checkmark bg--primary-1"></span>
+                                        <span>Unlimited Skips</span>
+                                    </li>
+                                    <li>
+                                        <span class="checkmark bg--primary-1"></span>
+                                        <span>Import CSV Data</span>
+                                    </li>
+                                    <li>
+                                        <span class="checkmark bg--primary-1"></span>
+                                        <span>Automatic Transfer</span>
+                                    </li>
+                                </ul>
+                                <a class="btn btn--primary-1" href="#">
+                                    <span class="btn__text">
+                                        Purchase Plan
+                                    </span>
+                                </a>
+                            </div>
+                            <!--end of pricing-->
+                        </div>
+                        <div class="col-md-3">
+                            <div class="pricing pricing-1 boxed boxed--lg boxed--border">
+                                <h3>Premium</h3>
+                                <span class="h2">
+                                    <strong>$20.00</strong>
+                                </span>
+                                <span class="type--fine-print">Per Month, AUD Inlc GST.</span>
+                                <hr>
+                                <ul>
+                                    <li>
+                                        <span class="checkmark bg--primary-1"></span>
+                                        <span>24/7 Phone Support</span>
+                                    </li>
+                                    <li>
+                                        <span class="checkmark bg--primary-1"></span>
+                                        <span>Unlimited Skips</span>
+                                    </li>
+                                    <li>
+                                        <span class="checkmark bg--primary-1"></span>
+                                        <span>Import CSV Data</span>
+                                    </li>
+                                    <li>
+                                        <span class="checkmark bg--primary-1"></span>
+                                        <span>Automatic Transfer</span>
+                                    </li>
+                                </ul>
+                                <a class="btn btn--primary" href="#">
+                                    <span class="btn__text">
+                                        Purchase Plan
+                                    </span>
+                                </a>
+                            </div>
+                            <!--end of pricing-->
+                        </div>
+                        <div class="col-md-3">
+                            <div class="pricing pricing-1 boxed boxed--lg boxed--border">
+                                <h3>Enterprise</h3>
+                                <span class="h2">
+                                    <strong>Get a quote</strong>
+                                </span>
+                                <span class="type--fine-print">Per Month, AUD Inlc GST.</span>
+                                <hr>
+                                <ul>
+                                    <li>
+                                        <span class="checkmark bg--primary-1"></span>
+                                        <span>24/7 Phone Support</span>
+                                    </li>
+                                    <li>
+                                        <span class="checkmark bg--primary-1"></span>
+                                        <span>Unlimited Skips</span>
+                                    </li>
+                                    <li>
+                                        <span class="checkmark bg--primary-1"></span>
+                                        <span>Import CSV Data</span>
+                                    </li>
+                                    <li>
+                                        <span class="checkmark bg--primary-1"></span>
+                                        <span>Automatic Transfer</span>
+                                    </li>
+                                </ul>
+                                <a class="btn btn--primary" href="#">
+                                    <span class="btn__text">
+                                        Purchase Plan
+                                    </span>
+                                </a>
+                            </div>
+                            <!--end of pricing-->
+                        </div>
+                    </div>
+                    <!--end of row-->
+                </div>
+                <!--end of container-->
+            </section>
+        }
+        else
+        {
+            <div class="feature feature-6">
+                <i class="icon icon--lg @Icon color--primary"></i>
+                <h4>@Index. @Title </h4>
+                <p>
+                    @Description
+                </p>
+            </div>
+        }
+    }
+
+
+
+}
+
+@code {
+
+}

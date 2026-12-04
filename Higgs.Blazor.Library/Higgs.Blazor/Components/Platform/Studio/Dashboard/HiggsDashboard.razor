@@ -1,0 +1,32 @@
+<div class="container-fluid">
+
+    <div class="row">
+        <HiggsWelcomeCard WelcomeText="@WelcomeText"
+                          UserName="@UserName"
+                          Description="@WelcomeDescription"
+                          ShowActionButton="@ShowWelcomeActionButton"
+                          ActionText="@WelcomeActionText"
+                          ActionClicked="@WelcomeActionClicked"
+                          ShowProgress="@ShowWelcomeProgress"
+                          ProgressValue="@WelcomeProgressValue"
+                          ProgressLabel="@WelcomeProgressLabel" />
+
+        <HiggsProjectBudgetCard Title="@ProjectBudgetTitle" CanvasId="@ProjectBudgetCanvasId" />
+    </div>
+
+    <HiggsStatCardRow Items="@StatCards" />
+
+    <div class="row">
+        <HiggsBrowserUsageCard Title="@BrowserUsageTitle"
+                               BrowserName="@BrowserName"
+                               Company="@BrowserCompany"
+                               Value="@BrowserValue"
+                               ChangeText="@BrowserChangeText"
+                               IsPositive="@BrowserIsPositive" />
+
+        <HiggsRecentCustomersCard Title="@RecentCustomersTitle" Items="@RecentCustomers" />
+
+        <HiggsMainTasksCard Title="@MainTasksTitle" Items="@MainTasks" />
+    </div>
+
+</div>

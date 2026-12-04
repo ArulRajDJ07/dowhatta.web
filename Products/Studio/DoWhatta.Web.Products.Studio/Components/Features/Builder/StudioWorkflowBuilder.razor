@@ -1,0 +1,1740 @@
+@using DoWhatta.Web.Products.Studio.Models
+@using Higgs.Blazor.Components.Builder
+@using Higgs.Blazor.Models
+@using Microsoft.AspNetCore.Components
+@using Microsoft.JSInterop
+@inject IJSRuntime JSRuntime
+
+<div class="workflow-builder-inline builder-canvas-wrapper">
+    <!-- Workflow Canvas Using HiggsWorkflowBuilder -->
+    <div class="workflow-inline-body">
+        <HiggsWorkflowBuilder TTrigger="WorkflowTrigger"
+                             TAction="WorkflowAction"
+                             WorkflowTriggers="@WorkflowTriggers"
+                             GetTriggerActions="@(t => t.Actions)"
+                             GetTriggerId="@(t => t.Id)"
+                             GetTriggerName="@(t => t.Name)"
+                             GetTriggerDescription="@(t => t.Description)"
+                             GetTriggerIcon="@(t => t.Icon)"
+                             GetTriggerType="@(t => t.Type)"
+                             GetTriggerExpanded="@(t => t.IsExpanded)"
+                             GetTriggerContextMenuItems="@GetTriggerContextMenuItems"
+                             GetActionLabel="@(a => GetActionTemplate(a.ActionType).Label)"
+                             GetActionDescription="@GetActionDescription"
+                             GetActionIcon="@(a => GetActionTemplate(a.ActionType).Icon)"
+                             GetActionType="@(a => a.ActionType)"
+                             ShowTriggerMenu="true"
+                             ShowTriggerContextMenu="true"
+                             ShowActionMenu="false"
+                             OnAddTrigger="HandleAddTrigger"
+                             OnAddAction="HandleAddAction"
+                             OnAddActionToTrigger="HandleAddActionToTrigger"
+                             OnTriggerExpandToggle="HandleTriggerExpandToggle"
+                             OnTriggerContextMenuItemClick="HandleTriggerContextMenuItemClick"
+                             OnActionClick="HandleActionClick">
+            <ActionTemplate Context="action">
+                <div class="action-card-title">@GetActionTemplate(action.ActionType).Label</div>
+                <div class="action-card-description">@GetActionDescription(action)</div>
+                <button class="action-delete-btn" @onclick="() => HandleDeleteAction(action)" @onclick:stopPropagation="true" title="Delete action">
+                    <i class="fe fe-x"></i>
+                </button>
+            </ActionTemplate>
+            <AdditionalContent>
+                @if (WorkflowDefinition.RouteRules.Any() || WorkflowDefinition.AssignmentRules.Any())
+                {
+                    <div class="workflow-rules-section">
+                        @foreach (var rule in WorkflowDefinition.RouteRules)
+                        {
+                            <div class="workflow-rule-card route-rule">
+                                <div class="rule-card-icon">
+                                    <i class="fe fe-git-branch"></i>
+                                </div>
+                                <div class="rule-card-content">
+                                    <div class="rule-card-title">Route rule</div>
+                                    <div class="rule-card-detail">
+                                        <strong>When</strong> @rule.When
+                                    </div>
+                                    <div class="rule-card-detail">
+                                        <strong>Skip stage</strong> @rule.GoToStage
+                                    </div>
+                                </div>
+                                <button class="rule-card-menu" @onclick="() => OnDeleteRouteRule.InvokeAsync(rule)">
+                                    <i class="fe fe-trash-2"></i>
+                                </button>
+                            </div>
+                        }
+
+                        @foreach (var rule in WorkflowDefinition.AssignmentRules)
+                        {
+                            <div class="workflow-rule-card assignment-rule">
+                                <div class="rule-card-icon">
+                                    <i class="fe fe-user"></i>
+                                </div>
+                                <div class="rule-card-content">
+                                    <div class="rule-card-title">Assignment rule</div>
+                                    <div class="rule-card-detail">
+                                        <strong>When</strong> @rule.When
+                                    </div>
+                                    <div class="rule-card-detail">
+                                        <strong>Assign to</strong> @rule.AssignTo
+                                    </div>
+                                </div>
+                                <button class="rule-card-menu" @onclick="() => OnDeleteAssignmentRule.InvokeAsync(rule)">
+                                    <i class="fe fe-trash-2"></i>
+                                </button>
+                            </div>
+                        }
+                    </div>
+                }
+
+                <div class="workflow-add-rules">
+                    <button class="btn-add-rule-inline" @onclick="HandleAddRouteRule">
+                        <i class="fe fe-plus"></i> Add a route rule
+                    </button>
+                    <button class="btn-add-rule-inline" @onclick="HandleAddAssignmentRule">
+                        <i class="fe fe-plus"></i> Add an assignment rule
+                    </button>
+                </div>
+            </AdditionalContent>
+        </HiggsWorkflowBuilder>
+    </div>
+</div>
+
+@* Workflow Action Panel - Now includes Events, Actions, and Rules *@
+<HiggsInspectorPanel IsCollapsed="@(!ShowWorkflowActionPanel)"
+                     IsPinned="false"
+                     ShowSubTabs="false"
+                     Tabs="@GetVisibleTabs()"
+                     ActiveTab="@ActiveWorkflowTab"
+                     SelectedItem="@WorkflowDefinition"
+                     EmptyMessage="No items available"
+                     OnTabChanged="HandleWorkflowActionTabChanged"
+                     OnCollapsedChanged="HandleWorkflowActionPanelCollapseChanged"
+                     OnPinnedChanged="HandleWorkflowActionPanelPinChanged"
+                     CssClass="slide-workflow-action-panel">
+    <PropertiesTemplate Context="item">
+        @if (ActiveWorkflowTab == "Add Event")
+        {
+            <div class="inspector-section">
+                <h4 class="inspector-section-title">Choose an event</h4>
+                
+                <div class="inspector-tabs-inline">
+                    <button class="tab-inline @(WorkflowTriggerTabActive == "existing" ? "active" : "")" 
+                            @onclick='() => WorkflowTriggerTabActive = "existing"'>
+                        Existing
+                    </button>
+                    <button class="tab-inline @(WorkflowTriggerTabActive == "custom" ? "active" : "")" 
+                            @onclick='() => WorkflowTriggerTabActive = "custom"'>
+                        Custom
+                    </button>
+                </div>
+                
+                @if (WorkflowTriggerTabActive == "existing")
+                {
+                    <div class="action-cards-list">
+                        @foreach (var template in TriggerTemplates)
+                        {
+                            <div class="action-card-compact" @onclick="() => AddWorkflowTriggerFromTemplate(template)">
+                                <div class="action-card-icon-sm">
+                                    <i class="fe @template.Icon"></i>
+                                </div>
+                                <div class="action-card-info">
+                                    <div class="action-card-name">@template.Name</div>
+                                    <div class="action-card-desc">@template.Description</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="inspector-properties">
+                        <div class="property-row">
+                            <label class="property-label">Event Name</label>
+                            <input type="text" class="property-input" @bind="NewWorkflowTriggerName" placeholder="e.g., On Custom Event" />
+                        </div>
+                        <div class="property-row">
+                            <label class="property-label">Description</label>
+                            <textarea class="property-input" @bind="NewWorkflowTriggerDescription" rows="3" placeholder="Describe when this event fires..."></textarea>
+                        </div>
+                        <button class="btn btn-primary" @onclick="AddCustomWorkflowTrigger">
+                            <i class="fe fe-plus"></i> Create Custom Event
+                        </button>
+                    </div>
+                }
+            </div>
+        }
+        else if (ActiveWorkflowTab == "Add Action")
+        {
+            <div class="inspector-section">
+                <h4 class="inspector-section-title">Choose an action</h4>
+                
+                <div class="property-row">
+                    <input type="text" class="property-input" @bind="WorkflowActionSearchQuery" @bind:event="oninput" placeholder="Search actions..." />
+                </div>
+                
+                <div class="action-cards-list">
+                    @foreach (var template in FilteredWorkflowActionTemplates)
+                    {
+                        <div class="action-card-compact" @onclick="() => AddWorkflowActionFromTemplate(template)">
+                            <div class="action-card-icon-sm">
+                                <i class="fe @template.Icon"></i>
+                            </div>
+                            <div class="action-card-info">
+                                <div class="action-card-name">@template.Label</div>
+                                <div class="action-card-desc">@template.Description</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else if (ActiveWorkflowTab == "Edit Action")
+        {
+            <div class="inspector-section">
+                @if (EditingAction != null)
+                {
+                    var template = GetActionTemplate(EditingAction.ActionType);
+                    
+                    <div class="action-edit-header">
+                        <div class="action-edit-icon">
+                            <i class="fe @template.Icon"></i>
+                        </div>
+                        <div class="action-edit-info">
+                            <div class="action-edit-label">@template.Label</div>
+                            <div class="action-edit-desc">@template.Description</div>
+                        </div>
+                    </div>
+                    
+                    <div class="inspector-properties">
+                        @switch (EditingAction.ActionType)
+                        {
+                            case "onrender":
+                            case "callApi":
+                            case "saveworkflowconfig":
+                                <div class="property-row">
+                                    <label class="property-label">Mode</label>
+                                    <select class="property-select" @bind="ActionMode">
+                                        <option value="internal">Internal</option>
+                                        <option value="external">External</option>
+                                    </select>
+                                    <small class="form-text text-muted">Internal uses base API URL</small>
+                                </div>
+                                <div class="property-row">
+                                    <label class="property-label">HTTP Method</label>
+                                    <select class="property-select" @bind="ActionMethod">
+                                        <option value="GET">GET</option>
+                                        <option value="POST">POST</option>
+                                        <option value="PUT">PUT</option>
+                                        <option value="DELETE">DELETE</option>
+                                        <option value="PATCH">PATCH</option>
+                                    </select>
+                                </div>
+                                <div class="property-row">
+                                    <label class="property-label">URL</label>
+                                    <input type="text" class="property-input" @bind="ActionUrl" placeholder="e.g., entity/meta/{EntityID}" />
+                                    <small class="form-text text-muted">Use {"{ParameterName}"} for URL parameters</small>
+                                </div>
+                                <div class="property-row">
+                                    <label class="property-label">URL Parameters</label>
+                                    @if (UrlParameters.Any())
+                                    {
+                                        <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px;">
+                                            @foreach (var param in UrlParameters)
+                                            {
+                                                <div style="display: flex; gap: 8px; align-items: center;">
+                                                    <input type="text" class="property-input" @bind="param.Key" 
+                                                           placeholder="Parameter name (e.g., EntityID)" 
+                                                           style="flex: 1;" />
+                                                    <input type="text" class="property-input" @bind="param.Value" 
+                                                           placeholder="Value (e.g., EntityID)" 
+                                                           style="flex: 1;" />
+                                                    <button type="button" class="btn-add-param" 
+                                                            @onclick="() => RemoveUrlParameter(param)"
+                                                            style="background: #FEE2E2; color: #DC2626; min-width: 32px; height: 32px; padding: 0;">
+                                                        <i class="fe fe-trash-2"></i>
+                                                    </button>
+                                                </div>
+                                            }
+                                        </div>
+                                    }
+                                    <button type="button" class="btn-add-param" @onclick="AddUrlParameter">
+                                        <i class="fe fe-plus"></i> Add Parameter
+                                    </button>
+                                    <small class="form-text text-muted">Parameters for URL placeholders</small>
+                                </div>
+                                
+                                @if (EditingAction.ActionType == "onrender")
+                                {
+                                    <div class="property-row">
+                                        <label class="property-label">Page Section ID</label>
+                                        <input type="text" class="property-input" @bind="ActionPageSectionId" placeholder="e.g., 1022" />
+                                        <small class="form-text text-muted">Section identifier for the workflow</small>
+                                    </div>
+                                    <div class="property-row">
+                                        <label class="property-label">Use (Variable Name)</label>
+                                        <input type="text" class="property-input" @bind="ActionUse" placeholder="e.g., EntityMeta" />
+                                        <small class="form-text text-muted">Variable name to store the result</small>
+                                    </div>
+                                    <div class="property-row">
+                                        <label class="property-label">Entity Data Binding (JSON)</label>
+                                        <textarea class="property-input json-editor" @bind="ActionPayloadMapJson" rows="8" placeholder='{"Entity": "ProductFeature", "Mode": "internal", "Url": "...", "parameters": {...}}'></textarea>
+                                        <small class="form-text text-muted">Configure entity data binding with URL and parameters</small>
+                                    </div>
+                                }
+                                else if (EditingAction.ActionType == "saveworkflowconfig")
+                                {
+                                    <div class="property-row">
+                                        <label class="property-label">Page ID (Optional)</label>
+                                        <input type="text" class="property-input" @bind="ActionPageId" placeholder="e.g., 1002" />
+                                        <small class="form-text text-muted">Page identifier for the workflow</small>
+                                    </div>
+                                    <div class="property-row">
+                                        <label class="property-label">Page Section ID (Optional)</label>
+                                        <input type="text" class="property-input" @bind="ActionPageSectionId" placeholder="e.g., 1004" />
+                                        <small class="form-text text-muted">Section identifier for the workflow</small>
+                                    </div>
+                                    <div class="property-row">
+                                        <label class="property-label">Use (Variable Name)</label>
+                                        <input type="text" class="property-input" @bind="ActionUse" placeholder="e.g., SaveResult" />
+                                        <small class="form-text text-muted">Variable name to store the result</small>
+                                    </div>
+                                    <div class="property-row">
+                                        <label class="property-label">Payload Map (JSON)</label>
+                                        <textarea class="property-input json-editor" @bind="ActionPayloadMapJson" rows="6" placeholder='{"id": "{{Fields.id}}", "workflowJson": "{{Workflow.Json}}"}'></textarea>
+                                        <small class="form-text text-muted">Map fields to payload using JSON format</small>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="property-row">
+                                        <label class="property-label">Result Key (Optional)</label>
+                                        <input type="text" class="property-input" @bind="ActionResultKey" placeholder="e.g., apiResponse" />
+                                        <small class="form-text text-muted">Variable name to store the response</small>
+                                    </div>
+                                    <div class="property-row">
+                                        <label class="property-label">Payload Source (for POST/PUT)</label>
+                                        <select class="property-select" @bind="ActionPayloadSource">
+                                            <option value="">None</option>
+                                            <option value="Parent">Parent (Current Form Data)</option>
+                                            <option value="Field">Specific Field</option>
+                                            <option value="Variable">Variable</option>
+                                        </select>
+                                    </div>
+                                }
+                                break;
+                                
+                            case "setValue":
+                                <div class="property-row">
+                                    <label class="property-label">Target Field</label>
+                                    <input type="text" class="property-input" @bind="ActionTarget" placeholder="e.g., fieldName" />
+                                </div>
+                                <div class="property-row">
+                                    <label class="property-label">Value</label>
+                                    <input type="text" class="property-input" @bind="ActionValue" placeholder="e.g., 'New Value' or {{expression}}" />
+                                </div>
+                                break;
+                                
+                            case "showMessage":
+                                <div class="property-row">
+                                    <label class="property-label">Message</label>
+                                    <textarea class="property-input" @bind="ActionMessage" rows="4" placeholder="Enter the message to display"></textarea>
+                                </div>
+                                break;
+                                
+                            default:
+                                <div class="property-row">
+                                    <label class="property-label">JSON Parameters</label>
+                                    <textarea class="property-input json-editor" @bind="ActionParametersJson" rows="10" placeholder="Enter JSON parameters"></textarea>
+                                    <small class="form-text text-muted">Edit parameters as JSON</small>
+                                </div>
+                                break;
+                        }
+                        
+                        <div class="action-edit-buttons">
+                            <button class="btn btn-secondary" @onclick="CancelActionEdit">
+                                Cancel
+                            </button>
+                            <button class="btn btn-primary" @onclick="SaveActionEdit">
+                                <i class="fe fe-check"></i> Save Action
+                            </button>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        else if (ActiveWorkflowTab == "Add Route Rule")
+        {
+            <div class="inspector-section">
+                <h4 class="inspector-section-title">Create a route rule</h4>
+                
+                <div class="inspector-properties">
+                    <div class="property-row">
+                        <label class="property-label">Condition (When)</label>
+                        <input type="text" class="property-input" @bind="NewRouteRuleWhen" 
+                               placeholder="e.g., UserType = 'admin'" />
+                        <small class="form-text text-muted">Use expressions to define conditions</small>
+                    </div>
+                    <div class="property-row">
+                        <label class="property-label">Skip Stage</label>
+                        <select class="property-select" @bind="NewRouteRuleStage">
+                            <option value="">Select stage...</option>
+                            <option value="Draft">Draft</option>
+                            <option value="In-Progress">In-Progress</option>
+                            <option value="Completed">Completed</option>
+                            <option value="In-Review">In-Review</option>
+                            <option value="Published">Published</option>
+                        </select>
+                    </div>
+                    <button class="btn btn-primary" @onclick="SaveRouteRule" 
+                            disabled="@(string.IsNullOrWhiteSpace(NewRouteRuleWhen) || string.IsNullOrWhiteSpace(NewRouteRuleStage))">
+                        <i class="fe fe-plus"></i> Add Rule
+                    </button>
+                </div>
+            </div>
+        }
+        else if (ActiveWorkflowTab == "Add Assignment Rule")
+        {
+            <div class="inspector-section">
+                <h4 class="inspector-section-title">Create an assignment rule</h4>
+                
+                <div class="inspector-properties">
+                    <div class="property-row">
+                        <label class="property-label">Condition (When)</label>
+                        <input type="text" class="property-input" @bind="NewAssignmentRuleWhen" 
+                               placeholder="e.g., true or UserRole == 'Admin'" />
+                    </div>
+                    <div class="property-row">
+                        <label class="property-label">Assign To</label>
+                        <input type="text" class="property-input" @bind="NewAssignmentRuleAssignTo" 
+                               placeholder="e.g., System, Admin, CurrentUser" />
+                    </div>
+                    <button class="btn btn-primary" @onclick="SaveAssignmentRule" 
+                            disabled="@(string.IsNullOrWhiteSpace(NewAssignmentRuleWhen) || string.IsNullOrWhiteSpace(NewAssignmentRuleAssignTo))">
+                        <i class="fe fe-plus"></i> Add Rule
+                    </button>
+                </div>
+            </div>
+        }
+    </PropertiesTemplate>
+</HiggsInspectorPanel>
+
+@* JSON Preview Panel for Workflow *@
+<HiggsInspectorPanel IsCollapsed="@InternalJsonPanelCollapsed"
+                     IsPinned="false"
+                     ShowSubTabs="false"
+                     Tabs="@(new List<string> { "JSON Preview" })"
+                     ActiveTab="JSON Preview"
+                     SelectedItem="@WorkflowDefinition"
+                     EmptyMessage="No workflow data available"
+                     OnPinnedChanged="HandleWorkflowJsonPanelPinChanged"
+                     OnCollapsedChanged="HandleWorkflowJsonPanelCollapseChanged"
+                     CssClass="slide-workflow-json-panel">
+    <PropertiesTemplate Context="item">
+        <div class="inspector-section" style="height: 100%; display: flex; flex-direction: column; padding: 0;">
+            <div class="json-preview-controls">
+                @if (!IsJsonEditMode)
+                {
+                    <button class="btn-json-action" @onclick="LoadDefaultTemplate" title="Load default workflow template">
+                        <i class="fe fe-file-plus"></i>
+                    </button>
+                    <button class="btn-json-action" @onclick="EnableJsonEditMode" title="Edit JSON">
+                        <i class="fe fe-edit"></i>
+                    </button>
+                    <button class="btn-json-action" @onclick="CopyWorkflowJson" title="Copy to clipboard">
+                        <i class="fe fe-copy"></i>
+                    </button>
+                    <button class="btn-json-action" @onclick="CopyWorkflowJsonWithHighlights" title="Copy with field highlights (recommended for reuse)">
+                        <i class="fe fe-copy"></i>
+                        <i class="fe fe-star" style="font-size: 8px; position: absolute; top: 4px; right: 4px; color: #FCD34D;"></i>
+                    </button>
+                    <button class="btn-json-action" @onclick="DownloadWorkflowJson" title="Download JSON">
+                        <i class="fe fe-download"></i>
+                    </button>
+                }
+                else
+                {
+                    <button class="btn-json-action" @onclick="CancelJsonEdit" title="Cancel editing" style="background: #FEE2E2; color: #DC2626;">
+                        <i class="fe fe-x"></i>
+                    </button>
+                    <button class="btn-json-action" @onclick="SaveJsonEdit" title="Apply JSON changes" style="background: #D1FAE5; color: #059669;">
+                        <i class="fe fe-check"></i>
+                    </button>
+                }
+            </div>
+            <div class="json-preview-container" style="flex: 1; overflow: hidden; padding: 0;">
+                @if (!IsJsonEditMode)
+                {
+                    <pre class="json-preview">@GetWorkflowJson()</pre>
+                }
+                else
+                {
+                    <div class="json-edit-info">
+                        <i class="fe fe-info"></i>
+                        <span>Paste your complete workflow JSON and click the save button to apply changes.</span>
+                    </div>
+                    <textarea class="json-editor" @bind="EditableJsonContent" rows="25" placeholder="Paste your workflow JSON here..." spellcheck="false"></textarea>
+                    @if (!string.IsNullOrEmpty(JsonEditError))
+                    {
+                        <div class="json-edit-error">
+                            <i class="fe fe-alert-triangle"></i>
+                            <span>@JsonEditError</span>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+    </PropertiesTemplate>
+</HiggsInspectorPanel>
+
+@code {
+    [Parameter] public string NodeId { get; set; } = string.Empty;
+    [Parameter] public string NodeTitle { get; set; } = string.Empty;
+    [Parameter] public string NodeTypeName { get; set; } = string.Empty;
+    [Parameter] public string ProductName { get; set; } = string.Empty;
+    [Parameter] public WorkflowDefinition WorkflowDefinition { get; set; } = new();
+    [Parameter] public List<WorkflowTrigger> WorkflowTriggers { get; set; } = new();
+    [Parameter] public List<ActionTemplate> ActionTemplates { get; set; } = new();
+    [Parameter] public bool IsJsonPanelCollapsed { get; set; }
+    
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback OnSave { get; set; }
+    [Parameter] public EventCallback OnToggleJsonPanel { get; set; }
+    [Parameter] public EventCallback OnAddTrigger { get; set; }
+    [Parameter] public EventCallback OnAddAction { get; set; }
+    [Parameter] public EventCallback<WorkflowTrigger> OnAddActionToTrigger { get; set; }
+    [Parameter] public EventCallback<WorkflowAction> OnActionClick { get; set; }
+    [Parameter] public EventCallback<RouteRule> OnDeleteRouteRule { get; set; }
+    [Parameter] public EventCallback<AssignmentRule> OnDeleteAssignmentRule { get; set; }
+    [Parameter] public EventCallback OnAddRouteRule { get; set; }
+    [Parameter] public EventCallback OnAddAssignmentRule { get; set; }
+
+    // Default workflow template
+    private const string DefaultWorkflowTemplate = @"{
+  ""stage"": ""Draft"",
+  ""events"": {
+    ""OnLoad"": [
+      {
+        ""actionType"": ""onrender"",
+        ""parameters"": {
+          ""PageSectionId"": ""1022"",
+          ""mode"": ""internal"",
+          ""method"": ""GET"",
+          ""url"": ""pagefield/{PageSectionId}/pagesection"",
+          ""parameterType"": ""static"",
+          ""parameters"": {
+            ""PageSectionId"": ""1022""
+          },
+          ""EnitityDataBinding"": {
+            ""Entity"": ""ProductFeature"",
+            ""Mode"": ""internal"",
+            ""Url"": ""productfeature/{ProductId}/feature/{FeatureID}"",
+            ""parameterType"": ""static"",
+            ""parameters"": {
+              ""ProductId"": ""4"",
+              ""FeatureID"": ""1002""
+            }
+          },
+          ""use"": ""EntityMeta""
+        }
+      },
+      {
+        ""actionType"": ""showMessage"",
+        ""parameters"": {
+          ""value"": ""Entity Meta Model Page Loaded""
+        }
+      }
+    ],
+    ""OnFieldChange_TableName"": [
+      {
+        ""actionType"": ""setValue"",
+        ""parameters"": {
+          ""target"": ""EntityName"",
+          ""value"": ""{{Fields.TableName}} + 'Model'""
+        }
+      }
+    ],
+    ""OnFieldChange_BaseNamespace"": [
+      {
+        ""actionType"": ""setValue"",
+        ""parameters"": {
+          ""target"": ""DTOPath"",
+          ""value"": ""{{Fields.BaseNamespace}} + '.DTO'""
+        }
+      }
+    ],
+    ""OnSave"": [
+      {
+        ""actionType"": ""validatePage"",
+        ""parameters"": {}
+      },
+      {
+        ""actionType"": ""saveworkflowconfig"",
+        ""parameters"": {
+          ""pageId"": 7777,
+          ""pageSectionId"": 1004,
+          ""mode"": ""internal"",
+          ""method"": ""POST"",
+          ""url"": ""productfeature/{Id}/workflow-json"",
+          ""parameters"": {
+            ""Id"": ""{{Fields.Id}}""
+          },
+          ""payloadSource"": ""Parent"",
+          ""payloadMap"": {
+            ""id"": 0,
+            ""workflowJson"": ""string""
+          },
+          ""use"": ""SaveResult""
+        }
+      },
+      {
+        ""actionType"": ""save"",
+        ""parameters"": {
+          ""pageId"": 7777,
+          ""pageSectionId"": 1004,
+          ""mode"": ""internal"",
+          ""method"": ""POST"",
+          ""url"": ""productfeature/{Id}"",
+          ""parameters"": {
+            ""Id"": ""{{Fields.Id}}""
+          },
+          ""payloadSource"": ""Parent"",
+          ""payloadMap"": {
+            ""id"": 0,
+            ""workflowJson"": ""string""
+          },
+          ""use"": ""SaveResult""
+        }
+      },
+      {
+        ""actionType"": ""evaluateRouting"",
+        ""parameters"": {}
+      },
+      {
+        ""actionType"": ""showMessage"",
+        ""parameters"": {
+          ""value"": ""Saved successfully""
+        }
+      }
+    ]
+  },
+  ""routeRules"": [
+    {
+      ""when"": ""true"",
+      ""goToStage"": ""Completed""
+    }
+  ],
+  ""assignmentRules"": [
+    {
+      ""when"": ""true"",
+      ""assignTo"": ""System""
+    }
+  ]
+}";
+
+    // Workflow action panel state
+    private bool ShowWorkflowActionPanel = false;
+    private string ActiveWorkflowTab = "Add Event";
+    private string WorkflowTriggerTabActive = "existing";
+    private string NewWorkflowTriggerName = "";
+    private string NewWorkflowTriggerDescription = "";
+    private string WorkflowActionSearchQuery = "";
+    private WorkflowTrigger? SelectedWorkflowTrigger;
+
+    // Action editing state
+    private WorkflowAction? EditingAction;
+    private bool IsNewAction = false;
+    private string ActionParametersJson = "";
+    private string ActionMethod = "GET";
+    private string ActionUrl = "";
+    private string ActionResultKey = "";
+    private string ActionTarget = "";
+    private string ActionValue = "";
+    private string ActionMessage = "";
+    private string ActionMode = "internal";
+    private string ActionPayloadSource = "";
+    
+    // Additional fields for saveworkflowconfig
+    private string ActionPageId = "";
+    private string ActionPageSectionId = "";
+    private string ActionUse = "";
+    private string ActionPayloadMapJson = "";
+
+    // URL Parameters management for Call API action
+    private List<UrlParameter> UrlParameters = new();
+    private class UrlParameter
+    {
+        public string Key { get; set; } = "";
+        public string Value { get; set; } = "";
+    }
+
+    // Route and Assignment Rule state (now part of Action Panel)
+    private string NewRouteRuleWhen = "";
+    private string NewRouteRuleStage = "";
+    private string NewAssignmentRuleWhen = "";
+    private string NewAssignmentRuleAssignTo = "";
+
+    // Internal JSON panel state (child manages its own UI)
+    private bool InternalJsonPanelCollapsed = true;
+
+    // JSON editing state
+    private bool IsJsonEditMode = false;
+    private string EditableJsonContent = "";
+    private string JsonEditError = "";
+    
+    // Copy workflow settings
+    private bool EnableCopyWithHighlights = true;
+
+    // Dynamic tabs based on context
+    private List<string> GetVisibleTabs()
+    {
+        // Only show the currently active tab
+        return new List<string> { ActiveWorkflowTab };
+    }
+
+    /// <summary>
+    /// Provides toolbar actions for the parent to render.
+    /// This implements the Hybrid Approach pattern.
+    /// </summary>
+    public RenderFragment GetToolbarActions() => @<text>
+        <button class="btn-toolbar-icon" 
+                title="@(InternalJsonPanelCollapsed ? "Show JSON" : "Hide JSON")" 
+                @onclick="ToggleInternalJsonPanel">
+            <i class="fe fe-code"></i>
+        </button>
+        <button class="btn-workflow-save-header" @onclick="HandleSaveWorkflow" title="Save workflow">
+            <i class="fe fe-save"></i> Save
+        </button>
+    </text>;
+
+    private void ToggleInternalJsonPanel()
+    {
+        InternalJsonPanelCollapsed = !InternalJsonPanelCollapsed;
+        StateHasChanged();
+    }
+
+    private async Task HandleSaveWorkflow()
+    {
+        // Component can validate before saving
+        if (ValidateWorkflow())
+        {
+            await OnSave.InvokeAsync();
+        }
+    }
+
+    private bool ValidateWorkflow()
+    {
+        // Add validation logic here
+        // For now, always return true
+        return true;
+    }
+
+    private List<TriggerTemplate> TriggerTemplates = new()
+    {
+        new TriggerTemplate { Name = "On Load", Type = "OnLoad", Description = "When page is initialized", Icon = "fe-zap" },
+        new TriggerTemplate { Name = "On Save", Type = "OnSave", Description = "Runs when page is saved", Icon = "fe-save" },
+        new TriggerTemplate { Name = "On Field Change", Type = "OnFieldChange", Description = "React to field value changes", Icon = "fe-edit" },
+        new TriggerTemplate { Name = "On Stage Change", Type = "OnStageChange", Description = "When stage changes", Icon = "fe-git-branch" },
+        new TriggerTemplate { Name = "On Timer", Type = "OnTimer", Description = "Trigger after a delay", Icon = "fe-clock" }
+    };
+
+    private IEnumerable<ActionTemplate> FilteredWorkflowActionTemplates
+    {
+        get
+        {
+            if (string.IsNullOrWhiteSpace(WorkflowActionSearchQuery))
+                return ActionTemplates;
+
+            return ActionTemplates.Where(a =>
+                a.Label.Contains(WorkflowActionSearchQuery, StringComparison.OrdinalIgnoreCase) ||
+                a.Description.Contains(WorkflowActionSearchQuery, StringComparison.OrdinalIgnoreCase));
+        }
+    }
+
+    private ActionTemplate GetActionTemplate(string actionType)
+    {
+        return ActionTemplates.FirstOrDefault(a => a.ActionType == actionType) 
+            ?? new ActionTemplate { Label = actionType, Icon = "fe-square", Description = "Unknown action" };
+    }
+
+    private string GetActionDescription(WorkflowAction action)
+    {
+        switch (action.ActionType)
+        {
+            case "onrender":
+                var pageSectionId = GetActionParameter(action, "PageSectionId");
+                return string.IsNullOrEmpty(pageSectionId) ? "Configure onrender" : $"Render section {pageSectionId}";
+            case "callApi":
+            case "saveworkflowconfig":
+            case "save":
+                var method = GetActionParameter(action, "method");
+                var url = GetActionParameter(action, "url");
+                return string.IsNullOrEmpty(url) ? "Configure API call" : $"{method} {url}";
+            case "setValue":
+                var target = GetActionParameter(action, "target");
+                var value = GetActionParameter(action, "value");
+                return string.IsNullOrEmpty(target) ? "Configure field value" : $"{target} = {value}";
+            case "showMessage":
+                var message = GetActionParameter(action, "value");
+                return string.IsNullOrEmpty(message) ? "Configure message" : message;
+            default:
+                return GetActionTemplate(action.ActionType).Description;
+        }
+    }
+
+    private string GetActionParameter(WorkflowAction action, string key)
+    {
+        if (action.Parameters.TryGetValue(key, out var value))
+        {
+            return value?.ToString() ?? "";
+        }
+        return "";
+    }
+
+    private async Task HandleAddTrigger()
+    {
+        ActiveWorkflowTab = "Add Event";
+        ShowWorkflowActionPanel = true;
+        WorkflowTriggerTabActive = "existing";
+        NewWorkflowTriggerName = "";
+        NewWorkflowTriggerDescription = "";
+        await OnAddTrigger.InvokeAsync();
+        StateHasChanged();
+    }
+
+    private async Task HandleAddAction()
+    {
+        ActiveWorkflowTab = "Add Action";
+        ShowWorkflowActionPanel = true;
+        WorkflowActionSearchQuery = "";
+        await OnAddAction.InvokeAsync();
+        StateHasChanged();
+    }
+
+    private async Task HandleAddActionToTrigger(WorkflowTrigger trigger)
+    {
+        SelectedWorkflowTrigger = trigger;
+        ActiveWorkflowTab = "Add Action";
+        ShowWorkflowActionPanel = true;
+        await OnAddActionToTrigger.InvokeAsync(trigger);
+        StateHasChanged();
+    }
+
+    private async Task HandleActionClick(WorkflowAction action)
+    {
+        EditingAction = action;
+        IsNewAction = false;
+        ActiveWorkflowTab = "Edit Action";
+        ShowWorkflowActionPanel = true;
+        
+        // Load current values into binding properties
+        ActionParametersJson = System.Text.Json.JsonSerializer.Serialize(action.Parameters, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+        
+        // Reset all fields first
+        ActionMode = "internal";
+        ActionMethod = "GET";
+        ActionUrl = "";
+        ActionResultKey = "";
+        ActionPayloadSource = "";
+        ActionPageId = "";
+        ActionPageSectionId = "";
+        ActionUse = "";
+        ActionPayloadMapJson = "{}";
+        ActionTarget = "";
+        ActionValue = "";
+        ActionMessage = "";
+        UrlParameters = new List<UrlParameter>();
+        
+        switch (action.ActionType)
+        {
+            case "onrender":
+            case "callApi":
+            case "saveworkflowconfig":
+                ActionMode = GetActionParameter(action, "mode");
+                if (string.IsNullOrEmpty(ActionMode)) ActionMode = "internal";
+                ActionMethod = GetActionParameter(action, "method");
+                if (string.IsNullOrEmpty(ActionMethod)) ActionMethod = "GET";
+                ActionUrl = GetActionParameter(action, "url");
+                ActionResultKey = GetActionParameter(action, "resultKey");
+                ActionPayloadSource = GetActionParameter(action, "payloadSource");
+                
+                // Load onrender-specific fields
+                if (action.ActionType == "onrender")
+                {
+                    ActionPageSectionId = GetActionParameter(action, "PageSectionId");
+                    ActionUse = GetActionParameter(action, "use");
+                    
+                    // Load EnitityDataBinding
+                    if (action.Parameters.TryGetValue("EnitityDataBinding", out var entityBindingObj))
+                    {
+                        try
+                        {
+                            ActionPayloadMapJson = System.Text.Json.JsonSerializer.Serialize(entityBindingObj, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"Error loading EnitityDataBinding: {ex.Message}");
+                            ActionPayloadMapJson = "{}";
+                        }
+                    }
+                    else
+                    {
+                        ActionPayloadMapJson = "{}";
+                    }
+                }
+                // Load saveworkflowconfig-specific fields
+                else if (action.ActionType == "saveworkflowconfig")
+                {
+                    ActionPageId = GetActionParameter(action, "pageId");
+                    ActionPageSectionId = GetActionParameter(action, "pageSectionId");
+                    ActionUse = GetActionParameter(action, "use");
+                    
+                    Console.WriteLine($"Loading saveworkflowconfig: PageId={ActionPageId}, PageSectionId={ActionPageSectionId}, Use={ActionUse}");
+                    
+                    // Load payloadMap
+                    if (action.Parameters.TryGetValue("payloadMap", out var payloadMapObj))
+                    {
+                        try
+                        {
+                            ActionPayloadMapJson = System.Text.Json.JsonSerializer.Serialize(payloadMapObj, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+                        }
+                        catch (Exception ex)
+                        {
+                            Console.WriteLine($"Error loading payloadMap: {ex.Message}");
+                            ActionPayloadMapJson = "{}";
+                        }
+                    }
+                    else
+                    {
+                        ActionPayloadMapJson = "{}";
+                    }
+                }
+                
+                // Load URL parameters
+                if (action.Parameters.TryGetValue("parameters", out var parametersObj))
+                {
+                    try
+                    {
+                        var parametersJson = System.Text.Json.JsonSerializer.Serialize(parametersObj);
+                        var parametersDict = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(parametersJson);
+                        if (parametersDict != null)
+                        {
+                            foreach (var kvp in parametersDict)
+                            {
+                                UrlParameters.Add(new UrlParameter 
+                                { 
+                                    Key = kvp.Key, 
+                                    Value = kvp.Value?.ToString() ?? "" 
+                                });
+                            }
+                        }
+                    }
+                    catch (Exception ex)
+                    {
+                        Console.WriteLine($"Error loading parameters: {ex.Message}");
+                    }
+                }
+                break;
+            case "setValue":
+                ActionTarget = GetActionParameter(action, "target");
+                ActionValue = GetActionParameter(action, "value");
+                break;
+            case "showMessage":
+                ActionMessage = GetActionParameter(action, "value");
+                break;
+        }
+        
+        await OnActionClick.InvokeAsync(action);
+        StateHasChanged();
+    }
+
+    private void HandleDeleteAction(WorkflowAction action)
+    {
+        // Find the trigger containing this action
+        foreach (var trigger in WorkflowTriggers)
+        {
+            if (trigger.Actions.Contains(action))
+            {
+                trigger.Actions.Remove(action);
+                
+                // Also remove from workflow definition
+                if (WorkflowDefinition.Events.ContainsKey(trigger.Type))
+                {
+                    var eventActions = WorkflowDefinition.Events[trigger.Type];
+                    var actionToRemove = eventActions.FirstOrDefault(a => a.Id == action.Id);
+                    if (actionToRemove != null)
+                    {
+                        eventActions.Remove(actionToRemove);
+                    }
+                }
+                
+                break;
+            }
+        }
+        
+        StateHasChanged();
+    }
+
+    private void AddWorkflowTriggerFromTemplate(TriggerTemplate template)
+    {
+        var trigger = new WorkflowTrigger
+        {
+            Id = Guid.NewGuid().ToString(),
+            Name = template.Name,
+            Type = template.Type,
+            Description = template.Description,
+            Icon = template.Icon,
+            Actions = new List<WorkflowAction>(),
+            IsExpanded = false
+        };
+
+        WorkflowTriggers.Add(trigger);
+        WorkflowDefinition.Events[template.Type] = trigger.Actions;
+
+        SelectedWorkflowTrigger = trigger;
+        ShowWorkflowActionPanel = false;
+
+        StateHasChanged();
+    }
+
+    private void AddCustomWorkflowTrigger()
+    {
+        if (string.IsNullOrWhiteSpace(NewWorkflowTriggerName)) return;
+
+        var trigger = new WorkflowTrigger
+        {
+            Id = Guid.NewGuid().ToString(),
+            Name = NewWorkflowTriggerName,
+            Type = NewWorkflowTriggerName.Replace(" ", ""),
+            Description = NewWorkflowTriggerDescription,
+            Icon = "fe-zap",
+            Actions = new List<WorkflowAction>(),
+            IsExpanded = false
+        };
+
+        WorkflowTriggers.Add(trigger);
+        WorkflowDefinition.Events[trigger.Type] = trigger.Actions;
+
+        SelectedWorkflowTrigger = trigger;
+        
+        // Reset form
+        NewWorkflowTriggerName = "";
+        NewWorkflowTriggerDescription = "";
+        WorkflowTriggerTabActive = "existing";
+        
+        ShowWorkflowActionPanel = false;
+
+        StateHasChanged();
+    }
+
+    private void AddWorkflowActionFromTemplate(ActionTemplate template)
+    {
+        if (SelectedWorkflowTrigger == null) return;
+
+        // Create action but DON'T add it to the trigger yet
+        var action = new WorkflowAction
+        {
+            Id = Guid.NewGuid().ToString(),
+            ActionType = template.ActionType,
+            Parameters = new Dictionary<string, object>()
+        };
+
+        foreach (var param in template.RequiredParameters)
+        {
+            action.Parameters[param] = "";
+        }
+        
+        // Open edit panel immediately for the new action
+        EditingAction = action;
+        IsNewAction = true;
+        ActiveWorkflowTab = "Edit Action";
+        ShowWorkflowActionPanel = true;
+        
+        // Initialize binding properties
+        ActionParametersJson = System.Text.Json.JsonSerializer.Serialize(action.Parameters, new System.Text.Json.JsonSerializerOptions { WriteIndented = true });
+        ActionMethod = "GET";
+        ActionUrl = "";
+        ActionResultKey = "";
+        ActionTarget = "";
+        ActionValue = "";
+        ActionMessage = "";
+        ActionMode = "internal";
+        ActionPayloadSource = "";
+        ActionPageId = "";
+        ActionPageSectionId = "";
+        ActionUse = "";
+        ActionPayloadMapJson = "{}";
+        UrlParameters = new List<UrlParameter>();
+
+        StateHasChanged();
+    }
+
+    private void SaveActionEdit()
+    {
+        if (EditingAction == null) return;
+        
+        try
+        {
+            // Save values from binding properties back to action
+            switch (EditingAction.ActionType)
+            {
+                case "onrender":
+                case "callApi":
+                case "saveworkflowconfig":
+                    EditingAction.Parameters["mode"] = ActionMode;
+                    EditingAction.Parameters["method"] = ActionMethod;
+                    EditingAction.Parameters["url"] = ActionUrl;
+                    
+                    // Handle onrender-specific fields
+                    if (EditingAction.ActionType == "onrender")
+                    {
+                        if (!string.IsNullOrEmpty(ActionPageSectionId))
+                        {
+                            EditingAction.Parameters["PageSectionId"] = ActionPageSectionId;
+                        }
+                        else
+                        {
+                            EditingAction.Parameters.Remove("PageSectionId");
+                        }
+                        
+                        if (!string.IsNullOrEmpty(ActionUse))
+                        {
+                            EditingAction.Parameters["use"] = ActionUse;
+                        }
+                        else
+                        {
+                            EditingAction.Parameters.Remove("use");
+                        }
+                        
+                        // Parse and save EnitityDataBinding
+                        if (!string.IsNullOrWhiteSpace(ActionPayloadMapJson))
+                        {
+                            try
+                            {
+                                var entityBinding = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(ActionPayloadMapJson);
+                                if (entityBinding != null && entityBinding.Count > 0)
+                                {
+                                    EditingAction.Parameters["EnitityDataBinding"] = entityBinding;
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                Console.WriteLine($"Error parsing EnitityDataBinding: {ex.Message}");
+                            }
+                        }
+                        else
+                        {
+                            EditingAction.Parameters.Remove("EnitityDataBinding");
+                        }
+                    }
+                    // Handle saveworkflowconfig-specific fields
+                    else if (EditingAction.ActionType == "saveworkflowconfig")
+                    {
+                        if (!string.IsNullOrEmpty(ActionPageId))
+                        {
+                            if (int.TryParse(ActionPageId, out var pageIdInt))
+                            {
+                                EditingAction.Parameters["pageId"] = pageIdInt;
+                            }
+                        }
+                        else
+                        {
+                            EditingAction.Parameters.Remove("pageId");
+                        }
+                        
+                        if (!string.IsNullOrEmpty(ActionPageSectionId))
+                        {
+                            if (int.TryParse(ActionPageSectionId, out var pageSectionIdInt))
+                            {
+                                EditingAction.Parameters["pageSectionId"] = pageSectionIdInt;
+                            }
+                        }
+                        else
+                        {
+                            EditingAction.Parameters.Remove("pageSectionId");
+                        }
+                        
+                        if (!string.IsNullOrEmpty(ActionUse))
+                        {
+                            EditingAction.Parameters["use"] = ActionUse;
+                        }
+                        else
+                        {
+                            EditingAction.Parameters.Remove("use");
+                        }
+                        
+                        // Parse and save payloadMap
+                        if (!string.IsNullOrWhiteSpace(ActionPayloadMapJson))
+                        {
+                            try
+                            {
+                                var payloadMap = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(ActionPayloadMapJson);
+                                if (payloadMap != null && payloadMap.Count > 0)
+                                {
+                                    EditingAction.Parameters["payloadMap"] = payloadMap;
+                                }
+                            }
+                            catch (Exception ex)
+                            {
+                                Console.WriteLine($"Error parsing payloadMap: {ex.Message}");
+                            }
+                        }
+                        else
+                        {
+                            EditingAction.Parameters.Remove("payloadMap");
+                        }
+                    }
+                    else
+                    {
+                        // For callApi, use resultKey instead of use
+                        if (!string.IsNullOrEmpty(ActionResultKey))
+                        {
+                            EditingAction.Parameters["resultKey"] = ActionResultKey;
+                        }
+                        else
+                        {
+                            EditingAction.Parameters.Remove("resultKey");
+                        }
+                    }
+                    
+                    if (!string.IsNullOrEmpty(ActionPayloadSource))
+                    {
+                        EditingAction.Parameters["payloadSource"] = ActionPayloadSource;
+                    }
+                    else
+                    {
+                        EditingAction.Parameters.Remove("payloadSource");
+                    }
+                    
+                    // Save URL parameters
+                    if (UrlParameters.Any(p => !string.IsNullOrWhiteSpace(p.Key)))
+                    {
+                        var parametersDict = new Dictionary<string, object>();
+                        foreach (var param in UrlParameters.Where(p => !string.IsNullOrWhiteSpace(p.Key)))
+                        {
+                            parametersDict[param.Key] = param.Value;
+                        }
+                        if (parametersDict.Count > 0)
+                        {
+                            EditingAction.Parameters["parameters"] = parametersDict;
+                        }
+                    }
+                    else
+                    {
+                        EditingAction.Parameters.Remove("parameters");
+                    }
+                    break;
+                case "setValue":
+                    EditingAction.Parameters["target"] = ActionTarget;
+                    EditingAction.Parameters["value"] = ActionValue;
+                    break;
+                case "showMessage":
+                    EditingAction.Parameters["value"] = ActionMessage;
+                    break;
+                default:
+                    // Try to parse JSON for other action types
+                    if (!string.IsNullOrWhiteSpace(ActionParametersJson))
+                    {
+                        try
+                        {
+                            var parsedParams = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, object>>(ActionParametersJson);
+                            if (parsedParams != null)
+                            {
+                                EditingAction.Parameters = parsedParams;
+                            }
+                        }
+                        catch
+                        {
+                            // Keep existing parameters if JSON parsing fails
+                        }
+                    }
+                    break;
+            }
+            
+            // NOW add the action to the trigger if it's a new action
+            if (IsNewAction && SelectedWorkflowTrigger != null)
+            {
+                SelectedWorkflowTrigger.Actions.Add(EditingAction);
+            }
+            
+            CancelActionEdit();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error saving action: {ex.Message}");
+        }
+    }
+
+    private void CancelActionEdit()
+    {
+        EditingAction = null;
+        IsNewAction = false;
+        ShowWorkflowActionPanel = false;
+        ActionParametersJson = "";
+        ActionMethod = "GET";
+        ActionUrl = "";
+        ActionResultKey = "";
+        ActionTarget = "";
+        ActionValue = "";
+        ActionMessage = "";
+        ActionMode = "internal";
+        ActionPayloadSource = "";
+        ActionPageId = "";
+        ActionPageSectionId = "";
+        ActionUse = "";
+        ActionPayloadMapJson = "";
+        UrlParameters = new List<UrlParameter>();
+        StateHasChanged();
+    }
+
+    // URL Parameter management methods
+    private void AddUrlParameter()
+    {
+        UrlParameters.Add(new UrlParameter());
+        StateHasChanged();
+    }
+
+    private void RemoveUrlParameter(UrlParameter parameter)
+    {
+        UrlParameters.Remove(parameter);
+        StateHasChanged();
+    }
+    
+    private void HandleTriggerExpandToggle(WorkflowTrigger trigger)
+    {
+        trigger.IsExpanded = !trigger.IsExpanded;
+        StateHasChanged();
+    }
+
+    private List<HiggsContextMenuItem> GetTriggerContextMenuItems(WorkflowTrigger trigger)
+    {
+        return new List<HiggsContextMenuItem>
+        {
+            new HiggsContextMenuItem
+            {
+                Label = "Delete Event",
+                IconClass = "fe fe-trash-2",
+                IsDanger = true,
+                Action = () => DeleteTrigger(trigger)
+            }
+        };
+    }
+
+    private void HandleTriggerContextMenuItemClick((WorkflowTrigger trigger, HiggsContextMenuItem item) data)
+    {
+        data.item.Action?.Invoke();
+    }
+
+    private void DeleteTrigger(WorkflowTrigger trigger)
+    {
+        // Remove from triggers list
+        WorkflowTriggers.Remove(trigger);
+        
+        // Remove from workflow definition
+        if (WorkflowDefinition.Events.ContainsKey(trigger.Type))
+        {
+            WorkflowDefinition.Events.Remove(trigger.Type);
+        }
+        
+        // Clear selection if deleted trigger was selected
+        if (SelectedWorkflowTrigger?.Id == trigger.Id)
+        {
+            SelectedWorkflowTrigger = WorkflowTriggers.FirstOrDefault();
+        }
+        
+        StateHasChanged();
+    }
+
+    private void HandleAddRouteRule()
+    {
+        ActiveWorkflowTab = "Add Route Rule";
+        ShowWorkflowActionPanel = true;
+        NewRouteRuleWhen = "";
+        NewRouteRuleStage = "";
+        StateHasChanged();
+    }
+
+    private void HandleAddAssignmentRule()
+    {
+        ActiveWorkflowTab = "Add Assignment Rule";
+        ShowWorkflowActionPanel = true;
+        NewAssignmentRuleWhen = "";
+        NewAssignmentRuleAssignTo = "";
+        StateHasChanged();
+    }
+
+    private void SaveRouteRule()
+    {
+        if (string.IsNullOrWhiteSpace(NewRouteRuleWhen) || string.IsNullOrWhiteSpace(NewRouteRuleStage))
+            return;
+
+        var rule = new RouteRule
+        {
+            Id = Guid.NewGuid().ToString(),
+            When = NewRouteRuleWhen,
+            GoToStage = NewRouteRuleStage
+        };
+
+        WorkflowDefinition.RouteRules.Add(rule);
+        
+        // Reset form
+        NewRouteRuleWhen = "";
+        NewRouteRuleStage = "";
+        
+        ShowWorkflowActionPanel = false;
+        StateHasChanged();
+    }
+
+    private void SaveAssignmentRule()
+    {
+        if (string.IsNullOrWhiteSpace(NewAssignmentRuleWhen) || string.IsNullOrWhiteSpace(NewAssignmentRuleAssignTo))
+            return;
+
+        var rule = new AssignmentRule
+        {
+            Id = Guid.NewGuid().ToString(),
+            When = NewAssignmentRuleWhen,
+            AssignTo = NewAssignmentRuleAssignTo
+        };
+
+        WorkflowDefinition.AssignmentRules.Add(rule);
+        
+        // Reset form
+        NewAssignmentRuleWhen = "";
+        NewAssignmentRuleAssignTo = "";
+        
+        ShowWorkflowActionPanel = false;
+        StateHasChanged();
+    }
+
+    private Task HandleWorkflowActionTabChanged(string tab)
+    {
+        ActiveWorkflowTab = tab;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private Task HandleWorkflowActionPanelCollapseChanged(bool collapsed)
+    {
+        ShowWorkflowActionPanel = !collapsed;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private Task HandleWorkflowActionPanelPinChanged(bool pinned)
+    {
+        ShowWorkflowActionPanel = false;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+    
+    private Task HandleWorkflowJsonPanelPinChanged(bool pinned)
+    {
+        InternalJsonPanelCollapsed = !InternalJsonPanelCollapsed;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private Task HandleWorkflowJsonPanelCollapseChanged(bool collapsed)
+    {
+        InternalJsonPanelCollapsed = collapsed;
+        StateHasChanged();
+        return Task.CompletedTask;
+    }
+
+    private string GetWorkflowJson()
+    {
+        try
+        {
+            WorkflowDefinition.Events.Clear();
+            foreach (var trigger in WorkflowTriggers)
+            {
+                WorkflowDefinition.Events[trigger.Type] = trigger.Actions;
+            }
+
+            return System.Text.Json.JsonSerializer.Serialize(WorkflowDefinition, new System.Text.Json.JsonSerializerOptions
+            {
+                WriteIndented = true
+            });
+        }
+        catch
+        {
+            return "{ }";
+        }
+    }
+
+    private async Task CopyWorkflowJson()
+    {
+        try
+        {
+            var json = GetWorkflowJson();
+            await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", json);
+            
+            // Show success notification (you can enhance this with a toast notification)
+            Console.WriteLine("Workflow JSON copied to clipboard");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error copying workflow JSON: {ex.Message}");
+        }
+    }
+    
+    private async Task CopyWorkflowJsonWithHighlights()
+    {
+        try
+        {
+            var json = GetWorkflowJsonWithHighlights();
+            await JSRuntime.InvokeVoidAsync("navigator.clipboard.writeText", json);
+            
+            Console.WriteLine("Workflow JSON with highlights copied to clipboard");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error copying workflow JSON with highlights: {ex.Message}");
+        }
+    }
+    
+    private string GetWorkflowJsonWithHighlights()
+    {
+        try
+        {
+            WorkflowDefinition.Events.Clear();
+            foreach (var trigger in WorkflowTriggers)
+            {
+                WorkflowDefinition.Events[trigger.Type] = trigger.Actions;
+            }
+
+            var json = System.Text.Json.JsonSerializer.Serialize(WorkflowDefinition, new System.Text.Json.JsonSerializerOptions
+            {
+                WriteIndented = true
+            });
+            
+            // Add comment markers for fields that typically need to be changed
+            json = AddHighlightComments(json);
+            
+            return json;
+        }
+        catch
+        {
+            return "{ }";
+        }
+    }
+    
+    private string AddHighlightComments(string json)
+    {
+        // Fields that typically need to be changed when copying a workflow
+        var fieldsToHighlight = new Dictionary<string, string>
+        {
+            { "\"PageSectionId\"", "// TODO: Update PageSectionId" },
+            { "\"ProductId\"", "// TODO: Update ProductId" },
+            { "\"FeatureID\"", "// TODO: Update FeatureID" },
+            { "\"pageId\"", "// TODO: Update pageId" },
+            { "\"pageSectionId\"", "// TODO: Update pageSectionId" },
+            { "\"EntityID\"", "// TODO: Update EntityID" }
+        };
+        
+        var lines = json.Split('\n');
+        var result = new System.Text.StringBuilder();
+        
+        foreach (var line in lines)
+        {
+            var modifiedLine = line;
+            
+            // Check if any field to highlight is in this line
+            foreach (var field in fieldsToHighlight)
+            {
+                if (line.Contains(field.Key))
+                {
+                    // Add comment after the line
+                    modifiedLine = line.TrimEnd(',') + ", " + field.Value;
+                    if (line.EndsWith(','))
+                    {
+                        modifiedLine = line.TrimEnd() + " " + field.Value;
+                    }
+                    break;
+                }
+            }
+            
+            result.AppendLine(modifiedLine);
+        }
+        
+        return result.ToString();
+    }
+
+    private async Task DownloadWorkflowJson()
+    {
+        try
+        {
+            var json = GetWorkflowJson();
+            var fileName = $"workflow-{NodeTypeName}-{NodeId}.json";
+            var base64 = Convert.ToBase64String(System.Text.Encoding.UTF8.GetBytes(json));
+            await JSRuntime.InvokeVoidAsync("downloadFile", fileName, base64, "application/json");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error downloading workflow JSON: {ex.Message}");
+        }
+    }
+
+    private void EnableJsonEditMode()
+    {
+        IsJsonEditMode = true;
+        EditableJsonContent = GetWorkflowJson();
+        JsonEditError = "";
+        StateHasChanged();
+    }
+
+    private void CancelJsonEdit()
+    {
+        IsJsonEditMode = false;
+        EditableJsonContent = "";
+        JsonEditError = "";
+        StateHasChanged();
+    }
+
+    private void SaveJsonEdit()
+    {
+        if (string.IsNullOrWhiteSpace(EditableJsonContent))
+        {
+            JsonEditError = "JSON content cannot be empty";
+            StateHasChanged();
+            return;
+        }
+
+        try
+        {
+            var jsonOptions = new System.Text.Json.JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            };
+
+            var newWorkflowDefinition = System.Text.Json.JsonSerializer.Deserialize<WorkflowDefinition>(EditableJsonContent, jsonOptions);
+
+            if (newWorkflowDefinition == null)
+            {
+                JsonEditError = "Failed to parse JSON. Please check your JSON syntax.";
+                StateHasChanged();
+                return;
+            }
+
+            // Update the workflow definition
+            WorkflowDefinition.Stage = newWorkflowDefinition.Stage;
+            WorkflowDefinition.Events = newWorkflowDefinition.Events ?? new Dictionary<string, List<WorkflowAction>>();
+            WorkflowDefinition.RouteRules = newWorkflowDefinition.RouteRules ?? new List<RouteRule>();
+            WorkflowDefinition.AssignmentRules = newWorkflowDefinition.AssignmentRules ?? new List<AssignmentRule>();
+
+            // Rebuild triggers from the new events
+            RebuildTriggersFromWorkflowDefinition();
+
+            // Exit edit mode
+            IsJsonEditMode = false;
+            EditableJsonContent = "";
+            JsonEditError = "";
+
+            StateHasChanged();
+        }
+        catch (System.Text.Json.JsonException ex)
+        {
+            JsonEditError = $"Invalid JSON: {ex.Message}";
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            JsonEditError = $"Error applying JSON: {ex.Message}";
+            StateHasChanged();
+        }
+    }
+
+    private void RebuildTriggersFromWorkflowDefinition()
+    {
+        // Clear existing triggers
+        WorkflowTriggers.Clear();
+
+        // Create triggers from the workflow definition events
+        foreach (var eventEntry in WorkflowDefinition.Events)
+        {
+            var template = TriggerTemplates.FirstOrDefault(t => t.Type == eventEntry.Key);
+            
+            var trigger = new WorkflowTrigger
+            {
+                Id = Guid.NewGuid().ToString(),
+                Name = template?.Name ?? eventEntry.Key,
+                Type = eventEntry.Key,
+                Description = template?.Description ?? "",
+                Icon = template?.Icon ?? "fe-zap",
+                Actions = eventEntry.Value,
+                IsExpanded = false
+            };
+
+            WorkflowTriggers.Add(trigger);
+        }
+
+        // Update selected trigger
+        SelectedWorkflowTrigger = WorkflowTriggers.FirstOrDefault();
+    }
+
+    private void LoadDefaultTemplate()
+    {
+        try
+        {
+            Console.WriteLine("LoadDefaultTemplate: Starting...");
+            
+            var jsonOptions = new System.Text.Json.JsonSerializerOptions
+            {
+                PropertyNameCaseInsensitive = true
+            };
+
+            var defaultWorkflowDefinition = System.Text.Json.JsonSerializer.Deserialize<WorkflowDefinition>(DefaultWorkflowTemplate, jsonOptions);
+
+            if (defaultWorkflowDefinition == null)
+            {
+                Console.WriteLine("LoadDefaultTemplate: Failed to deserialize default template");
+                return;
+            }
+
+            Console.WriteLine($"LoadDefaultTemplate: Deserialized successfully - Stage={defaultWorkflowDefinition.Stage}");
+
+            // Update the workflow definition parameters
+            WorkflowDefinition.Stage = defaultWorkflowDefinition.Stage;
+            
+            // Clear existing collections
+            WorkflowDefinition.Events.Clear();
+            WorkflowDefinition.RouteRules.Clear();
+            WorkflowDefinition.AssignmentRules.Clear();
+            
+            // Add new values
+            foreach (var evt in defaultWorkflowDefinition.Events ?? new Dictionary<string, List<WorkflowAction>>())
+            {
+                WorkflowDefinition.Events[evt.Key] = evt.Value;
+            }
+            
+            foreach (var rule in defaultWorkflowDefinition.RouteRules ?? new List<RouteRule>())
+            {
+                WorkflowDefinition.RouteRules.Add(rule);
+            }
+            
+            foreach (var rule in defaultWorkflowDefinition.AssignmentRules ?? new List<AssignmentRule>())
+            {
+                WorkflowDefinition.AssignmentRules.Add(rule);
+            }
+
+            Console.WriteLine($"LoadDefaultTemplate: Events count={WorkflowDefinition.Events.Count}, RouteRules={WorkflowDefinition.RouteRules.Count}");
+
+            // Clear existing triggers
+            WorkflowTriggers.Clear();
+            
+            // Rebuild triggers from the new events
+            RebuildTriggersFromWorkflowDefinition();
+
+            Console.WriteLine($"LoadDefaultTemplate: Triggers rebuilt, count={WorkflowTriggers.Count}");
+            Console.WriteLine("LoadDefaultTemplate: Default workflow template loaded successfully");
+            
+            StateHasChanged();
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"LoadDefaultTemplate: Error - {ex.Message}");
+            Console.WriteLine($"LoadDefaultTemplate: Stack trace - {ex.StackTrace}");
+        }
+    }
+}

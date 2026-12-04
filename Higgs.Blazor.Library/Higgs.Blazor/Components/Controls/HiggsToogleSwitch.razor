@@ -1,0 +1,140 @@
+﻿@if (RenderMode == FormBuilderRenderMode.Mobile)
+{
+    @if (ToogleStyle == HiggsToggleStyle.Highlight)
+    {
+        <!-- Highlight Style (What can toggles do?) -->
+        <div class="card card-style @(Field?.CssClass)">
+            <div class="content mb-3">
+                <div class="d-flex">
+                    <div class="pt-1 align-self-center">
+                        <h5 class="font-600 mb-0">
+                            @Field?.Placeholder
+                            @if (Field?.IsRequired == true)
+                            {
+                                <em class="text-danger">*</em>
+                            }
+                        </h5>
+                        @if (!string.IsNullOrEmpty(Field?.Tooltip))
+                        {
+                            <p class="mb-0 opacity-60">@Field?.Tooltip</p>
+                        }
+                        <small class="opacity-80">
+                            @(IsChecked ? OnText : OffText)
+                        </small>
+                    </div>
+                    <div class="ms-auto me-3 align-self-center pe-2">
+                        <div class="custom-control ios-switch small-switch" style="margin-top: -25px!important;">
+                            <input type="checkbox"
+                                   class="ios-input"
+                                   id="@($"{Field?.EntityFieldName}-highlight-toggle")"
+                                   checked="@IsChecked"
+                                   disabled="@Field?.IsReadOnly"
+                                   @onchange="ToggleChanged" />
+                            <label class="custom-control-label"
+                                   for="@($"{Field?.EntityFieldName}-highlight-toggle")"></label>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    }
+    else if (ToogleStyle == HiggsToggleStyle.Inline)
+    {
+        <div class="d-flex">
+            <div class="pt-1 align-self-center">
+                <h5 class="font-600 mb-0">
+                    @Field?.Placeholder
+                    @if (Field?.IsRequired == true)
+                    {
+                        <em class="text-danger">*</em>
+                    }
+                </h5>
+                @if (!string.IsNullOrEmpty(Field?.Tooltip))
+                {
+                    <p class="mb-0 opacity-60">@Field?.Tooltip</p>
+                }
+                <small class="opacity-80">
+                    @(IsChecked ? OnText : OffText)
+                </small>
+            </div>
+            <div class="ms-auto me-3 align-self-center pe-2">
+                <div class="custom-control ios-switch small-switch" style="margin-top: -25px!important;">
+                    <input type="checkbox"
+                           class="ios-input"
+                           id="@($"{Field?.EntityFieldName}-inline-toggle")"
+                           checked="@IsChecked"
+                           disabled="@Field?.IsReadOnly"
+                           @onchange="ToggleChanged" />
+                    <label class="custom-control-label"
+                           for="@($"{Field?.EntityFieldName}-inline-toggle")"></label>
+                </div>
+            </div>
+        </div>
+    }
+}
+else
+{
+    <div class="mb-3">
+        <div class="d-flex align-items-center justify-content-between">
+            <div>
+                <label class="form-label mb-1">
+                    @Field?.Placeholder
+                    @if (Field?.IsRequired == true)
+                    {
+                        <span class="text-danger">*</span>
+                    }
+                </label>
+                @if (!string.IsNullOrEmpty(Field?.Tooltip))
+                {
+                    <small class="text-muted d-block">@Field?.Tooltip</small>
+                }
+            </div>
+            <div class="form-check form-switch">
+                <input class="form-check-input"
+                       type="checkbox"
+                       role="switch"
+                       id="@($"{Field?.EntityFieldName}-web-toggle")"
+                       checked="@IsChecked"
+                       disabled="@Field?.IsReadOnly"
+                       @onchange="ToggleChanged" />
+                <label class="form-check-label small text-muted ms-2" for="@($"{Field?.EntityFieldName}-web-toggle")">
+                    @(IsChecked ? OnText : OffText)
+                </label>
+            </div>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public HiggsField? Field { get; set; }
+
+    [Parameter] public EventCallback<bool> OnChanged { get; set; }
+
+    [Parameter] public HiggsToggleStyle ToogleStyle { get; set; } = HiggsToggleStyle.Highlight;
+
+    [Parameter] public FormBuilderRenderMode RenderMode { get; set; } = FormBuilderRenderMode.Mobile;
+
+    [Parameter] public string OnText { get; set; } = "Enabled";
+    [Parameter] public string OffText { get; set; } = "Disabled";
+
+    private bool IsChecked
+    {
+        get
+        {
+            if (bool.TryParse(Field?.Value, out var result))
+                return result;
+            if (Field?.Value == "1" || Field?.Value?.ToLower() == "true")
+                return true;
+            return false;
+        }
+        set => Field!.Value = value.ToString().ToLower();
+    }
+
+    private async Task ToggleChanged(ChangeEventArgs e)
+    {
+        bool newValue = !IsChecked;
+        Field!.Value = newValue.ToString().ToLower();
+        if (OnChanged.HasDelegate)
+            await OnChanged.InvokeAsync(newValue);
+    }
+}

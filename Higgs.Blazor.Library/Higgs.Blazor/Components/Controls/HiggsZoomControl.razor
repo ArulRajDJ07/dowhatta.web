@@ -1,0 +1,188 @@
+@namespace Higgs.Blazor.Components.Controls
+@inherits HiggsComponent
+
+<div class="zoom-controls-panel" @attributes="Attributes">
+    <button class="zoom-control-btn" @onclick="HandleZoomToFit" title="@ZoomToFitTitle">
+        <i class="fe fe-maximize"></i>
+    </button>
+    <button class="zoom-control-btn" @onclick="HandleZoomIn" title="@ZoomInTitle">
+        <i class="fe fe-plus"></i>
+    </button>
+    <button class="zoom-control-btn" @onclick="HandleZoomOut" title="@ZoomOutTitle">
+        <i class="fe fe-minus"></i>
+    </button>
+    <button class="zoom-control-btn" @onclick="HandleResetZoom" title="@ResetZoomTitle">
+        <i class="fe fe-crosshair"></i>
+    </button>
+    <div class="zoom-level-display">@($"{(int)(ZoomLevel * 100)}%")</div>
+    @if (ShowMinimapToggle)
+    {
+        <button class="zoom-control-btn" @onclick="HandleToggleMinimap" title="@MinimapToggleTitle">
+            <i class="fe fe-map"></i>
+        </button>
+    }
+</div>
+
+@code {
+    /// <summary>
+    /// Current zoom level (0.25 to 2.0).
+    /// </summary>
+    [Parameter]
+    public double ZoomLevel { get; set; } = 1.0;
+
+    /// <summary>
+    /// Minimum zoom level allowed.
+    /// </summary>
+    [Parameter]
+    public double MinZoom { get; set; } = 0.25;
+
+    /// <summary>
+    /// Maximum zoom level allowed.
+    /// </summary>
+    [Parameter]
+    public double MaxZoom { get; set; } = 2.0;
+
+    /// <summary>
+    /// Zoom increment/decrement step.
+    /// </summary>
+    [Parameter]
+    public double ZoomStep { get; set; } = 0.1;
+
+    /// <summary>
+    /// Zoom level to use when "Fit to screen" is clicked.
+    /// </summary>
+    [Parameter]
+    public double ZoomToFitLevel { get; set; } = 0.75;
+
+    /// <summary>
+    /// Whether to show the minimap toggle button.
+    /// </summary>
+    [Parameter]
+    public bool ShowMinimapToggle { get; set; } = true;
+
+    /// <summary>
+    /// Event raised when zoom level changes.
+    /// </summary>
+    [Parameter]
+    public EventCallback<double> OnZoomChanged { get; set; }
+
+    /// <summary>
+    /// Event raised when minimap toggle is clicked.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnMinimapToggle { get; set; }
+
+    /// <summary>
+    /// Tooltip text for Zoom In button.
+    /// </summary>
+    [Parameter]
+    public string ZoomInTitle { get; set; } = "Zoom in";
+
+    /// <summary>
+    /// Tooltip text for Zoom Out button.
+    /// </summary>
+    [Parameter]
+    public string ZoomOutTitle { get; set; } = "Zoom out";
+
+    /// <summary>
+    /// Tooltip text for Reset Zoom button.
+    /// </summary>
+    [Parameter]
+    public string ResetZoomTitle { get; set; } = "Reset zoom";
+
+    /// <summary>
+    /// Tooltip text for Zoom to Fit button.
+    /// </summary>
+    [Parameter]
+    public string ZoomToFitTitle { get; set; } = "Fit to screen";
+
+    /// <summary>
+    /// Tooltip text for Minimap Toggle button.
+    /// </summary>
+    [Parameter]
+    public string MinimapToggleTitle { get; set; } = "Toggle minimap";
+
+    /// <summary>
+    /// Zoom in by one step.
+    /// </summary>
+    public async Task ZoomIn()
+    {
+        if (ZoomLevel < MaxZoom)
+        {
+            var newZoom = Math.Min(ZoomLevel + ZoomStep, MaxZoom);
+            await UpdateZoomLevel(newZoom);
+        }
+    }
+
+    /// <summary>
+    /// Zoom out by one step.
+    /// </summary>
+    public async Task ZoomOut()
+    {
+        if (ZoomLevel > MinZoom)
+        {
+            var newZoom = Math.Max(ZoomLevel - ZoomStep, MinZoom);
+            await UpdateZoomLevel(newZoom);
+        }
+    }
+
+    /// <summary>
+    /// Reset zoom to 100%.
+    /// </summary>
+    public async Task ResetZoom()
+    {
+        await UpdateZoomLevel(1.0);
+    }
+
+    /// <summary>
+    /// Zoom to fit the content.
+    /// </summary>
+    public async Task ZoomToFit()
+    {
+        await UpdateZoomLevel(ZoomToFitLevel);
+    }
+
+    /// <summary>
+    /// Set a specific zoom level.
+    /// </summary>
+    /// <param name="level">The zoom level to set (will be clamped to Min/Max range).</param>
+    public async Task SetZoomLevel(double level)
+    {
+        var clampedLevel = Math.Max(MinZoom, Math.Min(MaxZoom, level));
+        await UpdateZoomLevel(clampedLevel);
+    }
+
+    private async Task HandleZoomIn()
+    {
+        await ZoomIn();
+    }
+
+    private async Task HandleZoomOut()
+    {
+        await ZoomOut();
+    }
+
+    private async Task HandleResetZoom()
+    {
+        await ResetZoom();
+    }
+
+    private async Task HandleZoomToFit()
+    {
+        await ZoomToFit();
+    }
+
+    private async Task HandleToggleMinimap()
+    {
+        await OnMinimapToggle.InvokeAsync();
+    }
+
+    private async Task UpdateZoomLevel(double newLevel)
+    {
+        if (Math.Abs(ZoomLevel - newLevel) > 0.001)
+        {
+            ZoomLevel = newLevel;
+            await OnZoomChanged.InvokeAsync(ZoomLevel);
+        }
+    }
+}

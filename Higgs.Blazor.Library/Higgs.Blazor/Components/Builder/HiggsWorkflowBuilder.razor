@@ -1,0 +1,371 @@
+@namespace Higgs.Blazor.Components.Builder
+@inherits ComponentBase
+@using Higgs.Blazor.Components.Feedback
+@using Higgs.Blazor.Models
+@typeparam TTrigger
+@typeparam TAction
+
+<div class="higgs-workflow-builder">
+    @if (WorkflowTriggers == null || !WorkflowTriggers.Any())
+    {
+        <div class="workflow-empty-canvas">
+            <div class="empty-canvas-content">
+                @if (EmptyTemplate != null)
+                {
+                    @EmptyTemplate
+                }
+                else
+                {
+                    <h3>Build your workflow</h3>
+                    <p>Start with a trigger, then add actions.</p>
+                    
+                    <div class="workflow-builder-actions">
+                        <button class="btn-add-trigger" @onclick="HandleAddTriggerClick">
+                            <i class="fe fe-zap"></i> + Add a trigger
+                        </button>
+                        
+                        <div class="action-separator">
+                            <span>Then, add one or more actions online.</span>
+                            <i class="fe fe-chevron-right"></i>
+                        </div>
+                        
+                        <button class="btn-add-action" @onclick="HandleAddActionClick" disabled>
+                            <i class="fe fe-plus"></i> + Add an action
+                        </button>
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="workflow-canvas-scroll">
+            @foreach (var trigger in WorkflowTriggers)
+            {
+                var triggerActions = GetTriggerActions(trigger);
+                var isExpanded = GetTriggerExpanded != null ? GetTriggerExpanded(trigger) : DefaultExpandedState;
+                var triggerType = GetTriggerType?.Invoke(trigger) ?? "";
+                
+                <div class="workflow-event-card @(isExpanded ? "" : "collapsed")" data-event-type="@triggerType">
+                    <div class="event-card-header">
+                        <div class="event-card-icon">
+                            <i class="fe @GetTriggerIcon(trigger)"></i>
+                        </div>
+                        <div class="event-card-info">
+                            <div class="event-card-title">@GetTriggerName(trigger) Event</div>
+                            <div class="event-card-description">@GetTriggerDescription(trigger)</div>
+                        </div>
+                        <button class="event-collapse-toggle" @onclick="() => HandleToggleTriggerExpand(trigger)" @onclick:stopPropagation="true">
+                            <i class="fe @(isExpanded ? "fe-chevron-down" : "fe-chevron-right")"></i>
+                        </button>
+                        @if (ShowTriggerMenu)
+                        {
+                            <button class="event-card-menu" @onclick="() => HandleTriggerMenuClick(trigger)" @onclick:stopPropagation>
+                                <i class="fe fe-more-horizontal"></i>
+                            </button>
+                        }
+                    </div>
+
+                    @if (ShowTriggerContextMenu && GetTriggerContextMenuItems != null && ActiveTriggerMenuId == GetTriggerId(trigger))
+                    {
+                        <HiggsContextMenu IsVisible="true"
+                                          Items="@GetTriggerContextMenuItems(trigger)"
+                                          OnItemClick="HandleTriggerContextMenuItemClick" />
+                    }
+
+                    @if (isExpanded)
+                    {
+                        @if (triggerActions != null && triggerActions.Any())
+                        {
+                            <div class="event-actions-list">
+                                @foreach (var action in triggerActions)
+                                {
+                                    var actionType = GetActionType?.Invoke(action) ?? "";
+                                    
+                                    <div class="workflow-action-card" data-action-type="@actionType" @onclick="() => HandleActionClick(action)">
+                                        <div class="action-card-icon">
+                                            <i class="fe @GetActionIcon(action)"></i>
+                                        </div>
+                                        <div class="action-card-content">
+                                            @if (ActionTemplate != null)
+                                            {
+                                                @ActionTemplate(action)
+                                            }
+                                            else
+                                            {
+                                                <div class="action-card-title">@GetActionLabel(action)</div>
+                                                <div class="action-card-description">@GetActionDescription(action)</div>
+                                            }
+                                        </div>
+                                        @if (ShowActionMenu)
+                                        {
+                                            <button class="action-card-menu" @onclick="() => HandleActionMenuClick(action)" @onclick:stopPropagation>
+                                                <i class="fe fe-more-horizontal"></i>
+                                            </button>
+                                        }
+                                    </div>
+                                }
+                            </div>
+                        }
+
+                        <div class="event-add-action">
+                            <button class="btn-add-action-inline" @onclick="() => HandleAddActionToTrigger(trigger)">
+                                <i class="fe fe-plus"></i> Add an action
+                            </button>
+                        </div>
+                    }
+                </div>
+            }
+
+            <div class="workflow-add-event">
+                <button class="btn-add-event" @onclick="HandleAddTriggerClick">
+                    <i class="fe fe-zap"></i> Add Event
+                </button>
+            </div>
+
+            @if (AdditionalContent != null)
+            {
+                @AdditionalContent
+            }
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>
+    /// Collection of workflow triggers/events
+    /// </summary>
+    [Parameter]
+    public IEnumerable<TTrigger>? WorkflowTriggers { get; set; }
+
+    /// <summary>
+    /// Function to extract actions from a trigger
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Func<TTrigger, IEnumerable<TAction>>? GetTriggerActions { get; set; }
+
+    /// <summary>
+    /// Function to get trigger ID
+    /// </summary>
+    [Parameter]
+    public Func<TTrigger, string>? GetTriggerId { get; set; }
+
+    /// <summary>
+    /// Function to get trigger name
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Func<TTrigger, string>? GetTriggerName { get; set; }
+
+    /// <summary>
+    /// Function to get trigger description
+    /// </summary>
+    [Parameter]
+    public Func<TTrigger, string>? GetTriggerDescription { get; set; }
+
+    /// <summary>
+    /// Function to get trigger icon class
+    /// </summary>
+    [Parameter]
+    public Func<TTrigger, string>? GetTriggerIcon { get; set; }
+
+    /// <summary>
+    /// Function to get trigger type for color coding
+    /// </summary>
+    [Parameter]
+    public Func<TTrigger, string>? GetTriggerType { get; set; }
+
+    /// <summary>
+    /// Function to get trigger expanded state
+    /// </summary>
+    [Parameter]
+    public Func<TTrigger, bool>? GetTriggerExpanded { get; set; }
+
+    /// <summary>
+    /// Default expanded state for triggers on initial load when GetTriggerExpanded is not provided
+    /// </summary>
+    [Parameter]
+    public bool DefaultExpandedState { get; set; } = false;
+
+    /// <summary>
+    /// Function to get trigger context menu items
+    /// </summary>
+    [Parameter]
+    public Func<TTrigger, List<HiggsContextMenuItem>>? GetTriggerContextMenuItems { get; set; }
+
+    /// <summary>
+    /// Function to get action label
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Func<TAction, String>? GetActionLabel { get; set; }
+
+    /// <summary>
+    /// Function to get action description
+    /// </summary>
+    [Parameter]
+    public Func<TAction, String>? GetActionDescription { get; set; }
+
+    /// <summary>
+    /// Function to get action icon class
+    /// </summary>
+    [Parameter]
+    public Func<TAction, String>? GetActionIcon { get; set; }
+
+    /// <summary>
+    /// Function to get action type for color coding
+    /// </summary>
+    [Parameter]
+    public Func<TAction, String>? GetActionType { get; set; }
+
+    /// <summary>
+    /// Custom template for rendering actions
+    /// </summary>
+    [Parameter]
+    public RenderFragment<TAction>? ActionTemplate { get; set; }
+
+    /// <summary>
+    /// Template shown when workflow is empty
+    /// </summary>
+    [Parameter]
+    public RenderFragment? EmptyTemplate { get; set; }
+
+    /// <summary>
+    /// Additional content to render after triggers (e.g., rules section)
+    /// </summary>
+    [Parameter]
+    public RenderFragment? AdditionalContent { get; set; }
+
+    /// <summary>
+    /// Whether to show trigger menu button
+    /// </summary>
+    [Parameter]
+    public bool ShowTriggerMenu { get; set; } = true;
+
+    /// <summary>
+    /// Whether to show trigger context menu
+    /// </summary>
+    [Parameter]
+    public bool ShowTriggerContextMenu { get; set; } = true;
+
+    /// <summary>
+    /// Whether to show action menu button
+    /// </summary>
+    [Parameter]
+    public bool ShowActionMenu { get; set; } = true;
+
+    /// <summary>
+    /// Event raised when add trigger button is clicked
+    /// </summary>
+    [Parameter]
+    public EventCallback OnAddTrigger { get; set; }
+
+    /// <summary>
+    /// Event raised when add action button is clicked (without trigger context)
+    /// </summary>
+    [Parameter]
+    public EventCallback OnAddAction { get; set; }
+
+    /// <summary>
+    /// Event raised when add action to specific trigger is clicked
+    /// </summary>
+    [Parameter]
+    public EventCallback<TTrigger> OnAddActionToTrigger { get; set; }
+
+    /// <summary>
+    /// Event raised when a trigger's expand/collapse state changes
+    /// </summary>
+    [Parameter]
+    public EventCallback<TTrigger> OnTriggerExpandToggle { get; set; }
+
+    /// <summary>
+    /// Event raised when a trigger menu button is clicked
+    /// </summary>
+    [Parameter]
+    public EventCallback<TTrigger> OnTriggerMenuClick { get; set; }
+
+    /// <summary>
+    /// Event raised when a trigger context menu item is clicked
+    /// </summary>
+    [Parameter]
+    public EventCallback<(TTrigger trigger, HiggsContextMenuItem item)> OnTriggerContextMenuItemClick { get; set; }
+
+    /// <summary>
+    /// Event raised when an action is clicked
+    /// </summary>
+    [Parameter]
+    public EventCallback<TAction> OnActionClick { get; set; }
+
+    /// <summary>
+    /// Event raised when an action menu button is clicked
+    /// </summary>
+    [Parameter]
+    public EventCallback<TAction> OnActionMenuClick { get; set; }
+
+    private string? ActiveTriggerMenuId { get; set; }
+
+    private async Task HandleAddTriggerClick()
+    {
+        await OnAddTrigger.InvokeAsync();
+    }
+
+    private async Task HandleAddActionClick()
+    {
+        await OnAddAction.InvokeAsync();
+    }
+
+    private async Task HandleAddActionToTrigger(TTrigger trigger)
+    {
+        await OnAddActionToTrigger.InvokeAsync(trigger);
+    }
+
+    private async Task HandleToggleTriggerExpand(TTrigger trigger)
+    {
+        await OnTriggerExpandToggle.InvokeAsync(trigger);
+    }
+
+    private async Task HandleTriggerMenuClick(TTrigger trigger)
+    {
+        var triggerId = GetTriggerId?.Invoke(trigger) ?? trigger?.GetHashCode().ToString() ?? "";
+        
+        if (ActiveTriggerMenuId == triggerId)
+        {
+            ActiveTriggerMenuId = null;
+        }
+        else
+        {
+            ActiveTriggerMenuId = triggerId;
+        }
+        
+        await OnTriggerMenuClick.InvokeAsync(trigger);
+        StateHasChanged();
+    }
+
+    private async Task HandleTriggerContextMenuItemClick(HiggsContextMenuItem item)
+    {
+        // Find the trigger associated with the active menu
+        if (WorkflowTriggers != null && !string.IsNullOrEmpty(ActiveTriggerMenuId))
+        {
+            foreach (var trigger in WorkflowTriggers)
+            {
+                var triggerId = GetTriggerId?.Invoke(trigger);
+                if (triggerId == ActiveTriggerMenuId)
+                {
+                    await OnTriggerContextMenuItemClick.InvokeAsync((trigger, item));
+                    break;
+                }
+            }
+        }
+        
+        ActiveTriggerMenuId = null;
+        StateHasChanged();
+    }
+
+    private async Task HandleActionClick(TAction action)
+    {
+        await OnActionClick.InvokeAsync(action);
+    }
+
+    private async Task HandleActionMenuClick(TAction action)
+    {
+        await OnActionMenuClick.InvokeAsync(action);
+    }
+}

@@ -1,0 +1,17 @@
+@page "/studio/{type}"
+@layout KonnectINMaster
+
+@inherits PageBase<object, object, object>
+
+<HiggsPageBuilder Title="@Title" Description="@Description"
+                  Builder="@PageBuilder"
+                  OnToggleAccordion="@((args)=>OnParentToggledHandler(args.Item1,args.Item2))">
+    <HiggsAccordionContent Context="contentpage">
+        <HiggsLink Icon="fa fa-file-invoice color-facebook"
+                   Item="contentpage"
+                   ActionType="@ActionType"
+                   OnActionClick="@OnPageClicked"
+                   Text="@PageBuilder.Child.GetDisplayValue(contentpage)">
+        </HiggsLink>
+    </HiggsAccordionContent>
+</HiggsPageBuilder>

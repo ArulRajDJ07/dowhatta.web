@@ -1,0 +1,152 @@
+@namespace Higgs.Blazor.Components.Builder
+@using Higgs.Blazor.Models
+
+<div class="higgs-workflow-builder-example">
+    <h3>Higgs Workflow Builder Example</h3>
+    
+    <HiggsWorkflowBuilder TTrigger="WorkflowTriggerWithActions"
+                         TAction="HiggsWorkflowAction"
+                         WorkflowTriggers="@triggers"
+                         GetTriggerActions="@(t => t.Actions)"
+                         GetTriggerName="@(t => t.Name)"
+                         GetTriggerDescription="@(t => t.Description)"
+                         GetTriggerIcon="@(t => t.Icon)"
+                         GetTriggerExpanded="@(t => t.IsExpanded)"
+                         DefaultExpandedState="false"
+                         GetActionLabel="@(a => GetActionTemplate(a.ActionType).Label)"
+                         GetActionDescription="@(a => GetActionDescriptionText(a))"
+                         GetActionIcon="@(a => GetActionTemplate(a.ActionType).Icon)"
+                         OnAddTrigger="ShowTriggerSelection"
+                         OnAddAction="ShowActionSelection"
+                         OnAddActionToTrigger="HandleAddActionToTrigger"
+                         OnTriggerExpandToggle="HandleTriggerExpandToggle"
+                         OnActionClick="HandleActionClick"
+                         OnActionMenuClick="HandleActionMenuClick">
+        <EmptyTemplate>
+            <h3>Build your workflow</h3>
+            <p>Start with a trigger, then add actions.</p>
+        </EmptyTemplate>
+        <AdditionalContent>
+            @if (rules.Any())
+            {
+                <div class="workflow-rules-section">
+                    <h4>Rules</h4>
+                    @foreach (var rule in rules)
+                    {
+                        <div class="workflow-rule-card">
+                            <div class="rule-card-content">
+                                <strong>When:</strong> @rule.Condition<br />
+                                <strong>Then:</strong> @rule.Action
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </AdditionalContent>
+    </HiggsWorkflowBuilder>
+</div>
+
+@code {
+    // Extended trigger class that includes actions
+    private class WorkflowTriggerWithActions : HiggsWorkflowTrigger
+    {
+        public List<HiggsWorkflowAction> Actions { get; set; } = new();
+        public bool IsExpanded { get; set; } = false;
+    }
+
+    private class WorkflowRule
+    {
+        public string Condition { get; set; } = string.Empty;
+        public string Action { get; set; } = string.Empty;
+    }
+
+    private List<WorkflowTriggerWithActions> triggers = new();
+    private List<WorkflowRule> rules = new();
+    private List<WorkflowActionTemplate> actionTemplates = new();
+
+    protected override void OnInitialized()
+    {
+        InitializeActionTemplates();
+        InitializeSampleWorkflow();
+    }
+
+    private void InitializeActionTemplates()
+    {
+        actionTemplates = new List<WorkflowActionTemplate>
+        {
+            new() { ActionType = "callApi", Label = "Call API", Description = "Make HTTP request", Icon = "fe-database", Category = "Data" },
+            new() { ActionType = "setValue", Label = "Set Value", Description = "Set a field value", Icon = "fe-edit-2", Category = "Data" },
+            new() { ActionType = "showMessage", Label = "Show Message", Description = "Display message", Icon = "fe-message-circle", Category = "UI" },
+            new() { ActionType = "validatePage", Label = "Validate Page", Description = "Validate fields", Icon = "fe-check-circle", Category = "Validation" },
+            new() { ActionType = "Save", Label = "Save", Description = "Save form data", Icon = "fe-save", Category = "Data" }
+        };
+    }
+
+    private void InitializeSampleWorkflow()
+    {
+        var onLoadTrigger = new WorkflowTriggerWithActions
+        {
+            Name = "On Load",
+            Type = "OnLoad",
+            Description = "When page is initialized",
+            Icon = "fe-zap",
+            Actions = new List<HiggsWorkflowAction>
+            {
+                new() { ActionType = "callApi", Parameters = new() { ["url"] = "/api/data", ["method"] = "GET" } },
+                new() { ActionType = "setValue", Parameters = new() { ["target"] = "Field1", ["value"] = "Default" } }
+            }
+        };
+
+        triggers.Add(onLoadTrigger);
+
+        rules.Add(new WorkflowRule { Condition = "Status == 'Active'", Action = "Enable Edit Button" });
+    }
+
+    private WorkflowActionTemplate GetActionTemplate(string actionType)
+    {
+        return actionTemplates.FirstOrDefault(t => t.ActionType == actionType)
+            ?? new WorkflowActionTemplate { Label = actionType, Icon = "fe-square" };
+    }
+
+    private string GetActionDescriptionText(HiggsWorkflowAction action)
+    {
+        return action.ActionType switch
+        {
+            "callApi" => $"{action.Parameters.GetValueOrDefault("method", "GET")} {action.Parameters.GetValueOrDefault("url", "")}",
+            "setValue" => $"{action.Parameters.GetValueOrDefault("target", "")} = {action.Parameters.GetValueOrDefault("value", "")}",
+            "showMessage" => action.Parameters.GetValueOrDefault("value", "")?.ToString() ?? "",
+            _ => GetActionTemplate(action.ActionType).Description
+        };
+    }
+
+    private void ShowTriggerSelection()
+    {
+        Console.WriteLine("Show trigger selection");
+    }
+
+    private void ShowActionSelection()
+    {
+        Console.WriteLine("Show action selection");
+    }
+
+    private void HandleAddActionToTrigger(WorkflowTriggerWithActions trigger)
+    {
+        Console.WriteLine($"Add action to trigger: {trigger.Name}");
+    }
+
+    private void HandleActionClick(HiggsWorkflowAction action)
+    {
+        Console.WriteLine($"Action clicked: {action.ActionType}");
+    }
+
+    private void HandleActionMenuClick(HiggsWorkflowAction action)
+    {
+        Console.WriteLine($"Action menu clicked: {action.ActionType}");
+    }
+
+    private void HandleTriggerExpandToggle(WorkflowTriggerWithActions trigger)
+    {
+        trigger.IsExpanded = !trigger.IsExpanded;
+        StateHasChanged();
+    }
+}

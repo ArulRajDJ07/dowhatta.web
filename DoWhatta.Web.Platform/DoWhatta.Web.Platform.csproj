@@ -1,0 +1,38 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="8.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly" Version="8.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="8.0.0" PrivateAssets="all" />
+    <PackageReference Include="Microsoft.Extensions.Http.Polly" Version="8.0.3" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="Microsoft.Identity.Client" Version="4.72.1" />
+    <PackageReference Include="Microsoft.Authentication.WebAssembly.Msal" Version="7.0.2" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\DoWhatta.WorkflowEngine\DoWhatta.WorkflowEngine.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Reference Include="DoWhatta.Platform.DTO">
+      <HintPath>..\Resource\DoWhatta.Platform.DTO.dll</HintPath>
+    </Reference>
+    <Reference Include="DoWhatta.Platform.Entities">
+      <HintPath>..\Resource\DoWhatta.Platform.Entities.dll</HintPath>
+    </Reference>
+    <Reference Include="Higgs.Blazor">
+      <HintPath>..\Resource\Higgs.Blazor.dll</HintPath>
+    </Reference>
+    <Reference Include="Higgs.Blazor.Foundation">
+      <HintPath>..\Resource\Higgs.Blazor.Foundation.dll</HintPath>
+    </Reference>
+    <Reference Include="Higgs.Blazor.Theme">
+      <HintPath>..\Resource\Higgs.Blazor.Theme.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

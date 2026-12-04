@@ -1,0 +1,176 @@
+@using Higgs.Blazor
+@using Higgs.Blazor.Models
+@inherits HiggsComponent
+
+<div class="city-selection-wrapper">
+    <div class="selection-header">
+        <h1 class="selection-title">Select City</h1>
+        <p class="selection-description">Choose your working city</p>
+    </div>
+
+    <div class="city-selection-container @GetProductClass()">
+        <div class="city-selection-content">
+            <div class="city-options">
+            <div class="city-card @GetCardClass() @GetSelectedClass(maduraiCity)" 
+                 @onclick="@SelectMadurai">
+                <div class="city-card-content">
+                    <div class="city-text">
+                        <h3 class="city-title">Madurai</h3>
+                    </div>
+                    <div class="city-radio">
+                        <input type="radio" 
+                               name="city" 
+                               checked="@(currentSelection == maduraiCity)"
+                               @onclick:stopPropagation="true" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="city-card @GetCardClass() @GetSelectedClass(mumbaiCity)" 
+                 @onclick="@SelectMumbai">
+                <div class="city-card-content">
+                    <div class="city-text">
+                        <h3 class="city-title">Mumbai</h3>
+                    </div>
+                    <div class="city-radio">
+                        <input type="radio" 
+                               name="city" 
+                               checked="@(currentSelection == mumbaiCity)"
+                               @onclick:stopPropagation="true" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="city-card @GetCardClass() @GetSelectedClass(indoreCity)" 
+                 @onclick="@SelectIndore">
+                <div class="city-card-content">
+                    <div class="city-text">
+                        <h3 class="city-title">Indore</h3>
+                    </div>
+                    <div class="city-radio">
+                        <input type="radio" 
+                               name="city" 
+                               checked="@(currentSelection == indoreCity)"
+                               @onclick:stopPropagation="true" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="city-card @GetCardClass() @GetSelectedClass(chennaiCity)" 
+                 @onclick="@SelectChennai">
+                <div class="city-card-content">
+                    <div class="city-text">
+                        <h3 class="city-title">Chennai</h3>
+                    </div>
+                    <div class="city-radio">
+                        <input type="radio" 
+                               name="city" 
+                               checked="@(currentSelection == chennaiCity)"
+                               @onclick:stopPropagation="true" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="city-card @GetCardClass() @GetSelectedClass(otherCity)" 
+                 @onclick="@SelectOther">
+                <div class="city-card-content">
+                    <div class="city-text">
+                        <h3 class="city-title">Other <span class="city-subtitle">(Enter manually)</span></h3>
+                    </div>
+                    <div class="city-radio">
+                        <input type="radio" 
+                               name="city" 
+                               checked="@(currentSelection == otherCity)"
+                               @onclick:stopPropagation="true" />
+                    </div>
+                </div>
+                @if (currentSelection == otherCity)
+                {
+                    <div class="custom-city-input">
+                        <input type="text" 
+                               class="city-input" 
+                               placeholder="Enter your city"
+                               @bind="currentCustomCity"
+                               @bind:event="oninput" />
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="action-section">
+            <button class="btn-primary @GetButtonClass()" 
+                    @onclick="HandleNext"
+                    disabled="@(!IsValidSelection())">
+                Next
+            </button>
+        </div>
+    </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public List<CityOption> CityOptions { get; set; }
+    [Parameter] public string SelectedCity { get; set; }
+    [Parameter] public string CustomCity { get; set; }
+    [Parameter] public Product ProductType { get; set; } = Product.Konnect;
+    [Parameter] public string BackgroundImage { get; set; }
+    [Parameter] public EventCallback<(string city, string customCity)> OnSelect { get; set; }
+    [Parameter] public EventCallback OnBack { get; set; }
+
+    private string currentSelection;
+    private string currentCustomCity;
+
+    private const string maduraiCity = "Madurai";
+    private const string mumbaiCity = "Mumbai";
+    private const string indoreCity = "Indore";
+    private const string chennaiCity = "Chennai";
+    private const string otherCity = "Other";
+
+    protected override void OnInitialized()
+    {
+        currentSelection = SelectedCity;
+        currentCustomCity = CustomCity;
+        base.OnInitialized();
+    }
+
+    private void SelectMadurai() => HandleCityClick(maduraiCity);
+    private void SelectMumbai() => HandleCityClick(mumbaiCity);
+    private void SelectIndore() => HandleCityClick(indoreCity);
+    private void SelectChennai() => HandleCityClick(chennaiCity);
+    private void SelectOther() => HandleCityClick(otherCity);
+
+    private void HandleCityClick(string cityName)
+    {
+        currentSelection = cityName;
+        if (cityName != otherCity)
+        {
+            currentCustomCity = string.Empty;
+        }
+        StateHasChanged();
+    }
+
+    private bool IsValidSelection()
+    {
+        if (string.IsNullOrWhiteSpace(currentSelection))
+            return false;
+
+        if (currentSelection == otherCity && string.IsNullOrWhiteSpace(currentCustomCity))
+            return false;
+
+        return true;
+    }
+
+    private async Task HandleNext()
+    {
+        if (IsValidSelection())
+        {
+            var customCityValue = currentSelection == otherCity ? currentCustomCity : null;
+            await OnSelect.InvokeAsync((currentSelection, customCityValue));
+        }
+    }
+
+    private string GetProductClass() => ProductType == Product.Konnect ? "konnect-theme" : "default-theme";
+    private string GetButtonClass() => ProductType == Product.Konnect ? "btn-konnect" : "btn-default";
+    private string GetCardClass() => ProductType == Product.Konnect ? "konnect-card" : "default-card";
+    private string GetSelectedClass(string city) => currentSelection == city ? "selected" : "";
+}

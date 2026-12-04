@@ -1,0 +1,23 @@
+<div class="col-xl-4 col-lg-12 col-md-12">
+    <div class="card">
+        <div class="card-header">
+            <h3 class="card-title">@Title</h3>
+        </div>
+
+        <div class="card-body">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h6 class="mb-1">@BrowserName</h6>
+                    <span class="text-muted">@Company</span>
+                </div>
+
+                <div class="text-end">
+                    <h5 class="mb-0">@Value</h5>
+                    <small class="@(IsPositive ? "text-success" : "text-danger")">
+                        @(IsPositive ? "↑" : "↓") @ChangeText
+                    </small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

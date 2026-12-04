@@ -1,0 +1,235 @@
+﻿HIGGS WORKFLOW ENGINE – MASTER BLUEPRINT (v1.1)
+================================================
+
+1. PURPOSE
+-----------
+The Higgs Workflow Engine is a metadata-driven, event-based UI and process orchestration
+engine used by HiggsPageBuilder and HiggsFormBuilder. It defines dynamic form behavior,
+conditional UI rules, save workflows, routing, stage transitions, assignments, validation,
+timers, and custom actions—all stored in JSON columns and executed by six client-side
+engines (EventEngine, ActionEngine, SaveEngine, ValidationEngine, RoutingEngine, StateEngine).
+
+2. CORE CONCEPT
+----------------
+A workflow consists of:
+- Events (what triggers)
+- Actions (what happens)
+- Rules (conditions)
+- Stage (current process step)
+- Routing (conditional stage transitions)
+- Assignment (who handles next)
+- Validation (field + form)
+- Custom actions (approve/reject/etc.)
+- Timers (time-based triggers)
+All definitions are JSON-based. No C# code change is required when modifying workflow logic.
+
+3. WORKFLOW JSON STRUCTURE (FeaturePage.WorkflowJson)
+------------------------------------------------------
+{
+  "Stage": "Draft",
+
+  "OnLoad": [],
+  "OnVisible": [],
+  "OnHidden": [],
+  "OnRefresh": [],
+
+  "OnFieldChange": {},
+  "OnFocus": {},
+  "OnBlur": {},
+  "OnLookupLoad": {},
+
+  "OnValidate": [],
+  "OnValidateField": {},
+
+  "RouteRules": [],
+  "AssignmentRules": [],
+
+  "OnTimer": [],
+
+  "OnSave": [],
+  "OnSuccess": [],
+  "OnFailure": [],
+
+  "OnCustomAction": {}
+}
+
+4. PAGE-LEVEL EVENTS
+---------------------
+OnLoad       → Fires once when metadata loads  
+OnVisible    → Fires when page becomes visible  
+OnHidden     → Fires when user leaves the page  
+OnRefresh    → Manual or rule-triggered refresh  
+
+5. FIELD-LEVEL EVENTS
+----------------------
+OnFieldChange[field] → Triggered when a field changes  
+OnFocus[field]       → Triggered when a field gains focus  
+OnBlur[field]        → Triggered when a field loses focus  
+OnLookupLoad[field]  → Triggered after lookup loads  
+
+6. VALIDATION EVENTS
+---------------------
+OnValidate           → Full-form validation  
+OnValidateField[f]   → Per-field validation  
+
+7. SAVE WORKFLOW
+------------------
+OnSave     → Executes SaveConfigJson + EvaluateRouting + AssignUser  
+OnSuccess  → Actions after successful save (show message, navigate)  
+OnFailure  → Actions after failed save  
+
+8. ESSENTIAL KISSFLOW FEATURES (Minimal)
+-----------------------------------------
+8.1 Stage
+---------
+"Stage": "Draft"  
+Represents the current workflow phase (Draft → Review → Approved → Rejected).
+
+8.2 RouteRules
+---------------
+[
+  { "When": "Amount > 5000", "GoToStage": "Review" }
+]
+Evaluated during OnSave. Automatically sets the next stage.
+
+8.3 AssignmentRules
+--------------------
+[
+  { "When": "Amount > 5000", "AssignTo": "Manager" }
+]
+
+8.4 Timer Events
+-----------------
+[
+  {
+    "AfterMinutes": 5,
+    "Action": "ShowMessage",
+    "Message": "You have been editing for too long."
+  }
+]
+
+9. CUSTOM ACTIONS
+------------------
+OnCustomAction: {
+  "Approve": [
+    { "Action": "SetStage", "Stage": "Approved" }
+  ],
+  "Reject": [
+    { "Action": "SetStage", "Stage": "Rejected" }
+  ],
+  "Preview": [
+    { "Action": "GeneratePreview", "Target": "PreviewPane" }
+  ]
+}
+
+10. SECTION WORKFLOW JSON (PageSection.SectionWorkflowJson)
+------------------------------------------------------------
+{
+  "OnVisible": [],
+  "OnHidden": [],
+  "OnFieldChange": {},
+  "OnLoad": []
+}
+
+11. SAVE CONFIG JSON (FeaturePage.SaveConfigJson)
+---------------------------------------------------
+{
+  "Mode": "post",
+  "ServiceType": "IProductService",
+  "MethodName": "Create",
+  "Parameters": {
+    "OrganizationId": "{{Context.OrganizationId}}"
+  },
+  "PayloadMap": {
+    "Name": "ProductName",
+    "Code": "ProductCode"
+  },
+  "OnSuccess": [],
+  "OnFailure": []
+}
+
+12. ACTION TYPES (Executed by ActionEngine)
+-------------------------------------------
+UI Actions:
+- ShowMessage, ShowError, Navigate
+- ShowSection, HideSection, Collapse, Expand
+- RefreshLookup, SetValue, SetState, ClearState
+
+Workflow Actions:
+- ExecuteSaveConfig
+- SetStage
+- EvaluateRouting
+- AssignUser
+- RunValidationRules
+- ExpressionRule
+
+Timer Actions:
+- AfterMinutes → Action
+
+Custom Actions:
+- Approve, Reject, Preview
+
+13. INTERNAL ENGINES
+---------------------
+EventEngine      → Triggers events (OnLoad, OnFieldChange, OnSave...)  
+ActionEngine     → Executes actions from JSON  
+SaveEngine       → Executes SaveConfigJson via DataDispatcher  
+ValidationEngine → Runs validation for fields & entire forms  
+RoutingEngine    → Evaluates RouteRules and updates Stage  
+StateEngine      → Stores transient client-side variables  
+
+14. MINIMAL VERSION HISTORY (TRACEABILITY)
+-------------------------------------------
+Provides simple metadata traceability without heavy infrastructure.
+
+FEATUREPAGE VERSION TABLE:
+---------------------------
+FeaturePageVersionHistory
+- Id INT (PK)
+- FeaturePageId INT (FK)
+- VersionNumber INT
+- WorkflowJson NVARCHAR(MAX)
+- SaveConfigJson NVARCHAR(MAX)
+- CreatedAt DATETIME DEFAULT GETDATE()
+- CreatedBy NVARCHAR(100)
+
+PAGESECTION VERSION TABLE:
+---------------------------
+PageSectionVersionHistory
+- Id INT (PK)
+- PageSectionId INT (FK)
+- VersionNumber INT
+- SectionWorkflowJson NVARCHAR(MAX)
+- SectionActionsJson NVARCHAR(MAX)
+- CreatedAt DATETIME DEFAULT GETDATE()
+- CreatedBy NVARCHAR(100)
+
+VERSIONING RULES:
+------------------
+- Every metadata change creates a new version
+- VersionNumber increments sequentially
+- Full JSON snapshot stored (WorkflowJson, SaveConfigJson)
+- Rollback restores previous version
+- No diff engine required (minimal model)
+
+15. EXECUTION FLOW (HIGH-LEVEL)
+--------------------------------
+1. Page loads → EventEngine triggers OnLoad  
+2. User interaction → OnFieldChange / OnFocus / OnBlur  
+3. Validation → OnValidateField or OnValidate  
+4. Save clicked → OnSave pipeline  
+5. SaveEngine executes SaveConfigJson  
+6. RoutingEngine updates Stage using RouteRules  
+7. OnSuccess or OnFailure triggers  
+8. ActionEngine executes corresponding actions  
+
+16. SUMMARY
+------------
+Higgs Workflow Engine = a modern, low-code, JSON-driven workflow system combining:
+- PowerApps-style event-driven UI logic,
+- Kissflow-style lightweight workflow transitions,
+- Clean metadata structure,
+- Dynamic behavior without code changes,
+- Minimal version history for traceability.
+
+END OF BLUEPRINT

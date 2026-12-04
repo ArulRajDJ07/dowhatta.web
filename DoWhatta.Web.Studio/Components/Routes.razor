@@ -1,0 +1,86 @@
+﻿@using System.Reflection
+@inject IConfiguration Configuration
+@using Higgs.Blazor.Theme
+@inject ThemeService iThemeservice
+@inject NavigationManager Navigation
+@inject IJSRuntime JSRuntime
+@rendermode Higgs.Blazor.Foundation.Extension.RenderModeService.ConfiguredRenderMode
+
+<Router AppAssembly="typeof(Program).Assembly" AdditionalAssemblies="@productConfig.Assemblies" OnNavigateAsync="OnNavigateAsync">
+    <Navigating>
+        <div class="d-flex justify-content-center align-items-center" style="height: 100vh;">
+            <div class="spinner-border text-primary" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+        </div>
+    </Navigating>
+    <Found Context="routeData">
+        <RouteView RouteData="routeData" DefaultLayout="@productConfig.DefaultLayout" />
+        <FocusOnNavigate RouteData="routeData" Selector="h1" />
+    </Found>
+    <NotFound>
+        <PageTitle>Not found</PageTitle>
+        <LayoutView Layout="@productConfig.DefaultLayout">
+            <p role="alert">Sorry, there's nothing at this address.</p>
+        </LayoutView>
+    </NotFound>
+</Router>
+
+@code {
+    private ProductConfiguration productConfig = new();
+    private bool _loaderHidden = false;
+
+    protected override void OnInitialized()
+    {
+        var productVariant = Configuration["ProductSettings:ProductVariant"];
+
+        switch (productVariant)
+        {
+            case "Joshbrains":
+                ConfigureProduct<ProductMainLayout>(Products.Joshbrains);
+                break;
+            case "Storewings":
+                ConfigureProduct<StorewingsMainLayout>(Products.Storewings);
+                break;
+            case "KonnetIn":
+                ConfigureProduct<KonnetINMainLayout>(Products.KonnetIn);
+                break;
+            case "Studio":
+                ConfigureProduct<StudioLayout>(Products.appstudio);
+                break;
+            case "StudioMobile":
+                ConfigureProduct<StudioMobileMainLayout>(Products.KonnetIn);
+                break;
+            default:
+                productConfig.DefaultLayout = typeof(Layout.MainLayout);
+                iThemeservice.Product = Products.Joshbrains;
+                break;
+        }
+    }
+
+    private void ConfigureProduct<TLayout>(Products product) where TLayout : class
+    {
+        productConfig.Assemblies.Add(typeof(TLayout).Assembly);
+        productConfig.DefaultLayout = typeof(TLayout);
+        iThemeservice.Product = product;
+    }
+
+    private async Task OnNavigateAsync(NavigationContext context)
+    {
+        // Only hide loader once to prevent continuous re-renders
+        if (_loaderHidden) return;
+
+        _loaderHidden = true;
+
+        // After navigation completes and page renders, hide the loader
+        await Task.Delay(200);
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("hideAppLoader");
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"Error hiding loader: {ex.Message}");
+        }
+    }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "DoWhatta Studio",
+  "short_name": "Studio",
+  "description": "DoWhatta Studio - Your productivity workspace",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#667eea",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "_content/Higgs.Blazor.Theme/img/theappstars-favicon.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "_content/Higgs.Blazor.Theme/img/theappstars-favicon.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "categories": ["productivity", "business"],
+  "screenshots": [],
+  "shortcuts": [
+    {
+      "name": "Home",
+      "url": "/",
+      "description": "Go to home page"
+    }
+  ],
+  "prefer_related_applications": false
+}

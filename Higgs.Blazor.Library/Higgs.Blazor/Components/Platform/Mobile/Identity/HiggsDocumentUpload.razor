@@ -1,0 +1,188 @@
+@using Higgs.Blazor
+@using Higgs.Blazor.Models
+@using Microsoft.AspNetCore.Components.Forms
+@inherits HiggsComponent
+
+<div class="document-upload-wrapper">
+    <div class="upload-header">
+        <h1 class="upload-title">Documents Upload</h1>
+        <p class="upload-description">Upload required documents</p>
+    </div>
+
+    <div class="document-upload-container @GetProductClass()">
+        <div class="document-upload-content">
+            <div class="document-items">
+            @* PAN Card *@
+            <label class="document-card @GetCardClass()">
+                <div class="document-card-content">
+                    <div class="document-icon">
+                        <i class="fa fa-id-card"></i>
+                    </div>
+                    <div class="document-text">
+                        <h3 class="document-title">PAN Card</h3>
+                        @if (RegistrationData?.IsPANUploaded == true)
+                        {
+                            <p class="document-description">@GetFileName(RegistrationData.PANCard)</p>
+                        }
+                        else
+                        {
+                            <p class="document-description">Driving license required</p>
+                        }
+                    </div>
+                    <div class="document-action">
+                        @if (RegistrationData?.IsPANUploaded == true)
+                        {
+                            <i class="fa fa-check-circle success-icon"></i>
+                        }
+                        else
+                        {
+                            <i class="fa fa-chevron-right chevron-icon"></i>
+                        }
+                    </div>
+                </div>
+                <InputFile OnChange="@HandlePANCardSelected" 
+                           accept="image/*,.pdf" 
+                           class="file-input" />
+            </label>
+
+            @* Upload Photo *@
+            <label class="document-card @GetCardClass()">
+                <div class="document-card-content">
+                    <div class="document-icon">
+                        <i class="fa fa-camera"></i>
+                    </div>
+                    <div class="document-text">
+                        <h3 class="document-title">Upload Photo</h3>
+                        @if (RegistrationData?.IsPhotoUploaded == true)
+                        {
+                            <p class="document-description">@GetFileName(RegistrationData.PhotoPath)</p>
+                        }
+                        else
+                        {
+                            <p class="document-description">Clear photo required</p>
+                        }
+                    </div>
+                    <div class="document-action">
+                        @if (RegistrationData?.IsPhotoUploaded == true)
+                        {
+                            <i class="fa fa-check-circle success-icon"></i>
+                        }
+                        else
+                        {
+                            <i class="fa fa-chevron-right chevron-icon"></i>
+                        }
+                    </div>
+                </div>
+                <InputFile OnChange="@HandlePhotoSelected" 
+                           accept="image/*" 
+                           class="file-input" />
+            </label>
+        </div>
+
+        <div class="info-section">
+            <div class="info-box">
+                <i class="fa fa-shield-alt"></i>
+                <p>Your documents are safe and secure with us.</p>
+            </div>
+        </div>
+
+        <div class="action-section">
+            <button class="btn-primary @GetButtonClass()" 
+                    @onclick="HandleNext"
+                    disabled="@(!AreRequiredDocumentsUploaded())">
+                Next
+            </button>
+        </div>
+    </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public List<DocumentUploadItem> Documents { get; set; }
+    [Parameter] public FieldPartnerRegistrationData RegistrationData { get; set; }
+    [Parameter] public Product ProductType { get; set; } = Product.Konnect;
+    [Parameter] public string BackgroundImage { get; set; }
+    [Parameter] public long MaxFileSizeInBytes { get; set; } = 5 * 1024 * 1024; // 5MB
+    [Parameter] public EventCallback<FieldPartnerRegistrationData> OnUploadComplete { get; set; }
+    [Parameter] public EventCallback OnBack { get; set; }
+
+    private string errorMessage;
+
+    private async Task HandlePANCardSelected(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            var file = e.File;
+
+            if (file.Size > MaxFileSizeInBytes)
+            {
+                errorMessage = $"File size exceeds {MaxFileSizeInBytes / (1024 * 1024)}MB limit";
+                return;
+            }
+
+            // In real implementation, upload the file to server and get the path
+            RegistrationData.IsPANUploaded = true;
+            RegistrationData.PANCard = file.Name;
+
+            errorMessage = string.Empty;
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Error uploading file. Please try again.";
+        }
+    }
+
+    private async Task HandlePhotoSelected(InputFileChangeEventArgs e)
+    {
+        try
+        {
+            var file = e.File;
+
+            if (file.Size > MaxFileSizeInBytes)
+            {
+                errorMessage = $"File size exceeds {MaxFileSizeInBytes / (1024 * 1024)}MB limit";
+                return;
+            }
+
+            // In real implementation, upload the file to server and get the path
+            RegistrationData.IsPhotoUploaded = true;
+            RegistrationData.PhotoPath = file.Name;
+
+            errorMessage = string.Empty;
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception ex)
+        {
+            errorMessage = "Error uploading file. Please try again.";
+        }
+    }
+
+    private bool AreRequiredDocumentsUploaded()
+    {
+        if (RegistrationData == null)
+            return false;
+
+        return RegistrationData.IsPANUploaded && RegistrationData.IsPhotoUploaded;
+    }
+
+    private async Task HandleNext()
+    {
+        if (AreRequiredDocumentsUploaded())
+        {
+            await OnUploadComplete.InvokeAsync(RegistrationData);
+        }
+    }
+
+    private string GetFileName(string filePath)
+    {
+        if (string.IsNullOrEmpty(filePath))
+            return string.Empty;
+
+        return System.IO.Path.GetFileName(filePath);
+    }
+
+    private string GetProductClass() => ProductType == Product.Konnect ? "konnect-theme" : "default-theme";
+    private string GetButtonClass() => ProductType == Product.Konnect ? "btn-konnect" : "btn-default";
+    private string GetCardClass() => ProductType == Product.Konnect ? "konnect-card" : "default-card";
+}

@@ -1,0 +1,570 @@
+
+
+@page "/home"
+@layout KonnectINMaster
+@using Higgs.Blazor
+@using Higgs.Blazor.Components.Platform.Basic
+@using Higgs.Blazor.Components.Platform.Mobile.Layout
+@inject NavigationManager NavigationManager
+@inject IJSRuntime JSRuntime
+@inject HiggsAppStateService AppStateService
+@inject IDoWhattaContextService AppContextService
+
+<div class="konnect-dashboard">
+
+    <!-- Greeting -->
+    <div class="greeting-section">
+        <h1 class="greeting-title">Hi, @UserFirstName 👋</h1>
+        <p class="user-role">Field Partner</p>
+    </div>
+
+    <!-- Today's Progress Card -->
+    <div class="progress-card">
+        <div class="progress-content">
+            <div class="progress-text">
+                <h3 class="progress-label">Today's Progress</h3>
+                <div class="task-count">
+                    <span class="count-large">6</span>
+                    <span class="count-separator">/</span>
+                    <span class="count-total">10</span>
+                    <span class="count-label">Tasks</span>
+                </div>
+                <p class="remaining-text">2 remaining today</p>
+            </div>
+            <div class="progress-chart">
+                <svg width="90" height="90" viewBox="0 0 120 120">
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#2A2D3A" stroke-width="10"/>
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#E63946" stroke-width="10" 
+                            stroke-dasharray="188.4" stroke-dashoffset="113.04" 
+                            stroke-linecap="round" transform="rotate(-90 60 60)"/>
+                    <circle cx="60" cy="60" r="50" fill="none" stroke="#FF8B3D" stroke-width="10" 
+                            stroke-dasharray="188.4" stroke-dashoffset="150.72" 
+                            stroke-linecap="round" transform="rotate(126 60 60)"/>
+                    <text x="60" y="60" text-anchor="middle" dy="8" fill="white" font-size="22" font-weight="600">60%</text>
+                </svg>
+            </div>
+        </div>
+    </div>
+
+    <!-- Next Task Card -->
+    <div class="next-task-card">
+        <div class="task-icon">
+            <svg width="32" height="32" viewBox="0 0 40 40" fill="none">
+                <rect width="40" height="40" rx="12" fill="#FFE8E8"/>
+                <path d="M26 14H24V12C24 11.45 23.55 11 23 11C22.45 11 22 11.45 22 12V14H18V12C18 11.45 17.55 11 17 11C16.45 11 16 11.45 16 12V14H14C12.9 14 12 14.9 12 16V28C12 29.1 12.9 30 14 30H26C27.1 30 28 29.1 28 28V16C28 14.9 27.1 14 26 14ZM26 28H14V19H26V28Z" fill="#E63946"/>
+            </svg>
+        </div>
+        <div class="task-info">
+            <p class="task-label">Next Task</p>
+            <h3 class="task-title">Sunshine Apartments</h3>
+            <p class="task-details">
+                <svg width="14" height="14" viewBox="0 0 16 16" fill="none" style="display: inline-block; vertical-align: middle;">
+                    <path d="M8 1.33334C5.42 1.33334 3.33333 3.42001 3.33333 6.00001C3.33333 9.50001 8 14.6667 8 14.6667C8 14.6667 12.6667 9.50001 12.6667 6.00001C12.6667 3.42001 10.58 1.33334 8 1.33334ZM8 7.66668C7.08 7.66668 6.33333 6.92001 6.33333 6.00001C6.33333 5.08001 7.08 4.33334 8 4.33334C8.92 4.33334 9.66667 5.08001 9.66667 6.00001C9.66667 6.92001 8.92 7.66668 8 7.66668Z" fill="#8E8E93"/>
+                </svg>
+                Banner Installation • 10:00 AM
+            </p>
+        </div>
+        <button class="start-button">Start</button>
+    </div>
+
+    <!-- Quick Actions Grid -->
+    <div class="quick-actions-grid">
+        <div class="action-card" @onclick="@(() => NavigateTo("/my-tasks"))">
+            <div class="action-icon red-icon">
+                <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+                    <path d="M22 4H18.82C18.4 2.84 17.3 2 16 2C14.7 2 13.6 2.84 13.18 4H10C8.9 4 8 4.9 8 6V26C8 27.1 8.9 28 10 28H22C23.1 28 24 27.1 24 26V6C24 4.9 23.1 4 22 4ZM16 4C16.55 4 17 4.45 17 5C17 5.55 16.55 6 16 6C15.45 6 15 5.55 15 5C15 4.45 15.45 4 16 4ZM18 22H11V20H18V22ZM21 18H11V16H21V18ZM21 14H11V12H21V14Z" fill="#E63946"/>
+                </svg>
+            </div>
+            <h4 class="action-title">My Tasks</h4>
+            <p class="action-subtitle"><span class="dot red-dot"></span> 3 pending</p>
+        </div>
+
+        <div class="action-card" @onclick="@(() => NavigateTo("/my-apartments"))">
+            <div class="action-icon green-icon">
+                <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+                    <path d="M21 12H19V10C19 8.9 18.1 8 17 8H15C13.9 8 13 8.9 13 10V12H11C9.9 12 9 12.9 9 14V24C9 25.1 9.9 26 11 26H21C22.1 26 23 25.1 23 24V14C23 12.9 22.1 12 21 12ZM15 10H17V12H15V10ZM13 22H11V20H13V22ZM13 18H11V16H13V18ZM17 22H15V20H17V22ZM17 18H15V16H17V18ZM21 22H19V20H21V22ZM21 18H19V16H21V18Z" fill="#34C759"/>
+                </svg>
+            </div>
+            <h4 class="action-title">My Apartments</h4>
+            <p class="action-subtitle"><span class="dot green-dot"></span> 2 active</p>
+        </div>
+
+        <div class="action-card" @onclick="@(() => NavigateTo("/add-apartment"))">
+            <div class="action-icon green-icon">
+                <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+                    <path d="M21 12H19V10C19 8.9 18.1 8 17 8H15C13.9 8 13 8.9 13 10V12H11C9.9 12 9 12.9 9 14V24C9 25.1 9.9 26 11 26H21C22.1 26 23 25.1 23 24V14C23 12.9 22.1 12 21 12ZM15 10H17V12H15V10ZM13 22H11V20H13V22ZM13 18H11V16H13V18ZM17 22H15V20H17V22ZM17 18H15V16H17V18ZM21 22H19V20H21V22ZM21 18H19V16H21V18Z" fill="#34C759"/>
+                    <circle cx="23" cy="9" r="5" fill="#34C759"/>
+                    <path d="M23 6V12M20 9H26" stroke="white" stroke-width="1.5" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <h4 class="action-title">Add Apartment</h4>
+        </div>
+
+        <div class="action-card" @onclick="@(() => NavigateTo("/profile"))">
+            <div class="action-icon orange-icon">
+                <svg width="24" height="24" viewBox="0 0 32 32" fill="none">
+                    <path d="M16 16C18.21 16 20 14.21 20 12C20 9.79 18.21 8 16 8C13.79 8 12 9.79 12 12C12 14.21 13.79 16 16 16ZM16 18C13.33 18 8 19.34 8 22V24H24V22C24 19.34 18.67 18 16 18Z" fill="#FF9500"/>
+                </svg>
+            </div>
+            <h4 class="action-title">Profile</h4>
+        </div>
+    </div>
+
+    <!-- Upcoming Tasks -->
+    <div class="upcoming-tasks-section">
+        <div class="section-header">
+            <h2 class="section-title">Upcoming Tasks</h2>
+            <a href="/tasks" class="view-all-link">View all</a>
+        </div>
+
+        <div class="task-list">
+            <div class="task-item">
+                <div class="task-indicator green"></div>
+                <div class="task-item-icon">
+                    <div class="status-dot green-status"></div>
+                </div>
+                <div class="task-item-content">
+                    <h4 class="task-item-title">Sunshine Apartments</h4>
+                    <p class="task-item-details">Banner Installation • 10:00 AM</p>
+                </div>
+                <div class="task-status-badge checkin">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <path d="M8 1.33334C5.42 1.33334 3.33333 3.42001 3.33333 6.00001C3.33333 9.50001 8 14.6667 8 14.6667C8 14.6667 12.6667 9.50001 12.6667 6.00001C12.6667 3.42001 10.58 1.33334 8 1.33334ZM8 7.66668C7.08 7.66668 6.33333 6.92001 6.33333 6.00001C6.33333 5.08001 7.08 4.33334 8 4.33334C8.92 4.33334 9.66667 5.08001 9.66667 6.00001C9.66667 6.92001 8.92 7.66668 8 7.66668Z" fill="#34C759"/>
+                    </svg>
+                    Check-in
+                </div>
+            </div>
+
+            <div class="task-item">
+                <div class="task-indicator orange"></div>
+                <div class="task-item-icon">
+                    <div class="status-dot orange-status"></div>
+                </div>
+                <div class="task-item-content">
+                    <h4 class="task-item-title">Green Valley School</h4>
+                    <p class="task-item-details">Flyer Distribution • 12:30 PM</p>
+                </div>
+                <div class="task-status-badge pending">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="8" r="6" fill="#FF9500"/>
+                    </svg>
+                    Pending
+                </div>
+            </div>
+
+            <div class="task-item">
+                <div class="task-indicator orange"></div>
+                <div class="task-item-icon">
+                    <div class="status-dot orange-status"></div>
+                </div>
+                <div class="task-item-content">
+                    <h4 class="task-item-title">Royal Residency</h4>
+                    <p class="task-item-details">Booth Setup • 3:00 PM</p>
+                </div>
+                <div class="task-status-badge pending">
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="none">
+                        <circle cx="8" cy="8" r="6" fill="#FF9500"/>
+                    </svg>
+                    Pending
+                </div>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<style>
+    .konnect-dashboard {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: #F2F2F7;
+        min-height: 100vh;
+        padding-top: 60px;
+        padding-bottom: 70px;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    /* Greeting */
+    .greeting-section {
+        padding: 12px 16px 8px;
+        background: white;
+    }
+
+    .greeting-title {
+        font-size: 22px;
+        font-weight: 700;
+        color: #1A1A1A;
+        margin: 0 0 2px 0;
+    }
+
+    .user-role {
+        font-size: 13px;
+        color: #8E8E93;
+        margin: 0;
+    }
+
+    /* Progress Card */
+    .progress-card {
+        margin: 10px 12px;
+        background: linear-gradient(135deg, #2D3142 0%, #1E2030 100%);
+        border-radius: 14px;
+        padding: 14px;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+    }
+
+    .progress-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .progress-label {
+        font-size: 13px;
+        color: #AEAEB2;
+        margin: 0 0 8px 0;
+        font-weight: 500;
+    }
+
+    .task-count {
+        display: flex;
+        align-items: baseline;
+        gap: 3px;
+        margin-bottom: 6px;
+    }
+
+    .count-large {
+        font-size: 38px;
+        font-weight: 700;
+        color: white;
+        line-height: 1;
+    }
+
+    .count-separator {
+        font-size: 22px;
+        color: #8E8E93;
+        margin: 0 2px;
+    }
+
+    .count-total {
+        font-size: 22px;
+        font-weight: 600;
+        color: white;
+    }
+
+    .count-label {
+        font-size: 14px;
+        color: white;
+        margin-left: 6px;
+    }
+
+    .remaining-text {
+        font-size: 12px;
+        color: #AEAEB2;
+        margin: 0;
+    }
+
+    .progress-chart {
+        flex-shrink: 0;
+    }
+
+    /* Next Task Card */
+    .next-task-card {
+        margin: 10px 12px;
+        background: white;
+        border-radius: 12px;
+        padding: 12px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .task-icon {
+        flex-shrink: 0;
+    }
+
+    .task-info {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .task-label {
+        font-size: 11px;
+        color: #8E8E93;
+        margin: 0 0 2px 0;
+    }
+
+    .task-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1A1A1A;
+        margin: 0 0 4px 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .task-details {
+        font-size: 12px;
+        color: #8E8E93;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 3px;
+    }
+
+    .start-button {
+        background: #FFE8E8;
+        color: #E63946;
+        border: none;
+        border-radius: 10px;
+        padding: 8px 16px;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.2s;
+        flex-shrink: 0;
+    }
+
+    .start-button:hover {
+        background: #FFD5D5;
+    }
+
+    /* Quick Actions Grid */
+    .quick-actions-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 8px;
+        margin: 10px 12px;
+    }
+
+    .action-card {
+        background: white;
+        border-radius: 12px;
+        padding: 14px 10px;
+        text-align: center;
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .action-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    .action-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 8px;
+    }
+
+    .red-icon {
+        background: #FFE8E8;
+    }
+
+    .green-icon {
+        background: #E8F5E9;
+    }
+
+    .orange-icon {
+        background: #FFF3E0;
+    }
+
+    .action-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #1A1A1A;
+        margin: 0 0 4px 0;
+    }
+
+    .action-subtitle {
+        font-size: 11px;
+        color: #8E8E93;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+    }
+
+    .dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 50%;
+    }
+
+    .red-dot {
+        background: #E63946;
+    }
+
+    .green-dot {
+        background: #34C759;
+    }
+
+    /* Upcoming Tasks */
+    .upcoming-tasks-section {
+        margin: 12px 12px;
+    }
+
+    .section-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1A1A1A;
+        margin: 0;
+    }
+
+    .view-all-link {
+        font-size: 13px;
+        color: #E63946;
+        text-decoration: none;
+        font-weight: 600;
+    }
+
+    .task-list {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+    }
+
+    .task-item {
+        background: white;
+        border-radius: 10px;
+        padding: 10px 12px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        position: relative;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .task-indicator {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        width: 3px;
+        border-radius: 10px 0 0 10px;
+    }
+
+    .task-indicator.green {
+        background: #34C759;
+    }
+
+    .task-indicator.orange {
+        background: #FF9500;
+    }
+
+    .task-item-icon {
+        margin-left: 4px;
+    }
+
+    .status-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+    }
+
+    .green-status {
+        background: #34C759;
+    }
+
+    .orange-status {
+        background: #FF9500;
+    }
+
+    .task-item-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .task-item-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: #1A1A1A;
+        margin: 0 0 2px 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .task-item-details {
+        font-size: 11px;
+        color: #8E8E93;
+        margin: 0;
+    }
+
+    .task-status-badge {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        padding: 4px 8px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    .task-status-badge.checkin {
+        background: #E8F5E9;
+        color: #34C759;
+    }
+
+    .task-status-badge.pending {
+        background: #FFF3E0;
+        color: #FF9500;
+    }
+
+    /* Responsive adjustments */
+    @@media (max-width: 375px) {
+        .progress-card {
+            padding: 12px;
+        }
+
+        .count-large {
+            font-size: 32px;
+        }
+
+        .count-total {
+            font-size: 18px;
+        }
+
+        .progress-chart svg {
+            width: 75px;
+            height: 75px;
+        }
+
+        .greeting-title {
+            font-size: 20px;
+        }
+
+        .action-icon {
+            width: 40px;
+            height: 40px;
+        }
+
+        .action-card {
+            padding: 12px 8px;
+        }
+    }
+</style>
+
+@code {
+    private string UserFirstName => AppContextService.Current?.User?.FirstName ?? "User";
+
+    private void NavigateTo(string path)
+    {
+        NavigationManager.NavigateTo(path);
+    }
+}

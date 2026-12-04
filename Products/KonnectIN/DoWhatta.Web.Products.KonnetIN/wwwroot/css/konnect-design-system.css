@@ -1,0 +1,584 @@
+/* ========================================
+   KONNECT DESIGN SYSTEM
+   Design Language & Theme Variables
+   ======================================== */
+
+/* ========================================
+   1. CSS CUSTOM PROPERTIES (DESIGN TOKENS)
+   ======================================== */
+
+:root {
+    /* === BRAND COLORS === */
+    --konnect-primary: #C8102E;
+    --konnect-primary-dark: #8B2500;
+    --konnect-primary-light: #E8441F;
+    --konnect-accent: #F7941D;
+
+    /* === GRADIENT === */
+    --konnect-gradient-primary: linear-gradient(135deg, #C8102E 0%, #E8441F 50%, #F7941D 100%);
+    --konnect-gradient-subtle: linear-gradient(135deg, rgba(200, 16, 46, 0.1) 0%, rgba(247, 148, 29, 0.1) 100%);
+
+    /* === NEUTRAL COLORS === */
+    --konnect-black: #000000;
+    --konnect-white: #FFFFFF;
+    --konnect-gray-50: #F9FAFB;
+    --konnect-gray-100: #F3F4F6;
+    --konnect-gray-200: #E5E7EB;
+    --konnect-gray-300: #D1D5DB;
+    --konnect-gray-400: #9CA3AF;
+    --konnect-gray-500: #6B7280;
+    --konnect-gray-600: #4B5563;
+    --konnect-gray-700: #374151;
+    --konnect-gray-800: #1F2937;
+    --konnect-gray-900: #111827;
+
+    /* === SEMANTIC COLORS === */
+    --konnect-success: #10B981;
+    --konnect-warning: #F59E0B;
+    --konnect-error: #EF4444;
+    --konnect-info: #3B82F6;
+
+    /* === TYPOGRAPHY === */
+    --konnect-font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --konnect-font-family-display: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    /* Font Sizes */
+    --konnect-text-xs: 0.75rem;      /* 12px */
+    --konnect-text-sm: 0.875rem;     /* 14px */
+    --konnect-text-base: 1rem;       /* 16px */
+    --konnect-text-lg: 1.125rem;     /* 18px */
+    --konnect-text-xl: 1.25rem;      /* 20px */
+    --konnect-text-2xl: 1.5rem;      /* 24px */
+    --konnect-text-3xl: 1.875rem;    /* 30px */
+    --konnect-text-4xl: 2rem;        /* 32px */
+    --konnect-text-5xl: 2.625rem;    /* 42px */
+
+    /* Font Weights */
+    --konnect-font-light: 300;
+    --konnect-font-normal: 400;
+    --konnect-font-medium: 500;
+    --konnect-font-semibold: 600;
+    --konnect-font-bold: 700;
+    --konnect-font-extrabold: 800;
+
+    /* Line Heights */
+    --konnect-leading-tight: 1.2;
+    --konnect-leading-normal: 1.4;
+    --konnect-leading-relaxed: 1.5;
+    --konnect-leading-loose: 1.75;
+
+    /* === SPACING === */
+    --konnect-space-xs: 0.25rem;     /* 4px */
+    --konnect-space-sm: 0.5rem;      /* 8px */
+    --konnect-space-md: 0.75rem;     /* 12px */
+    --konnect-space-base: 1rem;      /* 16px */
+    --konnect-space-lg: 1.25rem;     /* 20px */
+    --konnect-space-xl: 1.5rem;      /* 24px */
+    --konnect-space-2xl: 2rem;       /* 32px */
+    --konnect-space-3xl: 2.5rem;     /* 40px */
+    --konnect-space-4xl: 3rem;       /* 48px */
+    --konnect-space-5xl: 4rem;       /* 64px */
+
+    /* === BORDER RADIUS === */
+    --konnect-radius-sm: 0.375rem;   /* 6px */
+    --konnect-radius-md: 0.5rem;     /* 8px */
+    --konnect-radius-lg: 0.625rem;   /* 10px */
+    --konnect-radius-xl: 0.75rem;    /* 12px */
+    --konnect-radius-2xl: 1rem;      /* 16px */
+    --konnect-radius-3xl: 1.25rem;   /* 20px */
+    --konnect-radius-full: 9999px;
+
+    /* === SHADOWS === */
+    --konnect-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+    --konnect-shadow-md: 0 2px 8px rgba(0, 0, 0, 0.08);
+    --konnect-shadow-lg: 0 4px 12px rgba(0, 0, 0, 0.1);
+    --konnect-shadow-xl: 0 6px 16px rgba(0, 0, 0, 0.12);
+    --konnect-shadow-2xl: 0 8px 20px rgba(0, 0, 0, 0.15);
+    --konnect-shadow-primary: 0 6px 16px rgba(200, 16, 46, 0.4);
+    --konnect-shadow-primary-hover: 0 8px 20px rgba(200, 16, 46, 0.5);
+
+    /* === TRANSITIONS === */
+    --konnect-transition-fast: 150ms ease;
+    --konnect-transition-base: 200ms ease;
+    --konnect-transition-slow: 300ms ease;
+    --konnect-transition-all: all 0.3s ease;
+}
+
+/* ========================================
+   2. TYPOGRAPHY CLASSES
+   ======================================== */
+
+.konnect-display-1 {
+    font-family: var(--konnect-font-family-display);
+    font-size: var(--konnect-text-5xl);
+    font-weight: var(--konnect-font-bold);
+    line-height: var(--konnect-leading-tight);
+    color: var(--konnect-black);
+}
+
+.konnect-display-2 {
+    font-family: var(--konnect-font-family-display);
+    font-size: var(--konnect-text-4xl);
+    font-weight: var(--konnect-font-bold);
+    line-height: var(--konnect-leading-tight);
+    color: var(--konnect-black);
+}
+
+.konnect-heading-1 {
+    font-family: var(--konnect-font-family);
+    font-size: var(--konnect-text-3xl);
+    font-weight: var(--konnect-font-semibold);
+    line-height: var(--konnect-leading-tight);
+    color: var(--konnect-black);
+}
+
+.konnect-heading-2 {
+    font-family: var(--konnect-font-family);
+    font-size: var(--konnect-text-2xl);
+    font-weight: var(--konnect-font-semibold);
+    line-height: var(--konnect-leading-normal);
+    color: var(--konnect-black);
+}
+
+.konnect-heading-3 {
+    font-family: var(--konnect-font-family);
+    font-size: var(--konnect-text-xl);
+    font-weight: var(--konnect-font-medium);
+    line-height: var(--konnect-leading-normal);
+    color: var(--konnect-black);
+}
+
+.konnect-body-large {
+    font-family: var(--konnect-font-family);
+    font-size: var(--konnect-text-lg);
+    font-weight: var(--konnect-font-normal);
+    line-height: var(--konnect-leading-relaxed);
+    color: var(--konnect-gray-700);
+}
+
+.konnect-body {
+    font-family: var(--konnect-font-family);
+    font-size: var(--konnect-text-base);
+    font-weight: var(--konnect-font-normal);
+    line-height: var(--konnect-leading-relaxed);
+    color: var(--konnect-gray-700);
+}
+
+.konnect-body-small {
+    font-family: var(--konnect-font-family);
+    font-size: var(--konnect-text-sm);
+    font-weight: var(--konnect-font-normal);
+    line-height: var(--konnect-leading-normal);
+    color: var(--konnect-gray-600);
+}
+
+.konnect-caption {
+    font-family: var(--konnect-font-family);
+    font-size: var(--konnect-text-xs);
+    font-weight: var(--konnect-font-normal);
+    line-height: var(--konnect-leading-normal);
+    color: var(--konnect-gray-500);
+}
+
+.konnect-text-brand {
+    color: var(--konnect-primary);
+}
+
+.konnect-text-gradient {
+    background: var(--konnect-gradient-primary);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+/* ========================================
+   3. BUTTON STYLES
+   ======================================== */
+
+.konnect-btn {
+    font-family: var(--konnect-font-family);
+    font-weight: var(--konnect-font-semibold);
+    border: none;
+    cursor: pointer;
+    transition: var(--konnect-transition-all);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    white-space: nowrap;
+    user-select: none;
+}
+
+.konnect-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* Primary Button */
+.konnect-btn-primary {
+    background: var(--konnect-gradient-primary);
+    color: var(--konnect-white);
+    border-radius: var(--konnect-radius-xl);
+    padding: var(--konnect-space-base) var(--konnect-space-2xl);
+    font-size: var(--konnect-text-base);
+    box-shadow: var(--konnect-shadow-primary);
+}
+
+.konnect-btn-primary:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: var(--konnect-shadow-primary-hover);
+}
+
+.konnect-btn-primary:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+/* Secondary Button */
+.konnect-btn-secondary {
+    background: var(--konnect-white);
+    color: var(--konnect-primary);
+    border: 2px solid var(--konnect-primary);
+    border-radius: var(--konnect-radius-xl);
+    padding: var(--konnect-space-base) var(--konnect-space-2xl);
+    font-size: var(--konnect-text-base);
+}
+
+.konnect-btn-secondary:hover:not(:disabled) {
+    background: var(--konnect-primary);
+    color: var(--konnect-white);
+    transform: translateY(-1px);
+    box-shadow: var(--konnect-shadow-md);
+}
+
+/* Outline Button */
+.konnect-btn-outline {
+    background: transparent;
+    color: var(--konnect-gray-700);
+    border: 1px solid var(--konnect-gray-300);
+    border-radius: var(--konnect-radius-md);
+    padding: var(--konnect-space-md) var(--konnect-space-xl);
+    font-size: var(--konnect-text-sm);
+}
+
+.konnect-btn-outline:hover:not(:disabled) {
+    background: var(--konnect-gray-50);
+    border-color: var(--konnect-gray-400);
+}
+
+/* Ghost Button */
+.konnect-btn-ghost {
+    background: transparent;
+    color: var(--konnect-primary);
+    border: none;
+    padding: var(--konnect-space-md) var(--konnect-space-lg);
+    font-size: var(--konnect-text-sm);
+}
+
+.konnect-btn-ghost:hover:not(:disabled) {
+    background: rgba(200, 16, 46, 0.08);
+}
+
+/* Button Sizes */
+.konnect-btn-sm {
+    padding: var(--konnect-space-sm) var(--konnect-space-lg);
+    font-size: var(--konnect-text-sm);
+}
+
+.konnect-btn-lg {
+    padding: var(--konnect-space-lg) var(--konnect-space-3xl);
+    font-size: var(--konnect-text-lg);
+}
+
+.konnect-btn-full {
+    width: 100%;
+}
+
+/* ========================================
+   4. CARD STYLES
+   ======================================== */
+
+.konnect-card {
+    background: var(--konnect-white);
+    border-radius: var(--konnect-radius-2xl);
+    padding: var(--konnect-space-xl);
+    box-shadow: var(--konnect-shadow-md);
+    transition: var(--konnect-transition-all);
+}
+
+.konnect-card:hover {
+    box-shadow: var(--konnect-shadow-xl);
+    transform: translateY(-2px);
+}
+
+.konnect-card-header {
+    margin-bottom: var(--konnect-space-lg);
+}
+
+.konnect-card-title {
+    font-size: var(--konnect-text-xl);
+    font-weight: var(--konnect-font-semibold);
+    color: var(--konnect-black);
+    margin: 0 0 var(--konnect-space-sm) 0;
+}
+
+.konnect-card-description {
+    font-size: var(--konnect-text-sm);
+    color: var(--konnect-gray-600);
+    margin: 0;
+}
+
+.konnect-card-body {
+    margin-bottom: var(--konnect-space-lg);
+}
+
+.konnect-card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: var(--konnect-space-lg);
+    border-top: 1px solid var(--konnect-gray-200);
+}
+
+/* ========================================
+   5. FORM ELEMENTS
+   ======================================== */
+
+.konnect-input {
+    font-family: var(--konnect-font-family);
+    font-size: var(--konnect-text-base);
+    color: var(--konnect-black);
+    background: var(--konnect-white);
+    border: 1px solid var(--konnect-gray-300);
+    border-radius: var(--konnect-radius-md);
+    padding: var(--konnect-space-md) var(--konnect-space-base);
+    width: 100%;
+    transition: var(--konnect-transition-base);
+}
+
+.konnect-input:focus {
+    outline: none;
+    border-color: var(--konnect-primary);
+    box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.1);
+}
+
+.konnect-input::placeholder {
+    color: var(--konnect-gray-400);
+}
+
+.konnect-input:disabled {
+    background: var(--konnect-gray-100);
+    color: var(--konnect-gray-500);
+    cursor: not-allowed;
+}
+
+.konnect-label {
+    font-size: var(--konnect-text-sm);
+    font-weight: var(--konnect-font-medium);
+    color: var(--konnect-gray-700);
+    margin-bottom: var(--konnect-space-sm);
+    display: block;
+}
+
+.konnect-input-group {
+    position: relative;
+    margin-bottom: var(--konnect-space-lg);
+}
+
+.konnect-input-icon {
+    position: absolute;
+    left: var(--konnect-space-base);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--konnect-gray-400);
+    font-size: var(--konnect-text-base);
+}
+
+.konnect-input-with-icon {
+    padding-left: var(--konnect-space-3xl);
+}
+
+/* ========================================
+   6. LAYOUT & CONTAINERS
+   ======================================== */
+
+.konnect-container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 var(--konnect-space-base);
+}
+
+.konnect-container-fluid {
+    width: 100%;
+    padding: 0 var(--konnect-space-base);
+}
+
+.konnect-section {
+    padding: var(--konnect-space-4xl) 0;
+}
+
+.konnect-section-header {
+    text-align: center;
+    margin-bottom: var(--konnect-space-3xl);
+}
+
+.konnect-grid {
+    display: grid;
+    gap: var(--konnect-space-xl);
+}
+
+.konnect-grid-2 {
+    grid-template-columns: repeat(2, 1fr);
+}
+
+.konnect-grid-3 {
+    grid-template-columns: repeat(3, 1fr);
+}
+
+.konnect-grid-4 {
+    grid-template-columns: repeat(4, 1fr);
+}
+
+.konnect-flex {
+    display: flex;
+}
+
+.konnect-flex-col {
+    flex-direction: column;
+}
+
+.konnect-flex-center {
+    align-items: center;
+    justify-content: center;
+}
+
+.konnect-flex-between {
+    justify-content: space-between;
+}
+
+/* ========================================
+   7. BADGES & TAGS
+   ======================================== */
+
+.konnect-badge {
+    display: inline-flex;
+    align-items: center;
+    padding: var(--konnect-space-xs) var(--konnect-space-md);
+    font-size: var(--konnect-text-xs);
+    font-weight: var(--konnect-font-semibold);
+    border-radius: var(--konnect-radius-full);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.konnect-badge-primary {
+    background: var(--konnect-gradient-primary);
+    color: var(--konnect-white);
+}
+
+.konnect-badge-success {
+    background: var(--konnect-success);
+    color: var(--konnect-white);
+}
+
+.konnect-badge-warning {
+    background: var(--konnect-warning);
+    color: var(--konnect-white);
+}
+
+.konnect-badge-error {
+    background: var(--konnect-error);
+    color: var(--konnect-white);
+}
+
+.konnect-badge-outline {
+    background: transparent;
+    border: 1px solid var(--konnect-primary);
+    color: var(--konnect-primary);
+}
+
+/* ========================================
+   8. UTILITIES
+   ======================================== */
+
+/* Spacing Utilities */
+.konnect-mt-0 { margin-top: 0; }
+.konnect-mt-sm { margin-top: var(--konnect-space-sm); }
+.konnect-mt-md { margin-top: var(--konnect-space-md); }
+.konnect-mt-lg { margin-top: var(--konnect-space-lg); }
+.konnect-mt-xl { margin-top: var(--konnect-space-xl); }
+
+.konnect-mb-0 { margin-bottom: 0; }
+.konnect-mb-sm { margin-bottom: var(--konnect-space-sm); }
+.konnect-mb-md { margin-bottom: var(--konnect-space-md); }
+.konnect-mb-lg { margin-bottom: var(--konnect-space-lg); }
+.konnect-mb-xl { margin-bottom: var(--konnect-space-xl); }
+
+.konnect-p-0 { padding: 0; }
+.konnect-p-sm { padding: var(--konnect-space-sm); }
+.konnect-p-md { padding: var(--konnect-space-md); }
+.konnect-p-lg { padding: var(--konnect-space-lg); }
+.konnect-p-xl { padding: var(--konnect-space-xl); }
+
+/* Text Alignment */
+.konnect-text-left { text-align: left; }
+.konnect-text-center { text-align: center; }
+.konnect-text-right { text-align: right; }
+
+/* Background Colors */
+.konnect-bg-primary { background: var(--konnect-primary); }
+.konnect-bg-gradient { background: var(--konnect-gradient-primary); }
+.konnect-bg-white { background: var(--konnect-white); }
+.konnect-bg-gray-50 { background: var(--konnect-gray-50); }
+.konnect-bg-gray-100 { background: var(--konnect-gray-100); }
+
+/* Shadows */
+.konnect-shadow-none { box-shadow: none; }
+.konnect-shadow-sm { box-shadow: var(--konnect-shadow-sm); }
+.konnect-shadow-md { box-shadow: var(--konnect-shadow-md); }
+.konnect-shadow-lg { box-shadow: var(--konnect-shadow-lg); }
+.konnect-shadow-xl { box-shadow: var(--konnect-shadow-xl); }
+
+/* Border Radius */
+.konnect-rounded-sm { border-radius: var(--konnect-radius-sm); }
+.konnect-rounded-md { border-radius: var(--konnect-radius-md); }
+.konnect-rounded-lg { border-radius: var(--konnect-radius-lg); }
+.konnect-rounded-xl { border-radius: var(--konnect-radius-xl); }
+.konnect-rounded-full { border-radius: var(--konnect-radius-full); }
+
+/* Display */
+.konnect-hidden { display: none; }
+.konnect-block { display: block; }
+.konnect-inline-block { display: inline-block; }
+
+/* Width */
+.konnect-w-full { width: 100%; }
+.konnect-w-auto { width: auto; }
+
+/* ========================================
+   9. RESPONSIVE UTILITIES
+   ======================================== */
+
+@media (max-width: 768px) {
+    :root {
+        --konnect-text-5xl: 2rem;        /* 32px on mobile */
+        --konnect-text-4xl: 1.75rem;     /* 28px on mobile */
+    }
+
+    .konnect-grid-2,
+    .konnect-grid-3,
+    .konnect-grid-4 {
+        grid-template-columns: 1fr;
+    }
+
+    .konnect-section {
+        padding: var(--konnect-space-2xl) 0;
+    }
+}
+
+@media (max-width: 480px) {
+    .konnect-btn-primary,
+    .konnect-btn-secondary {
+        padding: var(--konnect-space-md) var(--konnect-space-xl);
+        font-size: var(--konnect-text-sm);
+    }
+}

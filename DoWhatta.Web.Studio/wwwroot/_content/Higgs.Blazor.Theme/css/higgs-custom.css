@@ -1,0 +1,840 @@
+/*! Place your custom styles here - Shared across all products */
+
+/* ============================================ */
+/* COMMON UTILITY CLASSES */
+/* ============================================ */
+
+.empty-state {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+    text-align: center;
+    padding: 3rem 2rem;
+    background: transparent;
+}
+
+    .empty-state .empty-icon {
+        font-size: 4rem;
+        color: var(--text-muted, #d1d5db);
+        margin-bottom: 1.5rem;
+        opacity: 0.5;
+    }
+
+        .empty-state .empty-icon i {
+            font-size: 4rem;
+            color: var(--text-muted, #d1d5db);
+        }
+
+    .empty-state h3 {
+        margin: 0 0 0.5rem;
+        color: var(--text-primary, #1f2937);
+        font-size: 1.5rem;
+        font-weight: 600;
+    }
+
+    .empty-state p {
+        margin: 0 0 1.5rem;
+        color: var(--text-secondary, #6b7280);
+        font-size: 1rem;
+        line-height: 1.5;
+    }
+
+    .empty-state .btn {
+        padding: 0.75rem 1.5rem;
+        font-size: 1rem;
+    }
+
+    .empty-state .btn-primary {
+        background: #3b82f6;
+        color: white;
+        border: none;
+        border-radius: 6px;
+        padding: 0.75rem 1.5rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+    }
+
+        .empty-state .btn-primary:hover {
+            background: #2563eb;
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+        }
+
+.empty-state-inspector {
+    padding: 2rem 1rem;
+    text-align: center;
+    color: var(--text-secondary, #6b7280);
+}
+
+.btn-primary {
+    background: var(--primary-color, #3b82f6);
+    color: white;
+    border: none;
+    border-radius: 6px;
+    padding: 0.5rem 1rem;
+    cursor: pointer;
+    transition: background 0.2s;
+    font-weight: 500;
+}
+
+    .btn-primary:hover {
+        background: var(--primary-dark, #2563eb);
+    }
+
+.priceingcontainer {
+    width: 100%;
+    padding-right: 15px;
+    padding-left: 15px;
+    margin-right: auto;
+    margin-left: auto;
+}
+
+@media (min-width: 576px) {
+    .priceingcontainer {
+        max-width: 540px;
+    }
+}
+
+@media (min-width: 768px) {
+    .contapriceingcontaineriner {
+        max-width: 720px;
+    }
+}
+
+@media (min-width: 992px) {
+    .priceingcontainer {
+        max-width: 960px;
+    }
+}
+
+@media (min-width: 1200px) {
+    .priceingcontainer {
+        max-width: 1300px;
+    }
+}
+
+/* ================================================
+   HIGGS LOADER - THEME-AWARE AZURE-STYLE COMPONENT
+   Shared loader component with automatic theme detection
+   ================================================ */
+
+/* ================================================
+   Overlay and Full Page Loaders
+   ================================================ */
+
+.azure-loader-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.azure-loader-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    backdrop-filter: blur(3px);
+    background: rgba(255, 255, 255, 0.9);
+    transition: background 0.2s ease;
+}
+
+/* Dark Theme Backdrop */
+.dark-theme .azure-loader-backdrop {
+    background: rgba(0, 0, 0, 0.85);
+}
+
+.azure-loader-container {
+    position: relative;
+    z-index: 10000;
+}
+
+.azure-loader-card {
+    background: var(--higgs-bg-primary, #ffffff);
+    border-radius: var(--higgs-border-radius-md, 8px);
+    padding: 3rem 2.5rem;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.06);
+    text-align: center;
+    min-width: 280px;
+    max-width: 400px;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid var(--higgs-border-color, #e5e7eb);
+}
+
+/* Dark Theme Card */
+.dark-theme .azure-loader-card {
+    background: var(--higgs-dark-bg-secondary, #1f2937);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
+    border-color: var(--higgs-dark-border-color, #4b5563);
+}
+
+/* ================================================
+   Section Loader
+   ================================================ */
+
+.azure-section-loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 2rem;
+    min-height: 200px;
+    text-align: center;
+}
+
+/* ================================================
+   Inline Loader
+   ================================================ */
+
+.azure-inline-loader {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    vertical-align: middle;
+}
+
+/* ================================================
+   Azure Spinner Animation
+   ================================================ */
+
+.azure-spinner {
+    position: relative;
+    margin: 0 auto;
+}
+
+.azure-spinner-circle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--higgs-accent-color, #3b82f6);
+    animation: azure-pulse 1.5s ease-in-out infinite;
+    transition: background 0.2s ease;
+}
+
+/* Dark Theme Spinner */
+.dark-theme .azure-spinner-circle {
+    background: #4dabf7;
+}
+
+/* Spinner Sizes */
+.azure-spinner-sm {
+    width: 32px;
+    height: 32px;
+}
+
+    .azure-spinner-sm .azure-spinner-circle {
+        width: 8px;
+        height: 8px;
+    }
+
+.azure-spinner-md {
+    width: 48px;
+    height: 48px;
+}
+
+    .azure-spinner-md .azure-spinner-circle {
+        width: 12px;
+        height: 12px;
+    }
+
+.azure-spinner-lg {
+    width: 64px;
+    height: 64px;
+}
+
+    .azure-spinner-lg .azure-spinner-circle {
+        width: 16px;
+        height: 16px;
+    }
+
+.azure-spinner-xl {
+    width: 80px;
+    height: 80px;
+}
+
+    .azure-spinner-xl .azure-spinner-circle {
+        width: 20px;
+        height: 20px;
+    }
+
+.azure-spinner-inline {
+    width: 20px;
+    height: 20px;
+}
+
+    .azure-spinner-inline .azure-spinner-circle {
+        width: 5px;
+        height: 5px;
+    }
+
+/* Circle Positions and Animations */
+.azure-spinner-circle:nth-child(1) {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    animation-delay: 0s;
+}
+
+.azure-spinner-circle:nth-child(2) {
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    animation-delay: 0.375s;
+}
+
+.azure-spinner-circle:nth-child(3) {
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    animation-delay: 0.75s;
+}
+
+.azure-spinner-circle:nth-child(4) {
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    animation-delay: 1.125s;
+}
+
+@keyframes azure-pulse {
+    0%, 100% {
+        opacity: 0.4;
+        transform: scale(0.8);
+    }
+
+    50% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+
+/* ================================================
+   Message Styles
+   ================================================ */
+
+.azure-loader-message {
+    margin-top: 1.5rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--higgs-text-primary, #1f2937);
+    transition: color 0.2s ease;
+}
+
+/* Dark Theme Message */
+.dark-theme .azure-loader-message {
+    color: var(--higgs-dark-text-primary, #f9fafb);
+}
+
+.azure-inline-loader .azure-loader-message {
+    font-size: 0.875rem;
+    margin-top: 0;
+}
+
+/* ================================================
+   Progress Bar
+   ================================================ */
+
+.azure-progress-container {
+    margin-top: 1.5rem;
+    width: 100%;
+}
+
+.azure-progress-track {
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+    background: var(--higgs-border-color, #e5e7eb);
+    transition: background 0.2s ease;
+}
+
+/* Dark Theme Progress Track */
+.dark-theme .azure-progress-track {
+    background: var(--higgs-dark-border-color, #4b5563);
+}
+
+.azure-progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(90deg, var(--higgs-accent-color, #3b82f6), var(--higgs-accent-hover, #2563eb));
+}
+
+/* Dark Theme Progress Fill */
+.dark-theme .azure-progress-fill {
+    background: linear-gradient(90deg, #4dabf7, #339af0);
+}
+
+.azure-progress-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: azure-glow 2s ease-in-out infinite;
+}
+
+@keyframes azure-glow {
+    0% {
+        transform: translateX(-100%);
+    }
+
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.azure-progress-text {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--higgs-text-primary, #1f2937);
+    transition: color 0.2s ease;
+}
+
+/* Dark Theme Progress Text */
+.dark-theme .azure-progress-text {
+    color: var(--higgs-dark-text-primary, #f9fafb);
+}
+
+/* ================================================
+   Custom Content
+   ================================================ */
+
+.azure-loader-content {
+    margin-top: 1.5rem;
+}
+
+    .azure-loader-content h3 {
+        margin: 0 0 0.5rem;
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--higgs-text-primary, #1f2937);
+        transition: color 0.2s ease;
+    }
+
+    .azure-loader-content p {
+        margin: 0.5rem 0;
+        font-size: 0.875rem;
+        line-height: 1.5;
+        color: var(--higgs-text-secondary, #6b7280);
+        transition: color 0.2s ease;
+    }
+
+/* Dark Theme Content */
+.dark-theme .azure-loader-content h3 {
+    color: var(--higgs-dark-text-primary, #f9fafb);
+}
+
+.dark-theme .azure-loader-content p {
+    color: var(--higgs-dark-text-secondary, #d1d5db);
+}
+
+/* ================================================
+   Legacy Theme Class Support (for compatibility)
+   ================================================ */
+
+/* These override the default theme if explicitly set */
+.azure-loader-light .azure-loader-backdrop {
+    background: rgba(255, 255, 255, 0.9);
+}
+
+.azure-loader-dark .azure-loader-backdrop {
+    background: rgba(0, 0, 0, 0.85);
+}
+
+.azure-loader-light .azure-loader-card {
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.azure-loader-dark .azure-loader-card {
+    background: rgba(30, 30, 30, 0.95);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.azure-loader-light .azure-spinner-circle {
+    background: #0078d4;
+}
+
+.azure-loader-dark .azure-spinner-circle {
+    background: #4dabf7;
+}
+
+.azure-loader-light .azure-loader-message,
+.azure-loader-light .azure-progress-text,
+.azure-loader-light .azure-loader-content h3 {
+    color: #323130;
+}
+
+.azure-loader-dark .azure-loader-message,
+.azure-loader-dark .azure-progress-text,
+.azure-loader-dark .azure-loader-content h3 {
+    color: #f3f2f1;
+}
+
+.azure-loader-light .azure-loader-content p {
+    color: #605e5c;
+}
+
+.azure-loader-dark .azure-loader-content p {
+    color: #d1d5db;
+}
+
+.azure-loader-light .azure-progress-track {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.azure-loader-dark .azure-progress-track {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.azure-loader-light .azure-progress-fill {
+    background: linear-gradient(90deg, #0078d4, #0063b1);
+}
+
+.azure-loader-dark .azure-progress-fill {
+    background: linear-gradient(90deg, #4dabf7, #339af0);
+}
+
+/* ================================================
+   Responsive Adjustments
+   ================================================ */
+
+@media (max-width: 768px) {
+    .azure-loader-card {
+        padding: 2rem 1.5rem;
+        min-width: 240px;
+    }
+
+    .azure-section-loader {
+        padding: 2rem 1rem;
+        min-height: 150px;
+    }
+
+    .azure-spinner-xl {
+        width: 64px;
+        height: 64px;
+    }
+
+        .azure-spinner-xl .azure-spinner-circle {
+            width: 16px;
+            height: 16px;
+        }
+}
+
+/* ================================================
+   Accessibility
+   ================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    .azure-spinner-circle,
+    .azure-progress-glow {
+        animation: none;
+    }
+}
+
+/* ================================================
+   HIGGS NAVMENU - TOGGLED SIDEBAR HOVER SUBMENU
+   Pure CSS hover context menu for navigation when sidebar is collapsed
+   ================================================ */
+
+/* Container for toggled menu items with hover submenus */
+.main-sidemenu.is-toggled .slide-toggled-hover {
+    position: relative;
+}
+
+    /* Hover submenu positioning - Pure CSS */
+    .main-sidemenu.is-toggled .slide-toggled-hover .slide-menu-hover {
+        display: none !important;
+    }
+
+/* Dark theme hover submenu */
+.dark-theme .main-sidemenu.is-toggled .slide-toggled-hover .slide-menu-hover {
+    display: none !important;
+}
+
+/* Show submenu on parent hover - Pure CSS */
+.main-sidemenu.is-toggled .slide-toggled-hover:hover .slide-menu-hover,
+.main-sidemenu.is-toggled .slide-toggled-hover .slide-menu-hover:hover {
+    display: none !important;
+}
+
+/* Keep submenu visible when hovering over it */
+.main-sidemenu.is-toggled .slide-toggled-hover:hover .slide-menu-hover,
+.main-sidemenu.is-toggled .slide-menu-hover:hover {
+    display: none !important;
+}
+
+/* Submenu items styling */
+.main-sidemenu.is-toggled .slide-menu-hover .slide-item {
+    padding: 0.625rem 1.25rem;
+    display: block;
+    color: var(--higgs-text-primary, #374151);
+    text-decoration: none;
+    white-space: nowrap;
+    transition: background 0.15s ease, color 0.15s ease;
+    border-radius: 4px;
+    margin: 0.125rem 0.5rem;
+    cursor: pointer;
+    line-height: 1.5;
+}
+
+/* Dark theme submenu items */
+.dark-theme .main-sidemenu.is-toggled .slide-menu-hover .slide-item {
+    color: var(--higgs-dark-text-primary, #f9fafb);
+}
+
+/* Submenu item hover state */
+.main-sidemenu.is-toggled .slide-menu-hover .slide-item:hover {
+    background: var(--higgs-hover-bg, #f3f4f6);
+    color: var(--higgs-accent-color, #3b82f6);
+}
+
+/* Dark theme submenu item hover */
+.dark-theme .main-sidemenu.is-toggled .slide-menu-hover .slide-item:hover {
+    background: var(--higgs-dark-hover-bg, #374151);
+    color: #4dabf7;
+}
+
+/* Active submenu item */
+.main-sidemenu.is-toggled .slide-menu-hover .slide-item.active {
+    background: var(--higgs-accent-color, #3b82f6);
+    color: #ffffff;
+    font-weight: 500;
+}
+
+/* Dark theme active submenu item */
+.dark-theme .main-sidemenu.is-toggled .slide-menu-hover .slide-item.active {
+    background: #4dabf7;
+    color: #1f2937;
+}
+
+/* Menu item hover indicator when toggled */
+.main-sidemenu.is-toggled .slide-toggled-hover:hover > .side-menu__item {
+    background: rgba(59, 130, 246, 0.08);
+    transition: background 0.15s ease;
+}
+
+.dark-theme .main-sidemenu.is-toggled .slide-toggled-hover:hover > .side-menu__item {
+    background: rgba(77, 171, 247, 0.1);
+}
+
+/* Label text styling when sidebar is toggled - keep it visible inline */
+.side-menu__label--toggled {
+    display: inline-block;
+}
+
+/* Hide label tooltip when sidebar is NOT toggled */
+.main-sidemenu:not(.is-toggled) .side-menu__label--toggled {
+    display: inline-block;
+}
+
+/* When sidebar IS toggled, show labels normally (not as tooltips) */
+.main-sidemenu.is-toggled .side-menu__label--toggled {
+    display: inline-block;
+    position: relative;
+    left: auto;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    padding: 0;
+    box-shadow: none;
+    white-space: nowrap;
+    z-index: auto;
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    margin-left: 0;
+    transition: none;
+    color: #7b8191;
+    font-size: 12px;
+    line-height: 1;
+    vertical-align: middle;
+    font-weight: 400;
+}
+
+/* Dark theme label - no special styling needed */
+.dark-theme .main-sidemenu.is-toggled .side-menu__label--toggled {
+    background: transparent;
+    border: none;
+    box-shadow: none;
+}
+
+/* Don't show label tooltip on hover when toggled - labels are always visible */
+.main-sidemenu.is-toggled .slide:hover .side-menu__label--toggled {
+    opacity: 1;
+    visibility: visible;
+}
+
+/* Ensure proper stacking and list styling */
+.main-sidemenu.is-toggled .slide-menu-hover li {
+    list-style: none;
+}
+
+.main-sidemenu.is-toggled .slide-menu-hover {
+    padding-left: 0;
+    margin: 0;
+}
+
+    /* Submenu list item styling */
+    .main-sidemenu.is-toggled .slide-menu-hover > li {
+        margin: 0;
+        padding: 0;
+    }
+
+/* Visual indicator for items with submenus when toggled */
+.main-sidemenu.is-toggled .slide-toggled-hover > .side-menu__item::after {
+    display: none;
+}
+
+.main-sidemenu.is-toggled .slide-toggled-hover:hover > .side-menu__item::after {
+    display: none;
+}
+
+/* Responsive: Disable hover menu on mobile and tablets */
+@media (max-width: 991px) {
+    .main-sidemenu.is-toggled .slide-menu-hover {
+        position: relative !important;
+        left: auto !important;
+        opacity: 1 !important;
+        visibility: visible !important;
+        pointer-events: all !important;
+        transform: none !important;
+        box-shadow: none !important;
+        border: none !important;
+        padding: 0 !important;
+        background: transparent !important;
+        margin-left: 0 !important;
+    }
+
+    .main-sidemenu.is-toggled .slide-toggled-hover > .side-menu__item::after {
+        display: none;
+    }
+
+    .main-sidemenu.is-toggled .slide-toggled-hover:hover > .side-menu__item {
+        background: transparent;
+    }
+}
+
+/* Smooth highlight transition for parent menu items */
+.main-sidemenu.is-toggled .slide-toggled-hover {
+    transition: background 0.15s ease;
+    border-radius: 4px;
+    overflow: visible;
+}
+
+/* RTL Support for hover menu */
+.rtl .main-sidemenu.is-toggled .slide-toggled-hover .slide-menu-hover {
+    left: auto;
+    right: 60px;
+    transform: translateX(10px);
+}
+
+    .rtl .main-sidemenu.is-toggled .slide-toggled-hover:hover .slide-menu-hover,
+    .rtl .main-sidemenu.is-toggled .slide-toggled-hover .slide-menu-hover:hover {
+        transform: translateX(0);
+    }
+
+.rtl .main-sidemenu.is-toggled .side-menu__label--toggled {
+    left: auto;
+    right: auto;
+    margin-left: 0;
+    margin-right: 0;
+}
+
+.rtl .main-sidemenu.is-toggled .slide-toggled-hover > .side-menu__item::after {
+    right: auto;
+    left: 12px;
+    border-left: none;
+    border-right: 5px solid currentColor;
+}
+
+/* Ensure icon remains visible */
+.main-sidemenu.is-toggled .side-appmenu__icon {
+    position: relative;
+    z-index: 1;
+}
+
+/* Prevent submenu from being cut off */
+.main-sidemenu.is-toggled {
+    overflow: visible !important;
+}
+
+    .main-sidemenu.is-toggled .side-menu {
+        overflow: visible !important;
+    }
+
+    .main-sidemenu.is-toggled .slide {
+        overflow: visible !important;
+    }
+
+    .main-sidemenu.is-toggled .slide-toggled-hover {
+        overflow: visible !important;
+    }
+
+        /* Add slight delay before hiding to improve UX */
+        .main-sidemenu.is-toggled .slide-toggled-hover .slide-menu-hover {
+            transition-delay: 0s, 0s, 0.15s;
+        }
+
+            .main-sidemenu.is-toggled .slide-toggled-hover:hover .slide-menu-hover,
+            .main-sidemenu.is-toggled .slide-toggled-hover .slide-menu-hover:hover {
+                transition-delay: 0s, 0s, 0s;
+            }
+
+/* ================================================
+   HIGGS NAVMENU - ARROW ICON TOGGLE
+   Arrow icon rotation for menu expand/collapse
+   ================================================ */
+
+.side-menu__item {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+    .side-menu__item .angle {
+        margin-left: auto;
+        font-size: 0.875rem;
+        transition: transform 0.3s ease;
+        color: inherit;
+        opacity: 0.7;
+    }
+
+        .side-menu__item .angle.rotate-90 {
+            transform: rotate(90deg);
+        }
+
+/* RTL Support for arrow icon */
+.rtl .side-menu__item .angle {
+    margin-left: 0;
+    margin-right: auto;
+    transform: rotate(180deg);
+}
+
+    .rtl .side-menu__item .angle.rotate-90 {
+        transform: rotate(90deg);
+    }
+
+/* Ensure proper spacing */
+.side-menu__label {
+    flex: 1;
+}

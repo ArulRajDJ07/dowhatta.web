@@ -1,0 +1,100 @@
+﻿
+<div class="@GetCss()" @onclick="HandleClick">
+    <i class="@Icon"></i>
+
+    @if (!string.IsNullOrEmpty(Name))
+    {
+        <span>@Name</span>
+    }
+
+    @if (!string.IsNullOrEmpty(Badge))
+    {
+        <em class="badge bg-orange-light">@Badge</em>
+    }
+</div>
+
+@code {
+    [CascadingParameter] public HiggsFooterMenu? Parent { get; set; }
+
+    [Parameter] public string Icon { get; set; } = string.Empty;
+    [Parameter] public string? Name { get; set; }
+    [Parameter] public string? Badge { get; set; }
+    [Parameter] public object? Navigate { get; set; }
+    [Parameter] public bool IsActive { get; set; }
+
+    private string GetCss() => IsActive ? "active-nav konnect-footer-item" : "konnect-footer-item";
+
+    private async Task HandleClick()
+    {
+        if (Parent is not null)
+        {
+            await Parent.OnItemSelected.InvokeAsync(this);
+        }
+    }
+}
+
+<style>
+    .konnect-footer-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 3px;
+        padding: 4px 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        color: #8E8E93;
+        font-size: 11px;
+        font-weight: 500;
+        flex: 1;
+        max-width: 100px;
+    }
+
+    .konnect-footer-item i {
+        font-size: 20px;
+        transition: all 0.2s ease;
+    }
+
+    .konnect-footer-item span {
+        margin-top: 0;
+        font-size: 11px;
+    }
+
+    /* Override global #footer-menu rules that force absolute positioning */
+    #footer-menu {
+        padding-top: 4px;
+        padding-bottom: 4px;
+        margin-top: 0 !important;
+    }
+
+    #footer-menu .konnect-footer-item {
+        float: left;
+        width: 25%;
+    }
+
+    #footer-menu .konnect-footer-item i {
+        padding-top: 0;
+    }
+
+    #footer-menu .konnect-footer-item span {
+        position: static;
+        left: auto;
+        right: auto;
+        padding-top: 0;
+        margin-top: 0;
+        font-size: 11px;
+    }
+
+    .konnect-footer-item.active-nav {
+        color: #E63946;
+    }
+
+    .konnect-footer-item.active-nav i {
+        color: #E63946;
+    }
+
+    .konnect-footer-item:hover {
+        opacity: 0.7;
+    }
+</style>

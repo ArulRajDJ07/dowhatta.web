@@ -424,3 +424,6 @@ FodyWeavers.xsd
 
 # Official VS Code C# Dev Kit Extension exclusion
 #*.lscache
+
+# Too large for GitHub (>100 MB) - obtain separately
+Resource/Higgs.Blazor.dll

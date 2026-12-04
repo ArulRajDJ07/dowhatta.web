@@ -1,0 +1,191 @@
+@using Higgs.Blazor.Components.Platform.Basic
+@using Higgs.Blazor.Components.Platform.Identity
+@using Higgs.Blazor.Models
+
+
+
+<div class="@ParentCSS">
+
+    @* Render Carousel for GetStarted stage if slides are provided *@
+    @if (Stage == IdentityStage.GetStarted && GetStartedSlides != null && GetStartedSlides.Any())
+    {
+        <HiggsCarousel Slides="@GetStartedSlides"
+                      LogoUrl="@LogoUrl"
+                      ShowLogo="@ShowLogo"
+                      LogoHeight="@LogoHeight"
+                      LogoWidth="@LogoWidth"
+                      CustomContainerClass="@CustomContainerClass"
+                      CustomButtonClass="@CustomButtonClass"
+                      CustomLogoClass="@CustomLogoClass"
+                      OnGetStartedAction="@(() => OnActionHandler(Stage, AppState))" />
+    }
+    @* Render Role Selection stage if role options are provided *@
+    else if (Stage == IdentityStage.RoleSelection && RoleOptions != null && RoleOptions.Any())
+    {
+        <HiggsRoleSelection Roles="@RoleOptions"
+                           ProductType="@ProductType"
+                           HeaderTitle="@RoleSelectionTitle"
+                           HeaderDescription="@RoleSelectionDescription"
+                           BackgroundImage="@RoleSelectionBackgroundImage"
+                           LogoUrl="@LogoUrl"
+                           ShowLogo="@ShowLogo"
+                           ShowBackButton="@ShowRoleSelectionBackButton"
+                           OnRoleSelected="@HandleRoleSelected"
+                           OnBackClicked="@HandleBackToGetStarted" />
+    }
+    else if (UseBanner && !string.IsNullOrWhiteSpace(Image))
+    {
+        <HiggsBanner AppView="@FormView"
+                     Name="@FormName"
+                     Description="@FormDescription"
+                     IsVisble="true"
+                     IsShowTagLine="@ShowTagline"
+                     Type="@GetBannerType(Stage)"
+                     Image="@Image"
+                     LogoUrl="@LogoUrl"
+                     ShowLogo="@ShowLogo"
+                     LogoHeight="@LogoHeight"
+                     LogoWidth="@LogoWidth"
+                     TagLine="@FormTagline"
+                     Transform="@TextTransform.UpperCase"
+                     ActionName="@GetActionName(Stage)"
+                     OnActionEvent="@GetBannerAction(Stage)"
+                     CustomContainerClass="@CustomContainerClass"
+                     CustomButtonClass="@CustomButtonClass"
+                     CustomLogoClass="@CustomLogoClass"
+                     PaginationDotsHtml="@PaginationDotsHtml">
+        </HiggsBanner>
+    }
+
+    @if (ShouldRenderIdentityMethod(Stage))
+    {
+        <HiggsIdentityMethod ActionName="@GetActionName(Stage)"
+                             identityStage="@Stage"
+                             AuthMethod="@GetAuthMethod(Stage)"
+                             AppState="@AppState"
+                             RenderMode="@RenderMode"
+                             ProductType="@ProductType"
+                             ShowBackButton="@ShowBackButton"
+                             LogoUrl="@LogoUrl"
+                             ShowLogo="@ShowLogo"
+                             LogoHeight="@LogoHeight"
+                             LogoWidth="@LogoWidth"
+                             BackgroundImage="@Image"
+                             FormName="@FormName"
+                             FormDescription="@FormDescription"
+                             OnLogin="@((args) => OnActionHandler(args.Item1, args.Item2))"
+                             OnPasswordVerification="@((args) => OnActionHandler(args.Item1, args.Item2))"
+                             OnOTPVerification="@((args) => OnActionHandler(args.Item1, args.Item2))"
+                             OnSetPassword="@((args) => OnActionHandler(args.Item1, args.Item2))"
+                             OnUserNameVerification="@((args) => OnActionHandler(Stage, AppState))"
+                             OnRegister="@((args) => OnActionHandler(args.Item1, args.Item2))"
+                             OnInitateRegistration="@(() => OnActionHandler(IdentityStage.Register, AppState))"
+                             OnForgetCredential="@(() => OnActionHandler(IdentityStage.Register, AppState))"
+                             OnBackClicked="@(() => OnActionHandler(GetPreviousStage(Stage), AppState))">
+        </HiggsIdentityMethod>
+    }
+
+</div>
+
+@code {
+
+    [Parameter] public ApplicationState AppState { get; set; }
+    [Parameter] public AppView FormView { get; set; }
+    [Parameter] public IdentityStage Stage { get; set; }
+    [Parameter] public IdentityAuthMethod AuthType { get; set; }
+    [Parameter] public IdentityRenderMode RenderMode { get; set; } = IdentityRenderMode.Mobile;
+    [Parameter] public string ParentCSS { get; set; } = "w-100";
+
+    [Parameter] public EventCallback<(IdentityStage, ApplicationState)> OnFormActionEvents { get; set; }
+    [Parameter] public bool ShowLogo { get; set; } = true;
+    [Parameter] public string LogoUrl { get; set; }
+    [Parameter] public string LogoAlt { get; set; } = "logo";
+    [Parameter] public int LogoHeight { get; set; } = 36;
+    [Parameter] public int LogoWidth { get; set; } = 200;
+
+    [Parameter] public bool UseBanner { get; set; } = true;
+    [Parameter] public string Image { get; set; }
+    [Parameter] public string FormName { get; set; }
+    [Parameter] public string FormDescription { get; set; }
+    [Parameter] public string FormTagline { get; set; }
+    [Parameter] public bool ShowTagline { get; set; }
+    [Parameter] public string CustomContainerClass { get; set; } = "";
+    [Parameter] public string CustomButtonClass { get; set; } = "";
+    [Parameter] public string CustomLogoClass { get; set; } = "";
+    [Parameter] public string PaginationDotsHtml { get; set; } = "";
+
+    // New parameter for carousel slides
+    [Parameter] public List<GetStartedSlide> GetStartedSlides { get; set; }
+
+    // New parameters for role selection
+    [Parameter] public List<RoleOption> RoleOptions { get; set; }
+    [Parameter] public Product ProductType { get; set; } = Product.Joshbrains;
+    [Parameter] public string RoleSelectionTitle { get; set; } = "Choose Your Role";
+    [Parameter] public string RoleSelectionDescription { get; set; } = "Select the role that best describes you to get started";
+    [Parameter] public string RoleSelectionBackgroundImage { get; set; }
+    [Parameter] public bool ShowRoleSelectionBackButton { get; set; } = true;
+    [Parameter] public EventCallback<(IdentityStage, ApplicationState, PartnerRole)> OnRoleSelectedAction { get; set; }
+    [Parameter] public bool ShowBackButton { get; set; } = false;
+
+
+    private bool ShouldRenderIdentityMethod(IdentityStage stage)
+        => stage != IdentityStage.GetStarted && stage != IdentityStage.RoleSelection;
+
+    private string GetActionName(IdentityStage stage) => stage switch
+    {
+        IdentityStage.GetStarted => "Get Started",
+        IdentityStage.RoleSelection => "Select Role",
+        IdentityStage.Login => "Continue",
+        IdentityStage.Password => "Login",
+        IdentityStage.Verify => "Verify",
+        IdentityStage.SetPassword => "Set Password",
+        IdentityStage.Register => "Register",
+        IdentityStage.Location => "Location",
+        _ => string.Empty
+    };
+
+    private HiggsBannerType GetBannerType(IdentityStage stage) =>
+        stage == IdentityStage.GetStarted
+            ? HiggsBannerType.BannerWithAction
+            : HiggsBannerType.SimpleBanner;
+
+    private EventCallback GetBannerAction(IdentityStage stage)
+    {
+        if (stage == IdentityStage.GetStarted)
+        {
+            return EventCallback.Factory.Create(this, () => OnActionHandler(Stage, AppState));
+        }
+        return default;
+    }
+
+    private IdentityAuthMethod GetAuthMethod(IdentityStage stage)
+        => stage == IdentityStage.Verify
+            ? IdentityAuthMethod.TwoFactor
+            : IdentityAuthMethod.Basic;
+
+    private async Task OnActionHandler(IdentityStage stage, ApplicationState state)
+    {
+        await OnFormActionEvents.InvokeAsync((stage, state));
+        StateHasChanged();
+    }
+
+    private async Task HandleRoleSelected(PartnerRole selectedRole)
+    {
+        AppState.UserProfile.SelectedRole = selectedRole;
+        await OnRoleSelectedAction.InvokeAsync((IdentityStage.RoleSelection, AppState, selectedRole));
+    }
+
+    private async Task HandleBackToGetStarted()
+    {
+        await OnActionHandler(IdentityStage.GetStarted, AppState);
+    }
+
+    private IdentityStage GetPreviousStage(IdentityStage currentStage) => currentStage switch
+    {
+        IdentityStage.Password => IdentityStage.Login,
+        IdentityStage.Verify => IdentityStage.Password,
+        IdentityStage.SetPassword => IdentityStage.Verify,
+        IdentityStage.Register => IdentityStage.Login,
+        _ => IdentityStage.Login
+    };
+}

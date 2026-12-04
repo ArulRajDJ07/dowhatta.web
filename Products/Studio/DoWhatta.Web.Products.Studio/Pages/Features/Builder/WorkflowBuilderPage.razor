@@ -1,0 +1,732 @@
+@page "/builder/workflow/{ProductId?}"
+@rendermode Higgs.Blazor.Foundation.Extension.RenderModeService.ConfiguredRenderMode
+@layout StudioLayout
+@using DoWhatta.Web.Products.Studio.Models
+@using DoWhatta.Platform.DTO.Features.Products.Models
+@using DoWhatta.Web.Platform.Service.Entitlement
+@using Higgs.Blazor.Foundation.Services
+@using Higgs.Blazor.Components.Feedback
+@using Higgs.Blazor.Components.Builder
+@using Higgs.Blazor.Models
+
+<style>
+    /* Workflow Builder Page Specific Styles */
+    .builder-section-header-global {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .builder-section-left {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+
+    .builder-section-actions {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-left: auto;
+    }
+
+    .workflow-empty-canvas .btn-add-trigger,
+    .workflow-empty-canvas .btn-add-action {
+        cursor: pointer !important;
+        pointer-events: all !important;
+    }
+    
+    .workflow-empty-canvas .btn-add-trigger:hover,
+    .workflow-empty-canvas .btn-add-action:hover {
+        transform: translateY(-1px);
+    }
+</style>
+
+<HiggsBuilderLayout IsExplorerCollapsed="@IsProductPanelCollapsed"
+                    ShowBuilder="@ShowBuilder">
+    <ExplorerContent>
+        @if (IsInitialPageLoading)
+        {
+            <div class="explorer-loading-state">
+                <HiggsLoader Type="HiggsLoaderType.Section"
+                             Size="HiggsLoaderSize.Medium"
+                             Message="Loading products..."
+                             ShowProgress="false" />
+            </div>
+        }
+        else
+        {
+            <HiggsProductExplorer TProduct="HierarchyProduct"
+                                  Items="@Products"
+                                  SelectedItem="@SelectedProduct"
+                                  ActiveContextMenuId="@ActiveMenuNodeId"
+                                  GetItemId="@(p => p.Id)"
+                                  GetItemLabel="@(p => p.Name)"
+                                  IsCollapsed="@IsProductPanelCollapsed"
+                                  IsPinned="@IsProductPanelPinned"
+                                  OnItemClick="SelectProduct"
+                                  OnContextMenu="HandleProductContextMenu"
+                                  OnPinnedChanged="HandleProductPanelPinChanged">
+                <ItemTemplate Context="product">
+                    <i class="node-icon fe fe-package"></i>
+                    <span class="node-label">@product.Name</span>
+                    <button class="btn-node-menu" @onclick:stopPropagation>
+                        <i class="fe fe-more-vertical"></i>
+                    </button>
+                </ItemTemplate>
+            </HiggsProductExplorer>
+        }
+    </ExplorerContent>
+
+    <BuilderHeaderContent>
+        @if (SelectedProduct != null)
+        {
+            <HiggsBuilderHeader ShowToggleButton="true"
+                                ToggleIcon="@(IsProductPanelCollapsed ? "chevron-right" : "chevron-left")"
+                                ToggleButtonTitle="@(IsProductPanelCollapsed ? "Show Products" : "Hide Products")"
+                                OnToggleClick="ToggleProductPanel"
+                                Title="@GetBuilderTitle()">
+                <ActionsContent>
+                    <a class="builder-action-link" @onclick="SaveWorkflow">Save Draft</a>
+                    <a class="builder-action-link" @onclick="() => ValidateWorkflow()">
+                        <i class="fe fe-play-circle"></i> Test Run
+                    </a>
+                    <a class="builder-action-link" @onclick="ExportWorkflow">
+                        <i class="fe fe-tool"></i> Twiols
+                    </a>
+                    <span class="builder-action-separator">|</span>
+                    <button class="btn-toolbar-icon" title="@(IsJsonPanelCollapsed ? "Show Inspector" : "Hide Inspector")" @onclick="ToggleJsonPanel">
+                        <i class="fe fe-sidebar"></i>
+                    </button>
+                    <button class="btn-publish" @onclick="PublishWorkflow">
+                        <span>Publish</span>
+                        <i class="fe fe-chevron-down"></i>
+                    </button>
+                </ActionsContent>
+            </HiggsBuilderHeader>
+        }
+    </BuilderHeaderContent>
+
+    <MainContent>
+        @if (IsInitialPageLoading)
+        {
+            <HiggsLoader Type="HiggsLoaderType.FullPage"
+                         Size="HiggsLoaderSize.Large"
+                         Message="Loading Workflow Builder..."
+                         ShowProgress="false" />
+        }
+        else if (SelectedProduct != null)
+        {
+            <div class="builder-canvas-wrapper" @onclick="CloseAllDropdowns">
+                <div class="workflow-canvas-area">
+                    @if (!Triggers.Any())
+                    {
+                        <div class="workflow-empty-canvas">
+                            <div class="empty-canvas-content">
+                                <h3>Build your workflow</h3>
+                                <p>Start with a trigger, then add actions.</p>
+                                
+                                <div class="workflow-builder-actions">
+                                    <button class="btn-add-trigger" @onclick="ShowTriggerSelectionPanel">
+                                        <i class="fe fe-zap"></i> + Add a trigger
+                                    </button>
+                                    
+                                    <div class="action-separator">
+                                        Then, add one or more actions online.
+                                        <span class="arrow-down">?</span>
+                                    </div>
+                                    
+                                    <button class="btn-add-action" @onclick="ShowActionSelectionPanel">
+                                        <i class="fe fe-plus"></i> + Add an action
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="workflow-canvas-scroll">
+                            @foreach (var trigger in Triggers)
+                            {
+                                <!-- Event/Trigger Card -->
+                                <div class="workflow-event-card @(trigger.IsExpanded ? "" : "collapsed")">
+                                    <div class="event-card-header">
+                                        <div class="event-card-icon">
+                                            <i class="fe @trigger.Icon"></i>
+                                        </div>
+                                        <div class="event-card-info">
+                                            <div class="event-card-title">@trigger.Name Event</div>
+                                            <div class="event-card-description">@trigger.Description</div>
+                                        </div>
+                                        <button class="event-collapse-toggle" @onclick="() => ToggleTriggerExpand(trigger)" @onclick:stopPropagation="true">
+                                            <i class="fe @(trigger.IsExpanded ? "fe-chevron-down" : "fe-chevron-right")"></i>
+                                        </button>
+                                        <button class="event-card-menu" @onclick="() => ShowTriggerMenu(trigger)">
+                                            <i class="fe fe-more-horizontal"></i>
+                                        </button>
+                                    </div>
+
+                                    @if (trigger.IsExpanded)
+                                    {
+                                        <!-- Actions under this event -->
+                                        @if (trigger.Actions.Any())
+                                        {
+                                            <div class="event-actions-list">
+                                                @foreach (var action in trigger.Actions)
+                                                {
+                                                    var actionTemplate = GetActionTemplate(action.ActionType);
+                                                    <div class="workflow-action-card">
+                                                        <div class="action-card-icon">
+                                                            <i class="fe @actionTemplate.Icon"></i>
+                                                        </div>
+                                                        <div class="action-card-content">
+                                                            <div class="action-card-title">@actionTemplate.Label</div>
+                                                            <div class="action-card-description">@GetActionDescription(action)</div>
+                                                        </div>
+                                                        <button class="action-card-menu" @onclick="() => EditAction(action)">
+                                                            <i class="fe fe-more-horizontal"></i>
+                                                        </button>
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
+
+                                        <!-- Add Action to this Event -->
+                                        <div class="event-add-action">
+                                            <button class="btn-add-action-inline" @onclick="() => SelectTriggerAndAddAction(trigger)">
+                                                <i class="fe fe-plus"></i> Add an action
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
+                            }
+
+                            <!-- Add Event Button -->
+                            <div class="workflow-add-event">
+                                <button class="btn-add-event" @onclick="ShowTriggerSelectionPanel">
+                                    <i class="fe fe-zap"></i> Add Event
+                                </button>
+                            </div>
+
+                            <!-- Route & Assignment Rules Section -->
+                            @if (WorkflowDefinition.RouteRules.Any() || WorkflowDefinition.AssignmentRules.Any())
+                            {
+                                <div class="workflow-rules-section">
+                                    @foreach (var rule in WorkflowDefinition.RouteRules)
+                                    {
+                                        <div class="workflow-rule-card route-rule">
+                                            <div class="rule-card-icon">
+                                                <i class="fe fe-git-branch"></i>
+                                            </div>
+                                            <div class="rule-card-content">
+                                                <div class="rule-card-title">Route rule</div>
+                                                <div class="rule-card-detail>
+                                                    <strong>When</strong> @rule.When
+                                                </div>
+                                                <div class="rule-card-detail>
+                                                    <strong>Skip stage</strong> @rule.GoToStage
+                                                </div>
+                                            </div>
+                                            <button class="rule-card-menu" @onclick="() => DeleteRouteRule(rule)">
+                                                <i class="fe fe-more-horizontal"></i>
+                                            </button>
+                                        </div>
+                                    }
+
+                                    @foreach (var rule in WorkflowDefinition.AssignmentRules)
+                                    {
+                                        <div class="workflow-rule-card assignment-rule">
+                                            <div class="rule-card-icon">
+                                                <i class="fe fe-user"></i>
+                                            </div>
+                                            <div class="rule-card-content">
+                                                <div class="rule-card-title">Assignment rule</div>
+                                                <div class="rule-card-detail>
+                                                    <strong>When</strong> @rule.When
+                                                </div>
+                                                <div class="rule-card-detail>
+                                                    <strong>Assign to</strong> @rule.AssignTo
+                                                </div>
+                                            </div>
+                                            <button class="rule-card-menu" @onclick="() => DeleteAssignmentRule(rule)">
+                                                <i class="fe fe-more-horizontal"></i>
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
+                            }
+
+                            <!-- Add Route/Assignment Rule Buttons -->
+                            <div class="workflow-add-rules">
+                                <button class="btn-add-rule-inline" @onclick="AddRouteRule">
+                                    <i class="fe fe-plus"></i> Add a route rule
+                                </button>
+                                <button class="btn-add-rule-inline" @onclick="AddAssignmentRule">
+                                    <i class="fe fe-plus"></i> Add an assignment rule
+                                </button>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fe fe-package"></i></div>
+                <h3>No Product Selected</h3>
+                <p>Select a product from the left panel to start building workflows</p>
+            </div>
+        }
+    </MainContent>
+
+    <InspectorContent>
+        @* Keep this empty - JSON panel is now a slide-in *@
+    </InspectorContent>
+</HiggsBuilderLayout>
+
+@* Slide-in JSON Inspector Panel *@
+@if (SelectedProduct != null)
+{
+    var jsonTabs = new List<string> { "JSON Preview" };
+    
+    <HiggsInspectorPanel IsCollapsed="@IsJsonPanelCollapsed"
+                         IsPinned="false"
+                         ShowSubTabs="false"
+                         Tabs="@jsonTabs"
+                         ActiveTab="JSON Preview"
+                         SelectedItem="@WorkflowDefinition"
+                         EmptyMessage="No workflow data available"
+                         OnPinnedChanged="HandleJsonPanelPinChanged"
+                         OnCollapsedChanged="HandleJsonPanelCollapseChanged"
+                         CssClass="slide-json-panel">
+        <PropertiesTemplate Context="item">
+            <div class="inspector-section">
+                <div class="json-preview-header">
+                    <h4 class="inspector-section-title">JSON Preview</h4>
+                    <div class="json-preview-actions">
+                        <button class="btn-json-action" @onclick="CopyWorkflowJson" title="Copy to clipboard">
+                            <i class="fe fe-copy"></i>
+                        </button>
+                        <button class="btn-json-action" @onclick="DownloadWorkflowJson" title="Download JSON">
+                            <i class="fe fe-download"></i>
+                        </button>
+                        <button class="btn-json-action" @onclick="ToggleJsonPanel" title="@(IsJsonPanelCollapsed ? "Show JSON Preview" : "Hide JSON Preview")">
+                            <i class="fe @(IsJsonPanelCollapsed ? "fe-chevron-left" : "fe-chevron-right")"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="json-preview-container">
+                    <pre class="json-preview">@GetWorkflowJson()</pre>
+                </div>
+            </div>
+        </PropertiesTemplate>
+    </HiggsInspectorPanel>
+}
+
+@* Slide-in Action Panel - Second Inspector Component *@
+<HiggsInspectorPanel IsCollapsed="@(!ShowActionPanel)"
+                     IsPinned="false"
+                     ShowSubTabs="false"
+                     Tabs="@ActionPanelTabs"
+                     ActiveTab="@ActiveActionTab"
+                     SelectedItem="@WorkflowDefinition"
+                     EmptyMessage="No actions available"
+                     OnTabChanged="HandleActionTabChanged"
+                     OnCollapsedChanged="HandleActionPanelCollapseChanged"
+                     OnPinnedChanged="HandleActionPanelPinChanged"
+                     CssClass="slide-action-panel">
+    <PropertiesTemplate Context="item">
+        @if (ActiveActionTab == "Add Event")
+        {
+            <div class="inspector-section">
+                <h4 class="inspector-section-title">Choose an event</h4>
+                
+                <div class="inspector-tabs-inline">
+                    <button class="tab-inline @(TriggerTabActive == "existing" ? "active" : "")" 
+                            @onclick='() => TriggerTabActive = "existing"'>
+                        Existing
+                    </button>
+                    <button class="tab-inline @(TriggerTabActive == "custom" ? "active" : "")" 
+                            @onclick='() => TriggerTabActive = "custom"'>
+                        Custom
+                    </button>
+                </div>
+                
+                @if (TriggerTabActive == "existing")
+                {
+                    <div class="action-cards-list">
+                        @foreach (var template in TriggerTemplates)
+                        {
+                            <div class="action-card-compact" @onclick="() => AddTriggerFromTemplate(template)">
+                                <div class="action-card-icon-sm">
+                                    <i class="fe @template.Icon"></i>
+                                </div>
+                                <div class="action-card-info">
+                                    <div class="action-card-name">@template.Name</div>
+                                    <div class="action-card-desc">@template.Description</div>
+                                </div>
+                            </div>
+                        }
+                    </div>
+                }
+                else
+                {
+                    <div class="inspector-properties">
+                        <div class="property-row">
+                            <label class="property-label">Event Name</label>
+                            <input type="text" class="property-input" @bind="NewTriggerName" placeholder="e.g., On Custom Event" />
+                            <small class="form-text text-muted">
+                                For field-specific events, use: OnFieldChange_FieldName
+                            </small>
+                        </div>
+                        <div class="property-row">
+                            <label class="property-label">Description</label>
+                            <textarea class="property-input" @bind="NewTriggerDescription" rows="3" placeholder="Describe when this event fires..."></textarea>
+                        </div>
+                        <button class="btn btn-primary" @onclick="AddCustomTrigger" disabled="@string.IsNullOrWhiteSpace(NewTriggerName)">
+                            <i class="fe fe-plus"></i> Create Custom Event
+                        </button>
+                    </div>
+                }
+            </div>
+        }
+        else if (ActiveActionTab == "Add Action")
+        {
+            <div class="inspector-section">
+                <h4 class="inspector-section-title">Choose an action</h4>
+                
+                <div class="property-row">
+                    <input type="text" class="property-input" @bind="ActionSearchQuery" @bind:event="oninput" placeholder="Search actions..." />
+                </div>
+                
+                <div class="action-cards-list">
+                    @foreach (var template in FilteredActionTemplates)
+                    {
+                        <div class="action-card-compact" @onclick="() => AddActionFromTemplate(template)">
+                            <div class="action-card-icon-sm">
+                                <i class="fe @template.Icon"></i>
+                            </div>
+                            <div class="action-card-info">
+                                <div class="action-card-name">@template.Label</div>
+                                <div class="action-card-desc">@template.Description</div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+    </PropertiesTemplate>
+</HiggsInspectorPanel>
+
+<!-- Action Edit Dialog -->
+@if (ShowActionEditDialog && EditingAction != null)
+{
+    <div class="workflow-modal-overlay" @onclick="CloseActionEditDialog">
+        <div class="workflow-modal" @onclick:stopPropagation>
+            <div class="workflow-modal-header">
+                <h3>Edit Action: @GetActionTemplate(EditingAction.ActionType).Label</h3>
+                <button class="btn-modal-close" @onclick="CloseActionEditDialog">
+                    <i class="fe fe-x"></i>
+                </button>
+            </div>
+            <div class="workflow-modal-body">
+                @switch (EditingAction.ActionType)
+                {
+                    case "callApi":
+                        <div class="form-group">
+                            <label>Mode</label>
+                            <select class="form-control" @bind="ActionMode">
+                                <option value="internal">Internal</option>
+                                <option value="external">External</option>
+                            </select>
+                            <small class="form-text text-muted">Internal calls use base API URL, external calls use full URL</small>
+                        </div>
+                        <div class="form-group">
+                            <label>HTTP Method</label>
+                            <select class="form-control" @bind="ActionMethod">
+                                <option value="GET">GET</option>
+                                <option value="POST">POST</option>
+                                <option value="PUT">PUT</option>
+                                <option value="DELETE">DELETE</option>
+                                <option value="PATCH">PATCH</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>URL / Endpoint</label>
+                            <input type="text" class="form-control" @bind="ActionUrl" 
+                                   placeholder="e.g., entity/meta/{EntityID} or https://api.example.com/data" />
+                            <small class="form-text text-muted">Use {"{ParameterName}"} for URL parameters</small>
+                        </div>
+                        <div class="form-group">
+                            <label>URL Parameters</label>
+                            @if (UrlParameters.Any())
+                            {
+                                <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px;">
+                                    @foreach (var param in UrlParameters)
+                                    {
+                                        <div style="display: flex; gap: 8px; align-items: center;">
+                                            <input type="text" class="form-control" @bind="param.Key" 
+                                                   placeholder="Parameter name (e.g., EntityID)" 
+                                                   style="flex: 1;" />
+                                            <input type="text" class="form-control" @bind="param.Value" 
+                                                   placeholder="Value or field reference (e.g., EntityID)" 
+                                                   style="flex: 1;" />
+                                            <button type="button" class="btn btn-sm" 
+                                                    @onclick="() => RemoveUrlParameter(param)"
+                                                    style="background: #FEE2E2; color: #DC2626; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer;">
+                                                <i class="fe fe-trash-2"></i>
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            <button type="button" class="btn btn-sm" @onclick="AddUrlParameter"
+                                    style="background: #f3f4f6; color: #4b5563; border: 1px solid #d1d5db; padding: 6px 12px; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="fe fe-plus"></i> Add Parameter
+                            </button>
+                            <small class="form-text text-muted" style="display: block; margin-top: 6px;">
+                                Parameters used to replace placeholders in the URL (e.g., {"{EntityID}"})
+                            </small>
+                        </div>
+                        <div class="form-group">
+                            <label>Use As (Store result in variable)</label>
+                            <input type="text" class="form-control" @bind="ActionUse" 
+                                   placeholder="e.g., EntityMeta, ApiResponse" />
+                            <small class="form-text text-muted">Variable name to access the response data</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Payload Source (for POST/PUT)</label>
+                            <select class="form-control" @bind="ActionPayloadSource">
+                                <option value="">None</option>
+                                <option value="Parent">Parent (Current Form Data)</option>
+                                <option value="Field">Specific Field</option>
+                                <option value="Variable">Variable</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Advanced Parameters (JSON)</label>
+                            <textarea class="form-control" rows="6" 
+                                      @bind="ActionParametersJson"
+                                      placeholder='{"payloadMap": {"field": "value"}, "headers": {"Authorization": "Bearer token"}}'></textarea>
+                            <small class="form-text text-muted">
+                                Optional: Add "payloadMap" for request body mapping, "headers" for custom headers, etc.
+                            </small>
+                        </div>
+                        break;
+
+                    case "saveworkflowconfig":
+                        <div class="form-group">
+                            <label>Mode</label>
+                            <select class="form-control" @bind="ActionMode">
+                                <option value="internal">Internal</option>
+                                <option value="external">External</option>
+                            </select>
+                            <small class="form-text text-muted">Internal calls use base API URL, external calls use full URL</small>
+                        </div>
+                        <div class="form-group">
+                            <label>HTTP Method</label>
+                            <select class="form-control" @bind="ActionMethod">
+                                <option value="GET">GET</option>
+                                <option value="POST">POST</option>
+                                <option value="PUT">PUT</option>
+                                <option value="DELETE">DELETE</option>
+                                <option value="PATCH">PATCH</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>URL / Endpoint</label>
+                            <input type="text" class="form-control" @bind="ActionUrl" 
+                                   placeholder="e.g., entity/{EntityID}/save or codegenerator/{EntityID}/generatecode" />
+                            <small class="form-text text-muted">Use {"{ParameterName}"} for URL parameters</small>
+                        </div>
+                        <div class="form-group">
+                            <label>URL Parameters</label>
+                            @if (UrlParameters.Any())
+                            {
+                                <div style="display: flex; flex-direction: column; gap: 8px; margin-bottom: 8px;">
+                                    @foreach (var param in UrlParameters)
+                                    {
+                                        <div style="display: flex; gap: 8px; align-items: center;">
+                                            <input type="text" class="form-control" @bind="param.Key" 
+                                                   placeholder="Parameter name (e.g., EntityID)" 
+                                                   style="flex: 1;" />
+                                            <input type="text" class="form-control" @bind="param.Value" 
+                                                   placeholder="Value or field reference (e.g., EntityID)" 
+                                                   style="flex: 1;" />
+                                            <button type="button" class="btn btn-sm" 
+                                                    @onclick="() => RemoveUrlParameter(param)"
+                                                    style="background: #FEE2E2; color: #DC2626; border: none; padding: 6px 10px; border-radius: 4px; cursor: pointer;">
+                                                <i class="fe fe-trash-2"></i>
+                                            </button>
+                                        </div>
+                                    }
+                                </div>
+                            }
+                            <button type="button" class="btn btn-sm" @onclick="AddUrlParameter"
+                                    style="background: #f3f4f6; color: #4b5563; border: 1px solid #d1d5db; padding: 6px 12px; border-radius: 4px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px;">
+                                <i class="fe fe-plus"></i> Add Parameter
+                            </button>
+                            <small class="form-text text-muted" style="display: block; margin-top: 6px;">
+                                Parameters used to replace placeholders in the URL (e.g., {"{EntityID}"})
+                            </small>
+                        </div>
+                        <div class="form-group">
+                            <label>Result Key (Optional)</label>
+                            <input type="text" class="form-control" @bind="ActionUse" 
+                                   placeholder="e.g., SaveResult, apiResponse" />
+                            <small class="form-text text-muted">Variable name to store the response</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Payload Source (for POST/PUT)</label>
+                            <select class="form-control" @bind="ActionPayloadSource">
+                                <option value="">None</option>
+                                <option value="Parent">Parent (Current Form Data)</option>
+                                <option value="Field">Specific Field</option>
+                                <option value="Variable">Variable</option>
+                            </select>
+                        </div>
+                        break;
+
+                    case "getValue":
+                        <div class="form-group">
+                            <label>Source (Get from)</label>
+                            <input type="text" class="form-control" @bind="ActionValue" 
+                                   placeholder="e.g., EntityMeta.EntityName, Fields.TableName" />
+                            <small class="form-text text-muted">Use dot notation to access nested properties</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Target (Store in)</label>
+                            <input type="text" class="form-control" @bind="ActionTarget" 
+                                   placeholder="e.g., EntityName, TempVariable" />
+                            <small class="form-text text-muted">Variable or field name to store the value</small>
+                        </div>
+                        break;
+
+                    case "setValue":
+                        <div class="form-group">
+                            <label>Target Field</label>
+                            <input type="text" class="form-control" @bind="ActionTarget" 
+                                   placeholder="e.g., EntityName, DTOPath" />
+                            <small class="form-text text-muted">The field to set the value in</small>
+                        </div>
+                        <div class="form-group">
+                            <label>Value / Expression</label>
+                            <input type="text" class="form-control" @bind="ActionValue" 
+                                   placeholder="e.g., 'Static Value', {{Fields.TableName}} + 'Model'" />
+                            <small class="form-text text-muted">
+                                Use {{"{{expression}}"}} for dynamic values with concatenation (+)
+                            </small>
+                        </div>
+                        break;
+
+                    case "showMessage":
+                        <div class="form-group">
+                            <label>Message</label>
+                            <textarea class="form-control" rows="4" @bind="ActionMessage" 
+                                      placeholder="e.g., Entity Meta Model Page Loaded"></textarea>
+                            <small class="form-text text-muted">The message to display to the user</small>
+                        </div>
+                        break;
+
+                    case "validatePage":
+                    case "Save":
+                    case "evaluateRouting":
+                        <div class="alert alert-info">
+                            <i class="fe fe-info"></i> This action requires no additional parameters.
+                        </div>
+                        break;
+
+                    default:
+                        <div class="form-group">
+                            <label>Parameters (JSON)</label>
+                            <textarea class="form-control" rows="10" 
+                                      @bind="ActionParametersJson"
+                                      placeholder='{"param1": "value1", "param2": "value2"}'></textarea>
+                            <small class="form-text text-muted">Enter parameters as JSON object</small>
+                        </div>
+                        break;
+                }
+            </div>
+            <div class="workflow-modal-footer">
+                <button class="btn btn-secondary" @onclick="CloseActionEditDialog">Cancel</button>
+                <button class="btn btn-danger" @onclick="() => { DeleteAction(EditingAction); CloseActionEditDialog(); }" 
+                        style="margin-right: auto;">
+                    <i class="fe fe-trash-2"></i> Delete
+                </button>
+                <button class="btn btn-primary" @onclick="SaveActionEdit">
+                    <i class="fe fe-check"></i> Save
+                </button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Route Rule Dialog -->
+@if (ShowRouteRuleDialog)
+{
+    <div class="workflow-modal-overlay" @onclick="CloseRouteRuleDialog">
+        <div class="workflow-modal" @onclick:stopPropagation>
+            <div class="workflow-modal-header">
+                <h3>Add Route Rule</h3>
+                <button class="btn-modal-close" @onclick="CloseRouteRuleDialog">
+                    <i class="fe fe-x"></i>
+                </button>
+            </div>
+            <div class="workflow-modal-body">
+                <div class="form-group">
+                    <label>Condition (When)</label>
+                    <input type="text" class="form-control" @bind="NewRouteRuleWhen" 
+                           placeholder="e.g., UserType = 'admin'" />
+                    <small class="form-text text-muted">Use expressions to define conditions</small>
+                </div>
+                <div class="form-group">
+                    <label>Skip Stage</label>
+                    <select class="form-control" @bind="NewRouteRuleStage">
+                        <option value="">Select stage...</option>
+                        <option value="Draft">Draft</option>
+                        <option value="In-Progress">In-Progress</option>
+                        <option value="Completed">Completed</option>
+                        <option value="In-Review">In-Review</option>
+                        <option value="Published">Published</option>
+                    </select>
+                </div>
+            </div>
+            <div class="workflow-modal-footer">
+                <button class="btn btn-secondary" @onclick="CloseRouteRuleDialog">Cancel</button>
+                <button class="btn btn-primary" @onclick="SaveRouteRule">Add Rule</button>
+            </div>
+        </div>
+    </div>
+}
+
+<!-- Assignment Rule Dialog -->
+@if (ShowAssignmentRuleDialog)
+{
+    <div class="workflow-modal-overlay" @onclick="CloseAssignmentRuleDialog">
+        <div class="workflow-modal" @onclick:stopPropagation>
+            <div class="workflow-modal-header">
+                <h3>Add Assignment Rule</h3>
+                <button class="btn-modal-close" @onclick="CloseAssignmentRuleDialog">
+                    <i class="fe fe-x"></i>
+                </button>
+            </div>
+            <div class="workflow-modal-body">
+                <div class="form-group">
+                    <label>Condition (When)</label>
+                    <input type="text" class="form-control" @bind="NewAssignmentRuleWhen" 
+                           placeholder="e.g., true or UserRole == 'Admin'" />
+                </div>
+                <div class="form-group">
+                    <label>Assign To</label>
+                    <input type="text" class="form-control" @bind="NewAssignmentRuleAssignTo" 
+                           placeholder="e.g., System, Admin, CurrentUser" />
+                </div>
+            </div>
+            <div class="workflow-modal-footer">
+                <button class="btn btn-secondary" @onclick="CloseAssignmentRuleDialog">Cancel</button>
+                <button class="btn btn-primary" @onclick="SaveAssignmentRule">Add Rule</button>
+            </div>
+        </div>
+    </div>
+}

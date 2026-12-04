@@ -1,0 +1,430 @@
+/*! Higgs Controls - Shared Component Styles */
+
+/* ================================================
+   HIGGS LOADER - THEME-AWARE AZURE-STYLE COMPONENT
+   Shared loader component with automatic theme detection
+   ================================================ */
+
+/* ================================================
+   Overlay and Full Page Loaders
+   ================================================ */
+
+.azure-loader-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 9999;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.azure-loader-backdrop {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    backdrop-filter: blur(3px);
+    background: rgba(255, 255, 255, 0.9);
+    transition: background 0.2s ease;
+}
+
+/* Dark Theme Backdrop */
+.dark-theme .azure-loader-backdrop {
+    background: rgba(0, 0, 0, 0.85);
+}
+
+.azure-loader-container {
+    position: relative;
+    z-index: 10000;
+}
+
+.azure-loader-card {
+    background: var(--higgs-bg-primary, #ffffff);
+    border-radius: var(--higgs-border-radius-md, 8px);
+    padding: 3rem 2.5rem;
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.06);
+    text-align: center;
+    min-width: 280px;
+    max-width: 400px;
+    transition: background 0.2s ease, box-shadow 0.2s ease;
+    border: 1px solid var(--higgs-border-color, #e5e7eb);
+}
+
+/* Dark Theme Card */
+.dark-theme .azure-loader-card {
+    background: var(--higgs-dark-bg-secondary, #1f2937);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
+    border-color: var(--higgs-dark-border-color, #4b5563);
+}
+
+/* ================================================
+   Section Loader
+   ================================================ */
+
+.azure-section-loader {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 2rem;
+    min-height: 200px;
+    text-align: center;
+}
+
+/* ================================================
+   Inline Loader
+   ================================================ */
+
+.azure-inline-loader {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    vertical-align: middle;
+}
+
+/* ================================================
+   Azure Spinner Animation
+   ================================================ */
+
+.azure-spinner {
+    position: relative;
+    margin: 0 auto;
+}
+
+.azure-spinner-circle {
+    position: absolute;
+    border-radius: 50%;
+    background: var(--higgs-accent-color, #3b82f6);
+    animation: azure-pulse 1.5s ease-in-out infinite;
+    transition: background 0.2s ease;
+}
+
+/* Dark Theme Spinner */
+.dark-theme .azure-spinner-circle {
+    background: #4dabf7;
+}
+
+/* Spinner Sizes */
+.azure-spinner-sm {
+    width: 32px;
+    height: 32px;
+}
+
+.azure-spinner-sm .azure-spinner-circle {
+    width: 8px;
+    height: 8px;
+}
+
+.azure-spinner-md {
+    width: 48px;
+    height: 48px;
+}
+
+.azure-spinner-md .azure-spinner-circle {
+    width: 12px;
+    height: 12px;
+}
+
+.azure-spinner-lg {
+    width: 64px;
+    height: 64px;
+}
+
+.azure-spinner-lg .azure-spinner-circle {
+    width: 16px;
+    height: 16px;
+}
+
+.azure-spinner-xl {
+    width: 80px;
+    height: 80px;
+}
+
+.azure-spinner-xl .azure-spinner-circle {
+    width: 20px;
+    height: 20px;
+}
+
+.azure-spinner-inline {
+    width: 20px;
+    height: 20px;
+}
+
+.azure-spinner-inline .azure-spinner-circle {
+    width: 5px;
+    height: 5px;
+}
+
+/* Circle Positions and Animations */
+.azure-spinner-circle:nth-child(1) {
+    top: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    animation-delay: 0s;
+}
+
+.azure-spinner-circle:nth-child(2) {
+    top: 50%;
+    right: 0;
+    transform: translateY(-50%);
+    animation-delay: 0.375s;
+}
+
+.azure-spinner-circle:nth-child(3) {
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    animation-delay: 0.75s;
+}
+
+.azure-spinner-circle:nth-child(4) {
+    top: 50%;
+    left: 0;
+    transform: translateY(-50%);
+    animation-delay: 1.125s;
+}
+
+@keyframes azure-pulse {
+    0%, 100% {
+        opacity: 0.4;
+        transform: scale(0.8);
+    }
+    50% {
+        opacity: 1;
+        transform: scale(1.2);
+    }
+}
+
+/* ================================================
+   Message Styles
+   ================================================ */
+
+.azure-loader-message {
+    margin-top: 1.5rem;
+    font-size: 0.95rem;
+    font-weight: 500;
+    line-height: 1.4;
+    color: var(--higgs-text-primary, #1f2937);
+    transition: color 0.2s ease;
+}
+
+/* Dark Theme Message */
+.dark-theme .azure-loader-message {
+    color: var(--higgs-dark-text-primary, #f9fafb);
+}
+
+.azure-inline-loader .azure-loader-message {
+    font-size: 0.875rem;
+    margin-top: 0;
+}
+
+/* ================================================
+   Progress Bar
+   ================================================ */
+
+.azure-progress-container {
+    margin-top: 1.5rem;
+    width: 100%;
+}
+
+.azure-progress-track {
+    width: 100%;
+    height: 4px;
+    border-radius: 2px;
+    overflow: hidden;
+    position: relative;
+    background: var(--higgs-border-color, #e5e7eb);
+    transition: background 0.2s ease;
+}
+
+/* Dark Theme Progress Track */
+.dark-theme .azure-progress-track {
+    background: var(--higgs-dark-border-color, #4b5563);
+}
+
+.azure-progress-fill {
+    height: 100%;
+    border-radius: 2px;
+    transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1), background 0.2s ease;
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(90deg, var(--higgs-accent-color, #3b82f6), var(--higgs-accent-hover, #2563eb));
+}
+
+/* Dark Theme Progress Fill */
+.dark-theme .azure-progress-fill {
+    background: linear-gradient(90deg, #4dabf7, #339af0);
+}
+
+.azure-progress-glow {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+    animation: azure-glow 2s ease-in-out infinite;
+}
+
+@keyframes azure-glow {
+    0% {
+        transform: translateX(-100%);
+    }
+    100% {
+        transform: translateX(100%);
+    }
+}
+
+.azure-progress-text {
+    margin-top: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--higgs-text-primary, #1f2937);
+    transition: color 0.2s ease;
+}
+
+/* Dark Theme Progress Text */
+.dark-theme .azure-progress-text {
+    color: var(--higgs-dark-text-primary, #f9fafb);
+}
+
+/* ================================================
+   Custom Content
+   ================================================ */
+
+.azure-loader-content {
+    margin-top: 1.5rem;
+}
+
+.azure-loader-content h3 {
+    margin: 0 0 0.5rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--higgs-text-primary, #1f2937);
+    transition: color 0.2s ease;
+}
+
+.azure-loader-content p {
+    margin: 0.5rem 0;
+    font-size: 0.875rem;
+    line-height: 1.5;
+    color: var(--higgs-text-secondary, #6b7280);
+    transition: color 0.2s ease;
+}
+
+/* Dark Theme Content */
+.dark-theme .azure-loader-content h3 {
+    color: var(--higgs-dark-text-primary, #f9fafb);
+}
+
+.dark-theme .azure-loader-content p {
+    color: var(--higgs-dark-text-secondary, #d1d5db);
+}
+
+/* ================================================
+   Legacy Theme Class Support (for compatibility)
+   ================================================ */
+
+/* These override the default theme if explicitly set */
+.azure-loader-light .azure-loader-backdrop {
+    background: rgba(255, 255, 255, 0.9);
+}
+
+.azure-loader-dark .azure-loader-backdrop {
+    background: rgba(0, 0, 0, 0.85);
+}
+
+.azure-loader-light .azure-loader-card {
+    background: rgba(255, 255, 255, 0.95);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.12), 0 2px 4px rgba(0, 0, 0, 0.06);
+}
+
+.azure-loader-dark .azure-loader-card {
+    background: rgba(30, 30, 30, 0.95);
+    box-shadow: 0 8px 16px rgba(0, 0, 0, 0.4), 0 2px 4px rgba(0, 0, 0, 0.3);
+}
+
+.azure-loader-light .azure-spinner-circle {
+    background: #0078d4;
+}
+
+.azure-loader-dark .azure-spinner-circle {
+    background: #4dabf7;
+}
+
+.azure-loader-light .azure-loader-message,
+.azure-loader-light .azure-progress-text,
+.azure-loader-light .azure-loader-content h3 {
+    color: #323130;
+}
+
+.azure-loader-dark .azure-loader-message,
+.azure-loader-dark .azure-progress-text,
+.azure-loader-dark .azure-loader-content h3 {
+    color: #f3f2f1;
+}
+
+.azure-loader-light .azure-loader-content p {
+    color: #605e5c;
+}
+
+.azure-loader-dark .azure-loader-content p {
+    color: #d1d5db;
+}
+
+.azure-loader-light .azure-progress-track {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+.azure-loader-dark .azure-progress-track {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.azure-loader-light .azure-progress-fill {
+    background: linear-gradient(90deg, #0078d4, #0063b1);
+}
+
+.azure-loader-dark .azure-progress-fill {
+    background: linear-gradient(90deg, #4dabf7, #339af0);
+}
+
+/* ================================================
+   Responsive Adjustments
+   ================================================ */
+
+@media (max-width: 768px) {
+    .azure-loader-card {
+        padding: 2rem 1.5rem;
+        min-width: 240px;
+    }
+
+    .azure-section-loader {
+        padding: 2rem 1rem;
+        min-height: 150px;
+    }
+
+    .azure-spinner-xl {
+        width: 64px;
+        height: 64px;
+    }
+
+    .azure-spinner-xl .azure-spinner-circle {
+        width: 16px;
+        height: 16px;
+    }
+}
+
+/* ================================================
+   Accessibility
+   ================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+    .azure-spinner-circle,
+    .azure-progress-glow {
+        animation: none;
+    }
+}

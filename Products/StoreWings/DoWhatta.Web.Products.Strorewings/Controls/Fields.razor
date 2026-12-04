@@ -1,0 +1,234 @@
+﻿
+@using System.IO
+@using Microsoft.AspNetCore.Hosting
+@using Microsoft.AspNetCore.Components.Forms
+@using System.Text.RegularExpressions
+
+@if (DataSource != null)
+{
+    foreach (AppFields Data in DataSource)
+    {
+        @if (Data != null)
+        {
+            @switch (Data.FieldType)
+            {
+                case FieldType.TextBox:
+                    <div class="input-style input-style-1 input-required">
+                        <span class="color-highlight">@Data.DisplayName </span>
+                        <em>(required)</em>
+                        <input type="email" placeholder="@Data.DisplayName" @bind="@Data.DisplayValue">
+                    </div> break;
+                case FieldType.Price:
+                    <div class="input-style input-style-1 input-required">
+                        <span class="color-highlight">@Data.DisplayName </span>
+                        <em>(required)</em>
+                        <input type="number" placeholder="@Data.DisplayName" @onkeypress="@((e=>isNumberKey(e, Data)))" @bind="@Data.DisplayValue">
+                    </div> break;
+                case FieldType.DropDown:
+                    break;
+                case FieldType.FileUpload:
+                    <div class="mb-0">
+                        <h4>@Data.ColumnName</h4>
+                        <p>
+                            @Data.DisplayName
+                        </p>
+                        <div class="nCustfile-data">
+                            <InputFile OnChange="@((e=>HandleSelection(e,Data)))" />
+                        </div>
+                        <VeriticalMargin Show="true"></VeriticalMargin>
+                    </div> break;
+                case FieldType.Boolean:
+                    <div class="mb-0">
+                        @if (Data.DisplayValue == "1")
+                        {
+                            <h4>@Data.ColumnName <i class="fas fa-toggle-on fa-pull-right fa-2x color-green-dark" @onclick="@((e=>OnSelection(Data,false)))"></i></h4> 
+                        }
+                        else
+                        {
+                            <h4>@Data.ColumnName <i class="fas fa-toggle-off fa-pull-right fa-2x color-grey" @onclick="@((e=>OnSelection(Data,true)))"></i></h4>
+                        }
+                        <p>
+                            @Data.DisplayName
+                        </p>
+                        <VeriticalMargin Show="true"></VeriticalMargin>
+                    </div> break;
+                case FieldType.MealType:
+                    <div class="input-style input-style-1 input-required">
+                        <span class="color-highlight">@Data.DisplayName</span>
+                        <em><i class="fa fa-angle-down"></i></em>
+                        <select @onchange="@(e => OnSelectionChangeEvent(e, Data))">
+                            <option value="default" disabled selected>@Data.DisplayName</option>
+                            <option value="1">VEG ONLY</option>
+                            <option value="0">NON VEG</option>
+                        </select>
+                    </div>
+                    break;
+                case FieldType.Cuisine:
+                    <div class="input-style input-style-1 input-required">
+                        <span class="color-highlight">@Data.DisplayName</span>
+                        <em><i class="fa fa-angle-down"></i></em>
+                        <select @onchange="@(e => OnSelectionChangeEvent(e, Data))">
+                            <option value="default" disabled selected>@Data.DisplayName</option>
+
+                            @if (DataCollections.Cuisine != null)
+                            {
+                                @foreach (Cuisine MC in DataCollections.Cuisine)
+                                {
+                                    <option value="@MC.CuisineID">@MC.Name</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    break;
+                case FieldType.UserRole:
+                    <div class="input-style input-style-1 input-required">
+                        <span class="color-highlight">@Data.DisplayName</span>
+                        <em><i class="fa fa-angle-down"></i></em>
+                        <select @onchange="@(e => OnSelectionChangeEvent(e, Data))">
+                            <option value="default" disabled selected>@Data.DisplayName</option>
+
+                            @if (DataCollections.UserRoles != null)
+                            {
+                                @foreach (UserRoles MC in DataCollections.UserRoles)
+                                {
+                                    <option value="@MC.RoleID">@MC.Name</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    break;
+                case FieldType.Menu:
+                    <div class="input-style input-style-1 input-required">
+                        <span class="color-highlight">@Data.DisplayName</span>
+                        <em><i class="fa fa-angle-down"></i></em>
+                        <select @onchange="@(e => OnSelectionChangeEvent(e, Data))">
+                            <option value="default" disabled selected>@Data.DisplayName</option>
+
+                            @if (DataCollections.Menu != null)
+                            {
+                                @foreach (Menu MC in DataCollections.Menu)
+                                {
+                                    <option value="@MC.MenuID">@MC.Name</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    break;
+                case FieldType.Dish:
+                    <div class="input-style input-style-1 input-required">
+                        <span class="color-highlight">@Data.DisplayName</span>
+                        <em><i class="fa fa-angle-down"></i></em>
+                        <select @onchange="@(e => OnSelectionChangeEvent(e, Data))">
+                            <option value="default" disabled selected>@Data.DisplayName</option>
+
+                            @if (SelectedDish != null)
+                            {
+                                @foreach (Dish MC in SelectedDish)
+                                {
+                                    <option value="@MC.DishID">@MC.Name</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    break;
+                case FieldType.Inventory:
+                    <div class="input-style input-style-1 input-required">
+                        <span class="color-highlight">@Data.DisplayName</span>
+                        <em><i class="fa fa-angle-down"></i></em>
+                        <select @onchange="@(e => OnSelectionChangeEvent(e, Data))">
+                            <option value="default" disabled selected>@Data.DisplayName</option>
+
+                            @if (DataCollections.Inventory != null)
+                            {
+                                @foreach (Inventory MC in DataCollections.Inventory)
+                                {
+                                    <option value="@MC.InventoryID">@MC.Name</option>
+                                }
+                            }
+                        </select>
+                    </div>
+                    break;
+            }
+        }
+    }
+}
+
+
+@code {
+
+    [Parameter] public List<AppFields> DataSource { get; set; }
+    [Parameter] public PageView DataCollections { get; set; }
+    [Parameter] public SystemState AppState { get; set; }
+    private List<Dish> SelectedDish { get; set; }
+    private Dictionary<IBrowserFile, string> loadedFiles = new Dictionary<IBrowserFile, string>();
+    private long maxFileSize = 1024 * 500;
+    private int maxAllowedFiles = 3;
+    string exceptionMessage;
+    string status;
+
+    async Task HandleSelection(InputFileChangeEventArgs e, AppFields Data)
+    {
+
+        loadedFiles.Clear();
+        exceptionMessage = string.Empty;
+        var format = "image/png";
+
+        try
+        {
+            foreach (var file in e.GetMultipleFiles(maxAllowedFiles))
+            {
+
+                var resizedImageFile = await file.RequestImageFileAsync(format, 100, 100);
+                var buffer = new byte[resizedImageFile.Size];
+                await resizedImageFile.OpenReadStream().ReadAsync(buffer);
+                var imageDataUrl = $"data:{format};base64,{Convert.ToBase64String(buffer)}";
+                Data.DisplayValue = imageDataUrl;
+            }
+        }
+        catch (Exception ex)
+        {
+            exceptionMessage = ex.Message;
+        }
+
+    }
+
+    protected async override Task OnInitializedAsync()
+    {
+    }
+
+    private void isNumberKey(KeyboardEventArgs evt, AppFields Data)
+    {
+        string value = evt.Key;
+        int i = 0;
+
+        if (!int.TryParse(value, out i) && value != ".")
+        {
+            Data.DisplayValue = Data.DisplayValue.Replace(evt.Key, string.Empty);
+        }
+
+    }
+
+    private void OnSelection(AppFields SelectedMenu, bool Status)
+    {
+        if (Status)
+        {
+            SelectedMenu.DisplayValue = "1";
+        }
+        else
+        {
+            SelectedMenu.DisplayValue = "0";
+        }
+    }
+
+    private void OnSelectionChangeEvent(ChangeEventArgs Dropdown, AppFields SelectedMenu)
+    {
+        SelectedMenu.DisplayValue = Dropdown.Value.ToString();
+
+        switch(SelectedMenu.FieldType)
+        {
+            case FieldType.Menu:
+                SelectedDish = DataCollections.Dish.Where(x => x.MenuID == SelectedMenu.DisplayValue).ToList();
+                break;
+        }
+    }
+}

@@ -1,0 +1,98 @@
+﻿@typeparam TParent
+@typeparam TChild
+@typeparam TSelected
+
+@using Higgs.Blazor.Components.Platform.Mobile.Layout
+
+<HiggsInnerPage Type="@HiggsMainPageType.Custom">
+    <InnerBanner>
+        @if (ShowBanner)
+        {
+            <HiggsBanner Name="@Title"
+                         Description="@($"Design your own handcrafted feature for {Title}")"
+                         IsVisble="true"
+                         IsShowTagLine="true"
+                         Type="@HiggsBannerType.TileCard"
+                         ActionName="@Builder.Layout.Banner.ActionName"
+                         Image="@Builder.Layout.Banner.Image"
+                         Transform="@TextTransform.UpperCase"
+                         TagLine="@Builder.Layout.Banner.TagLine">
+            </HiggsBanner>
+        }
+    </InnerBanner>
+    <Body>
+        @if (Builder?.Parent?.Data != null)
+        {
+            <div class="form-group mb-3">
+                @if (ShowHeader)
+                {
+                    <h5>@HeaderTitle</h5>
+                    @if (!string.IsNullOrWhiteSpace(HeaderDescription))
+                    {
+                        <p class="text-muted">@HeaderDescription</p>
+                    }
+                }
+
+                <HiggsControls TParent="TParent"
+                               TChild="TChild"
+                               TSelected="TSelected"
+                               Builder="Builder"
+                               AccordionIconClass="@IconClass"
+                               HiggsAccordionHeader="HiggsAccordionHeader"
+                               HiggsAccordionContent="HiggsAccordionContent"
+                               OnParentActionHandler="@OnParentActionHandler"
+                               OnParentToggledHandler="@OnParentToggledHandler"
+                               HiggsTemplate="@HiggsTemplate"
+                               OnFormSave="@OnFormSave"
+                               OnActionHandler="@OnParentActiondHandler">
+                </HiggsControls>
+
+                @if (ToogleExtendedContent)
+                {
+                    @ExtendedContent
+                }
+
+            </div>
+        }
+    </Body>
+</HiggsInnerPage>
+
+@code {
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string Description { get; set; } = string.Empty;
+    [Parameter] public HiggsPageControlData<TParent, TChild, TSelected> Builder { get; set; } = new();
+    [Parameter] public string IconClass { get; set; } = "fa fa-box color-blue-dark";
+    [Parameter] public RenderFragment<TParent>? HiggsAccordionHeader { get; set; }
+    [Parameter] public RenderFragment<TChild>? HiggsAccordionContent { get; set; }
+    [Parameter] public RenderFragment<(TChild Child, HiggsControlType Type)>? HiggsTemplate { get; set; } = null;
+    [Parameter] public RenderFragment ExtendedContent { get; set; }
+    [Parameter] public EventCallback<(string, bool)> OnToggleAccordion { get; set; }
+    [Parameter] public bool ToogleExtendedContent { get; set; } = false;
+    [Parameter] public EventCallback<(string, HiggsActionType)> OnActionAccordion { get; set; }
+    [Parameter] public EventCallback<MouseEventArgs> OnParentAction { get; set; }
+    [Parameter] public EventCallback<TParent> OnFormSave { get; set; }
+    [Parameter] public EventCallback<IEnumerable<TParent>> OnSaveAll { get; set; }
+    [Parameter] public int WIdht { get; set; } = 350;
+
+    private bool ShowBanner => Builder?.Layout?.HasBanner == true;
+    private bool ShowHeader => Builder?.Layout?.Header?.Show == true;
+    private string HeaderTitle => Builder?.Layout?.Header?.Title ?? string.Empty;
+    private string HeaderDescription => Builder?.Layout?.Header?.Description ?? string.Empty;
+
+    private async Task OnParentToggledHandler((TParent ParentData, bool expand) args)
+    {
+        string Id = Builder.Parent.GetDisplayValue(args.ParentData, "Id");
+        await OnToggleAccordion.InvokeAsync((Id, args.expand));
+    }
+
+    private async Task OnParentActionHandler((TParent ParentData, HiggsActionType expand) args)
+    {
+        string Id = Builder.Parent.GetDisplayValue(args.ParentData, "Id");
+        await OnActionAccordion.InvokeAsync((Id, args.expand));
+    }
+
+    private async Task OnParentActiondHandler(MouseEventArgs ParentData)
+    {       
+        await OnParentAction.InvokeAsync(ParentData);
+    }
+}

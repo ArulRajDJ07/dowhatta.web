@@ -1,0 +1,159 @@
+﻿@using Higgs.Blazor
+@using Higgs.Blazor.Components.Platform.Basic
+@inject HiggsAppStateService AppStateService
+
+@if (IsVisible && AppStateService.IsHeaderVisible)
+{
+    <div class="@HeaderContainerClass">
+        <!-- Header Title -->
+        <div class="header-title">@DisplayTitle</div>
+
+        @if (EnableLocationSelect)
+        {
+            <div class="header-icon header-icon-location"
+                 title="Set Location"
+                 @onclick="OnSetLocationClick">
+                <i class="fas fa-map-marker-alt"></i>
+            </div>
+        }
+        else
+        {
+            <!-- Smart icon: Hamburger (on root/dashboard) OR Back Arrow (on child page) -->
+            <div class="header-icon header-icon-1"
+                 title="@IconTitle"
+                 @onclick="HandleNavigationIconClick">
+                <i class="fas @NavigationIcon"></i>
+            </div>
+        }
+
+        <!-- Optional custom header actions -->
+        @if (HeaderAction != null)
+        {
+            @HeaderAction
+        }
+    </div>
+}
+
+@code {
+    #region Parameters
+
+    [Parameter] public bool IsVisible { get; set; } = true;
+    [Parameter] public HeaderTextAlignment TextAlignment { get; set; } = HeaderTextAlignment.Left;
+
+    /// <summary>
+    /// Local explicit title (overrides AppState title when provided)
+    /// </summary>
+    [Parameter] public string? Title { get; set; }
+
+    [Parameter] public RenderFragment? HeaderAction { get; set; }
+    [Parameter] public ApplicationState? AppState { get; set; } // legacy compatibility
+    [Parameter] public bool EnableLocationSelect { get; set; }
+
+    // Optional external event callbacks (parent can override behavior)
+    [Parameter] public EventCallback OnShowHumbergerMenu { get; set; }
+    [Parameter] public EventCallback OnGoBack { get; set; }
+    [Parameter] public EventCallback OnSetLocation { get; set; }
+
+    #endregion
+
+    #region Computed / UI helpers
+
+    private string DisplayTitle =>
+        !string.IsNullOrEmpty(Title)
+            ? Title
+            : AppStateService.PageTitle;
+
+    private string HeaderContainerClass =>
+        TextAlignment == HeaderTextAlignment.Center
+            ? "header header-fixed header-logo-center"
+            : "header header-fixed header-logo-app";
+
+    private bool IsDashboardPage =>
+        AppStateService.CurrentPage.Contains("dashboard", StringComparison.OrdinalIgnoreCase) ||
+        AppStateService.CurrentPage == "/" || string.IsNullOrEmpty(AppStateService.CurrentPage);
+
+    private string NavigationIcon => IsDashboardPage ? "fa-bars" : "fa-arrow-left";
+    private string IconTitle => IsDashboardPage ? "Menu" : "Go Back";
+
+    #endregion
+
+    #region Lifecycle
+
+    protected override void OnInitialized()
+    {
+        AppStateService.OnTitleChanged += HandleTitleChanged;
+        AppStateService.OnHeaderVisibilityChanged += HandleHeaderVisibilityChanged;
+        AppStateService.OnSidebarChanged += HandleSidebarChanged;
+        AppStateService.OnPageChanged += HandlePageChanged;
+    }
+
+    #endregion
+
+    #region Event handlers
+
+    private void HandleTitleChanged(string newTitle)
+    {
+        // If the Title parameter is not explicitly provided, reflect the AppState title
+        if (string.IsNullOrEmpty(Title))
+            Title = newTitle;
+
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void HandleHeaderVisibilityChanged(bool visible)
+    {
+        IsVisible = visible;
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void HandlePageChanged(string newPage)
+    {
+        // Force re-evaluation of IsDashboardPage / icon, etc.
+        InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleNavigationIconClick()
+    {
+        if (IsDashboardPage)
+        {
+            // Dashboard → Toggle Sidebar (prefer parent callback if provided)
+            if (OnShowHumbergerMenu.HasDelegate)
+                await OnShowHumbergerMenu.InvokeAsync();
+            else
+                AppStateService.ToggleSidebar();
+        }
+        else
+        {
+            // Child page → Go Back (prefer parent callback if provided)
+            if (OnGoBack.HasDelegate)
+                await OnGoBack.InvokeAsync();
+            else
+                AppStateService.GoBack();
+        }
+    }
+
+    private async Task OnSetLocationClick()
+    {
+        if (OnSetLocation.HasDelegate)
+            await OnSetLocation.InvokeAsync();
+    }
+
+    private void HandleSidebarChanged(bool visible)
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    #endregion
+
+    #region Dispose / cleanup
+
+    public void Dispose()
+    {
+        AppStateService.OnTitleChanged -= HandleTitleChanged;
+        AppStateService.OnHeaderVisibilityChanged -= HandleHeaderVisibilityChanged;
+        AppStateService.OnSidebarChanged -= HandleSidebarChanged;
+        AppStateService.OnPageChanged -= HandlePageChanged;
+    }
+
+    #endregion
+}

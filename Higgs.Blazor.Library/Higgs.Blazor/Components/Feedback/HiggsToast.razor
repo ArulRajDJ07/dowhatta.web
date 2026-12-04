@@ -1,0 +1,149 @@
+@using System.Threading
+@namespace Higgs.Blazor.Components.Feedback
+
+@if (IsVisible)
+{
+    <div class="higgs-toast higgs-toast-@Type.ToString().ToLower() @(IsVisible ? "higgs-toast-show" : "") @CssClass"
+         style="@Style"
+         role="alert"
+         aria-live="polite"
+         aria-atomic="true">
+        <div class="higgs-toast-content">
+            @if (!string.IsNullOrWhiteSpace(IconCss))
+            {
+                <i class="higgs-toast-icon @IconCss"></i>
+            }
+            <span class="higgs-toast-message">@Message</span>
+        </div>
+        @if (ShowCloseButton)
+        {
+            <button class="higgs-toast-close" @onclick="Close" aria-label="Close notification">
+                <i class="fe fe-x"></i>
+            </button>
+        }
+    </div>
+}
+
+@code {
+    private Timer? _autoCloseTimer;
+
+    /// <summary>
+    /// The type of toast notification (Success, Error, Warning, Info).
+    /// </summary>
+    [Parameter]
+    public HiggsToastType Type { get; set; } = HiggsToastType.Success;
+
+    /// <summary>
+    /// The message to display in the toast.
+    /// </summary>
+    [Parameter]
+    public string Message { get; set; } = string.Empty;
+
+    /// <summary>
+    /// Whether the toast is currently visible.
+    /// </summary>
+    [Parameter]
+    public bool IsVisible { get; set; } = false;
+
+    /// <summary>
+    /// Event callback when visibility changes.
+    /// </summary>
+    [Parameter]
+    public EventCallback<bool> IsVisibleChanged { get; set; }
+
+    /// <summary>
+    /// Custom icon CSS class. If not provided, default icons based on Type will be used.
+    /// </summary>
+    [Parameter]
+    public string? IconCss { get; set; }
+
+    /// <summary>
+    /// Whether to show the close button.
+    /// </summary>
+    [Parameter]
+    public bool ShowCloseButton { get; set; } = false;
+
+    /// <summary>
+    /// Auto-close duration in milliseconds. Set to 0 to disable auto-close.
+    /// </summary>
+    [Parameter]
+    public int AutoCloseDuration { get; set; } = 3000;
+
+    /// <summary>
+    /// Additional CSS classes to apply to the toast.
+    /// </summary>
+    [Parameter]
+    public string? CssClass { get; set; }
+
+    /// <summary>
+    /// Event callback when the toast is closed.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnClose { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+
+        // Set default icon if not provided
+        if (string.IsNullOrWhiteSpace(IconCss))
+        {
+            IconCss = Type switch
+            {
+                HiggsToastType.Success => "fe fe-check-circle",
+                HiggsToastType.Error => "fe fe-x-circle",
+                HiggsToastType.Warning => "fe fe-alert-triangle",
+                HiggsToastType.Info => "fe fe-info",
+                _ => "fe fe-check-circle"
+            };
+        }
+
+        // Start auto-close timer if enabled and toast is visible
+        if (IsVisible && AutoCloseDuration > 0)
+        {
+            StartAutoCloseTimer();
+        }
+    }
+
+    private void StartAutoCloseTimer()
+    {
+        _autoCloseTimer?.Dispose();
+        _autoCloseTimer = new Timer(async _ => await Close(), null, AutoCloseDuration, Timeout.Infinite);
+    }
+
+    private async Task Close()
+    {
+        IsVisible = false;
+        await IsVisibleChanged.InvokeAsync(false);
+        await OnClose.InvokeAsync();
+        _autoCloseTimer?.Dispose();
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>
+    /// Public method to show the toast.
+    /// </summary>
+    public async Task Show()
+    {
+        IsVisible = true;
+        await IsVisibleChanged.InvokeAsync(true);
+        if (AutoCloseDuration > 0)
+        {
+            StartAutoCloseTimer();
+        }
+        await InvokeAsync(StateHasChanged);
+    }
+
+    /// <summary>
+    /// Public method to hide the toast.
+    /// </summary>
+    public async Task Hide()
+    {
+        await Close();
+    }
+
+    public void Dispose()
+    {
+        _autoCloseTimer?.Dispose();
+    }
+}

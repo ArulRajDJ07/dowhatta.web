@@ -1,0 +1,121 @@
+@using Higgs.Blazor
+@using Higgs.Blazor.Components.Controls
+@using Higgs.Blazor.Models
+@inherits HiggsComponent
+
+<div class="carousel-container @CustomContainerClass">
+    @if (Slides != null && Slides.Any())
+    {
+        @foreach (var slide in Slides)
+        {
+            <div class="carousel-slide @(CurrentSlideIndex == Slides.IndexOf(slide) ? "active" : "")" 
+                 style="display: @(CurrentSlideIndex == Slides.IndexOf(slide) ? "block" : "none")">
+                <div class="cover-header caption bottom-0 @CustomContainerClass">
+                    <div class="caption-center @(string.IsNullOrWhiteSpace(CustomContainerClass) ? "text-center" : "")">
+                        @if (ShowLogo && !string.IsNullOrWhiteSpace(LogoUrl))
+                        {
+                            <div class="mb-4">
+                                <img src="@LogoUrl" alt="Logo" class="@CustomLogoClass" />
+                            </div>
+                        }
+
+                        <h1 class="@(string.IsNullOrWhiteSpace(CustomContainerClass) ? "color-white" : "") font-700 font-30 mb-0">@((MarkupString)slide.Title)</h1>
+
+                        <p class="@(string.IsNullOrWhiteSpace(CustomContainerClass) ? "color-white" : "") opacity-80 mt-3 mb-3" style="font-size: 18px; @(string.IsNullOrWhiteSpace(CustomContainerClass) ? "max-width: 85%; margin-left: auto; margin-right: auto;" : "")">
+                            @((MarkupString)slide.Description)
+                        </p>
+
+                        <div class="mt-4">
+                            @if (CurrentSlideIndex == Slides.Count - 1)
+                            {
+                                <HiggsButton Click="OnGetStartedClick" 
+                                           Text="@(string.IsNullOrWhiteSpace(slide.ButtonText) ? "Get Started" : slide.ButtonText)" 
+                                           ButtonType="ButtonType.Submit" 
+                                           ButtonStyle="ButtonStyle.Colored" 
+                                           Transform="TextTransform.UpperCase" 
+                                           Class="@CustomButtonClass" />
+                            }
+                            else
+                            {
+                                <HiggsButton Click="NextSlide" 
+                                           Text="@(string.IsNullOrWhiteSpace(slide.ButtonText) ? "Next" : slide.ButtonText)" 
+                                           ButtonType="ButtonType.Submit" 
+                                           ButtonStyle="ButtonStyle.Colored" 
+                                           Transform="TextTransform.UpperCase" 
+                                           Class="@CustomButtonClass" />
+                            }
+                        </div>
+
+                        @* Pagination Dots *@
+                        <div class="konnect-pagination mt-4">
+                            @for (int i = 0; i < Slides.Count; i++)
+                            {
+                                int index = i;
+                                <span class="dot @(CurrentSlideIndex == index ? "active" : "")" 
+                                      @onclick="() => GoToSlide(index)"></span>
+                            }
+                        </div>
+                    </div>
+                    <div class="caption-overlay @(string.IsNullOrWhiteSpace(CustomContainerClass) ? "bg-black opacity-30" : "")"></div>
+                    <div class="caption-bg" style="@slide.BackgroundImage"></div>
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public List<GetStartedSlide> Slides { get; set; }
+    [Parameter] public string LogoUrl { get; set; }
+    [Parameter] public bool ShowLogo { get; set; } = true;
+    [Parameter] public int LogoHeight { get; set; } = 60;
+    [Parameter] public int LogoWidth { get; set; } = 280;
+    [Parameter] public string CustomContainerClass { get; set; } = "";
+    [Parameter] public string CustomButtonClass { get; set; } = "";
+    [Parameter] public string CustomLogoClass { get; set; } = "";
+    [Parameter] public EventCallback<MouseEventArgs> OnGetStartedAction { get; set; }
+
+    private int CurrentSlideIndex { get; set; } = 0;
+
+    protected override void OnInitialized()
+    {
+        if (Slides != null && Slides.Any())
+        {
+            // Sort slides by order
+            Slides = Slides.OrderBy(s => s.Order).ToList();
+        }
+        base.OnInitialized();
+    }
+
+    private async Task NextSlide()
+    {
+        if (CurrentSlideIndex < Slides.Count - 1)
+        {
+            CurrentSlideIndex++;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task PreviousSlide()
+    {
+        if (CurrentSlideIndex > 0)
+        {
+            CurrentSlideIndex--;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task GoToSlide(int index)
+    {
+        if (index >= 0 && index < Slides.Count)
+        {
+            CurrentSlideIndex = index;
+            await InvokeAsync(StateHasChanged);
+        }
+    }
+
+    private async Task OnGetStartedClick(MouseEventArgs arg)
+    {
+        await OnGetStartedAction.InvokeAsync(arg);
+    }
+}

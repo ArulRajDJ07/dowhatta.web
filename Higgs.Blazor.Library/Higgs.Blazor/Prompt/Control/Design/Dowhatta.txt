@@ -1,0 +1,199 @@
+﻿DOWHATTA ECOSYSTEM — MASTER BLUEPRINT (WITH KONNET & FIELDNOTE EXAMPLES)
+
+────────────────────────────────────────
+1. ECOSYSTEM CONCEPT
+────────────────────────────────────────
+DoWhatta is a Metadata-Driven, Multi-Product, Multi-Tenant SaaS Platform that provides:
+- Feature → Page → Section → Field metadata engine
+- Dynamic UI rendering (Web + Mobile)
+- Workflow engine (Basic + Advanced)
+- Integration engine (REST/Webhook/ODATA)
+- AI Builder (Akshi.AI) for metadata generation
+- Product DB + Platform DB separation
+- Multi-tenant catalog + license management
+- Studio (Builder), Portal (Web), Mobile (Runtime)
+
+DoWhatta is the ENGINE.
+Products like KONNET and FIELDNOTE are built ON TOP of it.
+
+────────────────────────────────────────
+2. ARCHITECTURE LAYERS
+────────────────────────────────────────
+A) Platform Layer (Shared Across All Products)
+- Authentication & RBAC
+- Tenant & License Management
+- Metadata Engine (Feature, Page, Section, Field)
+- Workflow Engine (Basic + Advanced)
+- Integration Engine (REST, Webhooks)
+- File/Blob Engine
+- Event Bus & Notifications
+- AI Builder API (Akshi.AI)
+- Platform DB Context (Metadata + Tenants)
+
+B) Runtime Layer
+- Portal Renderer (Dynamic Web UI)
+- Mobile Renderer (Dynamic Mobile UI)
+- Workflow Orchestrator
+- Dynamic Form Engine
+- Page/Section/Field Rendering Engine
+
+C) Product Layer (Per Product)
+Each product has:
+- Product DB Context
+- Product Entities
+- Product APIs
+- Product Workflows (Advanced)
+- Product Dashboards
+- Product Integrations
+
+D) Frontend Layer
+- Web UI (HiggsBlazor)
+- Mobile App (DoWhatta Mobile Runtime)
+
+E) Products
+- KONNET (Brand Visibility Marketplace)
+- FieldNote (Construction Field Operations)
+- Future products (ERP, HR, Compliance, CRM, etc.)
+
+────────────────────────────────────────
+3. METADATA MODEL (HEART OF DOWHATTA)
+────────────────────────────────────────
+PRODUCT
+ └── FEATURE
+      └── PAGE
+            └── SECTION
+                  └── FIELD
+
+Each FIELD has:
+- FieldType (Text, Date, Dropdown, Media, RichText…)
+- Bindings (EntityFieldName)
+- Behavior (UI rules)
+- Display rules (Basic Workflow)
+- Workflow triggers
+- Options JSON
+- Validation
+
+Studio creates this metadata.
+Portal/Mobile render it dynamically.
+
+────────────────────────────────────────
+4. WORKFLOW ENGINE
+────────────────────────────────────────
+A) HiggsWorkflow BASIC (UI-Level)
+- Field validation
+- Show/hide sections
+- Auto-calculation
+- OnLoad / OnChange / OnSave rules
+- Lightweight page logic
+
+Used inside forms.
+
+B) HiggsWorkflow ADVANCED (Process-Level)
+- Multi-step approvals
+- Assignments to roles/users
+- Timers & escalations
+- Notifications
+- Integrations (REST/Webhook)
+- Parallel branches
+- End-to-end business process automation
+
+Used for product business workflows.
+
+────────────────────────────────────────
+5. INTEGRATION ENGINE
+────────────────────────────────────────
+- REST GET/POST connectors
+- Webhooks (Inbound/Outbound)
+- ODATA exposure of product entities
+- Event-driven integrations
+- Mapping & transformation engine
+
+Used by products like:
+- KONNET → Payment gateways, CRM, Google APIs
+- FieldNote → Procore, D365, Payroll, Storage
+
+────────────────────────────────────────
+6. AI BUILDER (AKSHI.AI)
+────────────────────────────────────────
+AI can generate:
+- Features → Pages → Sections → Fields
+- Basic & Advanced workflows
+- Entity definitions
+- Campaign templates (Konnet)
+- Inspection/Checklist templates (FieldNote)
+- Integration suggestions
+- Auto-provision metadata
+
+AI input examples:
+“Create campaign form for brand partner”
+“Generate safety inspection form for construction site”
+“Build workflow for Field Partner Task Execution”
+
+────────────────────────────────────────
+7. PRODUCT EXAMPLES (LIVE ON DOWHATTA)
+────────────────────────────────────────
+
+────────────────────────────────────────
+A) KONNET (BRAND VISIBILITY MARKETPLACE)
+────────────────────────────────────────
+Konnet Entities (Product DB):
+- User, UserProfile, UserRole
+- Brand, BrandCampaign, CampaignRequirement
+- Space, SpaceInventory, SpaceDocuments
+- FieldPartner, PartnerKYC, Assignment, ActivityLog
+- Booking, PromotionListing, PrimeLocationListing
+
+Konnet Uses:
+- Studio: brand onboarding forms, space registration forms, campaign builder
+- Portal: dashboards for brand & space partners
+- Mobile: field partners execute tasks
+- Basic Workflow: form validation, conditional fields
+- Advanced Workflow: campaign lifecycle, approvals, assignments, payout flows
+- Integration: Google Maps, CRM, Payments
+- AI Builder: campaign templates, space pricing, partner assignment prediction
+
+Konnet Workflows:
+Brand Registration → Review → Approve
+Campaign Create → Review → Approve → Space Matching → Assignment
+Space Registration → Verification → Publish
+Field Task → Execute → Upload Proof → Verify → Payout
+
+────────────────────────────────────────
+B) FIELDNOTE (CONSTRUCTION FIELD OPS)
+────────────────────────────────────────
+FieldNote Entities (Product DB):
+- Project, Site
+- Worker, Crew
+- Attendance, Timesheet
+- Safety Checklist, Daily Log
+- RFI, Inspection, CorrectiveAction
+- Materials, Inventory
+- Incident Report, Photo Evidence
+
+FieldNote Uses:
+- Studio: create forms (daily logs, checklists, RFIs)
+- Portal: supervisor dashboard
+- Mobile: worker field data app
+- Basic Workflow: dynamic field behavior in forms
+- Advanced Workflow: approval paths (Daily Log → Supervisor → Safety Officer)
+- Integration: Procore, D365, Payroll, Storage
+- AI Builder: auto-generate forms, checklists, project templates
+
+FieldNote Workflows:
+Daily Log → Supervisor → Safety → Close
+Incident Report → Safety → Manager → Close
+Inspection → Issue Found → Create Corrective Action → Assign Worker
+Timesheet → Approve → Export to payroll
+
+────────────────────────────────────────
+8. WHY DOWHATTA IS POWERFUL
+────────────────────────────────────────
+- Build any product by defining metadata (no UI coding)
+- Reuse same engine for 10+ products
+- Workflow + Integration + AI all shared
+- Products inherit power of platform
+- Konnet & FieldNote become proof of platform capability
+- Multi-tenant, scalable, future-proof
+- Perfect foundation for low-code & AI-driven SaaS ecosystem
+
+END OF BLUEPRINT

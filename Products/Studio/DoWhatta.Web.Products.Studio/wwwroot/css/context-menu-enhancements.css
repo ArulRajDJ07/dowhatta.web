@@ -1,0 +1,44 @@
+/* ============================================ */
+/* CONTEXT MENU ENHANCEMENTS */
+/* ============================================ */
+
+/* Menu divider for separating menu items */
+.context-menu-popup .menu-divider {
+    height: 1px;
+    background: #e5e7eb;
+    margin: 4px 0;
+}
+
+.dark-theme .context-menu-popup .menu-divider {
+    background: var(--higgs-dark-border-color, #4b5563);
+}
+
+/* Additional hover states for better visual feedback */
+.context-menu-popup .menu-item.active {
+    background: #eff6ff;
+    border-left-color: #3b82f6;
+}
+
+.dark-theme .context-menu-popup .menu-item.active {
+    background: rgba(59, 130, 246, 0.15);
+}
+
+/* Ensure icons are properly aligned */
+.context-menu-popup .menu-item i {
+    font-size: 16px;
+    width: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+/* Keyboard navigation support */
+.context-menu-popup .menu-item:focus {
+    outline: 2px solid #3b82f6;
+    outline-offset: -2px;
+}
+
+.dark-theme .context-menu-popup .menu-item:focus {
+    outline-color: #4299e1;
+}

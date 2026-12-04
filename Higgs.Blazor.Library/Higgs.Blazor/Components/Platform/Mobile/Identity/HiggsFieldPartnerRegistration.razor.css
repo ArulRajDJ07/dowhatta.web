@@ -1,0 +1,882 @@
+/* Field Partner Registration Container */
+.field-partner-registration {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    width: 100%;
+    height: 100vh;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+.field-partner-registration .registration-header {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 100;
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.field-partner-registration .back-button {
+    background: none;
+    border: none;
+    color: #8B2500;
+    font-size: 18px;
+    cursor: pointer;
+    padding: 4px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: opacity 0.3s;
+}
+
+.field-partner-registration .back-button:hover {
+    opacity: 0.7;
+}
+
+.field-partner-registration .registration-title {
+    color: #8B2500;
+    font-size: 17px;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: -0.2px;
+}
+
+/* Step Indicator - Hidden per prototype */
+.field-partner-registration .step-indicator {
+    display: none;
+}
+
+/* Content Area */
+.field-partner-registration .registration-content {
+    position: relative;
+    z-index: 10;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: 0;
+}
+
+/* Background layers */
+.field-partner-registration .caption-overlay {
+    display: none;
+}
+
+.field-partner-registration .caption-bg {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 0;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+/* Konnect Theme */
+.field-partner-registration.konnect-theme .caption-bg {
+    filter: brightness(1.0);
+}
+
+/* Mobile Entry Component */
+.mobile-entry-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+}
+
+.mobile-entry-container {
+    background: #FFF9F5;
+    border-radius: 24px;
+    padding: 32px 24px 40px;
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.15), 0 4px 16px rgba(0, 0, 0, 0.1);
+    min-height: 400px;
+    display: flex;
+    flex-direction: column;
+    margin: 0 16px 24px 16px;
+}
+
+.mobile-entry-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.entry-header {
+    text-align: center;
+    padding: 24px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.entry-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2C2C2C;
+    margin: 0 0 8px 0;
+    line-height: 1.3;
+}
+
+.entry-description {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.5;
+    margin: 0;
+}
+
+::deep .mobile-input-section {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    margin-bottom: 24px;
+}
+
+::deep .input-label {
+    font-size: 13px;
+    font-weight: 600;
+    color: #2C2C2C;
+    margin-bottom: 12px;
+    display: block;
+}
+
+::deep .mobile-input-group {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+::deep .country-code {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 600;
+    color: #2C2C2C;
+    font-size: 16px;
+}
+
+::deep .flag-icon {
+    width: 24px;
+    height: 16px;
+}
+
+::deep .mobile-input {
+    flex: 1;
+    border: none;
+    outline: none;
+    font-size: 18px;
+    font-weight: 600;
+    color: #2C2C2C;
+}
+
+::deep .mobile-input::placeholder {
+    color: #999;
+    font-weight: 400;
+}
+
+::deep .error-message {
+    color: #D32F2F;
+    font-size: 12px;
+    margin-top: 8px;
+}
+
+::deep .action-section {
+    margin-top: auto;
+}
+
+::deep .btn-primary {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-konnect {
+    background-color: #8B2500;
+    color: white;
+}
+
+.btn-konnect:hover:not(:disabled) {
+    background-color: #6B1D00;
+    transform: translateY(-1px);
+}
+
+.info-section {
+    display: none;
+}
+
+/* OTP Verification Component */
+::deep .otp-verification-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+}
+
+::deep .otp-verification-wrapper .verification-header {
+    text-align: center;
+    padding: 24px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+::deep .otp-verification-wrapper .verification-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2C2C2C;
+    margin: 0 0 8px 0;
+    line-height: 1.3;
+}
+
+::deep .otp-verification-wrapper .verification-description {
+    font-size: 14px;
+    color: #666;
+    line-height: 1.5;
+    margin: 0;
+}
+
+::deep .otp-verification-wrapper .verification-description strong {
+    color: #8B2500;
+    font-weight: 600;
+}
+
+::deep .otp-verification-container {
+    background: #FFF9F5;
+    border-radius: 24px 24px 0 0;
+    padding: 32px 24px 40px;
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.1);
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 10;
+}
+
+::deep .otp-verification-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+::deep .otp-input-section {
+    margin-bottom: 24px;
+}
+
+::deep .otp-inputs {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+::deep .otp-box {
+    width: 48px;
+    height: 56px;
+    border: 2px solid #E5E5E5;
+    border-radius: 12px;
+    text-align: center;
+    font-size: 24px;
+    font-weight: 600;
+    color: #2C2C2C;
+    background: white;
+    outline: none;
+    transition: all 0.2s;
+}
+
+::deep .otp-box:focus {
+    border-color: #8B2500;
+}
+
+::deep .otp-box.filled {
+    background-color: #FFF;
+    border-color: #8B2500;
+}
+
+::deep .resend-section {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+::deep .link-button {
+    background: none;
+    border: none;
+    color: #8B2500;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: underline;
+}
+
+::deep .resend-timer {
+    font-size: 14px;
+    color: #666;
+}
+
+::deep .timer {
+    color: #8B2500;
+    font-weight: 600;
+}
+
+/* Vehicle Selection Component */
+::deep .vehicle-selection-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+}
+
+::deep .vehicle-selection-wrapper .selection-header {
+    text-align: center;
+    padding: 24px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+::deep .vehicle-selection-wrapper .selection-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2C2C2C;
+    margin: 0 0 8px 0;
+    line-height: 1.3;
+}
+
+::deep .vehicle-selection-wrapper .selection-description {
+    font-size: 14px;
+    color: #666;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.vehicle-selection-container {
+    background: #FFF9F5;
+    border-radius: 24px 24px 0 0;
+    padding: 32px 24px 40px;
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.1);
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+    margin-top: auto;
+    position: relative;
+    z-index: 10;
+}
+
+.vehicle-selection-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+::deep .vehicle-options {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+::deep .vehicle-card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+}
+
+::deep .vehicle-card.selected {
+    border-color: #C93A26;
+    background: #FFF5F3;
+}
+
+::deep .vehicle-card-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+::deep .vehicle-icon {
+    font-size: 32px;
+    color: #2C2C2C;
+}
+
+::deep .vehicle-text {
+    flex: 1;
+}
+
+::deep .vehicle-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #2C2C2C;
+    margin: 0 0 4px 0;
+}
+
+::deep .vehicle-requirement {
+    font-size: 12px;
+    color: #666;
+    margin: 0;
+}
+
+::deep .vehicle-radio input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    accent-color: #C93A26;
+}
+
+/* City Selection Component */
+::deep .city-selection-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+}
+
+::deep .city-selection-wrapper .selection-header {
+    text-align: center;
+    padding: 24px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+::deep .city-selection-wrapper .selection-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2C2C2C;
+    margin: 0 0 8px 0;
+    line-height: 1.3;
+}
+
+::deep .city-selection-wrapper .selection-description {
+    font-size: 14px;
+    color: #666;
+    margin: 0;
+    line-height: 1.5;
+}
+
+::deep .city-selection-container {
+    background: #FFF9F5;
+    border-radius: 24px 24px 0 0;
+    padding: 32px 24px 40px;
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.1);
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 10;
+}
+
+::deep .city-selection-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+::deep .city-options {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+    background: white;
+    border-radius: 16px;
+    padding: 4px;
+}
+
+::deep .city-card {
+    background: transparent;
+    border-radius: 12px;
+    padding: 16px 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+}
+
+::deep .city-card.selected {
+    background: #FFF5F3;
+}
+
+::deep .city-card-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+::deep .city-text {
+    flex: 1;
+}
+
+::deep .city-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: #2C2C2C;
+    margin: 0;
+    display: inline;
+}
+
+::deep .city-subtitle {
+    font-size: 14px;
+    color: #666;
+    margin: 0;
+    display: inline;
+    margin-left: 4px;
+}
+
+::deep .city-radio input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    accent-color: #C93A26;
+    cursor: pointer;
+}
+
+::deep .custom-city-input {
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid #E5E5E5;
+}
+
+::deep .city-input {
+    width: 100%;
+    padding: 12px;
+    border: 2px solid #E5E5E5;
+    border-radius: 8px;
+    font-size: 14px;
+    outline: none;
+}
+
+::deep .city-input:focus {
+    border-color: #8B2500;
+}
+
+/* Document Upload Component */
+::deep .document-upload-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+}
+
+::deep .document-upload-wrapper .upload-header {
+    text-align: center;
+    padding: 24px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+::deep .document-upload-wrapper .upload-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2C2C2C;
+    margin: 0 0 8px 0;
+    line-height: 1.3;
+}
+
+::deep .document-upload-wrapper .upload-description {
+    font-size: 14px;
+    color: #666;
+    margin: 0;
+    line-height: 1.5;
+}
+
+::deep .document-upload-container {
+    background: #FFF9F5;
+    border-radius: 24px 24px 0 0;
+    padding: 32px 24px 40px;
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.1);
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    z-index: 10;
+}
+
+::deep .document-upload-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+::deep .document-items {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+::deep .document-card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+::deep .document-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+}
+
+::deep .document-card-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+::deep .document-icon {
+    font-size: 28px;
+    color: #2C2C2C;
+    width: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+::deep .document-text {
+    flex: 1;
+}
+
+::deep .document-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #2C2C2C;
+    margin: 0 0 4px 0;
+}
+
+::deep .document-description {
+    font-size: 12px;
+    color: #666;
+    margin: 0;
+}
+
+::deep .document-requirement {
+    font-size: 11px;
+    color: #8B2500;
+    margin: 4px 0 0 0;
+}
+
+::deep .document-action {
+    display: flex;
+    align-items: center;
+}
+
+::deep .btn-icon {
+    background: none;
+    border: none;
+    font-size: 20px;
+    cursor: pointer;
+    color: #666;
+    padding: 4px;
+    position: relative;
+}
+
+::deep .btn-icon.success {
+    color: #4CAF50;
+}
+
+::deep .btn-icon.upload {
+    color: #8B2500;
+}
+
+::deep .file-input {
+    display: none;
+}
+
+::deep .document-preview {
+    margin-top: 12px;
+    padding-top: 12px;
+    border-top: 1px solid #E5E5E5;
+}
+
+::deep .file-name {
+    font-size: 12px;
+    color: #666;
+    margin: 0;
+}
+
+::deep .chevron-icon {
+    color: #8B2500;
+    font-size: 18px;
+}
+
+::deep .success-icon {
+    color: #4CAF50;
+    font-size: 22px;
+}
+
+::deep .info-section {
+    margin-top: auto;
+}
+
+::deep .info-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: rgba(139, 37, 0, 0.05);
+    border-radius: 12px;
+    font-size: 13px;
+    color: #666;
+    margin-bottom: 20px;
+}
+
+::deep .info-box i {
+    color: #8B2500;
+    font-size: 18px;
+}
+
+::deep .info-box p {
+    margin: 0;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+    .field-partner-registration {
+        padding: 10px;
+    }
+
+    .mobile-entry-container,
+    .otp-verification-container,
+    .vehicle-selection-container,
+    .city-selection-container,
+    .document-upload-container {
+        border-radius: 18px;
+        padding: 25px 18px;
+        min-height: 480px;
+    }
+
+    .entry-title,
+    .verification-title,
+    .selection-title,
+    .upload-title {
+        font-size: 24px;
+    }
+
+    .otp-box {
+        width: 45px;
+        height: 55px;
+        font-size: 24px;
+    }
+
+    .vehicle-icon,
+    .document-icon {
+        width: 46px;
+        height: 46px;
+        font-size: 24px;
+    }
+
+    .btn-primary {
+        padding: 16px;
+        font-size: 16px;
+    }
+}
+
+@media (max-width: 480px) {
+    .field-partner-registration {
+        padding: 5px;
+    }
+
+    .mobile-entry-container,
+    .otp-verification-container,
+    .vehicle-selection-container,
+    .city-selection-container,
+    .document-upload-container {
+        border-radius: 16px;
+        padding: 22px 16px;
+    }
+
+    .otp-inputs {
+        gap: 8px;
+    }
+
+    .otp-box {
+        width: 42px;
+        height: 52px;
+        font-size: 22px;
+    }
+
+    .mobile-input-group {
+        padding: 12px 16px;
+    }
+
+    .country-code {
+        font-size: 15px;
+    }
+
+    .mobile-input {
+        font-size: 16px;
+    }
+}
+
+/* Animation keyframes */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.mobile-entry-container,
+.otp-verification-container,
+.vehicle-selection-container,
+.city-selection-container,
+.document-upload-container {
+    animation: fadeIn 0.3s ease-out;
+}

@@ -1,0 +1,117 @@
+﻿@using DoWhatta.Web.Products.StoreWings.Core.Interface;
+@using DoWhatta.Web.Products.StoreWings.Components;
+@using DoWhatta.Web.Products.StoreWings.Controls;
+@inject IDashBoard  IDashBoardService;
+
+@if (ShowManageView || ShowManageSales)
+{
+
+    @if (AppState.View == AppView.AdminAcccount || AppState.View == AppView.AddNewMenu)
+    {
+        <div class="content">
+            <div @onclick="@DoAddNewMenu" class="back-button button button-full button-s button-round-small bg-highlight top-30 bottom-30">ADD New Menu</div>
+        </div>
+    }
+
+    <VeriticalMargin Show="true"></VeriticalMargin>
+    <div class="content mb-3">
+
+        @if (RestaurantData != null)
+        {
+            @if (RestaurantData.MenuList != null)
+            {
+                foreach (Menu MenuItem in RestaurantData.MenuList)
+                {
+                    <AppMenu MenuData="@MenuItem" AddNewDish="@DoAddNewDish"  OnClickEditDish="@DoEditDish" IsChangeState="ShowManageSales" IsEditable="ShowManageView"></AppMenu>
+                }
+            }
+
+        }
+
+    </div>
+}
+
+
+
+@if (ShowAddMenuView)
+{
+    <Page View="@View" AppState="@AppState" HasData="true">
+        <Content>
+            <Fields DataSource="@View.Fields" AppState="@AppState" DataCollections="@View"></Fields>
+            <ActionButton Name="CREATE NEW" Description="Are You sure Your Want to Save ?" OnClickEvent="@DoSaveNewDish">
+            </ActionButton>
+
+        </Content>
+    </Page>
+
+
+}
+
+@code {
+    [Parameter] public SystemState AppState { get; set; }
+    [Parameter] public RestaurantInfo RestaurantData { get; set; }
+    [Parameter] public PageView View { get; set; }
+    public bool ShowManageView { get; set; }
+    public bool ShowAddMenuView { get; set; }
+    public bool ShowManageSales { get; set; }
+    [Parameter] public EventCallback<bool> CreateNewMenu { get; set; }
+    [Parameter] public EventCallback<Menu> AddNewDish { get; set; }
+    [Parameter] public EventCallback<PageView> SaveNewDish { get; set; }
+    [Parameter] public EventCallback<Dish> EditDish { get; set; }
+
+    public AppPages Pages { get; set; }
+
+    protected async override Task OnInitializedAsync()
+    {
+        switch (AppState.View)
+        {
+            case AppView.AdminAcccount:
+                ShowManageView = true;
+                ShowAddMenuView = false;
+                break;
+            case AppView.AddNewMenu:
+            case AppView.AddNewDish:
+                ShowManageView = false;
+                ShowAddMenuView = true;
+                break;
+            case AppView.ManageSales:
+                ShowManageSales = true;
+                ShowManageView = false;
+                ShowAddMenuView = false;
+                break;
+
+        }
+    }
+
+    private void DoAddNewMenu()
+    {
+        ShowManageView = false;
+        ShowAddMenuView = true;
+        CreateNewMenu.InvokeAsync();
+    }
+
+    private void DoAddNewDish(Menu SelectedMenu)
+    {
+        ShowManageView = false;
+        ShowAddMenuView = true;
+        AddNewDish.InvokeAsync(SelectedMenu);
+    }
+
+    private async void DoEditDish(Dish SelectedDish)
+    {
+        ShowManageView = false;
+        ShowAddMenuView = false;
+        ShowManageSales = true;
+        bool Return = await IDashBoardService.EditDish(AppState, SelectedDish);
+    }
+
+    private void DoSaveNewDish()
+    {
+        ShowManageView = true;
+        ShowAddMenuView = false;
+        SaveNewDish.InvokeAsync(View);
+    }
+
+}`
+
+

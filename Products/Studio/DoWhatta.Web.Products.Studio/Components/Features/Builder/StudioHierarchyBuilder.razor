@@ -1,0 +1,1720 @@
+@using DoWhatta.Platform.DTO.Features.Products.Models
+@using DoWhatta.Platform.DTO.Features.ProductFeatures.Models
+@using DoWhatta.Platform.DTO.Features.FeaturePage.Models
+@using DoWhatta.Platform.DTO.Features.PageSections.Models
+@using DoWhatta.Platform.DTO.Features.PageField.Models
+@using DoWhatta.Web.Products.Studio.Models
+@using Higgs.Blazor.Foundation.Services
+@using Higgs.Blazor.Components.Feedback
+@using Higgs.Blazor.Components.Builder
+@using Higgs.Blazor.Components.Controls
+@using Higgs.Blazor.Components.Platform.Builder
+@using Higgs.Blazor.Models
+@using System.Text.Json
+@using Microsoft.Extensions.Logging
+@using DoWhatta.Web.Platform.Service.Workflow.Services
+@using DoWhatta.Web.Platform.Service.Entitlement
+@inject HttpClient HttpClient
+@inject ILogger<StudioHierarchyBuilder> Logger
+@inject IPageWorkflowService PageWorkflowService
+@inject IEntitlementService LicenseService
+
+<!-- Success/Error Notification Toast -->
+<HiggsToast Type="@ToastType"
+            Message="@SaveMessage"
+            IsVisible="@ShowSaveNotification"
+            AutoCloseDuration="3000" />
+
+<div @onclick="CloseAllDropdowns" class="builder-canvas-wrapper">
+    <HiggsZoomControl ZoomLevel="@ZoomLevel"
+                      MinZoom="@MinZoom"
+                      MaxZoom="@MaxZoom"
+                      ZoomStep="@ZoomStep"
+                      OnZoomChanged="HandleZoomChanged"
+                      OnMinimapToggle="ToggleMinimap"
+                      ShowMinimapToggle="true" />
+
+    <div class="hierarchy-zoom-container" style="transform: scale(@ZoomLevel); transform-origin: center top;">
+        <HiggsHierarchyBuilder @ref="hierarchyBuilder"
+                               TNode="HierarchyProductNode"
+                               Data="@GetFilteredHierarchy()"
+                               Layout="@LayoutMode"
+                               ExpandedNodes="@ExpandedNodes"
+                               SelectedNodeId="@SelectedNodeIdForHierarchy"
+                               ActiveMenuNodeId="@ActiveMenuNodeId"
+                               OnNodeClick="HandleNodeClick"
+                               OnNodeToggle="HandleNodeToggle"
+                               OnNodeContextMenu="HandleNodeContextMenu"
+                               OnAddChild="HandleAddChild">
+            <NodeTemplate Context="node">
+                @{
+                    var isSelected = SelectedNode?.Id == node.Id;
+                    var nodeType = GetNodeType(node);
+                    var nodeColorClass = GetNodeColorClass(nodeType);
+                    var isMenuActive = ActiveMenuNodeId == node.Id;
+                }
+                <div class="node-template-wrapper">
+                    <div class="workflow-node-header @nodeColorClass">
+                        <div class="workflow-node-icon">
+                            <i class="@node.IconClass"></i>
+                        </div>
+                        <div class="workflow-node-content">
+                            <div class="workflow-node-title">@node.Title</div>
+                            <div class="workflow-node-description">@node.Description</div>
+                        </div>
+                        @if (node.ShowContextMenu)
+                        {
+                            <button class="node-menu-btn" @onclick="() => ToggleNodeContextMenu(node)" @onclick:stopPropagation="true">
+                                <i class="fe fe-more-vertical"></i>
+                            </button>
+                        }
+                    </div>
+                    @if (node.ShowContextMenu && isMenuActive)
+                    {
+                        <HiggsContextMenu IsVisible="@(ActiveMenuNodeId == node.Id)"
+                                          Items="@GetContextMenuItems(node, nodeType)"
+                                          OnItemClick="HandleContextMenuItemClick" />
+                    }
+                </div>
+            </NodeTemplate>
+            <EmptyTemplate>
+                <div class="empty-state">
+                    <div class="empty-icon"><i class="fe fe-file-text"></i></div>
+                    <p>Start building by adding features to @SelectedProduct?.Name</p>
+                </div>
+            </EmptyTemplate>
+        </HiggsHierarchyBuilder>
+    </div>
+
+    @if (ShowMinimap)
+    {
+        <div class="minimap-panel">
+            <div class="minimap-header">
+                <span>Overview</span>
+                <button class="minimap-close" @onclick="ToggleMinimap">
+                    <i class="fe fe-x"></i>
+                </button>
+            </div>
+            <div class="minimap-content">
+                <div class="minimap-viewport"></div>
+            </div>
+        </div>
+    }
+</div>
+
+@* Slide-in Inspector Panel for Node Properties *@
+@if (SelectedProduct != null)
+{
+    <HiggsInspectorPanel IsCollapsed="@IsInspectorPanelCollapsed"
+                         IsPinned="false"
+                         ShowSubTabs="false"
+                         Tabs="@InspectorTabs"
+                         SubTabs="@InspectorSubTabs"
+                         ActiveTab="@ActiveInspectorTab"
+                         ActiveSubTab="@ActiveInspectorSubTab"
+                         SelectedItem="@(IsCreatingNewNode ? PendingNode : SelectedNode)"
+                         OnTabChanged="HandleTabChanged"
+                         OnSubTabChanged="HandleSubTabChanged"
+                         OnPinnedChanged="HandleInspectorPinChanged"
+                         OnCollapsedChanged="HandleInspectorCollapseChanged"
+                         CssClass="slide-hierarchy-inspector">
+        <PropertiesTemplate Context="item">
+            @if (IsCreatingNewNode && PendingNode != null)
+            {
+                @* Show loader with progress bar while loading - hide header *@
+                @if (IsLoadingMetaData || (PropertyFields == null || !PropertyFields.Any()))
+                {
+                    <div class="inspector-section">
+                        <HiggsLoader Type="HiggsLoaderType.FullPage"
+                                     Size="HiggsLoaderSize.Large"
+                                     Message="Loading Hierarchy Builder..."
+                                     ShowProgress="false" />
+                    </div>
+                }
+                else if (PropertyFields != null && PropertyFields.Any())
+                {
+                    <div class="inspector-section">
+                        @* Inspector Header for Creation Mode - Only visible when data is loaded *@
+                        <div class="inspector-header-card @GetNodeColorClass(PendingNode.Type)">
+                            <div class="inspector-header-content">
+                                <div class="inspector-header-subtitle">
+                                    <span class="node-type-badge-inline @GetNodeColorClass(PendingNode.Type)">
+                                        Create New @GetNodeTypeName(PendingNode.Type)
+                                    </span>
+                                </div>
+                                <h4 class="inspector-header-title">New @GetNodeTypeName(PendingNode.Type)</h4>
+                            </div>
+                            <button class="btn-icon-sm" @onclick="HandleSaveNewNode" title="Create new @GetNodeTypeName(PendingNode.Type)">
+                                <i class="fe fe-save"></i>
+                            </button>
+                        </div>
+                        
+                        @* Meta-Driven Form Rendering for Creation *@
+                        <div class="meta-form-container">
+                            <HiggsFormBuilder TField="HiggsField"
+                                              FormBuilderType="@HiggsFormBuilderType.Collection"
+                                              DataSource="@PropertyFields.OrderBy(f => f.DisplayOrder)"
+                                              RenderMode="@FormBuilderRenderMode.Web" />
+                        </div>
+                    </div>
+                }
+                else if (MetaDataLoadError != null)
+                {
+                    <div class="inspector-section">
+                        <div class="alert alert-danger">
+                            <i class="fe fe-alert-circle"></i>
+                            <p>@MetaDataLoadError</p>
+                            <button class="btn btn-sm btn-primary" @onclick="RetryLoadMetaData">Retry</button>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="inspector-section">
+                        <div class="empty-state-inspector">
+                            <i class="fe fe-info"></i>
+                            <p>No metadata fields configured for @GetNodeTypeName(PendingNode.Type)</p>
+                        </div>
+                    </div>
+                }
+            }
+            else if (item is SelectedNodeInfo nodeInfo && ActiveInspectorTab == "Properties")
+            {
+                @* Show loader with progress bar while loading - hide header *@
+                @if (IsLoadingMetaData || (PropertyFields == null || !PropertyFields.Any()))
+                {
+                    <div class="inspector-section">
+                        <HiggsLoader Type="HiggsLoaderType.FullPage"
+                                     Size="HiggsLoaderSize.Large"
+                                     Message="Loading Hierarchy Builder..."
+                                     ShowProgress="false" />
+                    </div>
+                }
+                else if (PropertyFields != null && PropertyFields.Any())
+                {
+                    <div class="inspector-section">
+                        @* Inspector Header - Only visible when data is loaded *@
+                        <div class="inspector-header-card @GetNodeColorClass(nodeInfo.Type)">                           
+                            <div class="inspector-header-content">
+                                <div class="inspector-header-subtitle">
+                                    <span class="node-type-badge-inline @GetNodeColorClass(nodeInfo.Type)">
+                                        @GetNodeTypeHierarchyPath(nodeInfo.Type)
+                                    </span>
+                                </div>
+                                <h4 class="inspector-header-title">@GetNodeDisplayTitle(nodeInfo)</h4>
+                            </div>
+                            <button class="btn-icon-sm" @onclick="SavePropertiesForm" title="Save changes">
+                                <i class="fe fe-save"></i>
+                            </button>
+                        </div>
+                        
+                        @* Meta-Driven Form Rendering *@
+                        <div class="meta-form-container">
+                            <HiggsFormBuilder TField="HiggsField"
+                                              FormBuilderType="@HiggsFormBuilderType.Collection"
+                                              DataSource="@PropertyFields.OrderBy(f => f.DisplayOrder)"
+                                              RenderMode="@FormBuilderRenderMode.Web" />
+                        </div>
+                    </div>
+                }
+                else if (MetaDataLoadError != null)
+                {
+                    <div class="inspector-section">
+                        <div class="alert alert-danger">
+                            <i class="fe fe-alert-circle"></i>
+                            <p>@MetaDataLoadError</p>
+                            <button class="btn btn-sm btn-primary" @onclick="RetryLoadMetaData">Retry</button>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <div class="inspector-section">
+                        <div class="empty-state-inspector">
+                            <i class="fe fe-info"></i>
+                            <p>No metadata fields configured for @GetNodeDisplayTitle(nodeInfo)</p>
+                        </div>
+                    </div>
+                }
+            }
+            else if (item is SelectedNodeInfo eventsNode && ActiveInspectorTab == "Events")
+            {
+                <div class="inspector-section">
+                    @* Inspector Header with Icon and Title *@
+                    <div class="inspector-header-card @GetNodeColorClass(eventsNode.Type)">
+                        <div class="inspector-header-icon">
+                            <i class="@GetNodeTypeIcon(eventsNode.Type)"></i>
+                        </div>
+                        <div class="inspector-header-content">
+                            <h4 class="inspector-header-title">@GetNodeDisplayTitle(eventsNode) EVENTS</h4>
+                            <div class="inspector-header-subtitle">
+                                <span class="node-type-badge-inline @GetNodeColorClass(eventsNode.Type)">
+                                    @GetNodeTypeHierarchyPath(eventsNode.Type)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="inspector-properties">
+                        <p class="text-muted">Event configuration will be implemented in next phase</p>
+                    </div>
+                </div>
+            }
+            else if (item is SelectedNodeInfo configNode && ActiveInspectorTab == "Config")
+            {
+                <div class="inspector-section">
+                    @* Inspector Header with Icon and Title *@
+                    <div class="inspector-header-card @GetNodeColorClass(configNode.Type)">
+                        <div class="inspector-header-icon">
+                            <i class="@GetNodeTypeIcon(configNode.Type)"></i>
+                        </div>
+                        <div class="inspector-header-content">
+                            <h4 class="inspector-header-title">@GetNodeDisplayTitle(configNode) CONFIGURATION</h4>
+                            <div class="inspector-header-subtitle">
+                                <span class="node-type-badge-inline @GetNodeColorClass(configNode.Type)">
+                                    @GetNodeTypeHierarchyPath(configNode.Type)
+                                </span>
+                            </div>
+                        </div>
+                        <button class="btn-icon-sm" @onclick="SaveConfigForm" title="Save configuration">
+                            <i class="fe fe-save"></i>
+                        </button>
+                    </div>
+                    
+                    @if (ConfigFields != null && ConfigFields.Any())
+                    {
+                        @* Config Fields Form Rendering *@
+                        <div class="meta-form-container">
+                            <HiggsFormBuilder TField="HiggsField"
+                                              FormBuilderType="@HiggsFormBuilderType.Collection"
+                                              DataSource="@ConfigFields.OrderBy(f => f.DisplayOrder)"
+                                              RenderMode="@FormBuilderRenderMode.Web" />
+                        </div>
+                    }
+                    else
+                    {
+                        <div class="inspector-properties">
+                            <p class="text-muted">No configuration fields available for this @GetNodeTypeName(configNode.Type)</p>
+                        </div>
+                    }
+                </div>
+            }
+            else
+            {
+                <div class="empty-state-inspector">
+                    <p>Select a node to view its properties</p>
+                </div>
+            }
+        </PropertiesTemplate>
+    </HiggsInspectorPanel>
+}
+
+@code {
+    private HiggsHierarchyBuilder<HierarchyProductNode>? hierarchyBuilder;
+    
+    [Parameter] public HierarchyProduct? SelectedProduct { get; set; }
+    [Parameter] public HierarchyLayout LayoutMode { get; set; } = HierarchyLayout.Hybrid;
+    [Parameter] public HashSet<string> ExpandedNodes { get; set; } = new();
+    [Parameter] public SelectedNodeInfo? SelectedNode { get; set; }
+    [Parameter] public string? ActiveMenuNodeId { get; set; }
+    [Parameter] public int? ActiveHierarchyLevel { get; set; }
+    [Parameter] public List<PageSectionsResponceDTO> RenderedSections { get; set; } = new();
+    
+    [Parameter] public EventCallback<IHierarchyNode> OnNodeClick { get; set; }
+    [Parameter] public EventCallback<IHierarchyNode> OnNodeToggle { get; set; }
+    [Parameter] public EventCallback<(IHierarchyNode node, Microsoft.AspNetCore.Components.Web.MouseEventArgs args)> OnNodeContextMenu { get; set; }
+    [Parameter] public EventCallback<IHierarchyNode> OnAddChild { get; set; }
+    [Parameter] public Func<IHierarchyNode, NodeType, List<HiggsContextMenuItem>> GetContextMenuItems { get; set; } = null!;
+    [Parameter] public EventCallback<HiggsContextMenuItem> OnContextMenuItemClick { get; set; }
+    [Parameter] public EventCallback OnWorkflowClick { get; set; }
+    [Parameter] public EventCallback OnFormBuilderClick { get; set; }
+
+    // Inspector Panel State
+    [Parameter] public bool IsInspectorPanelCollapsed { get; set; } = true;
+    [Parameter] public EventCallback<bool> OnInspectorCollapseChanged { get; set; }
+    [Parameter] public EventCallback<bool> OnInspectorPinChanged { get; set; }
+    
+    // Node Creation State
+    [Parameter] public bool IsCreatingNewNode { get; set; }
+    [Parameter] public PendingNodeInfo? PendingNode { get; set; }
+    [Parameter] public string NewNodeName { get; set; } = "";
+    [Parameter] public string NewNodeCode { get; set; } = "";
+    [Parameter] public string NewNodeDescription { get; set; } = "";
+    [Parameter] public string NewFieldType { get; set; } = "Text";
+    [Parameter] public EventCallback<List<HiggsField>> OnSaveNewNode { get; set; }
+    [Parameter] public EventCallback OnCancelNodeCreation { get; set; }
+    [Parameter] public EventCallback OnSaveCompleted { get; set; }
+    
+    // Inspector Tabs
+    [Parameter] public List<string> InspectorTabs { get; set; } = new() { "Properties", "Events", "Config" };
+    [Parameter] public List<string> InspectorSubTabs { get; set; } = new() { "General", "Events", "Config" };
+    [Parameter] public string ActiveInspectorTab { get; set; } = "Properties";
+    [Parameter] public string ActiveInspectorSubTab { get; set; } = "General";
+    [Parameter] public EventCallback<string> OnTabChanged { get; set; }
+    [Parameter] public EventCallback<string> OnSubTabChanged { get; set; }
+
+    private double ZoomLevel = 1.0;
+    private const double MinZoom = 0.25;
+    private const double MaxZoom = 2.0;
+    private const double ZoomStep = 0.1;
+    private bool ShowMinimap = false;
+
+    private string? SelectedNodeIdForHierarchy => SelectedNode?.Id;
+
+    // Meta-driven Properties State
+    private bool IsLoadingMetaData = false;
+    private string? MetaDataLoadError = null;
+    private List<HiggsField> PropertyFields = new();
+    private List<HiggsField> ConfigFields = new();
+    private Dictionary<string, string> OriginalFieldValues = new();
+    private int MetaDataLoadingProgress = 0;
+    
+    // Toast Notification State
+    private bool ShowSaveNotification = false;
+    private string SaveMessage = "";
+    private HiggsToastType ToastType = HiggsToastType.Success;
+    
+    protected override async Task OnParametersSetAsync()
+    {
+        await base.OnParametersSetAsync();
+        
+        // Detailed logging for debugging parameter changes
+        Logger.LogInformation($"OnParametersSetAsync: IsCreatingNewNode={IsCreatingNewNode}, SelectedNode={SelectedNode != null}, ActiveTab={ActiveInspectorTab}, RenderedSections.Count={RenderedSections?.Count ?? 0}");
+        
+        // Clear error state when no node is selected or not on Properties tab
+        if (SelectedNode == null || ActiveInspectorTab != "Properties")
+        {
+            IsLoadingMetaData = false;
+            MetaDataLoadError = null;
+            MetaDataLoadingProgress = 0;
+            PropertyFields = new List<HiggsField>();
+            ConfigFields = new List<HiggsField>();
+            
+            if (SelectedNode == null)
+                Logger.LogInformation("OnParametersSetAsync: No SelectedNode, clearing metadata state");
+            else if (ActiveInspectorTab != "Properties")
+                Logger.LogInformation($"OnParametersSetAsync: Active tab is '{ActiveInspectorTab}', not Properties, clearing metadata state");
+            
+            return;
+        }
+        
+        // Load metadata when a node is selected and Properties tab is active (both edit and create modes)
+        // Set loading state immediately to show loader as panel slides in
+        IsLoadingMetaData = true;
+        MetaDataLoadError = null;
+        PropertyFields = new List<HiggsField>();
+        ConfigFields = new List<HiggsField>();
+        StateHasChanged();
+        
+        if (IsCreatingNewNode)
+        {
+            Logger.LogInformation("OnParametersSetAsync: CREATION MODE detected");
+            
+            // CREATION MODE: Use RenderedSections from parent's AddChildRender workflow if available
+            if (RenderedSections != null && RenderedSections.Any())
+            {
+                Logger.LogInformation($"OnParametersSetAsync: Using RenderedSections ({RenderedSections.Count} sections) from parent workflow");
+                await LoadMetaDataForRenderedSections(clearValuesForCreation: true);
+            }
+            else
+            {
+                Logger.LogWarning("OnParametersSetAsync: No RenderedSections available, falling back to API metadata");
+                // Fallback to API metadata loading (skip entity data binding)
+                await LoadMetaDataForNode(skipEntityBinding: true);
+            }
+        }
+        else
+        {
+            Logger.LogInformation("OnParametersSetAsync: EDIT MODE detected");
+            
+            // EDIT MODE: Use RenderedSections from parent's onrender workflow if available
+            if (RenderedSections != null && RenderedSections.Any())
+            {
+                Logger.LogInformation($"OnParametersSetAsync: Using RenderedSections ({RenderedSections.Count} sections) for edit mode");
+                await LoadMetaDataForRenderedSections(clearValuesForCreation: false);
+            }
+            else
+            {
+                Logger.LogWarning("OnParametersSetAsync: No RenderedSections available, loading from API");
+                await LoadMetaDataForNode(skipEntityBinding: false);
+            }
+        }
+    }
+
+    private async Task LoadMetaDataForRenderedSections(bool clearValuesForCreation = false)
+    {
+        // Loading state already set in OnParametersSetAsync
+        MetaDataLoadingProgress = 10;
+        StateHasChanged();
+        
+        try
+        {
+            // Flatten all fields from all sections
+            var allFields = RenderedSections
+                .SelectMany(section => section.Fields ?? Enumerable.Empty<HiggsField>())
+                .OrderBy(f => f.DisplayOrder)
+                .ToList();
+
+            MetaDataLoadingProgress = 40;
+            StateHasChanged();
+
+            // IN CREATION MODE: Clear all values except contextual IDs and defaults
+            if (clearValuesForCreation)
+            {
+                foreach (var field in allFields)
+                {
+                    // Keep contextual ID fields (ProductId, FeatureId, etc.)
+                    var fieldName = field.EntityFieldName ?? field.FieldName ?? "";
+                    if (!IsContextualIdField(fieldName))
+                    {
+                        // Clear the value - only keep default values from metadata
+                        field.Value = string.Empty;
+                    }
+                }
+            }
+
+            MetaDataLoadingProgress = 60;
+            StateHasChanged();
+
+            // Separate config fields from property fields
+            ConfigFields = allFields
+                .Where(f => IsConfigField(f.FieldName) || IsConfigField(f.EntityFieldName))
+                .ToList();
+
+            PropertyFields = allFields
+                .Where(f => !IsConfigField(f.FieldName) && !IsConfigField(f.EntityFieldName))
+                .ToList();
+
+            MetaDataLoadingProgress = 80;
+            StateHasChanged();
+
+            // Populate contextual ID fields from selected node hierarchy
+            if (SelectedNode != null)
+            {
+                PopulateContextualIdFields(PropertyFields);
+            }
+
+            // Store original values for change detection
+            OriginalFieldValues = BuildFieldValuesDictionary(allFields);
+
+            MetaDataLoadingProgress = 100;
+            StateHasChanged();
+
+            Logger.LogInformation($"Loaded {PropertyFields.Count} property fields and {ConfigFields.Count} config fields from {RenderedSections.Count} rendered sections (clearValues: {clearValuesForCreation})");
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error loading metadata from RenderedSections");
+            MetaDataLoadError = $"Error loading metadata: {ex.Message}";
+        }
+        finally
+        {
+            IsLoadingMetaData = false;
+            MetaDataLoadingProgress = 0;
+            StateHasChanged();
+        }
+
+        await Task.CompletedTask;
+    }
+
+    private bool IsContextualIdField(string? fieldName)
+    {
+        if (string.IsNullOrWhiteSpace(fieldName))
+            return false;
+
+        return fieldName.Equals("ProductId", StringComparison.OrdinalIgnoreCase) ||
+               fieldName.Equals("ProductFeatureId", StringComparison.OrdinalIgnoreCase) ||
+               fieldName.Equals("FeaturePageId", StringComparison.OrdinalIgnoreCase) ||
+               fieldName.Equals("PageSectionId", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private bool IsConfigField(string? fieldName)
+    {
+        if (string.IsNullOrWhiteSpace(fieldName))
+            return false;
+
+        return fieldName.Equals("WorkflowJson", StringComparison.OrdinalIgnoreCase) ||
+               fieldName.Equals("SaveConfigJson", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void PopulateContextualIdFields(List<HiggsField> fields)
+    {
+        if (SelectedNode == null || SelectedProduct == null)
+            return;
+
+        var hierarchyContext = ExtractHierarchyContext(SelectedNode);
+
+        foreach (var field in fields)
+        {
+            var fieldName = field.EntityFieldName ?? field.FieldName;
+
+            if (string.IsNullOrWhiteSpace(fieldName))
+                continue;
+
+            // Populate based on field name
+            if (fieldName.Equals("ProductId", StringComparison.OrdinalIgnoreCase))
+            {
+                field.Value = hierarchyContext.ProductId ?? field.Value;
+            }
+            else if (fieldName.Equals("ProductFeatureId", StringComparison.OrdinalIgnoreCase))
+            {
+                field.Value = hierarchyContext.FeatureId ?? field.Value;
+            }
+            else if (fieldName.Equals("FeaturePageId", StringComparison.OrdinalIgnoreCase))
+            {
+                field.Value = hierarchyContext.PageId ?? field.Value;
+            }
+            else if (fieldName.Equals("PageSectionId", StringComparison.OrdinalIgnoreCase))
+            {
+                field.Value = hierarchyContext.SectionId ?? field.Value;
+            }
+        }
+    }
+
+    private HierarchyContext ExtractHierarchyContext(SelectedNodeInfo nodeInfo)
+    {
+        var context = new HierarchyContext();
+
+        // Always set ProductId from SelectedProduct
+        context.ProductId = SelectedProduct?.Id;
+
+        // Parse the node ID format: "Type__Name__ID"
+        var parts = nodeInfo.Id.Split("__");
+        var currentEntityId = parts.Length >= 3 ? parts[2] : null;
+
+        // Set IDs based on node type
+        switch (nodeInfo.Type)
+        {
+            case NodeType.Product:
+                context.ProductId = currentEntityId;
+                break;
+
+            case NodeType.Feature:
+                context.FeatureId = currentEntityId;
+                // ProductId already set from SelectedProduct
+                break;
+
+            case NodeType.Page:
+                context.PageId = currentEntityId;
+                // Find parent feature
+                context.FeatureId = FindParentFeatureId(currentEntityId);
+                break;
+
+            case NodeType.Section:
+                context.SectionId = currentEntityId;
+                // Find parent page and feature
+                var parentPageId = FindParentPageId(currentEntityId);
+                context.PageId = parentPageId;
+                context.FeatureId = parentPageId != null ? FindParentFeatureId(parentPageId) : null;
+                break;
+
+            case NodeType.Field:
+                // Find parent section, page, and feature
+                var parentSectionId = FindParentSectionId(currentEntityId);
+                context.SectionId = parentSectionId;
+                if (parentSectionId != null)
+                {
+                    var pageId = FindParentPageId(parentSectionId);
+                    context.PageId = pageId;
+                    context.FeatureId = pageId != null ? FindParentFeatureId(pageId) : null;
+                }
+                break;
+        }
+
+        return context;
+    }
+
+    private string? FindParentFeatureId(string? childId)
+    {
+        if (string.IsNullOrWhiteSpace(childId) || SelectedProduct?.Features == null)
+            return null;
+
+        foreach (var feature in SelectedProduct.Features)
+        {
+            if (feature.Pages?.Any(p => p.Id == childId) == true)
+                return feature.Id;
+        }
+
+        return null;
+    }
+
+    private string? FindParentPageId(string? childId)
+    {
+        if (string.IsNullOrWhiteSpace(childId) || SelectedProduct?.Features == null)
+            return null;
+
+        foreach (var feature in SelectedProduct.Features)
+        {
+            foreach (var page in feature.Pages ?? Enumerable.Empty<HierarchyPage>())
+            {
+                if (page.Sections?.Any(s => s.Id == childId) == true)
+                    return page.Id;
+            }
+        }
+
+        return null;
+    }
+
+    private string? FindParentSectionId(string? fieldId)
+    {
+        if (string.IsNullOrWhiteSpace(fieldId) || SelectedProduct?.Features == null)
+            return null;
+
+        foreach (var feature in SelectedProduct.Features)
+        {
+            foreach (var page in feature.Pages ?? Enumerable.Empty<HierarchyPage>())
+            {
+                foreach (var section in page.Sections ?? Enumerable.Empty<HierarchySection>())
+                {
+                    if (section.Fields?.Any(f => f.Id == fieldId) == true)
+                        return section.Id;
+                }
+            }
+        }
+
+        return null;
+    }
+
+    private class HierarchyContext
+    {
+        public string? ProductId { get; set; }
+        public string? FeatureId { get; set; }
+        public string? PageId { get; set; }
+        public string? SectionId { get; set; }
+    }
+
+    private async Task LoadMetaDataForNode(bool skipEntityBinding = false)
+    {
+        if (SelectedNode == null) return;
+
+        // Loading state already set in OnParametersSetAsync
+        MetaDataLoadingProgress = 10;
+        StateHasChanged();
+        
+        try
+        {
+            // Build API URL based on node type
+            var apiUrl = GetMetaDataApiUrl(SelectedNode, skipEntityBinding);
+            
+            if (string.IsNullOrEmpty(apiUrl))
+            {
+                Logger.LogError($"No metadata endpoint configured for {GetNodeTypeName(SelectedNode.Type)}");
+                MetaDataLoadError = $"No metadata endpoint configured for {GetNodeTypeName(SelectedNode.Type)}";
+                PropertyFields = new List<HiggsField>();
+                ConfigFields = new List<HiggsField>();
+                return;
+            }
+
+            Logger.LogInformation($"Loading metadata from: {apiUrl} (skipEntityBinding: {skipEntityBinding})");
+
+            MetaDataLoadingProgress = 30;
+            StateHasChanged();
+
+            // Call API to get PageField collection
+            var response = await HttpClient.GetAsync(apiUrl);
+            
+            MetaDataLoadingProgress = 50;
+            StateHasChanged();
+            
+            // Check if response is HTML (error page)
+            var contentType = response.Content.Headers.ContentType?.MediaType;
+            if (contentType != null && contentType.Contains("text/html"))
+            {
+                Logger.LogError($"API returned HTML instead of JSON for {apiUrl}");
+                MetaDataLoadError = $"API returned HTML instead of JSON. Please check API endpoint configuration.";
+                PropertyFields = new List<HiggsField>();
+                ConfigFields = new List<HiggsField>();
+                return;
+            }
+            
+            if (!response.IsSuccessStatusCode)
+            {
+                Logger.LogError($"API call failed with status {response.StatusCode}");
+                MetaDataLoadError = $"API call failed with status {response.StatusCode}. Please check API endpoint.";
+                PropertyFields = new List<HiggsField>();
+                ConfigFields = new List<HiggsField>();
+                return;
+            }
+
+            var jsonContent = await response.Content.ReadAsStringAsync();
+            
+            MetaDataLoadingProgress = 70;
+            StateHasChanged();
+            
+            // Try to deserialize
+            var pageFields = JsonSerializer.Deserialize<List<PageFieldDto>>(jsonContent, 
+                new JsonSerializerOptions { PropertyNameCaseInsensitive = true });
+
+            if (pageFields == null || !pageFields.Any())
+            {
+                Logger.LogWarning("No fields returned from API");
+                MetaDataLoadError = "No fields configured for this entity. Please configure fields in the system.";
+                PropertyFields = new List<HiggsField>();
+                ConfigFields = new List<HiggsField>();
+            }
+            else
+            {
+                // Map PageField DTOs to HiggsFields
+                var allFields = pageFields.Select(MapPageFieldToHiggsField).ToList();
+                
+                MetaDataLoadingProgress = 85;
+                StateHasChanged();
+                
+                // Separate config fields from property fields
+                ConfigFields = allFields
+                    .Where(f => IsConfigField(f.FieldName) || IsConfigField(f.EntityFieldName))
+                    .ToList();
+
+                PropertyFields = allFields
+                    .Where(f => !IsConfigField(f.FieldName) && !IsConfigField(f.EntityFieldName))
+                    .ToList();
+                
+                Logger.LogInformation($"Loaded {PropertyFields.Count} property fields and {ConfigFields.Count} config fields from API");
+            }
+            
+            // Populate contextual ID fields (ProductId, FeatureId, etc.) even in creation mode
+            if (SelectedNode != null)
+            {
+                PopulateContextualIdFields(PropertyFields);
+            }
+            
+            MetaDataLoadingProgress = 95;
+            StateHasChanged();
+            
+            // Store original values for reset functionality
+            OriginalFieldValues = BuildFieldValuesDictionary(PropertyFields.Concat(ConfigFields).ToList());
+            
+            MetaDataLoadingProgress = 100;
+            StateHasChanged();
+        }
+        catch (HttpRequestException ex)
+        {
+            Logger.LogError(ex, "HTTP request failed");
+            MetaDataLoadError = $"HTTP request failed: {ex.Message}. Please check network connectivity and API endpoint.";
+            PropertyFields = new List<HiggsField>();
+            ConfigFields = new List<HiggsField>();
+        }
+        catch (JsonException ex)
+        {
+            Logger.LogError(ex, "JSON deserialization failed");
+            MetaDataLoadError = $"JSON deserialization failed: {ex.Message}. API response format may be invalid.";
+            PropertyFields = new List<HiggsField>();
+            ConfigFields = new List<HiggsField>();
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Unexpected error while loading metadata");
+            MetaDataLoadError = $"Error loading metadata: {ex.Message}";
+            PropertyFields = new List<HiggsField>();
+            ConfigFields = new List<HiggsField>();
+        }
+        finally
+        {
+            IsLoadingMetaData = false;
+            MetaDataLoadingProgress = 0;
+            StateHasChanged();
+        }
+    }
+    
+    private async Task SavePropertiesForm()
+    {
+        if (SelectedNode == null || PropertyFields == null) return;
+
+        try
+        {
+            var parts = SelectedNode.Id.Split("__");
+            if (parts.Length < 3)
+            {
+                ShowErrorNotification("Invalid node ID format");
+                return;
+            }
+            
+            var entityId = parts[2];
+            
+            if (!int.TryParse(entityId, out var entityIdInt))
+            {
+                ShowErrorNotification("Invalid entity ID");
+                return;
+            }
+
+            // Combine ALL fields (PropertyFields + ConfigFields) for save operation
+            var allFieldsToSave = PropertyFields.Concat(ConfigFields ?? Enumerable.Empty<HiggsField>()).ToList();
+            
+            // Build DTO from ALL fields including WorkflowJson based on node type
+            var success = await SaveNodeViaWorkflow(SelectedNode, allFieldsToSave, entityIdInt);
+            
+            if (success)
+            {
+                Logger.LogInformation($"{GetNodeTypeName(SelectedNode.Type)} properties saved successfully");
+                // Update original values after successful save for ALL fields
+                OriginalFieldValues = BuildFieldValuesDictionary(allFieldsToSave);
+                // Success notification already shown in SaveNodeViaWorkflow
+                
+                // Notify parent that save is complete to close inspector and refresh hierarchy
+                await OnSaveCompleted.InvokeAsync();
+            }
+            else
+            {
+                Logger.LogError($"Failed to save {GetNodeTypeName(SelectedNode.Type)} properties");
+                ShowErrorNotification($"Failed to save {GetNodeTypeName(SelectedNode.Type)}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error saving properties");
+            ShowErrorNotification($"Error saving properties: {ex.Message}");
+        }
+    }
+    
+    private async Task<bool> SaveNodeViaWorkflow(SelectedNodeInfo nodeInfo, List<HiggsField> fields, int entityId)
+    {
+        try
+        {
+            // Use the actual RenderedSection which contains SaveConfigJson, WorkflowJson, and all metadata
+            var section = RenderedSections?.FirstOrDefault();
+            if (section == null)
+            {
+                Logger.LogWarning("No RenderedSections available for save operation");
+                ShowErrorNotification("Unable to save: Missing workflow context");
+                return false;
+            }
+            
+            // Update the section's fields with current form values
+            section.Fields = fields;
+            
+            // Update section properties if they exist in the fields
+            var fieldValues = BuildFieldValuesDictionary(fields);
+            
+            var pageTitle = GetFieldValueFromDict(fieldValues, "PageTitle");
+            if (!string.IsNullOrWhiteSpace(pageTitle))
+                section.PageTitle = pageTitle;
+                
+            if (int.TryParse(GetFieldValueFromDict(fieldValues, "DisplayOrder"), out var displayOrder))
+                section.DisplayOrder = displayOrder;
+            
+            // Set the correct entity ID based on node type
+            section.PageSectionId = entityId;
+            
+            // Run save workflow with the complete section context (includes SaveConfigJson, WorkflowJson, etc.)
+            await PageWorkflowService.RunSaveWorkflow(section);
+            
+            // Show immediate success confirmation
+            ShowSuccessNotification($"? {GetNodeTypeName(nodeInfo.Type)} saved successfully!");
+            
+            Logger.LogInformation($"Saved {nodeInfo.Type} via workflow with complete RenderedSection context");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, $"Error saving {nodeInfo.Type} via workflow");
+            return false;
+        }
+    }
+    
+    private async Task SaveEntityDirectly(string apiUrl, object dto)
+    {
+        var jsonContent = JsonSerializer.Serialize(dto);
+        var content = new StringContent(jsonContent, System.Text.Encoding.UTF8, "application/json");
+        var response = await HttpClient.PutAsync(apiUrl, content);
+        
+        if (!response.IsSuccessStatusCode)
+        {
+            throw new HttpRequestException($"API call failed with status {response.StatusCode}");
+        }
+    }
+    
+    private string GetFieldValueFromDict(Dictionary<string, string> dict, string key)
+    {
+        // Try to find by exact key or with PageFieldId prefix
+        if (dict.TryGetValue(key, out var value))
+            return value ?? string.Empty;
+            
+        // Search for key with PageFieldId prefix pattern
+        var matchingKey = dict.Keys.FirstOrDefault(k => k.EndsWith($"_{key}", StringComparison.OrdinalIgnoreCase));
+        if (matchingKey != null && dict.TryGetValue(matchingKey, out var prefixedValue))
+            return prefixedValue ?? string.Empty;
+            
+        return string.Empty;
+    }
+    
+    private string GetFieldValueFromDict(Dictionary<string, string> dict, params string[] possibleKeys)
+    {
+        foreach (var key in possibleKeys)
+        {
+            // Try exact match first
+            if (dict.TryGetValue(key, out var value) && !string.IsNullOrWhiteSpace(value))
+                return value;
+                
+            // Try with PageFieldId prefix pattern
+            var matchingKey = dict.Keys.FirstOrDefault(k => k.EndsWith($"_{key}", StringComparison.OrdinalIgnoreCase));
+            if (matchingKey != null && dict.TryGetValue(matchingKey, out var prefixedValue) && !string.IsNullOrWhiteSpace(prefixedValue))
+                return prefixedValue;
+        }
+        
+        return string.Empty;
+    }
+
+    private async Task SaveConfigForm()
+    {
+        if (SelectedNode == null || ConfigFields == null) return;
+
+        try
+        {
+            var parts = SelectedNode.Id.Split("__");
+            if (parts.Length < 3)
+            {
+                ShowErrorNotification("Invalid node ID format");
+                return;
+            }
+            
+            var entityId = parts[2];
+            
+            if (!int.TryParse(entityId, out var entityIdInt))
+            {
+                ShowErrorNotification("Invalid entity ID");
+                return;
+            }
+
+            // Build payload for config fields using workflow service
+            var fieldValues = BuildFieldValuesDictionary(ConfigFields);
+            var workflowJson = GetFieldValueFromDict(fieldValues, "WorkflowJson", "WorkflowConfigJson");
+            
+            if (string.IsNullOrEmpty(workflowJson))
+            {
+                ShowErrorNotification("No workflow configuration to save");
+                return;
+            }
+
+            // Use appropriate workflow config save method based on node type
+            switch (SelectedNode.Type)
+            {
+                case NodeType.Product:
+                    var productDto = new ProductResponse { Id = entityIdInt, WorkflowJson = workflowJson };
+                    await PageWorkflowService.SaveProductWorkflowConfig(productDto, workflowJson);
+                    break;
+                    
+                case NodeType.Feature:
+                    var featureDto = new ProductFeatureResponse { Id = entityIdInt, WorkflowJson = workflowJson };
+                    await PageWorkflowService.SaveFeatureWorkflowConfig(featureDto, workflowJson);
+                    break;
+                    
+                case NodeType.Page:
+                    var pageDto = new FeaturePageResponse { Id = entityIdInt, WorkflowJson = workflowJson };
+                    await PageWorkflowService.SavePageWorkflowConfig(pageDto, workflowJson);
+                    break;
+                    
+                case NodeType.Section:
+                    var sectionDto = new PageSectionsResponceDTO 
+                    { 
+                        PageSectionId = entityIdInt, 
+                        WorkflowJson = workflowJson,
+                        Fields = ConfigFields
+                    };
+                    await PageWorkflowService.SaveSectionWorkflowConfig(sectionDto, workflowJson);
+                    break;
+                    
+                default:
+                    ShowErrorNotification($"Configuration save not supported for {GetNodeTypeName(SelectedNode.Type)}");
+                    return;
+            }
+            
+            Logger.LogInformation($"{GetNodeTypeName(SelectedNode.Type)} configuration saved successfully");
+            OriginalFieldValues = BuildFieldValuesDictionary(ConfigFields);
+            ShowSuccessNotification($"{GetNodeTypeName(SelectedNode.Type)} configuration saved successfully");
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error saving configuration");
+            ShowErrorNotification($"Error saving configuration: {ex.Message}");
+        }
+    }
+
+    private Dictionary<string, string> BuildFieldValuesDictionary(List<HiggsField> fields)
+    {
+        var dictionary = new Dictionary<string, string>();
+        
+        foreach (var field in fields)
+        {
+            // Use PageFieldId + FieldName to ensure uniqueness when PageFieldId exists
+            var key = field.PageFieldId > 0 
+                ? $"{field.PageFieldId}_{field.FieldName}" 
+                : field.FieldName;
+            
+            // Skip if key already exists (keep first occurrence)
+            if (!dictionary.ContainsKey(key))
+            {
+                dictionary[key] = field.Value ?? string.Empty;
+            }
+        }
+        
+        return dictionary;
+    }
+
+    private void ResetPropertiesForm()
+    {
+        foreach (var field in PropertyFields)
+        {
+            // Use PageFieldId + FieldName key format
+            var key = field.PageFieldId > 0 
+                ? $"{field.PageFieldId}_{field.FieldName}" 
+                : field.FieldName;
+                
+            if (OriginalFieldValues.TryGetValue(key, out var originalValue))
+            {
+                field.Value = originalValue?.ToString() ?? string.Empty;
+            }
+        }
+        StateHasChanged();
+    }
+    
+    private HierarchyProductNode? GetFilteredHierarchy()
+    {
+        if (SelectedProduct == null) return null;
+        
+        // If no filter is active, return the full hierarchy
+        if (!ActiveHierarchyLevel.HasValue)
+        {
+            return new HierarchyProductNode(SelectedProduct);
+        }
+        
+        // Create a flattened hierarchy where filtered nodes appear at top level
+        var filteredProduct = new HierarchyProduct
+        {
+            Id = SelectedProduct.Id,
+            Name = SelectedProduct.Name,
+            Code = SelectedProduct.Code,
+            ProductType = SelectedProduct.ProductType,
+            WorkflowConfigJson = SelectedProduct.WorkflowConfigJson,
+            Features = new List<HierarchyFeature>()
+        };
+        
+        // Level 1: Product only (no children)
+        if (ActiveHierarchyLevel.Value == 1)
+        {
+            return new HierarchyProductNode(filteredProduct);
+        }
+        
+        // Level 2: Show all Features at top level (flatten - no Pages shown)
+        if (ActiveHierarchyLevel.Value == 2)
+        {
+            if (SelectedProduct.Features != null)
+            {
+                filteredProduct.Features = SelectedProduct.Features.Select(f => new HierarchyFeature
+                {
+                    Id = f.Id,
+                    ProductId = f.ProductId,
+                    FeatureName = f.FeatureName,
+                    FeatureCode = f.FeatureCode,
+                    FeatureOrder = f.FeatureOrder,
+                    WorkflowConfigJson = f.WorkflowConfigJson,
+                    Pages = null // Completely hide children
+                }).ToList();
+            }
+            return new HierarchyProductNode(filteredProduct);
+        }
+        
+        // Level 3: Show all Pages at top level (flatten - group as virtual features)
+        if (ActiveHierarchyLevel.Value == 3)
+        {
+            var allPages = new List<HierarchyPage>();
+            
+            if (SelectedProduct.Features != null)
+            {
+                foreach (var feature in SelectedProduct.Features.OrderBy(f => f.FeatureOrder))
+                {
+                    if (feature.Pages != null)
+                    {
+                        foreach (var page in feature.Pages.OrderBy(p => p.DisplayOrder))
+                        {
+                            allPages.Add(new HierarchyPage
+                            {
+                                Id = page.Id,
+                                FeatureId = page.FeatureId,
+                                PageTitle = page.PageTitle,
+                                DisplayOrder = page.DisplayOrder,
+                                WorkflowConfigJson = page.WorkflowConfigJson,
+                                Sections = null // Hide children
+                            });
+                        }
+                    }
+                }
+            }
+            
+            // Create virtual features to group pages (one virtual feature per real feature)
+            var featureGroups = allPages.GroupBy(p => p.FeatureId);
+            filteredProduct.Features = new List<HierarchyFeature>();
+            
+            foreach (var group in featureGroups)
+            {
+                var originalFeature = SelectedProduct.Features?.FirstOrDefault(f => f.Id == group.Key);
+                if (originalFeature != null)
+                {
+                    filteredProduct.Features.Add(new HierarchyFeature
+                    {
+                        Id = originalFeature.Id,
+                        ProductId = originalFeature.ProductId,
+                        FeatureName = originalFeature.FeatureName,
+                        FeatureCode = originalFeature.FeatureCode,
+                        FeatureOrder = originalFeature.FeatureOrder,
+                        WorkflowConfigJson = originalFeature.WorkflowConfigJson,
+                        Pages = group.ToList()
+                    });
+                }
+            }
+            
+            return new HierarchyProductNode(filteredProduct);
+        }
+        
+        // Level 4: Show all Sections at top level (flatten - group by page)
+        if (ActiveHierarchyLevel.Value >= 4)
+        {
+            var allSections = new List<(HierarchySection section, string featureId, string featureName)>();
+            
+            if (SelectedProduct.Features != null)
+            {
+                foreach (var feature in SelectedProduct.Features.OrderBy(f => f.FeatureOrder))
+                {
+                    if (feature.Pages != null)
+                    {
+                        foreach (var page in feature.Pages.OrderBy(p => p.DisplayOrder))
+                        {
+                            if (page.Sections != null)
+                            {
+                                foreach (var section in page.Sections.OrderBy(s => s.DisplayOrder))
+                                {
+                                    allSections.Add((new HierarchySection
+                                    {
+                                        Id = section.Id,
+                                        PageId = section.PageId,
+                                        PageTitle = section.PageTitle,
+                                        DisplayOrder = section.DisplayOrder,
+                                        WorkflowConfigJson = section.WorkflowConfigJson,
+                                        Fields = null // Hide children
+                                    }, feature.Id, feature.FeatureName));
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            
+            // Group sections by their parent page
+            var pageGroups = allSections.GroupBy(s => s.section.PageId);
+            filteredProduct.Features = new List<HierarchyFeature>();
+            
+            // Create virtual structure: Feature -> Page -> Sections
+            foreach (var pageGroup in pageGroups)
+            {
+                var firstSection = pageGroup.First();
+                var originalPage = SelectedProduct.Features?
+                    .SelectMany(f => f.Pages ?? Enumerable.Empty<HierarchyPage>())
+                    .FirstOrDefault(p => p.Id == pageGroup.Key);
+                
+                if (originalPage != null)
+                {
+                    var featureId = firstSection.featureId;
+                    var featureName = firstSection.featureName;
+                    
+                    // Find or create the feature
+                    var feature = filteredProduct.Features.FirstOrDefault(f => f.Id == featureId);
+                    if (feature == null)
+                    {
+                        var originalFeature = SelectedProduct.Features?.FirstOrDefault(f => f.Id == featureId);
+                        if (originalFeature != null)
+                        {
+                            feature = new HierarchyFeature
+                            {
+                                Id = originalFeature.Id,
+                                ProductId = originalFeature.ProductId,
+                                FeatureName = originalFeature.FeatureName,
+                                FeatureCode = originalFeature.FeatureCode,
+                                FeatureOrder = originalFeature.FeatureOrder,
+                                WorkflowConfigJson = originalFeature.WorkflowConfigJson,
+                                Pages = new List<HierarchyPage>()
+                            };
+                            filteredProduct.Features.Add(feature);
+                        }
+                    }
+                    
+                    if (feature != null)
+                    {
+                        feature.Pages ??= new List<HierarchyPage>();
+                        feature.Pages.Add(new HierarchyPage
+                        {
+                            Id = originalPage.Id,
+                            FeatureId = originalPage.FeatureId,
+                            PageTitle = originalPage.PageTitle,
+                            DisplayOrder = originalPage.DisplayOrder,
+                            WorkflowConfigJson = originalPage.WorkflowConfigJson,
+                            Sections = pageGroup.Select(s => s.section).ToList()
+                        });
+                    }
+                }
+            }
+            
+            return new HierarchyProductNode(filteredProduct);
+        }
+        
+        // Default: return full hierarchy
+        return new HierarchyProductNode(SelectedProduct);
+    }
+
+    private async Task HandleZoomChanged(double newZoomLevel)
+    {
+        ZoomLevel = newZoomLevel;
+        StateHasChanged();
+    }
+
+    private void ToggleMinimap()
+    {
+        ShowMinimap = !ShowMinimap;
+        StateHasChanged();
+    }
+
+    private void CloseAllDropdowns()
+    {
+        ActiveMenuNodeId = null;
+        StateHasChanged();
+    }
+
+    private async Task HandleNodeClick(IHierarchyNode node)
+    {
+        await OnNodeClick.InvokeAsync(node);
+    }
+
+    private async Task HandleNodeToggle(IHierarchyNode node)
+    {
+        await OnNodeToggle.InvokeAsync(node);
+    }
+
+    private async Task HandleNodeContextMenu((IHierarchyNode node, Microsoft.AspNetCore.Components.Web.MouseEventArgs args) data)
+    {
+        await OnNodeContextMenu.InvokeAsync(data);
+    }
+
+    private async Task HandleAddChild(IHierarchyNode node)
+    {
+        await OnAddChild.InvokeAsync(node);
+    }
+
+    private async Task HandleContextMenuItemClick(HiggsContextMenuItem item)
+    {
+        await OnContextMenuItemClick.InvokeAsync(item);
+    }
+
+    private void ToggleNodeContextMenu(IHierarchyNode node)
+    {
+        if (!node.ShowContextMenu) return;
+
+        if (ActiveMenuNodeId == node.Id)
+        {
+            ActiveMenuNodeId = null;
+        }
+        else
+        {
+            ActiveMenuNodeId = node.Id;
+        }
+
+        StateHasChanged();
+    }
+
+    private NodeType GetNodeType(IHierarchyNode node)
+    {
+        return node switch
+        {
+            HierarchyProductNode => NodeType.Product,
+            HierarchyFeatureNode => NodeType.Feature,
+            HierarchyPageNode => NodeType.Page,
+            HierarchySectionNode => NodeType.Section,
+            HierarchyFieldNode => NodeType.Field,
+            _ => NodeType.Product
+        };
+    }
+
+    private string GetNodeColorClass(NodeType type)
+    {
+        return type switch
+        {
+            NodeType.Product => "node-product",
+            NodeType.Feature => "node-feature",
+            NodeType.Page => "node-page",
+            NodeType.Section => "node-section",
+            NodeType.Field => "node-field",
+            _ => ""
+        };
+    }
+    
+    private string GetNodeTypeName(NodeType type)
+    {
+        return type switch
+        {
+            NodeType.Product => "Product",
+            NodeType.Feature => "Feature",
+            NodeType.Page => "Page",
+            NodeType.Section => "Section",
+            NodeType.Field => "Field",
+            _ => "Item"
+        };
+    }
+    
+    private string GetNodeTypeIcon(NodeType type)
+    {
+        return type switch
+        {
+            NodeType.Product => "fe-package",
+            NodeType.Feature => "fe-grid",
+            NodeType.Page => "fe-file-text",
+            NodeType.Section => "fe-layers",
+            NodeType.Field => "fe-edit-3",
+            _ => "fe-circle"
+        };
+    }
+    
+    private string GetNodeDisplayTitle(SelectedNodeInfo nodeInfo)
+    {
+        // Return the actual node title (e.g., "User-Registration" instead of just "Feature")
+        return !string.IsNullOrEmpty(nodeInfo.Title) ? nodeInfo.Title : GetNodeTypeName(nodeInfo.Type);
+    }
+    
+    private string GetNodeTypeHierarchyPath(NodeType type)
+    {
+        return type switch
+        {
+            NodeType.Product => "Product",
+            NodeType.Feature => "Product > Feature",
+            NodeType.Page => "Product > Feature > Page",
+            NodeType.Section => "Product > Feature > Page > Section",
+            NodeType.Field => "Product > Feature > Page > Section > Field",
+            _ => "Item"
+        };
+    }
+    
+    // Inspector Panel Event Handlers
+    private async Task HandleTabChanged(string tab)
+    {
+        ActiveInspectorTab = tab;
+        await OnTabChanged.InvokeAsync(tab);
+        
+        // Reload metadata when switching to Properties tab
+        if (tab == "Properties" && SelectedNode != null)
+        {
+            // Set loading state immediately before async operation and clear previous state
+            IsLoadingMetaData = true;
+            MetaDataLoadError = null;
+            PropertyFields = new List<HiggsField>();
+            ConfigFields = new List<HiggsField>();
+            StateHasChanged();
+            
+            await LoadMetaDataForNode(skipEntityBinding: IsCreatingNewNode);
+        }
+        else if (tab != "Properties")
+        {
+            // Clear metadata state when switching away from Properties tab
+            IsLoadingMetaData = false;
+            MetaDataLoadError = null;
+            MetaDataLoadingProgress = 0;
+            StateHasChanged();
+        }
+    }
+
+    private async Task HandleSubTabChanged(string subTab)
+    {
+        await OnSubTabChanged.InvokeAsync(subTab);
+    }
+
+    private async Task HandleInspectorPinChanged(bool pinned)
+    {
+        await OnInspectorPinChanged.InvokeAsync(pinned);
+    }
+
+    private async Task HandleInspectorCollapseChanged(bool collapsed)
+    {
+        await OnInspectorCollapseChanged.InvokeAsync(collapsed);
+    }
+    
+    private async Task RetryLoadMetaData()
+    {
+        if (SelectedNode == null) return;
+        
+        // Clear error and show loader immediately
+        IsLoadingMetaData = true;
+        MetaDataLoadError = null;
+        PropertyFields = new List<HiggsField>();
+        ConfigFields = new List<HiggsField>();
+        StateHasChanged();
+        
+        // Retry loading based on current mode
+        if (IsCreatingNewNode)
+        {
+            if (RenderedSections != null && RenderedSections.Any())
+            {
+                await LoadMetaDataForRenderedSections(clearValuesForCreation: true);
+            }
+            else
+            {
+                await LoadMetaDataForNode(skipEntityBinding: true);
+            }
+        }
+        else
+        {
+            if (RenderedSections != null && RenderedSections.Any())
+            {
+                await LoadMetaDataForRenderedSections(clearValuesForCreation: false);
+            }
+            else
+            {
+                await LoadMetaDataForNode(skipEntityBinding: false);
+            }
+        }
+    }
+    
+    private async Task HandleSaveNewNode()
+    {
+        if (PendingNode == null || PropertyFields == null)
+        {
+            ShowErrorNotification("Cannot save: Missing node information");
+            return;
+        }
+        
+        try
+        {
+            // Validate required fields
+            var requiredFields = PropertyFields.Where(f => 
+                f.Parameters != null && 
+                f.Parameters.ContainsKey("Required") && 
+                (bool)f.Parameters["Required"] == true
+            );
+            
+            foreach (var field in requiredFields)
+            {
+                if (string.IsNullOrWhiteSpace(field.Value))
+                {
+                    ShowErrorNotification($"{field.DisplayName} is required");
+                    return;
+                }
+            }
+            
+            
+            // Combine ALL fields (PropertyFields + ConfigFields) for save operation
+            var allFieldsToSave = PropertyFields.Concat(ConfigFields ?? Enumerable.Empty<HiggsField>()).ToList();
+            
+            // Build DTO and save via workflow service with ALL fields including WorkflowJson
+            var success = await CreateNodeViaWorkflow(PendingNode, allFieldsToSave);
+            
+            if (success)
+            {
+                Logger.LogInformation($"New {GetNodeTypeName(PendingNode.Type)} created successfully");
+                // Success notification already shown in CreateNodeViaWorkflow
+                
+                // Pass ALL fields data to the parent to update hierarchy
+                await OnSaveNewNode.InvokeAsync(allFieldsToSave);
+                
+                // Notify parent that save is complete to close inspector and refresh hierarchy
+                await OnSaveCompleted.InvokeAsync();
+            }
+            else
+            {
+                Logger.LogError($"Failed to create new {GetNodeTypeName(PendingNode.Type)}");
+                ShowErrorNotification($"Failed to create {GetNodeTypeName(PendingNode.Type)}");
+            }
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, "Error creating new node");
+            ShowErrorNotification($"Error creating node: {ex.Message}");
+        }
+    }
+    
+    private async Task<bool> CreateNodeViaWorkflow(PendingNodeInfo pendingNode, List<HiggsField> fields)
+    {
+        try
+        {
+            // Use the actual RenderedSection which contains SaveConfigJson, WorkflowJson, and all metadata
+            var section = RenderedSections?.FirstOrDefault();
+            if (section == null)
+            {
+                Logger.LogWarning("No RenderedSections available for create operation");
+                ShowErrorNotification("Unable to create: Missing workflow context");
+                return false;
+            }
+            
+            // Update the section with field values for creation
+            section.Fields = fields;
+            section.PageSectionId = 0; // New entity
+            
+            // Update section properties from fields
+            var fieldValues = BuildFieldValuesDictionary(fields);
+            
+            // Set parent ID based on node type
+            if (int.TryParse(GetFieldValueFromDict(fieldValues, "FeaturePageId", "ProductFeatureId", "ProductId", "PageSectionId"), out var parentId))
+                section.FeaturePageId = parentId;
+                
+            // Update other properties
+            var pageTitle = GetFieldValueFromDict(fieldValues, "PageTitle", "FeatureName", "Name", "FieldName");
+            if (!string.IsNullOrWhiteSpace(pageTitle))
+                section.PageTitle = pageTitle;
+                
+            if (int.TryParse(GetFieldValueFromDict(fieldValues, "DisplayOrder", "FeatureOrder"), out var displayOrder))
+                section.DisplayOrder = displayOrder;
+            
+            // Run save workflow with the complete section context including SaveConfigJson, WorkflowJson
+            await PageWorkflowService.RunSaveWorkflow(section);
+            
+            // Show immediate success confirmation
+            ShowSuccessNotification($"? New {GetNodeTypeName(pendingNode.Type)} created successfully!");
+            
+            Logger.LogInformation($"Created new {pendingNode.Type} via workflow with complete RenderedSection context");
+            return true;
+        }
+        catch (Exception ex)
+        {
+            Logger.LogError(ex, $"Error creating new {pendingNode.Type} via workflow");
+            return false;
+        }
+    }
+    
+    private async Task HandleCancelNodeCreation()
+    {
+        await OnCancelNodeCreation.InvokeAsync();
+    }
+    
+    private string? GetMetaDataApiUrl(SelectedNodeInfo nodeInfo, bool skipEntityBinding = false)
+    {
+        // For creation mode, use metadata-only endpoints or append flag
+        if (skipEntityBinding)
+        {
+            return nodeInfo.Type switch
+            {
+                NodeType.Product => $"api/products/metadata?skipEntityBinding=true",
+                NodeType.Feature => $"api/features/metadata?skipEntityBinding=true",
+                NodeType.Page => $"api/pages/metadata?skipEntityBinding=true",
+                NodeType.Section => PendingNode != null ? $"api/pagesection/metadata?featurePageId={GetParentPageIdForCreation()}&skipEntityBinding=true" : null,
+                NodeType.Field => PendingNode != null ? $"api/fields/metadata?pageSectionId={GetParentSectionIdForCreation()}&skipEntityBinding=true" : null,
+                _ => null
+            };
+        }
+        
+        // Extract IDs from the composite node ID (format: "Type__Name__ID")
+        var parts = nodeInfo.Id.Split("__");
+        if (parts.Length < 3) return null;
+        
+        var entityId = parts[2];
+
+        return nodeInfo.Type switch
+        {
+            NodeType.Product => $"api/products/{entityId}/metadata",
+            NodeType.Feature => $"api/features/{entityId}/metadata",
+            NodeType.Page => $"api/pages/{entityId}/metadata",
+            NodeType.Section => $"api/pagesection/{entityId}/featurepage/{GetParentPageId(nodeInfo)}",
+            NodeType.Field => $"api/fields/{entityId}/metadata",
+            _ => null
+        };
+    }
+    
+    private string? GetParentPageIdForCreation()
+    {
+        if (PendingNode?.ParentId == null) return null;
+        var parts = PendingNode.ParentId.Split("__");
+        return parts.Length >= 3 ? parts[2] : null;
+    }
+    
+    private string? GetParentSectionIdForCreation()
+    {
+        if (PendingNode?.ParentId == null) return null;
+        var parts = PendingNode.ParentId.Split("__");
+        return parts.Length >= 3 ? parts[2] : null;
+    }
+
+    private string? GetParentPageId(SelectedNodeInfo nodeInfo)
+    {
+        // Extract parent page ID from hierarchy if needed
+        // This is a simplified implementation - adjust based on your data structure
+        return null; // TODO: Implement based on your hierarchy structure
+    }
+
+    private HiggsField MapPageFieldToHiggsField(PageFieldDto dto)
+    {
+        return new HiggsField
+        {
+            FieldName = dto.FieldName ?? "UnknownField",
+            EntityFieldName = dto.EntityFieldName ?? dto.FieldName ?? "UnknownField",
+            DisplayName = dto.DisplayName ?? dto.FieldName ?? "Field",
+            FieldType = MapFieldType(dto.FieldType),
+            Placeholder = dto.Placeholder ?? string.Empty,
+            Tooltip = dto.Tooltip ?? string.Empty,
+            Value = dto.DefaultValue ?? string.Empty,
+            DisplayOrder = dto.DisplayOrder,
+            Parameters = new Dictionary<string, object>
+            {
+                ["Required"] = dto.IsRequired,
+                ["ReadOnly"] = dto.IsReadOnly,
+                ["ValidationRules"] = dto.ValidationRules ?? string.Empty,
+                ["MinLength"] = dto.MinLength ?? 0,
+                ["MaxLength"] = dto.MaxLength ?? 0,
+                ["Pattern"] = dto.Pattern ?? string.Empty
+            }
+        };
+    }
+
+    private HiggsFieldType MapFieldType(string? fieldType)
+    {
+        return fieldType?.ToLower() switch
+        {
+            "text" or "textbox" => HiggsFieldType.TextBox,
+            "email" => HiggsFieldType.Email,
+            "password" => HiggsFieldType.Password,
+            "number" => HiggsFieldType.Number,
+            "date" => HiggsFieldType.Date,
+            "datetime" => HiggsFieldType.DateTime,
+            "boolean" or "checkbox" => HiggsFieldType.Boolean,
+            "dropdown" or "select" => HiggsFieldType.DropDown,
+            "textarea" => HiggsFieldType.TextArea,
+            "multiselect" => HiggsFieldType.MultiSelect,
+            "radio" or "radiobutton" => HiggsFieldType.RadioButton,
+            "file" or "fileupload" => HiggsFieldType.FileUpload,
+            _ => HiggsFieldType.TextBox
+        };
+    }
+    
+    private async void ShowSuccessNotification(string message)
+    {
+        ToastType = HiggsToastType.Success;
+        SaveMessage = message;
+        ShowSaveNotification = true;
+        StateHasChanged();
+        
+        await Task.Delay(3000);
+        ShowSaveNotification = false;
+        StateHasChanged();
+    }
+
+    private async void ShowErrorNotification(string message)
+    {
+        ToastType = HiggsToastType.Error;
+        SaveMessage = message;
+        ShowSaveNotification = true;
+        StateHasChanged();
+        
+        await Task.Delay(5000);
+        ShowSaveNotification = false;
+        StateHasChanged();
+    }
+    
+    // DTO class for API response
+    private class PageFieldDto
+    {
+        public string? FieldName { get; set; }
+        public string? EntityFieldName { get; set; }
+        public string? DisplayName { get; set; }
+        public string? FieldType { get; set; }
+        public string? Placeholder { get; set; }
+        public string? Tooltip { get; set; }
+        public string? DefaultValue { get; set; }
+        public bool IsRequired { get; set; }
+        public bool IsReadOnly { get; set; }
+        public int DisplayOrder { get; set; }
+        public string? ValidationRules { get; set; }
+        public int? MinLength { get; set; }
+        public int? MaxLength { get; set; }
+        public string? Pattern { get; set; }
+    }
+}

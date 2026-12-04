@@ -1,0 +1,329 @@
+﻿/* ============================================ */
+/* CANVAS PAN/DRAG - HAND CURSOR FUNCTIONALITY */
+/* ============================================ */
+
+/* Default cursor for canvas wrapper */
+.builder-canvas-wrapper {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    overflow: auto;
+    cursor: grab;
+    user-select: none;
+}
+
+    /* Active dragging cursor */
+    .builder-canvas-wrapper.dragging {
+        cursor: grabbing;
+        user-select: none;
+    }
+
+/* Hierarchy container with pan support */
+.hierarchy-container {
+    flex: 1;
+    overflow: auto;
+    padding: 0;
+    min-height: 0;
+    position: relative;
+    scroll-behavior: smooth;
+    cursor: grab;
+}
+
+    .hierarchy-container.dragging {
+        cursor: grabbing;
+        scroll-behavior: auto;
+    }
+
+/* Ensure nodes and buttons have default cursor to override grab */
+.workflow-node,
+.workflow-add-btn,
+.workflow-expand-btn,
+.btn-node-menu,
+.node-menu-btn,
+.zoom-control-btn,
+.context-menu-popup,
+.btn-toolbar,
+.btn-toolbar-icon {
+    cursor: pointer !important;
+}
+
+/* Input elements should have text cursor */
+.property-input,
+.property-select,
+.form-control,
+input[type="text"],
+input[type="number"],
+textarea,
+select {
+    cursor: text !important;
+}
+
+/* Links should have pointer cursor */
+.builder-action-link,
+.breadcrumb-action-btn,
+.breadcrumb-action-link,
+a {
+    cursor: pointer !important;
+}
+
+/* Disable text selection during drag */
+.builder-canvas-wrapper.dragging *,
+.hierarchy-container.dragging * {
+    user-select: none !important;
+    -webkit-user-select: none !important;
+    -moz-user-select: none !important;
+    -ms-user-select: none !important;
+}
+
+/* Smooth scrolling when not dragging */
+.hierarchy-container:not(.dragging) {
+    scroll-behavior: smooth;
+    -webkit-overflow-scrolling: touch;
+}
+
+/* ============================================ */
+/* ZOOM CONTROLS - AZURE LOGIC APP STYLE */
+/* ============================================ */
+
+/* Zoom controls panel - floating on left side of canvas */
+.zoom-controls-panel {
+    position: absolute;
+    left: 20px;
+    top: 50%;
+    transform: translateY(-50%);
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    z-index: 100;
+    width: 60px;
+    transition: all 0.3s ease;
+}
+
+.dark-theme .zoom-controls-panel {
+    background: var(--higgs-dark-bg-secondary);
+    border-color: var(--higgs-dark-border-color);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+/* Zoom control buttons */
+.zoom-control-btn {
+    width: 40px;
+    height: 40px;
+    border: none;
+    background: transparent;
+    border-radius: 6px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    color: #6b7280;
+    font-size: 18px;
+}
+
+.dark-theme .zoom-control-btn {
+    color: var(--higgs-dark-text-secondary);
+}
+
+.zoom-control-btn:hover {
+    background: #f3f4f6;
+    color: #1f2937;
+}
+
+.dark-theme .zoom-control-btn:hover {
+    background: var(--higgs-dark-bg-hover);
+    color: var(--higgs-dark-text-primary);
+}
+
+.zoom-control-btn:active {
+    transform: scale(0.95);
+}
+
+.zoom-control-btn i {
+    font-size: 18px;
+}
+
+/* Zoom level display */
+.zoom-level-display {
+    padding: 8px 12px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #1f2937;
+    text-align: center;
+    border-top: 1px solid #e5e7eb;
+    border-bottom: 1px solid #e5e7eb;
+    margin: 4px 0;
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    cursor: default;
+}
+
+.dark-theme .zoom-level-display {
+    color: var(--higgs-dark-text-primary);
+    border-top-color: var(--higgs-dark-border-color);
+    border-bottom-color: var(--higgs-dark-border-color);
+}
+
+/* Hierarchy zoom container */
+.hierarchy-zoom-container {
+    transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    will-change: transform;
+    min-width: 100%;
+    min-height: 100%;
+    display: inline-block;
+}
+
+/* ============================================ */
+/* MINIMAP - OPTIONAL OVERVIEW PANEL */
+/* ============================================ */
+
+.minimap-panel {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    width: 240px;
+    height: 180px;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 8px;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 99;
+    overflow: hidden;
+    animation: fadeInSlideUp 0.3s ease;
+    cursor: default;
+}
+
+.dark-theme .minimap-panel {
+    background: var(--higgs-dark-bg-secondary);
+    border-color: var(--higgs-dark-border-color);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
+}
+
+.minimap-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e5e7eb;
+    font-size: 12px;
+    font-weight: 600;
+    color: #1f2937;
+    cursor: default;
+}
+
+.dark-theme .minimap-header {
+    border-bottom-color: var(--higgs-dark-border-color);
+    color: var(--higgs-dark-text-primary);
+}
+
+.minimap-close {
+    width: 20px;
+    height: 20px;
+    border: none;
+    background: transparent;
+    border-radius: 4px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #6b7280;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+.dark-theme .minimap-close {
+    color: var(--higgs-dark-text-secondary);
+}
+
+.minimap-close:hover {
+    background: #f3f4f6;
+    color: #1f2937;
+}
+
+.dark-theme .minimap-close:hover {
+    background: var(--higgs-dark-bg-hover);
+    color: var(--higgs-dark-text-primary);
+}
+
+.minimap-content {
+    padding: 12px;
+    height: calc(100% - 44px);
+    background: #f9fafb;
+    position: relative;
+    cursor: default;
+}
+
+.dark-theme .minimap-content {
+    background: var(--higgs-dark-bg-tertiary);
+}
+
+.minimap-viewport {
+    position: absolute;
+    border: 2px solid #3b82f6;
+    background: rgba(59, 130, 246, 0.1);
+    border-radius: 2px;
+    pointer-events: none;
+}
+
+@keyframes fadeInSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ============================================ */
+/* ZOOM RESPONSIVE ADJUSTMENTS */
+/* ============================================ */
+
+/* Adjust minimap position when inspector is visible */
+.studio-builder-inspector:not(.collapsed) ~ .studio-builder-main .minimap-panel {
+    right: 364px;
+}
+
+/* Smooth transitions for zoom */
+@media (prefers-reduced-motion: no-preference) {
+    .hierarchy-zoom-container {
+        transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        background-color: #f5f6f8;
+        background-image: radial-gradient( circle, rgba(0, 0, 0, 0.12) 1px, transparent 1px );
+        background-size: 16px 16px;
+        background-repeat: repeat;
+        /* 🔑 KEY FIX */
+        background-attachment: local;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .hierarchy-zoom-container {
+        transition: none;
+    }
+}
+
+/* Keyboard accessibility for zoom controls */
+.zoom-control-btn:focus {
+    outline: 2px solid #3b82f6;
+    outline-offset: 2px;
+}
+
+.dark-theme .zoom-control-btn:focus {
+    outline-color: #60a5fa;
+}
+
+/* ============================================ */
+/* MANUAL INITIALIZATION - FOR CONSOLE USE ONLY */
+/* ============================================ */
+
+/* Manual initialization in console:
+window.canvasPan.initialize()
+window.canvasPan.isInitialized()  // Should return true
+*/

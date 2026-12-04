@@ -1,0 +1,37 @@
+﻿@inherits HiggsComponentWithChildren
+
+
+
+@if (Visible)
+{
+	@if (this.Type == ListMenuType.Message)
+	{
+
+		<a href="/@Path" class="dropdown-item d-flex border-bottom">
+			<div class="  drop-img  cover-image  " data-image-src="../assets/img/faces/3.jpg" style="background: url(&quot;../assets/img/faces/3.jpg&quot;) center center;">
+				<span class="avatar-status bg-teal"></span>
+			</div>
+			<div class="wd-90p">
+				<div class="d-flex">
+					<h5 class="mb-0 name">@Title</h5>
+				</div>
+				<p class="mb-0 desc">@Description</p>
+				<p class="time mb-0 text-start float-start ms-2 mt-2">@Time.ToString()</p>
+			</div>
+		</a>
+
+	}
+
+	@if (this.Type == ListMenuType.ProfileMenu)
+	{
+		<a class="dropdown-item" href="/@Path"> 
+		    <HiggsIcon IconType="@IconType.TextButton" Icon="@Icon" Text="@Title"></HiggsIcon>	
+		</a>
+
+	}
+
+}
+
+@code {
+
+}

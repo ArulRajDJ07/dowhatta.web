@@ -1,0 +1,11 @@
+﻿<div>
+    <h1 class="vcard-title  text-capitalize">@Name  <i class="fas fa-edit fa-pull-right"></i></h1>
+    <div class="vcard-title line-height-l pb-3">
+        <a href="tel:+1 234 567 890">@Description </a>
+    </div>
+</div>
+@code {
+    [Parameter] public string Name { get; set; }
+    [Parameter] public string Description { get; set; }
+    [Parameter] public EventCallback<string> OnClickEvent { get; set; }
+}

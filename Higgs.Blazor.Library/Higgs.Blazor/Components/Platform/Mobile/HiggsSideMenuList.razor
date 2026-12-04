@@ -1,0 +1,55 @@
+﻿@typeparam TItem
+
+<div class="me-3 ms-3">
+    <span class="text-uppercase font-900 font-11 opacity-30">@Title</span>
+
+    <div class="list-group list-custom-small list-icon-0">
+
+        @if (ItemTemplate != null && DataSource != null)
+        {
+            @foreach (var item in DataSource)
+            {
+                <a class="no-effect" @onclick="() => OnItemClicked(item)">
+                    @ItemTemplate(item)
+                    <i class="fa fa-angle-right"></i>
+                </a>
+            }
+        }
+        else if (DataSource == null)
+        {
+            <a class="no-effect">
+                <i class="fa fa-info-circle"></i>
+                <span>No Data Available</span>
+                <i class="fa fa-angle-right"></i>
+            </a>
+        }
+
+        @Items
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "Menu";
+
+    [Parameter] public IEnumerable<TItem>? DataSource { get; set; }
+    [Parameter] public RenderFragment<TItem>? ItemTemplate { get; set; }
+
+    // Extra custom items (optional)
+    [Parameter] public RenderFragment? Items { get; set; }
+
+    [Parameter] public EventCallback<TItem> OnClick { get; set; }
+
+    // NEW → get ParentMenu from cascading context
+    [CascadingParameter] public HiggsSideMenu? ParentMenu { get; set; }
+
+    private async Task OnItemClicked(TItem item)
+    {
+        // Trigger callback
+        if (OnClick.HasDelegate)
+            await OnClick.InvokeAsync(item);
+
+        // Auto close after clicking
+        if (ParentMenu is not null)
+            await ParentMenu.Close();
+    }
+}

@@ -1,0 +1,38 @@
+﻿<div class="content mb-3">
+
+    <h2 class="pt-2 mb-0 color-orange-dark">
+        Manager Inventory <i class="fas fa-plus-circle fa-pull-right color-orange-dark" @onclick="() =>OnClickEvent.InvokeAsync(UniqueKey)"></i>
+    </h2>
+    <p>
+        Add / Edit Inventory for your restaurants
+    </p>
+    <div class="list-group list-custom-small check-visited mr-1">
+        @if (HasData)
+        {
+            @Content
+        }
+        else
+        {
+            <a href="page-store-home-1.html">
+                <i class="fa fa-shopping-bag font-15 color-blue-dark"></i>
+                <span>No Menu Available</span>
+                <i class="fa fa-angle-right"></i>
+            </a>
+        }
+
+
+
+    </div>
+
+</div>
+
+@code {
+    [Parameter] public string Name { get; set; }
+    [Parameter] public string Description  { get; set; }
+    [Parameter] public string UniqueKey { get; set; }
+    [Parameter] public bool HasData { get; set; }
+    [Parameter] public EventCallback<string> OnClickEvent { get; set; }
+    [Parameter] public RenderFragment Content { get; set; }
+
+
+}

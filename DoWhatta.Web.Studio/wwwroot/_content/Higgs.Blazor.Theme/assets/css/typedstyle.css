@@ -1,0 +1,4576 @@
+﻿@charset "UTF-8";
+.input-wrapper {
+  display: block;
+  width: 100%;
+  height: 24px;
+  position: relative;
+}
+.input-wrapper > input, .input-wrapper > .placeholder {
+  display: block;
+  appearance: none;
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  background-color: transparent;
+  border: none;
+}
+.input-wrapper > .placeholder {
+  pointer-events: none;
+}
+.input-wrapper > .placeholder::before {
+  content: "​";
+  content: "​"/"Automate your: busywork";
+  alt: "Automate your: busywork";
+  white-space: break-spaces;
+  will-change: content;
+  animation: typed-0 48.32s linear 1s infinite forwards;
+}
+.input-wrapper > .placeholder::after {
+  content: "​";
+  position: relative;
+  display: inline-block;
+  padding-right: 2px;
+  border-right: 2px solid currentColor;
+  white-space: nowrap;
+  animation: typed-0-caret 0.75s linear 1s infinite forwards;
+}
+@keyframes typed-0 {
+  0%, 0.1369690949% {
+    content: "​A";
+    content: "​A"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  0.1379690949%, 0.2749381898% {
+    content: "​Au";
+    content: "​Au"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  0.2759381898%, 0.4129072848% {
+    content: "​Aut";
+    content: "​Aut"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  0.4139072848%, 0.5508763797% {
+    content: "​Auto";
+    content: "​Auto"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  0.5518763797%, 0.6888454746% {
+    content: "​Autom";
+    content: "​Autom"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  0.6898454746%, 0.8268145695% {
+    content: "​Automa";
+    content: "​Automa"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  0.8278145695%, 0.9647836645% {
+    content: "​Automat";
+    content: "​Automat"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  0.9657836645%, 1.1027527594% {
+    content: "​Automate";
+    content: "​Automate"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  1.1037527594%, 1.2407218543% {
+    content: "​Automate ";
+    content: "​Automate "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  1.2417218543%, 1.3786909492% {
+    content: "​Automate y";
+    content: "​Automate y"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  1.3796909492%, 1.5166600442% {
+    content: "​Automate yo";
+    content: "​Automate yo"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  1.5176600442%, 1.6546291391% {
+    content: "​Automate you";
+    content: "​Automate you"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  1.6556291391%, 1.792598234% {
+    content: "​Automate your";
+    content: "​Automate your"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  1.793598234%, 1.9305673289% {
+    content: "​Automate your:";
+    content: "​Automate your:"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  1.9315673289%, 2.0685364238% {
+    content: "​Automate your: ";
+    content: "​Automate your: "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  2.0695364238%, 2.2065055188% {
+    content: "​Automate your: b";
+    content: "​Automate your: b"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  2.2075055188%, 2.3444746137% {
+    content: "​Automate your: bu";
+    content: "​Automate your: bu"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  2.3454746137%, 2.4824437086% {
+    content: "​Automate your: bus";
+    content: "​Automate your: bus"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  2.4834437086%, 2.6204128035% {
+    content: "​Automate your: busy";
+    content: "​Automate your: busy"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  2.6214128035%, 2.7583818985% {
+    content: "​Automate your: busyw";
+    content: "​Automate your: busyw"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  2.7593818985%, 2.8963509934% {
+    content: "​Automate your: busywo";
+    content: "​Automate your: busywo"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  2.8973509934%, 3.0343200883% {
+    content: "​Automate your: busywor";
+    content: "​Automate your: busywor"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  3.0353200883%, 6.0420463576% {
+    content: "​Automate your: busywork";
+    content: "​Automate your: busywork"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  6.0430463576%, 6.1524216336% {
+    content: "​Automate your: busywor";
+    content: "​Automate your: busywor"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  6.1534216336%, 6.2627969095% {
+    content: "​Automate your: busywo";
+    content: "​Automate your: busywo"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  6.2637969095%, 6.3731721854% {
+    content: "​Automate your: busyw";
+    content: "​Automate your: busyw"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  6.3741721854%, 6.4835474614% {
+    content: "​Automate your: busy";
+    content: "​Automate your: busy"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  6.4845474614%, 6.5939227373% {
+    content: "​Automate your: bus";
+    content: "​Automate your: bus"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  6.5949227373%, 6.7042980132% {
+    content: "​Automate your: bu";
+    content: "​Automate your: bu"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  6.7052980132%, 6.8146732892% {
+    content: "​Automate your: b";
+    content: "​Automate your: b"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  6.8156732892%, 6.9250485651% {
+    content: "​Automate your: ";
+    content: "​Automate your: "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  6.9260485651%, 7.0354238411% {
+    content: "​Automate your:";
+    content: "​Automate your:"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  7.0364238411%, 7.145799117% {
+    content: "​Automate your";
+    content: "​Automate your"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  7.146799117%, 7.2561743929% {
+    content: "​Automate you";
+    content: "​Automate you"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  7.2571743929%, 7.3665496689% {
+    content: "​Automate yo";
+    content: "​Automate yo"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  7.3675496689%, 7.4769249448% {
+    content: "​Automate y";
+    content: "​Automate y"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  7.4779249448%, 7.5873002208% {
+    content: "​Automate ";
+    content: "​Automate "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  7.5883002208%, 7.6976754967% {
+    content: "​Automate";
+    content: "​Automate"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  7.6986754967%, 7.8080507726% {
+    content: "​Automat";
+    content: "​Automat"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  7.8090507726%, 7.9184260486% {
+    content: "​Automa";
+    content: "​Automa"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  7.9194260486%, 8.0288013245% {
+    content: "​Autom";
+    content: "​Autom"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  8.0298013245%, 8.1391766004% {
+    content: "​Auto";
+    content: "​Auto"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  8.1401766004%, 8.2495518764% {
+    content: "​Aut";
+    content: "​Aut"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  8.2505518764%, 8.3599271523% {
+    content: "​Au";
+    content: "​Au"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  8.3609271523%, 8.4703024283% {
+    content: "​A";
+    content: "​A"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  8.4713024283%, 9.8499933775% {
+    content: "​";
+    content: "​"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  9.8509933775%, 9.9879624724% {
+    content: "​A";
+    content: "​A"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  9.9889624724%, 10.1259315673% {
+    content: "​Ap";
+    content: "​Ap"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  10.1269315673%, 10.2639006623% {
+    content: "​App";
+    content: "​App"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  10.2649006623%, 10.4018697572% {
+    content: "​Appr";
+    content: "​Appr"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  10.4028697572%, 10.5398388521% {
+    content: "​Appro";
+    content: "​Appro"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  10.5408388521%, 10.677807947% {
+    content: "​Approv";
+    content: "​Approv"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  10.678807947%, 10.8157770419% {
+    content: "​Approva";
+    content: "​Approva"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  10.8167770419%, 10.9537461369% {
+    content: "​Approval";
+    content: "​Approval"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  10.9547461369%, 11.0917152318% {
+    content: "​Approval ";
+    content: "​Approval "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  11.0927152318%, 11.2296843267% {
+    content: "​Approval f";
+    content: "​Approval f"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  11.2306843267%, 11.3676534216% {
+    content: "​Approval fl";
+    content: "​Approval fl"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  11.3686534216%, 11.5056225166% {
+    content: "​Approval flo";
+    content: "​Approval flo"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  11.5066225166%, 14.5133487859% {
+    content: "​Approval flow";
+    content: "​Approval flow"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  14.5143487859%, 14.6237240618% {
+    content: "​Approval flo";
+    content: "​Approval flo"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  14.6247240618%, 14.7340993377% {
+    content: "​Approval fl";
+    content: "​Approval fl"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  14.7350993377%, 14.8444746137% {
+    content: "​Approval f";
+    content: "​Approval f"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  14.8454746137%, 14.9548498896% {
+    content: "​Approval ";
+    content: "​Approval "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  14.9558498896%, 15.0652251656% {
+    content: "​Approval";
+    content: "​Approval"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  15.0662251656%, 15.1756004415% {
+    content: "​Approva";
+    content: "​Approva"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  15.1766004415%, 15.2859757174% {
+    content: "​Approv";
+    content: "​Approv"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  15.2869757174%, 15.3963509934% {
+    content: "​Appro";
+    content: "​Appro"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  15.3973509934%, 15.5067262693% {
+    content: "​Appr";
+    content: "​Appr"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  15.5077262693%, 15.6171015453% {
+    content: "​App";
+    content: "​App"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  15.6181015453%, 15.7274768212% {
+    content: "​Ap";
+    content: "​Ap"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  15.7284768212%, 15.8378520971% {
+    content: "​A";
+    content: "​A"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  15.8388520971%, 17.2175430464% {
+    content: "​";
+    content: "​"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  17.2185430464%, 17.3555121413% {
+    content: "​s";
+    content: "​s"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  17.3565121413%, 17.4934812362% {
+    content: "​sa";
+    content: "​sa"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  17.4944812362%, 17.6314503311% {
+    content: "​sal";
+    content: "​sal"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  17.6324503311%, 17.769419426% {
+    content: "​sale";
+    content: "​sale"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  17.770419426%, 17.907388521% {
+    content: "​sales";
+    content: "​sales"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  17.908388521%, 18.0453576159% {
+    content: "​sales ";
+    content: "​sales "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  18.0463576159%, 18.1833267108% {
+    content: "​sales o";
+    content: "​sales o"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  18.1843267108%, 18.3212958057% {
+    content: "​sales ou";
+    content: "​sales ou"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  18.3222958057%, 18.4592649007% {
+    content: "​sales out";
+    content: "​sales out"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  18.4602649007%, 18.5972339956% {
+    content: "​sales outr";
+    content: "​sales outr"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  18.5982339956%, 18.7352030905% {
+    content: "​sales outre";
+    content: "​sales outre"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  18.7362030905%, 18.8731721854% {
+    content: "​sales outrea";
+    content: "​sales outrea"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  18.8741721854%, 19.0111412804% {
+    content: "​sales outreac";
+    content: "​sales outreac"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  19.0121412804%, 22.0188675497% {
+    content: "​sales outreach";
+    content: "​sales outreach"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  22.0198675497%, 22.1292428256% {
+    content: "​sales outreac";
+    content: "​sales outreac"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  22.1302428256%, 22.2396181015% {
+    content: "​sales outrea";
+    content: "​sales outrea"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  22.2406181015%, 22.3499933775% {
+    content: "​sales outre";
+    content: "​sales outre"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  22.3509933775%, 22.4603686534% {
+    content: "​sales outr";
+    content: "​sales outr"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  22.4613686534%, 22.5707439294% {
+    content: "​sales out";
+    content: "​sales out"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  22.5717439294%, 22.6811192053% {
+    content: "​sales ou";
+    content: "​sales ou"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  22.6821192053%, 22.7914944812% {
+    content: "​sales o";
+    content: "​sales o"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  22.7924944812%, 22.9018697572% {
+    content: "​sales ";
+    content: "​sales "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  22.9028697572%, 23.0122450331% {
+    content: "​sales";
+    content: "​sales"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  23.0132450331%, 23.1226203091% {
+    content: "​sale";
+    content: "​sale"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  23.1236203091%, 23.232995585% {
+    content: "​sal";
+    content: "​sal"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  23.233995585%, 23.3433708609% {
+    content: "​sa";
+    content: "​sa"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  23.3443708609%, 23.4537461369% {
+    content: "​s";
+    content: "​s"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  23.4547461369%, 24.8334370861% {
+    content: "​";
+    content: "​"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  24.8344370861%, 24.971406181% {
+    content: "​l";
+    content: "​l"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  24.972406181%, 25.1093752759% {
+    content: "​le";
+    content: "​le"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  25.1103752759%, 25.2473443709% {
+    content: "​lea";
+    content: "​lea"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  25.2483443709%, 25.3853134658% {
+    content: "​lead";
+    content: "​lead"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  25.3863134658%, 25.5232825607% {
+    content: "​lead ";
+    content: "​lead "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  25.5242825607%, 25.6612516556% {
+    content: "​lead f";
+    content: "​lead f"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  25.6622516556%, 25.7992207506% {
+    content: "​lead fl";
+    content: "​lead fl"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  25.8002207506%, 25.9371898455% {
+    content: "​lead flo";
+    content: "​lead flo"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  25.9381898455%, 28.9449161148% {
+    content: "​lead flow";
+    content: "​lead flow"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  28.9459161148%, 29.0552913907% {
+    content: "​lead flo";
+    content: "​lead flo"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  29.0562913907%, 29.1656666667% {
+    content: "​lead fl";
+    content: "​lead fl"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  29.1666666667%, 29.2760419426% {
+    content: "​lead f";
+    content: "​lead f"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  29.2770419426%, 29.3864172185% {
+    content: "​lead ";
+    content: "​lead "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  29.3874172185%, 29.4967924945% {
+    content: "​lead";
+    content: "​lead"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  29.4977924945%, 29.6071677704% {
+    content: "​lea";
+    content: "​lea"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  29.6081677704%, 29.7175430464% {
+    content: "​le";
+    content: "​le"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  29.7185430464%, 29.8279183223% {
+    content: "​l";
+    content: "​l"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  29.8289183223%, 31.2076092715% {
+    content: "​";
+    content: "​"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  31.2086092715%, 31.3455783664% {
+    content: "​t";
+    content: "​t"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  31.3465783664%, 31.4835474614% {
+    content: "​to";
+    content: "​to"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  31.4845474614%, 31.6215165563% {
+    content: "​to-";
+    content: "​to-"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  31.6225165563%, 31.7594856512% {
+    content: "​to-d";
+    content: "​to-d"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  31.7604856512%, 31.8974547461% {
+    content: "​to-do";
+    content: "​to-do"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  31.8984547461%, 32.0354238411% {
+    content: "​to-do ";
+    content: "​to-do "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  32.0364238411%, 32.173392936% {
+    content: "​to-do l";
+    content: "​to-do l"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  32.174392936%, 32.3113620309% {
+    content: "​to-do li";
+    content: "​to-do li"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  32.3123620309%, 32.4493311258% {
+    content: "​to-do lis";
+    content: "​to-do lis"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  32.4503311258%, 35.4570573951% {
+    content: "​to-do list";
+    content: "​to-do list"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  35.4580573951%, 35.5674326711% {
+    content: "​to-do lis";
+    content: "​to-do lis"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  35.5684326711%, 35.677807947% {
+    content: "​to-do li";
+    content: "​to-do li"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  35.678807947%, 35.788183223% {
+    content: "​to-do l";
+    content: "​to-do l"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  35.789183223%, 35.8985584989% {
+    content: "​to-do ";
+    content: "​to-do "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  35.8995584989%, 36.0089337748% {
+    content: "​to-do";
+    content: "​to-do"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  36.0099337748%, 36.1193090508% {
+    content: "​to-d";
+    content: "​to-d"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  36.1203090508%, 36.2296843267% {
+    content: "​to-";
+    content: "​to-"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  36.2306843267%, 36.3400596026% {
+    content: "​to";
+    content: "​to"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  36.3410596026%, 36.4504348786% {
+    content: "​t";
+    content: "​t"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  36.4514348786%, 37.8301258278% {
+    content: "​";
+    content: "​"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  37.8311258278%, 37.9680949227% {
+    content: "​o";
+    content: "​o"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  37.9690949227%, 38.1060640177% {
+    content: "​op";
+    content: "​op"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  38.1070640177%, 38.2440331126% {
+    content: "​opp";
+    content: "​opp"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  38.2450331126%, 38.3820022075% {
+    content: "​oppo";
+    content: "​oppo"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  38.3830022075%, 38.5199713024% {
+    content: "​oppor";
+    content: "​oppor"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  38.5209713024%, 38.6579403974% {
+    content: "​opport";
+    content: "​opport"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  38.6589403974%, 38.7959094923% {
+    content: "​opportu";
+    content: "​opportu"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  38.7969094923%, 38.9338785872% {
+    content: "​opportun";
+    content: "​opportun"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  38.9348785872%, 39.0718476821% {
+    content: "​opportuni";
+    content: "​opportuni"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  39.0728476821%, 39.209816777% {
+    content: "​opportunit";
+    content: "​opportunit"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  39.210816777%, 39.347785872% {
+    content: "​opportuniti";
+    content: "​opportuniti"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  39.348785872%, 39.4857549669% {
+    content: "​opportunitie";
+    content: "​opportunitie"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  39.4867549669%, 42.4934812362% {
+    content: "​opportunities";
+    content: "​opportunities"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  42.4944812362%, 42.6038565121% {
+    content: "​opportunitie";
+    content: "​opportunitie"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  42.6048565121%, 42.7142317881% {
+    content: "​opportuniti";
+    content: "​opportuniti"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  42.7152317881%, 42.824607064% {
+    content: "​opportunit";
+    content: "​opportunit"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  42.825607064%, 42.93498234% {
+    content: "​opportuni";
+    content: "​opportuni"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  42.93598234%, 43.0453576159% {
+    content: "​opportun";
+    content: "​opportun"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  43.0463576159%, 43.1557328918% {
+    content: "​opportu";
+    content: "​opportu"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  43.1567328918%, 43.2661081678% {
+    content: "​opport";
+    content: "​opport"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  43.2671081678%, 43.3764834437% {
+    content: "​oppor";
+    content: "​oppor"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  43.3774834437%, 43.4868587196% {
+    content: "​oppo";
+    content: "​oppo"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  43.4878587196%, 43.5972339956% {
+    content: "​opp";
+    content: "​opp"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  43.5982339956%, 43.7076092715% {
+    content: "​op";
+    content: "​op"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  43.7086092715%, 43.8179845475% {
+    content: "​o";
+    content: "​o"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  43.8189845475%, 45.1976754967% {
+    content: "​";
+    content: "​"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  45.1986754967%, 45.3356445916% {
+    content: "​c";
+    content: "​c"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  45.3366445916%, 45.4736136865% {
+    content: "​co";
+    content: "​co"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  45.4746136865%, 45.6115827815% {
+    content: "​con";
+    content: "​con"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  45.6125827815%, 45.7495518764% {
+    content: "​cont";
+    content: "​cont"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  45.7505518764%, 45.8875209713% {
+    content: "​contr";
+    content: "​contr"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  45.8885209713%, 46.0254900662% {
+    content: "​contra";
+    content: "​contra"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  46.0264900662%, 46.1634591611% {
+    content: "​contrac";
+    content: "​contrac"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  46.1644591611%, 46.3014282561% {
+    content: "​contract";
+    content: "​contract"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  46.3024282561%, 49.3091545254% {
+    content: "​contracts";
+    content: "​contracts"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  49.3101545254%, 49.4195298013% {
+    content: "​contract";
+    content: "​contract"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  49.4205298013%, 49.5299050773% {
+    content: "​contrac";
+    content: "​contrac"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  49.5309050773%, 49.6402803532% {
+    content: "​contra";
+    content: "​contra"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  49.6412803532%, 49.7506556291% {
+    content: "​contr";
+    content: "​contr"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  49.7516556291%, 49.8610309051% {
+    content: "​cont";
+    content: "​cont"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  49.8620309051%, 49.971406181% {
+    content: "​con";
+    content: "​con"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  49.972406181%, 50.081781457% {
+    content: "​co";
+    content: "​co"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  50.082781457%, 50.1921567329% {
+    content: "​c";
+    content: "​c"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  50.1931567329%, 51.5718476821% {
+    content: "​";
+    content: "​"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  51.5728476821%, 51.709816777% {
+    content: "​I";
+    content: "​I"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  51.710816777%, 51.847785872% {
+    content: "​In";
+    content: "​In"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  51.848785872%, 51.9857549669% {
+    content: "​Inv";
+    content: "​Inv"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  51.9867549669%, 52.1237240618% {
+    content: "​Invo";
+    content: "​Invo"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  52.1247240618%, 52.2616931567% {
+    content: "​Invoi";
+    content: "​Invoi"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  52.2626931567%, 52.3996622517% {
+    content: "​Invoic";
+    content: "​Invoic"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  52.4006622517%, 52.5376313466% {
+    content: "​Invoice";
+    content: "​Invoice"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  52.5386313466%, 52.6756004415% {
+    content: "​Invoice ";
+    content: "​Invoice "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  52.6766004415%, 52.8135695364% {
+    content: "​Invoice B";
+    content: "​Invoice B"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  52.8145695364%, 52.9515386313% {
+    content: "​Invoice Bi";
+    content: "​Invoice Bi"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  52.9525386313%, 53.0895077263% {
+    content: "​Invoice Bil";
+    content: "​Invoice Bil"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  53.0905077263%, 53.2274768212% {
+    content: "​Invoice Bill";
+    content: "​Invoice Bill"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  53.2284768212%, 53.3654459161% {
+    content: "​Invoice Billi";
+    content: "​Invoice Billi"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  53.3664459161%, 53.503415011% {
+    content: "​Invoice Billin";
+    content: "​Invoice Billin"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  53.504415011%, 56.5111412804% {
+    content: "​Invoice Billing";
+    content: "​Invoice Billing"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  56.5121412804%, 56.6215165563% {
+    content: "​Invoice Billin";
+    content: "​Invoice Billin"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  56.6225165563%, 56.7318918322% {
+    content: "​Invoice Billi";
+    content: "​Invoice Billi"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  56.7328918322%, 56.8422671082% {
+    content: "​Invoice Bill";
+    content: "​Invoice Bill"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  56.8432671082%, 56.9526423841% {
+    content: "​Invoice Bil";
+    content: "​Invoice Bil"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  56.9536423841%, 57.06301766% {
+    content: "​Invoice Bi";
+    content: "​Invoice Bi"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  57.06401766%, 57.173392936% {
+    content: "​Invoice B";
+    content: "​Invoice B"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  57.174392936%, 57.2837682119% {
+    content: "​Invoice ";
+    content: "​Invoice "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  57.2847682119%, 57.3941434879% {
+    content: "​Invoice";
+    content: "​Invoice"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  57.3951434879%, 57.5045187638% {
+    content: "​Invoic";
+    content: "​Invoic"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  57.5055187638%, 57.6148940397% {
+    content: "​Invoi";
+    content: "​Invoi"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  57.6158940397%, 57.7252693157% {
+    content: "​Invo";
+    content: "​Invo"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  57.7262693157%, 57.8356445916% {
+    content: "​Inv";
+    content: "​Inv"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  57.8366445916%, 57.9460198675% {
+    content: "​In";
+    content: "​In"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  57.9470198675%, 58.0563951435% {
+    content: "​I";
+    content: "​I"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  58.0573951435%, 59.4360860927% {
+    content: "​";
+    content: "​"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  59.4370860927%, 59.5740551876% {
+    content: "​E";
+    content: "​E"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  59.5750551876%, 59.7120242826% {
+    content: "​Em";
+    content: "​Em"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  59.7130242826%, 59.8499933775% {
+    content: "​Emp";
+    content: "​Emp"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  59.8509933775%, 59.9879624724% {
+    content: "​Empl";
+    content: "​Empl"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  59.9889624724%, 60.1259315673% {
+    content: "​Emplo";
+    content: "​Emplo"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  60.1269315673%, 60.2639006623% {
+    content: "​Employ";
+    content: "​Employ"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  60.2649006623%, 60.4018697572% {
+    content: "​Employe";
+    content: "​Employe"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  60.4028697572%, 60.5398388521% {
+    content: "​Employee";
+    content: "​Employee"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  60.5408388521%, 60.677807947% {
+    content: "​Employees";
+    content: "​Employees"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  60.678807947%, 60.8157770419% {
+    content: "​Employees ";
+    content: "​Employees "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  60.8167770419%, 60.9537461369% {
+    content: "​Employees O";
+    content: "​Employees O"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  60.9547461369%, 61.0917152318% {
+    content: "​Employees On";
+    content: "​Employees On"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  61.0927152318%, 61.2296843267% {
+    content: "​Employees OnB";
+    content: "​Employees OnB"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  61.2306843267%, 61.3676534216% {
+    content: "​Employees OnBo";
+    content: "​Employees OnBo"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  61.3686534216%, 61.5056225166% {
+    content: "​Employees OnBoa";
+    content: "​Employees OnBoa"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  61.5066225166%, 61.6435916115% {
+    content: "​Employees OnBoar";
+    content: "​Employees OnBoar"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  61.6445916115%, 61.7815607064% {
+    content: "​Employees OnBoard";
+    content: "​Employees OnBoard"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  61.7825607064%, 61.9195298013% {
+    content: "​Employees OnBoardi";
+    content: "​Employees OnBoardi"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  61.9205298013%, 62.0574988962% {
+    content: "​Employees OnBoardin";
+    content: "​Employees OnBoardin"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  62.0584988962%, 65.0652251656% {
+    content: "​Employees OnBoarding";
+    content: "​Employees OnBoarding"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  65.0662251656%, 65.1756004415% {
+    content: "​Employees OnBoardin";
+    content: "​Employees OnBoardin"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  65.1766004415%, 65.2859757174% {
+    content: "​Employees OnBoardi";
+    content: "​Employees OnBoardi"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  65.2869757174%, 65.3963509934% {
+    content: "​Employees OnBoard";
+    content: "​Employees OnBoard"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  65.3973509934%, 65.5067262693% {
+    content: "​Employees OnBoar";
+    content: "​Employees OnBoar"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  65.5077262693%, 65.6171015453% {
+    content: "​Employees OnBoa";
+    content: "​Employees OnBoa"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  65.6181015453%, 65.7274768212% {
+    content: "​Employees OnBo";
+    content: "​Employees OnBo"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  65.7284768212%, 65.8378520971% {
+    content: "​Employees OnB";
+    content: "​Employees OnB"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  65.8388520971%, 65.9482273731% {
+    content: "​Employees On";
+    content: "​Employees On"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  65.9492273731%, 66.058602649% {
+    content: "​Employees O";
+    content: "​Employees O"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  66.059602649%, 66.1689779249% {
+    content: "​Employees ";
+    content: "​Employees "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  66.1699779249%, 66.2793532009% {
+    content: "​Employees";
+    content: "​Employees"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  66.2803532009%, 66.3897284768% {
+    content: "​Employee";
+    content: "​Employee"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  66.3907284768%, 66.5001037528% {
+    content: "​Employe";
+    content: "​Employe"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  66.5011037528%, 66.6104790287% {
+    content: "​Employ";
+    content: "​Employ"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  66.6114790287%, 66.7208543046% {
+    content: "​Emplo";
+    content: "​Emplo"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  66.7218543046%, 66.8312295806% {
+    content: "​Empl";
+    content: "​Empl"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  66.8322295806%, 66.9416048565% {
+    content: "​Emp";
+    content: "​Emp"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  66.9426048565%, 67.0519801325% {
+    content: "​Em";
+    content: "​Em"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  67.0529801325%, 67.1623554084% {
+    content: "​E";
+    content: "​E"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  67.1633554084%, 68.5420463576% {
+    content: "​";
+    content: "​"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  68.5430463576%, 68.6800154525% {
+    content: "​T";
+    content: "​T"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  68.6810154525%, 68.8179845475% {
+    content: "​Ti";
+    content: "​Ti"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  68.8189845475%, 68.9559536424% {
+    content: "​Tic";
+    content: "​Tic"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  68.9569536424%, 69.0939227373% {
+    content: "​Tick";
+    content: "​Tick"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  69.0949227373%, 69.2318918322% {
+    content: "​Ticke";
+    content: "​Ticke"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  69.2328918322%, 69.3698609272% {
+    content: "​Ticket";
+    content: "​Ticket"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  69.3708609272%, 69.5078300221% {
+    content: "​Ticketi";
+    content: "​Ticketi"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  69.5088300221%, 69.645799117% {
+    content: "​Ticketin";
+    content: "​Ticketin"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  69.646799117%, 69.7837682119% {
+    content: "​Ticketing";
+    content: "​Ticketing"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  69.7847682119%, 69.9217373068% {
+    content: "​Ticketing ";
+    content: "​Ticketing "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  69.9227373068%, 70.0597064018% {
+    content: "​Ticketing S";
+    content: "​Ticketing S"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  70.0607064018%, 70.1976754967% {
+    content: "​Ticketing Sy";
+    content: "​Ticketing Sy"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  70.1986754967%, 70.3356445916% {
+    content: "​Ticketing Sys";
+    content: "​Ticketing Sys"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  70.3366445916%, 70.4736136865% {
+    content: "​Ticketing Syst";
+    content: "​Ticketing Syst"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  70.4746136865%, 70.6115827815% {
+    content: "​Ticketing Syste";
+    content: "​Ticketing Syste"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  70.6125827815%, 73.6193090508% {
+    content: "​Ticketing System";
+    content: "​Ticketing System"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  73.6203090508%, 73.7296843267% {
+    content: "​Ticketing Syste";
+    content: "​Ticketing Syste"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  73.7306843267%, 73.8400596026% {
+    content: "​Ticketing Syst";
+    content: "​Ticketing Syst"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  73.8410596026%, 73.9504348786% {
+    content: "​Ticketing Sys";
+    content: "​Ticketing Sys"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  73.9514348786%, 74.0608101545% {
+    content: "​Ticketing Sy";
+    content: "​Ticketing Sy"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  74.0618101545%, 74.1711854305% {
+    content: "​Ticketing S";
+    content: "​Ticketing S"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  74.1721854305%, 74.2815607064% {
+    content: "​Ticketing ";
+    content: "​Ticketing "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  74.2825607064%, 74.3919359823% {
+    content: "​Ticketing";
+    content: "​Ticketing"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  74.3929359823%, 74.5023112583% {
+    content: "​Ticketin";
+    content: "​Ticketin"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  74.5033112583%, 74.6126865342% {
+    content: "​Ticketi";
+    content: "​Ticketi"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  74.6136865342%, 74.7230618102% {
+    content: "​Ticket";
+    content: "​Ticket"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  74.7240618102%, 74.8334370861% {
+    content: "​Ticke";
+    content: "​Ticke"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  74.8344370861%, 74.943812362% {
+    content: "​Tick";
+    content: "​Tick"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  74.944812362%, 75.054187638% {
+    content: "​Tic";
+    content: "​Tic"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  75.055187638%, 75.1645629139% {
+    content: "​Ti";
+    content: "​Ti"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  75.1655629139%, 75.2749381898% {
+    content: "​T";
+    content: "​T"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  75.2759381898%, 76.6546291391% {
+    content: "​";
+    content: "​"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  76.6556291391%, 76.792598234% {
+    content: "​I";
+    content: "​I"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  76.793598234%, 76.9305673289% {
+    content: "​Is";
+    content: "​Is"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  76.9315673289%, 77.0685364238% {
+    content: "​Iss";
+    content: "​Iss"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  77.0695364238%, 77.2065055188% {
+    content: "​Issu";
+    content: "​Issu"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  77.2075055188%, 77.3444746137% {
+    content: "​Issue";
+    content: "​Issue"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  77.3454746137%, 77.4824437086% {
+    content: "​Issue ";
+    content: "​Issue "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  77.4834437086%, 77.6204128035% {
+    content: "​Issue T";
+    content: "​Issue T"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  77.6214128035%, 77.7583818985% {
+    content: "​Issue Tr";
+    content: "​Issue Tr"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  77.7593818985%, 77.8963509934% {
+    content: "​Issue Tra";
+    content: "​Issue Tra"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  77.8973509934%, 78.0343200883% {
+    content: "​Issue Trac";
+    content: "​Issue Trac"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  78.0353200883%, 78.1722891832% {
+    content: "​Issue Track";
+    content: "​Issue Track"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  78.1732891832%, 78.3102582781% {
+    content: "​Issue Tracki";
+    content: "​Issue Tracki"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  78.3112582781%, 78.4482273731% {
+    content: "​Issue Trackin";
+    content: "​Issue Trackin"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  78.4492273731%, 81.4559536424% {
+    content: "​Issue Tracking";
+    content: "​Issue Tracking"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  81.4569536424%, 81.5663289183% {
+    content: "​Issue Trackin";
+    content: "​Issue Trackin"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  81.5673289183%, 81.6767041943% {
+    content: "​Issue Tracki";
+    content: "​Issue Tracki"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  81.6777041943%, 81.7870794702% {
+    content: "​Issue Track";
+    content: "​Issue Track"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  81.7880794702%, 81.8974547461% {
+    content: "​Issue Trac";
+    content: "​Issue Trac"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  81.8984547461%, 82.0078300221% {
+    content: "​Issue Tra";
+    content: "​Issue Tra"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  82.0088300221%, 82.118205298% {
+    content: "​Issue Tr";
+    content: "​Issue Tr"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  82.119205298%, 82.228580574% {
+    content: "​Issue T";
+    content: "​Issue T"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  82.229580574%, 82.3389558499% {
+    content: "​Issue ";
+    content: "​Issue "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  82.3399558499%, 82.4493311258% {
+    content: "​Issue";
+    content: "​Issue"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  82.4503311258%, 82.5597064018% {
+    content: "​Issu";
+    content: "​Issu"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  82.5607064018%, 82.6700816777% {
+    content: "​Iss";
+    content: "​Iss"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  82.6710816777%, 82.7804569536% {
+    content: "​Is";
+    content: "​Is"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  82.7814569536%, 82.8908322296% {
+    content: "​I";
+    content: "​I"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  82.8918322296%, 84.2705231788% {
+    content: "​";
+    content: "​"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  84.2715231788%, 84.4084922737% {
+    content: "​I";
+    content: "​I"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  84.4094922737%, 84.5464613687% {
+    content: "​IT";
+    content: "​IT"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  84.5474613687%, 84.6844304636% {
+    content: "​IT ";
+    content: "​IT "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  84.6854304636%, 84.8223995585% {
+    content: "​IT H";
+    content: "​IT H"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  84.8233995585%, 84.9603686534% {
+    content: "​IT He";
+    content: "​IT He"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  84.9613686534%, 85.0983377483% {
+    content: "​IT Hel";
+    content: "​IT Hel"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  85.0993377483%, 85.2363068433% {
+    content: "​IT Help";
+    content: "​IT Help"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  85.2373068433%, 85.3742759382% {
+    content: "​IT Helpd";
+    content: "​IT Helpd"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  85.3752759382%, 85.5122450331% {
+    content: "​IT Helpde";
+    content: "​IT Helpde"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  85.5132450331%, 85.650214128% {
+    content: "​IT Helpdes";
+    content: "​IT Helpdes"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  85.651214128%, 88.6579403974% {
+    content: "​IT Helpdesk";
+    content: "​IT Helpdesk"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  88.6589403974%, 88.7683156733% {
+    content: "​IT Helpdes";
+    content: "​IT Helpdes"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  88.7693156733%, 88.8786909492% {
+    content: "​IT Helpde";
+    content: "​IT Helpde"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  88.8796909492%, 88.9890662252% {
+    content: "​IT Helpd";
+    content: "​IT Helpd"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  88.9900662252%, 89.0994415011% {
+    content: "​IT Help";
+    content: "​IT Help"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  89.1004415011%, 89.209816777% {
+    content: "​IT Hel";
+    content: "​IT Hel"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  89.210816777%, 89.320192053% {
+    content: "​IT He";
+    content: "​IT He"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  89.321192053%, 89.4305673289% {
+    content: "​IT H";
+    content: "​IT H"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  89.4315673289%, 89.5409426049% {
+    content: "​IT ";
+    content: "​IT "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  89.5419426049%, 89.6513178808% {
+    content: "​IT";
+    content: "​IT"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  89.6523178808%, 89.7616931567% {
+    content: "​I";
+    content: "​I"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  89.7626931567%, 91.141384106% {
+    content: "​";
+    content: "​"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  91.142384106%, 91.2793532009% {
+    content: "​I";
+    content: "​I"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  91.2803532009%, 91.4173222958% {
+    content: "​In";
+    content: "​In"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  91.4183222958%, 91.5552913907% {
+    content: "​Inc";
+    content: "​Inc"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  91.5562913907%, 91.6932604857% {
+    content: "​Inci";
+    content: "​Inci"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  91.6942604857%, 91.8312295806% {
+    content: "​Incid";
+    content: "​Incid"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  91.8322295806%, 91.9691986755% {
+    content: "​Incide";
+    content: "​Incide"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  91.9701986755%, 92.1071677704% {
+    content: "​Inciden";
+    content: "​Inciden"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  92.1081677704%, 92.2451368653% {
+    content: "​Incident";
+    content: "​Incident"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  92.2461368653%, 92.3831059603% {
+    content: "​Incident ";
+    content: "​Incident "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  92.3841059603%, 92.5210750552% {
+    content: "​Incident M";
+    content: "​Incident M"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  92.5220750552%, 92.6590441501% {
+    content: "​Incident Ma";
+    content: "​Incident Ma"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  92.6600441501%, 92.797013245% {
+    content: "​Incident Man";
+    content: "​Incident Man"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  92.798013245%, 92.93498234% {
+    content: "​Incident Mana";
+    content: "​Incident Mana"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  92.93598234%, 93.0729514349% {
+    content: "​Incident Manag";
+    content: "​Incident Manag"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  93.0739514349%, 93.2109205298% {
+    content: "​Incident Manage";
+    content: "​Incident Manage"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  93.2119205298%, 93.3488896247% {
+    content: "​Incident Managem";
+    content: "​Incident Managem"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  93.3498896247%, 93.4868587196% {
+    content: "​Incident Manageme";
+    content: "​Incident Manageme"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  93.4878587196%, 93.6248278146% {
+    content: "​Incident Managemen";
+    content: "​Incident Managemen"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  93.6258278146%, 96.6325540839% {
+    content: "​Incident Management";
+    content: "​Incident Management"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  96.6335540839%, 96.7429293598% {
+    content: "​Incident Managemen";
+    content: "​Incident Managemen"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  96.7439293598%, 96.8533046358% {
+    content: "​Incident Manageme";
+    content: "​Incident Manageme"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  96.8543046358%, 96.9636799117% {
+    content: "​Incident Managem";
+    content: "​Incident Managem"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  96.9646799117%, 97.0740551876% {
+    content: "​Incident Manage";
+    content: "​Incident Manage"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  97.0750551876%, 97.1844304636% {
+    content: "​Incident Manag";
+    content: "​Incident Manag"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  97.1854304636%, 97.2948057395% {
+    content: "​Incident Mana";
+    content: "​Incident Mana"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  97.2958057395%, 97.4051810155% {
+    content: "​Incident Man";
+    content: "​Incident Man"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  97.4061810155%, 97.5155562914% {
+    content: "​Incident Ma";
+    content: "​Incident Ma"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  97.5165562914%, 97.6259315673% {
+    content: "​Incident M";
+    content: "​Incident M"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  97.6269315673%, 97.7363068433% {
+    content: "​Incident ";
+    content: "​Incident "/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  97.7373068433%, 97.8466821192% {
+    content: "​Incident";
+    content: "​Incident"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  97.8476821192%, 97.9570573951% {
+    content: "​Inciden";
+    content: "​Inciden"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  97.9580573951%, 98.0674326711% {
+    content: "​Incide";
+    content: "​Incide"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  98.0684326711%, 98.177807947% {
+    content: "​Incid";
+    content: "​Incid"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  98.178807947%, 98.288183223% {
+    content: "​Inci";
+    content: "​Inci"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  98.289183223%, 98.3985584989% {
+    content: "​Inc";
+    content: "​Inc"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  98.3995584989%, 98.5089337748% {
+    content: "​In";
+    content: "​In"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  98.5099337748%, 98.6193090508% {
+    content: "​I";
+    content: "​I"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+  98.6203090508%, 100% {
+    content: "​";
+    content: "​"/"Automate your: busywork";
+    alt: "Automate your: busywork";
+  }
+}
+@keyframes typed-0-caret {
+  75% {
+    border-color: transparent;
+  }
+}
+.input-wrapper > input:focus + .placeholder, .input-wrapper > input:active + .placeholder {
+  display: none;
+}
+
+.input-banner {
+  display: block;
+  width: 100%;
+  height: 24px;
+  position: relative;
+}
+.input-banner > .bannerholder {
+  pointer-events: none;
+}
+.input-banner > .bannerholder::before {
+  content: "​";
+  content: "​"/"jump-start workflow management.";
+  alt: "jump-start workflow management.";
+  white-space: break-spaces;
+  will-change: content;
+  animation: typed-1 25.36s linear 1s infinite forwards;
+}
+.input-banner > .bannerholder::after {
+  content: "​";
+  position: relative;
+  display: inline-block;
+  padding-right: 2px;
+  border-right: 2px solid currentColor;
+  white-space: nowrap;
+  animation: typed-1-caret 0.75s linear 1s infinite forwards;
+}
+@keyframes typed-1 {
+  0%, 0.2618811777% {
+    content: "​j";
+    content: "​j"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  0.2628811777%, 0.5247623554% {
+    content: "​ju";
+    content: "​ju"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  0.5257623554%, 0.7876435331% {
+    content: "​jum";
+    content: "​jum"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  0.7886435331%, 1.0505247108% {
+    content: "​jump";
+    content: "​jump"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  1.0515247108%, 1.3134058885% {
+    content: "​jump-";
+    content: "​jump-"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  1.3144058885%, 1.5762870662% {
+    content: "​jump-s";
+    content: "​jump-s"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  1.5772870662%, 1.839168244% {
+    content: "​jump-st";
+    content: "​jump-st"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  1.840168244%, 2.1020494217% {
+    content: "​jump-sta";
+    content: "​jump-sta"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  2.1030494217%, 2.3649305994% {
+    content: "​jump-star";
+    content: "​jump-star"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  2.3659305994%, 2.6278117771% {
+    content: "​jump-start";
+    content: "​jump-start"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  2.6288117771%, 2.8906929548% {
+    content: "​jump-start ";
+    content: "​jump-start "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  2.8916929548%, 3.1535741325% {
+    content: "​jump-start w";
+    content: "​jump-start w"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  3.1545741325%, 3.4164553102% {
+    content: "​jump-start wo";
+    content: "​jump-start wo"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  3.4174553102%, 3.6793364879% {
+    content: "​jump-start wor";
+    content: "​jump-start wor"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  3.6803364879%, 3.9422176656% {
+    content: "​jump-start work";
+    content: "​jump-start work"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  3.9432176656%, 4.2050988433% {
+    content: "​jump-start workf";
+    content: "​jump-start workf"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  4.2060988433%, 4.467980021% {
+    content: "​jump-start workfl";
+    content: "​jump-start workfl"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  4.468980021%, 4.7308611987% {
+    content: "​jump-start workflo";
+    content: "​jump-start workflo"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  4.7318611987%, 4.9937423764% {
+    content: "​jump-start workflow";
+    content: "​jump-start workflow"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  4.9947423764%, 5.2566235542% {
+    content: "​jump-start workflow ";
+    content: "​jump-start workflow "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  5.2576235542%, 5.5195047319% {
+    content: "​jump-start workflow m";
+    content: "​jump-start workflow m"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  5.5205047319%, 5.7823859096% {
+    content: "​jump-start workflow ma";
+    content: "​jump-start workflow ma"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  5.7833859096%, 6.0452670873% {
+    content: "​jump-start workflow man";
+    content: "​jump-start workflow man"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  6.0462670873%, 6.308148265% {
+    content: "​jump-start workflow mana";
+    content: "​jump-start workflow mana"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  6.309148265%, 6.5710294427% {
+    content: "​jump-start workflow manag";
+    content: "​jump-start workflow manag"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  6.5720294427%, 6.8339106204% {
+    content: "​jump-start workflow manage";
+    content: "​jump-start workflow manage"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  6.8349106204%, 7.0967917981% {
+    content: "​jump-start workflow managem";
+    content: "​jump-start workflow managem"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  7.0977917981%, 7.3596729758% {
+    content: "​jump-start workflow manageme";
+    content: "​jump-start workflow manageme"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  7.3606729758%, 7.6225541535% {
+    content: "​jump-start workflow managemen";
+    content: "​jump-start workflow managemen"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  7.6235541535%, 7.8854353312% {
+    content: "​jump-start workflow management";
+    content: "​jump-start workflow management"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  7.8864353312%, 13.6162450053% {
+    content: "​jump-start workflow management.";
+    content: "​jump-start workflow management."/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  13.6172450053%, 13.8265499474% {
+    content: "​jump-start workflow management";
+    content: "​jump-start workflow management"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  13.8275499474%, 14.0368548896% {
+    content: "​jump-start workflow managemen";
+    content: "​jump-start workflow managemen"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  14.0378548896%, 14.2471598318% {
+    content: "​jump-start workflow manageme";
+    content: "​jump-start workflow manageme"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  14.2481598318%, 14.4574647739% {
+    content: "​jump-start workflow managem";
+    content: "​jump-start workflow managem"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  14.4584647739%, 14.6677697161% {
+    content: "​jump-start workflow manage";
+    content: "​jump-start workflow manage"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  14.6687697161%, 14.8780746583% {
+    content: "​jump-start workflow manag";
+    content: "​jump-start workflow manag"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  14.8790746583%, 15.0883796004% {
+    content: "​jump-start workflow mana";
+    content: "​jump-start workflow mana"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  15.0893796004%, 15.2986845426% {
+    content: "​jump-start workflow man";
+    content: "​jump-start workflow man"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  15.2996845426%, 15.5089894848% {
+    content: "​jump-start workflow ma";
+    content: "​jump-start workflow ma"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  15.5099894848%, 15.7192944269% {
+    content: "​jump-start workflow m";
+    content: "​jump-start workflow m"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  15.7202944269%, 15.9295993691% {
+    content: "​jump-start workflow ";
+    content: "​jump-start workflow "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  15.9305993691%, 16.1399043113% {
+    content: "​jump-start workflow";
+    content: "​jump-start workflow"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  16.1409043113%, 16.3502092534% {
+    content: "​jump-start workflo";
+    content: "​jump-start workflo"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  16.3512092534%, 16.5605141956% {
+    content: "​jump-start workfl";
+    content: "​jump-start workfl"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  16.5615141956%, 16.7708191377% {
+    content: "​jump-start workf";
+    content: "​jump-start workf"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  16.7718191377%, 16.9811240799% {
+    content: "​jump-start work";
+    content: "​jump-start work"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  16.9821240799%, 17.1914290221% {
+    content: "​jump-start wor";
+    content: "​jump-start wor"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  17.1924290221%, 17.4017339642% {
+    content: "​jump-start wo";
+    content: "​jump-start wo"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  17.4027339642%, 17.6120389064% {
+    content: "​jump-start w";
+    content: "​jump-start w"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  17.6130389064%, 17.8223438486% {
+    content: "​jump-start ";
+    content: "​jump-start "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  17.8233438486%, 18.0326487907% {
+    content: "​jump-start";
+    content: "​jump-start"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  18.0336487907%, 18.2429537329% {
+    content: "​jump-star";
+    content: "​jump-star"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  18.2439537329%, 18.4532586751% {
+    content: "​jump-sta";
+    content: "​jump-sta"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  18.4542586751%, 18.6635636172% {
+    content: "​jump-st";
+    content: "​jump-st"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  18.6645636172%, 18.8738685594% {
+    content: "​jump-s";
+    content: "​jump-s"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  18.8748685594%, 19.0841735016% {
+    content: "​jump-";
+    content: "​jump-"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  19.0851735016%, 19.2944784437% {
+    content: "​jump";
+    content: "​jump"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  19.2954784437%, 19.5047833859% {
+    content: "​jum";
+    content: "​jum"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  19.5057833859%, 19.7150883281% {
+    content: "​ju";
+    content: "​ju"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  19.7160883281%, 19.9253932702% {
+    content: "​j";
+    content: "​j"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  19.9263932702%, 22.5542050473% {
+    content: "​";
+    content: "​"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  22.5552050473%, 22.817086225% {
+    content: "​d";
+    content: "​d"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  22.818086225%, 23.0799674027% {
+    content: "​di";
+    content: "​di"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  23.0809674027%, 23.3428485804% {
+    content: "​dig";
+    content: "​dig"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  23.3438485804%, 23.6057297581% {
+    content: "​digi";
+    content: "​digi"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  23.6067297581%, 23.8686109359% {
+    content: "​digit";
+    content: "​digit"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  23.8696109359%, 24.1314921136% {
+    content: "​digiti";
+    content: "​digiti"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  24.1324921136%, 24.3943732913% {
+    content: "​digitiz";
+    content: "​digitiz"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  24.3953732913%, 24.657254469% {
+    content: "​digitize";
+    content: "​digitize"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  24.658254469%, 24.9201356467% {
+    content: "​digitize ";
+    content: "​digitize "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  24.9211356467%, 25.1830168244% {
+    content: "​digitize d";
+    content: "​digitize d"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  25.1840168244%, 25.4458980021% {
+    content: "​digitize do";
+    content: "​digitize do"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  25.4468980021%, 25.7087791798% {
+    content: "​digitize doc";
+    content: "​digitize doc"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  25.7097791798%, 25.9716603575% {
+    content: "​digitize docu";
+    content: "​digitize docu"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  25.9726603575%, 26.2345415352% {
+    content: "​digitize docum";
+    content: "​digitize docum"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  26.2355415352%, 26.4974227129% {
+    content: "​digitize docume";
+    content: "​digitize docume"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  26.4984227129%, 26.7603038906% {
+    content: "​digitize documen";
+    content: "​digitize documen"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  26.7613038906%, 27.0231850683% {
+    content: "​digitize document";
+    content: "​digitize document"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  27.0241850683%, 27.2860662461% {
+    content: "​digitize document ";
+    content: "​digitize document "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  27.2870662461%, 27.5489474238% {
+    content: "​digitize document p";
+    content: "​digitize document p"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  27.5499474238%, 27.8118286015% {
+    content: "​digitize document pr";
+    content: "​digitize document pr"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  27.8128286015%, 28.0747097792% {
+    content: "​digitize document pro";
+    content: "​digitize document pro"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  28.0757097792%, 28.3375909569% {
+    content: "​digitize document proc";
+    content: "​digitize document proc"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  28.3385909569%, 28.6004721346% {
+    content: "​digitize document proce";
+    content: "​digitize document proce"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  28.6014721346%, 28.8633533123% {
+    content: "​digitize document proces";
+    content: "​digitize document proces"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  28.8643533123%, 29.12623449% {
+    content: "​digitize document process";
+    content: "​digitize document process"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  29.12723449%, 29.3891156677% {
+    content: "​digitize document processe";
+    content: "​digitize document processe"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  29.3901156677%, 29.6519968454% {
+    content: "​digitize document processes";
+    content: "​digitize document processes"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  29.6529968454%, 35.3828065195% {
+    content: "​digitize document processes.";
+    content: "​digitize document processes."/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  35.3838065195%, 35.5931114616% {
+    content: "​digitize document processes";
+    content: "​digitize document processes"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  35.5941114616%, 35.8034164038% {
+    content: "​digitize document processe";
+    content: "​digitize document processe"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  35.8044164038%, 36.013721346% {
+    content: "​digitize document process";
+    content: "​digitize document process"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  36.014721346%, 36.2240262881% {
+    content: "​digitize document proces";
+    content: "​digitize document proces"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  36.2250262881%, 36.4343312303% {
+    content: "​digitize document proce";
+    content: "​digitize document proce"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  36.4353312303%, 36.6446361725% {
+    content: "​digitize document proc";
+    content: "​digitize document proc"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  36.6456361725%, 36.8549411146% {
+    content: "​digitize document pro";
+    content: "​digitize document pro"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  36.8559411146%, 37.0652460568% {
+    content: "​digitize document pr";
+    content: "​digitize document pr"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  37.0662460568%, 37.2755509989% {
+    content: "​digitize document p";
+    content: "​digitize document p"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  37.2765509989%, 37.4858559411% {
+    content: "​digitize document ";
+    content: "​digitize document "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  37.4868559411%, 37.6961608833% {
+    content: "​digitize document";
+    content: "​digitize document"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  37.6971608833%, 37.9064658254% {
+    content: "​digitize documen";
+    content: "​digitize documen"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  37.9074658254%, 38.1167707676% {
+    content: "​digitize docume";
+    content: "​digitize docume"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  38.1177707676%, 38.3270757098% {
+    content: "​digitize docum";
+    content: "​digitize docum"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  38.3280757098%, 38.5373806519% {
+    content: "​digitize docu";
+    content: "​digitize docu"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  38.5383806519%, 38.7476855941% {
+    content: "​digitize doc";
+    content: "​digitize doc"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  38.7486855941%, 38.9579905363% {
+    content: "​digitize do";
+    content: "​digitize do"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  38.9589905363%, 39.1682954784% {
+    content: "​digitize d";
+    content: "​digitize d"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  39.1692954784%, 39.3786004206% {
+    content: "​digitize ";
+    content: "​digitize "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  39.3796004206%, 39.5889053628% {
+    content: "​digitize";
+    content: "​digitize"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  39.5899053628%, 39.7992103049% {
+    content: "​digitiz";
+    content: "​digitiz"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  39.8002103049%, 40.0095152471% {
+    content: "​digiti";
+    content: "​digiti"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  40.0105152471%, 40.2198201893% {
+    content: "​digit";
+    content: "​digit"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  40.2208201893%, 40.4301251314% {
+    content: "​digi";
+    content: "​digi"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  40.4311251314%, 40.6404300736% {
+    content: "​dig";
+    content: "​dig"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  40.6414300736%, 40.8507350158% {
+    content: "​di";
+    content: "​di"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  40.8517350158%, 41.0610399579% {
+    content: "​d";
+    content: "​d"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  41.0620399579%, 43.689851735% {
+    content: "​";
+    content: "​"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  43.690851735%, 43.9527329127% {
+    content: "​l";
+    content: "​l"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  43.9537329127%, 44.2156140904% {
+    content: "​li";
+    content: "​li"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  44.2166140904%, 44.4784952681% {
+    content: "​lig";
+    content: "​lig"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  44.4794952681%, 44.7413764458% {
+    content: "​ligh";
+    content: "​ligh"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  44.7423764458%, 45.0042576236% {
+    content: "​light";
+    content: "​light"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  45.0052576236%, 45.2671388013% {
+    content: "​lighti";
+    content: "​lighti"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  45.2681388013%, 45.530019979% {
+    content: "​lightin";
+    content: "​lightin"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  45.531019979%, 45.7929011567% {
+    content: "​lighting";
+    content: "​lighting"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  45.7939011567%, 46.0557823344% {
+    content: "​lighting ";
+    content: "​lighting "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  46.0567823344%, 46.3186635121% {
+    content: "​lighting f";
+    content: "​lighting f"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  46.3196635121%, 46.5815446898% {
+    content: "​lighting fa";
+    content: "​lighting fa"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  46.5825446898%, 46.8444258675% {
+    content: "​lighting fas";
+    content: "​lighting fas"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  46.8454258675%, 47.1073070452% {
+    content: "​lighting fast";
+    content: "​lighting fast"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  47.1083070452%, 47.3701882229% {
+    content: "​lighting faste";
+    content: "​lighting faste"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  47.3711882229%, 47.6330694006% {
+    content: "​lighting faster";
+    content: "​lighting faster"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  47.6340694006%, 47.8959505783% {
+    content: "​lighting faster ";
+    content: "​lighting faster "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  47.8969505783%, 48.158831756% {
+    content: "​lighting faster d";
+    content: "​lighting faster d"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  48.159831756%, 48.4217129338% {
+    content: "​lighting faster de";
+    content: "​lighting faster de"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  48.4227129338%, 48.6845941115% {
+    content: "​lighting faster dev";
+    content: "​lighting faster dev"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  48.6855941115%, 48.9474752892% {
+    content: "​lighting faster deve";
+    content: "​lighting faster deve"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  48.9484752892%, 49.2103564669% {
+    content: "​lighting faster devel";
+    content: "​lighting faster devel"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  49.2113564669%, 49.4732376446% {
+    content: "​lighting faster develo";
+    content: "​lighting faster develo"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  49.4742376446%, 49.7361188223% {
+    content: "​lighting faster develop";
+    content: "​lighting faster develop"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  49.7371188223%, 49.999% {
+    content: "​lighting faster developm";
+    content: "​lighting faster developm"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  50%, 50.2618811777% {
+    content: "​lighting faster developme";
+    content: "​lighting faster developme"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  50.2628811777%, 50.5247623554% {
+    content: "​lighting faster developmen";
+    content: "​lighting faster developmen"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  50.5257623554%, 50.7876435331% {
+    content: "​lighting faster development";
+    content: "​lighting faster development"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  50.7886435331%, 56.5184532072% {
+    content: "​lighting faster development.";
+    content: "​lighting faster development."/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  56.5194532072%, 56.7287581493% {
+    content: "​lighting faster development";
+    content: "​lighting faster development"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  56.7297581493%, 56.9390630915% {
+    content: "​lighting faster developmen";
+    content: "​lighting faster developmen"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  56.9400630915%, 57.1493680336% {
+    content: "​lighting faster developme";
+    content: "​lighting faster developme"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  57.1503680336%, 57.3596729758% {
+    content: "​lighting faster developm";
+    content: "​lighting faster developm"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  57.3606729758%, 57.569977918% {
+    content: "​lighting faster develop";
+    content: "​lighting faster develop"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  57.570977918%, 57.7802828601% {
+    content: "​lighting faster develo";
+    content: "​lighting faster develo"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  57.7812828601%, 57.9905878023% {
+    content: "​lighting faster devel";
+    content: "​lighting faster devel"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  57.9915878023%, 58.2008927445% {
+    content: "​lighting faster deve";
+    content: "​lighting faster deve"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  58.2018927445%, 58.4111976866% {
+    content: "​lighting faster dev";
+    content: "​lighting faster dev"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  58.4121976866%, 58.6215026288% {
+    content: "​lighting faster de";
+    content: "​lighting faster de"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  58.6225026288%, 58.831807571% {
+    content: "​lighting faster d";
+    content: "​lighting faster d"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  58.832807571%, 59.0421125131% {
+    content: "​lighting faster ";
+    content: "​lighting faster "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  59.0431125131%, 59.2524174553% {
+    content: "​lighting faster";
+    content: "​lighting faster"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  59.2534174553%, 59.4627223975% {
+    content: "​lighting faste";
+    content: "​lighting faste"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  59.4637223975%, 59.6730273396% {
+    content: "​lighting fast";
+    content: "​lighting fast"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  59.6740273396%, 59.8833322818% {
+    content: "​lighting fas";
+    content: "​lighting fas"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  59.8843322818%, 60.093637224% {
+    content: "​lighting fa";
+    content: "​lighting fa"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  60.094637224%, 60.3039421661% {
+    content: "​lighting f";
+    content: "​lighting f"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  60.3049421661%, 60.5142471083% {
+    content: "​lighting ";
+    content: "​lighting "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  60.5152471083%, 60.7245520505% {
+    content: "​lighting";
+    content: "​lighting"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  60.7255520505%, 60.9348569926% {
+    content: "​lightin";
+    content: "​lightin"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  60.9358569926%, 61.1451619348% {
+    content: "​lighti";
+    content: "​lighti"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  61.1461619348%, 61.355466877% {
+    content: "​light";
+    content: "​light"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  61.356466877%, 61.5657718191% {
+    content: "​ligh";
+    content: "​ligh"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  61.5667718191%, 61.7760767613% {
+    content: "​lig";
+    content: "​lig"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  61.7770767613%, 61.9863817035% {
+    content: "​li";
+    content: "​li"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  61.9873817035%, 62.1966866456% {
+    content: "​l";
+    content: "​l"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  62.1976866456%, 64.8254984227% {
+    content: "​";
+    content: "​"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  64.8264984227%, 65.0883796004% {
+    content: "​s";
+    content: "​s"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  65.0893796004%, 65.3512607781% {
+    content: "​sa";
+    content: "​sa"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  65.3522607781%, 65.6141419558% {
+    content: "​sav";
+    content: "​sav"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  65.6151419558%, 65.8770231335% {
+    content: "​save";
+    content: "​save"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  65.8780231335%, 66.1399043113% {
+    content: "​save ";
+    content: "​save "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  66.1409043113%, 66.402785489% {
+    content: "​save l";
+    content: "​save l"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  66.403785489%, 66.6656666667% {
+    content: "​save la";
+    content: "​save la"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  66.6666666667%, 66.9285478444% {
+    content: "​save lab";
+    content: "​save lab"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  66.9295478444%, 67.1914290221% {
+    content: "​save labo";
+    content: "​save labo"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  67.1924290221%, 67.4543101998% {
+    content: "​save labou";
+    content: "​save labou"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  67.4553101998%, 67.7171913775% {
+    content: "​save labour";
+    content: "​save labour"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  67.7181913775%, 67.9800725552% {
+    content: "​save labour ";
+    content: "​save labour "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  67.9810725552%, 68.2429537329% {
+    content: "​save labour h";
+    content: "​save labour h"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  68.2439537329%, 68.5058349106% {
+    content: "​save labour ho";
+    content: "​save labour ho"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  68.5068349106%, 68.7687160883% {
+    content: "​save labour hou";
+    content: "​save labour hou"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  68.7697160883%, 69.031597266% {
+    content: "​save labour hour";
+    content: "​save labour hour"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  69.032597266%, 69.2944784437% {
+    content: "​save labour hours";
+    content: "​save labour hours"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  69.2954784437%, 75.0252881178% {
+    content: "​save labour hours.";
+    content: "​save labour hours."/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  75.0262881178%, 75.2355930599% {
+    content: "​save labour hours";
+    content: "​save labour hours"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  75.2365930599%, 75.4458980021% {
+    content: "​save labour hour";
+    content: "​save labour hour"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  75.4468980021%, 75.6562029443% {
+    content: "​save labour hou";
+    content: "​save labour hou"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  75.6572029443%, 75.8665078864% {
+    content: "​save labour ho";
+    content: "​save labour ho"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  75.8675078864%, 76.0768128286% {
+    content: "​save labour h";
+    content: "​save labour h"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  76.0778128286%, 76.2871177708% {
+    content: "​save labour ";
+    content: "​save labour "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  76.2881177708%, 76.4974227129% {
+    content: "​save labour";
+    content: "​save labour"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  76.4984227129%, 76.7077276551% {
+    content: "​save labou";
+    content: "​save labou"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  76.7087276551%, 76.9180325973% {
+    content: "​save labo";
+    content: "​save labo"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  76.9190325973%, 77.1283375394% {
+    content: "​save lab";
+    content: "​save lab"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  77.1293375394%, 77.3386424816% {
+    content: "​save la";
+    content: "​save la"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  77.3396424816%, 77.5489474238% {
+    content: "​save l";
+    content: "​save l"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  77.5499474238%, 77.7592523659% {
+    content: "​save ";
+    content: "​save "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  77.7602523659%, 77.9695573081% {
+    content: "​save";
+    content: "​save"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  77.9705573081%, 78.1798622503% {
+    content: "​sav";
+    content: "​sav"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  78.1808622503%, 78.3901671924% {
+    content: "​sa";
+    content: "​sa"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  78.3911671924%, 78.6004721346% {
+    content: "​s";
+    content: "​s"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  78.6014721346%, 81.2292839117% {
+    content: "​";
+    content: "​"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  81.2302839117%, 81.4921650894% {
+    content: "​a";
+    content: "​a"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  81.4931650894%, 81.7550462671% {
+    content: "​au";
+    content: "​au"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  81.7560462671%, 82.0179274448% {
+    content: "​aut";
+    content: "​aut"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  82.0189274448%, 82.2808086225% {
+    content: "​auto";
+    content: "​auto"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  82.2818086225%, 82.5436898002% {
+    content: "​autom";
+    content: "​autom"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  82.5446898002%, 82.8065709779% {
+    content: "​automa";
+    content: "​automa"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  82.8075709779%, 83.0694521556% {
+    content: "​automat";
+    content: "​automat"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  83.0704521556%, 83.3323333333% {
+    content: "​automate";
+    content: "​automate"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  83.3333333333%, 83.595214511% {
+    content: "​automate ";
+    content: "​automate "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  83.596214511%, 83.8580956887% {
+    content: "​automate r";
+    content: "​automate r"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  83.8590956887%, 84.1209768665% {
+    content: "​automate ro";
+    content: "​automate ro"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  84.1219768665%, 84.3838580442% {
+    content: "​automate rou";
+    content: "​automate rou"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  84.3848580442%, 84.6467392219% {
+    content: "​automate rout";
+    content: "​automate rout"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  84.6477392219%, 84.9096203996% {
+    content: "​automate routi";
+    content: "​automate routi"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  84.9106203996%, 85.1725015773% {
+    content: "​automate routin";
+    content: "​automate routin"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  85.1735015773%, 85.435382755% {
+    content: "​automate routine";
+    content: "​automate routine"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  85.436382755%, 85.6982639327% {
+    content: "​automate routine ";
+    content: "​automate routine "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  85.6992639327%, 85.9611451104% {
+    content: "​automate routine t";
+    content: "​automate routine t"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  85.9621451104%, 86.2240262881% {
+    content: "​automate routine ta";
+    content: "​automate routine ta"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  86.2250262881%, 86.4869074658% {
+    content: "​automate routine tas";
+    content: "​automate routine tas"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  86.4879074658%, 86.7497886435% {
+    content: "​automate routine task";
+    content: "​automate routine task"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  86.7507886435%, 87.0126698212% {
+    content: "​automate routine tasks";
+    content: "​automate routine tasks"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  87.0136698212%, 92.7434794953% {
+    content: "​automate routine tasks.";
+    content: "​automate routine tasks."/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  92.7444794953%, 92.9537844374% {
+    content: "​automate routine tasks";
+    content: "​automate routine tasks"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  92.9547844374%, 93.1640893796% {
+    content: "​automate routine task";
+    content: "​automate routine task"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  93.1650893796%, 93.3743943218% {
+    content: "​automate routine tas";
+    content: "​automate routine tas"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  93.3753943218%, 93.5846992639% {
+    content: "​automate routine ta";
+    content: "​automate routine ta"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  93.5856992639%, 93.7950042061% {
+    content: "​automate routine t";
+    content: "​automate routine t"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  93.7960042061%, 94.0053091483% {
+    content: "​automate routine ";
+    content: "​automate routine "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  94.0063091483%, 94.2156140904% {
+    content: "​automate routine";
+    content: "​automate routine"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  94.2166140904%, 94.4259190326% {
+    content: "​automate routin";
+    content: "​automate routin"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  94.4269190326%, 94.6362239748% {
+    content: "​automate routi";
+    content: "​automate routi"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  94.6372239748%, 94.8465289169% {
+    content: "​automate rout";
+    content: "​automate rout"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  94.8475289169%, 95.0568338591% {
+    content: "​automate rou";
+    content: "​automate rou"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  95.0578338591%, 95.2671388013% {
+    content: "​automate ro";
+    content: "​automate ro"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  95.2681388013%, 95.4774437434% {
+    content: "​automate r";
+    content: "​automate r"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  95.4784437434%, 95.6877486856% {
+    content: "​automate ";
+    content: "​automate "/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  95.6887486856%, 95.8980536278% {
+    content: "​automate";
+    content: "​automate"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  95.8990536278%, 96.1083585699% {
+    content: "​automat";
+    content: "​automat"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  96.1093585699%, 96.3186635121% {
+    content: "​automa";
+    content: "​automa"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  96.3196635121%, 96.5289684543% {
+    content: "​autom";
+    content: "​autom"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  96.5299684543%, 96.7392733964% {
+    content: "​auto";
+    content: "​auto"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  96.7402733964%, 96.9495783386% {
+    content: "​aut";
+    content: "​aut"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  96.9505783386%, 97.1598832808% {
+    content: "​au";
+    content: "​au"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  97.1608832808%, 97.3701882229% {
+    content: "​a";
+    content: "​a"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+  97.3711882229%, 100% {
+    content: "​";
+    content: "​"/"jump-start workflow management.";
+    alt: "jump-start workflow management.";
+  }
+}
+@keyframes typed-1-caret {
+  75% {
+    border-color: transparent;
+  }
+}
+
+.input-Pricing {
+  display: block;
+  width: 100%;
+  height: 24px;
+  position: relative;
+}
+.input-Pricing > .Pricingholder {
+  pointer-events: none;
+}
+.input-Pricing > .Pricingholder::before {
+  content: "​";
+  content: "​"/"Simple &.";
+  alt: "Simple &.";
+  white-space: break-spaces;
+  will-change: content;
+  animation: typed-2 27.84s linear 1s infinite forwards;
+}
+.input-Pricing > .Pricingholder::after {
+  content: "​";
+  position: relative;
+  display: inline-block;
+  padding-right: 2px;
+  border-right: 2px solid currentColor;
+  white-space: nowrap;
+  animation: typed-2-caret 0.75s linear 1s infinite forwards;
+}
+@keyframes typed-2 {
+  0%, 0.2384636015% {
+    content: "​S";
+    content: "​S"/"Simple &.";
+    alt: "Simple &.";
+  }
+  0.2394636015%, 0.4779272031% {
+    content: "​Si";
+    content: "​Si"/"Simple &.";
+    alt: "Simple &.";
+  }
+  0.4789272031%, 0.7173908046% {
+    content: "​Sim";
+    content: "​Sim"/"Simple &.";
+    alt: "Simple &.";
+  }
+  0.7183908046%, 0.9568544061% {
+    content: "​Simp";
+    content: "​Simp"/"Simple &.";
+    alt: "Simple &.";
+  }
+  0.9578544061%, 1.1963180077% {
+    content: "​Simpl";
+    content: "​Simpl"/"Simple &.";
+    alt: "Simple &.";
+  }
+  1.1973180077%, 1.4357816092% {
+    content: "​Simple";
+    content: "​Simple"/"Simple &.";
+    alt: "Simple &.";
+  }
+  1.4367816092%, 1.6752452107% {
+    content: "​Simple ";
+    content: "​Simple "/"Simple &.";
+    alt: "Simple &.";
+  }
+  1.6762452107%, 1.9147088123% {
+    content: "​Simple &";
+    content: "​Simple &"/"Simple &.";
+    alt: "Simple &.";
+  }
+  1.9157088123%, 7.1350153257% {
+    content: "​Simple &.";
+    content: "​Simple &."/"Simple &.";
+    alt: "Simple &.";
+  }
+  7.1360153257%, 7.3265862069% {
+    content: "​Simple &";
+    content: "​Simple &"/"Simple &.";
+    alt: "Simple &.";
+  }
+  7.3275862069%, 7.5181570881% {
+    content: "​Simple ";
+    content: "​Simple "/"Simple &.";
+    alt: "Simple &.";
+  }
+  7.5191570881%, 7.7097279693% {
+    content: "​Simple";
+    content: "​Simple"/"Simple &.";
+    alt: "Simple &.";
+  }
+  7.7107279693%, 7.9012988506% {
+    content: "​Simpl";
+    content: "​Simpl"/"Simple &.";
+    alt: "Simple &.";
+  }
+  7.9022988506%, 8.0928697318% {
+    content: "​Simp";
+    content: "​Simp"/"Simple &.";
+    alt: "Simple &.";
+  }
+  8.0938697318%, 8.284440613% {
+    content: "​Sim";
+    content: "​Sim"/"Simple &.";
+    alt: "Simple &.";
+  }
+  8.285440613%, 8.4760114943% {
+    content: "​Si";
+    content: "​Si"/"Simple &.";
+    alt: "Simple &.";
+  }
+  8.4770114943%, 8.6675823755% {
+    content: "​S";
+    content: "​S"/"Simple &.";
+    alt: "Simple &.";
+  }
+  8.6685823755%, 11.0622183908% {
+    content: "​";
+    content: "​"/"Simple &.";
+    alt: "Simple &.";
+  }
+  11.0632183908%, 11.3016819923% {
+    content: "​S";
+    content: "​S"/"Simple &.";
+    alt: "Simple &.";
+  }
+  11.3026819923%, 11.5411455939% {
+    content: "​Si";
+    content: "​Si"/"Simple &.";
+    alt: "Simple &.";
+  }
+  11.5421455939%, 11.7806091954% {
+    content: "​Sim";
+    content: "​Sim"/"Simple &.";
+    alt: "Simple &.";
+  }
+  11.7816091954%, 12.0200727969% {
+    content: "​Simp";
+    content: "​Simp"/"Simple &.";
+    alt: "Simple &.";
+  }
+  12.0210727969%, 12.2595363985% {
+    content: "​Simpl";
+    content: "​Simpl"/"Simple &.";
+    alt: "Simple &.";
+  }
+  12.2605363985%, 12.499% {
+    content: "​Simple";
+    content: "​Simple"/"Simple &.";
+    alt: "Simple &.";
+  }
+  12.5%, 12.7384636015% {
+    content: "​Simple ";
+    content: "​Simple "/"Simple &.";
+    alt: "Simple &.";
+  }
+  12.7394636015%, 12.9779272031% {
+    content: "​Simple &";
+    content: "​Simple &"/"Simple &.";
+    alt: "Simple &.";
+  }
+  12.9789272031%, 13.2173908046% {
+    content: "​Simple & ";
+    content: "​Simple & "/"Simple &.";
+    alt: "Simple &.";
+  }
+  13.2183908046%, 13.4568544061% {
+    content: "​Simple & T";
+    content: "​Simple & T"/"Simple &.";
+    alt: "Simple &.";
+  }
+  13.4578544061%, 13.6963180077% {
+    content: "​Simple & Tr";
+    content: "​Simple & Tr"/"Simple &.";
+    alt: "Simple &.";
+  }
+  13.6973180077%, 13.9357816092% {
+    content: "​Simple & Tra";
+    content: "​Simple & Tra"/"Simple &.";
+    alt: "Simple &.";
+  }
+  13.9367816092%, 14.1752452107% {
+    content: "​Simple & Tran";
+    content: "​Simple & Tran"/"Simple &.";
+    alt: "Simple &.";
+  }
+  14.1762452107%, 14.4147088123% {
+    content: "​Simple & Trans";
+    content: "​Simple & Trans"/"Simple &.";
+    alt: "Simple &.";
+  }
+  14.4157088123%, 14.6541724138% {
+    content: "​Simple & Transp";
+    content: "​Simple & Transp"/"Simple &.";
+    alt: "Simple &.";
+  }
+  14.6551724138%, 14.8936360153% {
+    content: "​Simple & Transpa";
+    content: "​Simple & Transpa"/"Simple &.";
+    alt: "Simple &.";
+  }
+  14.8946360153%, 15.1330996169% {
+    content: "​Simple & Transpar";
+    content: "​Simple & Transpar"/"Simple &.";
+    alt: "Simple &.";
+  }
+  15.1340996169%, 15.3725632184% {
+    content: "​Simple & Transpare";
+    content: "​Simple & Transpare"/"Simple &.";
+    alt: "Simple &.";
+  }
+  15.3735632184%, 15.6120268199% {
+    content: "​Simple & Transparen";
+    content: "​Simple & Transparen"/"Simple &.";
+    alt: "Simple &.";
+  }
+  15.6130268199%, 15.8514904215% {
+    content: "​Simple & Transparent";
+    content: "​Simple & Transparent"/"Simple &.";
+    alt: "Simple &.";
+  }
+  15.8524904215%, 21.0717969349% {
+    content: "​Simple & Transparent.";
+    content: "​Simple & Transparent."/"Simple &.";
+    alt: "Simple &.";
+  }
+  21.0727969349%, 21.2633678161% {
+    content: "​Simple & Transparent";
+    content: "​Simple & Transparent"/"Simple &.";
+    alt: "Simple &.";
+  }
+  21.2643678161%, 21.4549386973% {
+    content: "​Simple & Transparen";
+    content: "​Simple & Transparen"/"Simple &.";
+    alt: "Simple &.";
+  }
+  21.4559386973%, 21.6465095785% {
+    content: "​Simple & Transpare";
+    content: "​Simple & Transpare"/"Simple &.";
+    alt: "Simple &.";
+  }
+  21.6475095785%, 21.8380804598% {
+    content: "​Simple & Transpar";
+    content: "​Simple & Transpar"/"Simple &.";
+    alt: "Simple &.";
+  }
+  21.8390804598%, 22.029651341% {
+    content: "​Simple & Transpa";
+    content: "​Simple & Transpa"/"Simple &.";
+    alt: "Simple &.";
+  }
+  22.030651341%, 22.2212222222% {
+    content: "​Simple & Transp";
+    content: "​Simple & Transp"/"Simple &.";
+    alt: "Simple &.";
+  }
+  22.2222222222%, 22.4127931034% {
+    content: "​Simple & Trans";
+    content: "​Simple & Trans"/"Simple &.";
+    alt: "Simple &.";
+  }
+  22.4137931034%, 22.6043639847% {
+    content: "​Simple & Tran";
+    content: "​Simple & Tran"/"Simple &.";
+    alt: "Simple &.";
+  }
+  22.6053639847%, 22.7959348659% {
+    content: "​Simple & Tra";
+    content: "​Simple & Tra"/"Simple &.";
+    alt: "Simple &.";
+  }
+  22.7969348659%, 22.9875057471% {
+    content: "​Simple & Tr";
+    content: "​Simple & Tr"/"Simple &.";
+    alt: "Simple &.";
+  }
+  22.9885057471%, 23.1790766284% {
+    content: "​Simple & T";
+    content: "​Simple & T"/"Simple &.";
+    alt: "Simple &.";
+  }
+  23.1800766284%, 23.3706475096% {
+    content: "​Simple & ";
+    content: "​Simple & "/"Simple &.";
+    alt: "Simple &.";
+  }
+  23.3716475096%, 23.5622183908% {
+    content: "​Simple &";
+    content: "​Simple &"/"Simple &.";
+    alt: "Simple &.";
+  }
+  23.5632183908%, 23.753789272% {
+    content: "​Simple ";
+    content: "​Simple "/"Simple &.";
+    alt: "Simple &.";
+  }
+  23.754789272%, 23.9453601533% {
+    content: "​Simple";
+    content: "​Simple"/"Simple &.";
+    alt: "Simple &.";
+  }
+  23.9463601533%, 24.1369310345% {
+    content: "​Simpl";
+    content: "​Simpl"/"Simple &.";
+    alt: "Simple &.";
+  }
+  24.1379310345%, 24.3285019157% {
+    content: "​Simp";
+    content: "​Simp"/"Simple &.";
+    alt: "Simple &.";
+  }
+  24.3295019157%, 24.5200727969% {
+    content: "​Sim";
+    content: "​Sim"/"Simple &.";
+    alt: "Simple &.";
+  }
+  24.5210727969%, 24.7116436782% {
+    content: "​Si";
+    content: "​Si"/"Simple &.";
+    alt: "Simple &.";
+  }
+  24.7126436782%, 24.9032145594% {
+    content: "​S";
+    content: "​S"/"Simple &.";
+    alt: "Simple &.";
+  }
+  24.9042145594%, 27.2978505747% {
+    content: "​";
+    content: "​"/"Simple &.";
+    alt: "Simple &.";
+  }
+  27.2988505747%, 27.5373141762% {
+    content: "​ ";
+    content: "​ "/"Simple &.";
+    alt: "Simple &.";
+  }
+  27.5383141762%, 27.7767777778% {
+    content: "​ s";
+    content: "​ s"/"Simple &.";
+    alt: "Simple &.";
+  }
+  27.7777777778%, 28.0162413793% {
+    content: "​ st";
+    content: "​ st"/"Simple &.";
+    alt: "Simple &.";
+  }
+  28.0172413793%, 28.2557049808% {
+    content: "​ str";
+    content: "​ str"/"Simple &.";
+    alt: "Simple &.";
+  }
+  28.2567049808%, 28.4951685824% {
+    content: "​ stra";
+    content: "​ stra"/"Simple &.";
+    alt: "Simple &.";
+  }
+  28.4961685824%, 28.7346321839% {
+    content: "​ strai";
+    content: "​ strai"/"Simple &.";
+    alt: "Simple &.";
+  }
+  28.7356321839%, 28.9740957854% {
+    content: "​ straig";
+    content: "​ straig"/"Simple &.";
+    alt: "Simple &.";
+  }
+  28.9750957854%, 29.213559387% {
+    content: "​ straigh";
+    content: "​ straigh"/"Simple &.";
+    alt: "Simple &.";
+  }
+  29.214559387%, 29.4530229885% {
+    content: "​ straight";
+    content: "​ straight"/"Simple &.";
+    alt: "Simple &.";
+  }
+  29.4540229885%, 29.69248659% {
+    content: "​ straightf";
+    content: "​ straightf"/"Simple &.";
+    alt: "Simple &.";
+  }
+  29.69348659%, 29.9319501916% {
+    content: "​ straightfo";
+    content: "​ straightfo"/"Simple &.";
+    alt: "Simple &.";
+  }
+  29.9329501916%, 30.1714137931% {
+    content: "​ straightfor";
+    content: "​ straightfor"/"Simple &.";
+    alt: "Simple &.";
+  }
+  30.1724137931%, 30.4108773946% {
+    content: "​ straightforw";
+    content: "​ straightforw"/"Simple &.";
+    alt: "Simple &.";
+  }
+  30.4118773946%, 30.6503409962% {
+    content: "​ straightforwa";
+    content: "​ straightforwa"/"Simple &.";
+    alt: "Simple &.";
+  }
+  30.6513409962%, 30.8898045977% {
+    content: "​ straightforwar";
+    content: "​ straightforwar"/"Simple &.";
+    alt: "Simple &.";
+  }
+  30.8908045977%, 31.1292681992% {
+    content: "​ straightforward";
+    content: "​ straightforward"/"Simple &.";
+    alt: "Simple &.";
+  }
+  31.1302681992%, 31.3687318008% {
+    content: "​ straightforward ";
+    content: "​ straightforward "/"Simple &.";
+    alt: "Simple &.";
+  }
+  31.3697318008%, 31.6081954023% {
+    content: "​ straightforward p";
+    content: "​ straightforward p"/"Simple &.";
+    alt: "Simple &.";
+  }
+  31.6091954023%, 31.8476590038% {
+    content: "​ straightforward pr";
+    content: "​ straightforward pr"/"Simple &.";
+    alt: "Simple &.";
+  }
+  31.8486590038%, 32.0871226054% {
+    content: "​ straightforward pri";
+    content: "​ straightforward pri"/"Simple &.";
+    alt: "Simple &.";
+  }
+  32.0881226054%, 32.3265862069% {
+    content: "​ straightforward pric";
+    content: "​ straightforward pric"/"Simple &.";
+    alt: "Simple &.";
+  }
+  32.3275862069%, 32.5660498084% {
+    content: "​ straightforward prici";
+    content: "​ straightforward prici"/"Simple &.";
+    alt: "Simple &.";
+  }
+  32.5670498084%, 32.80551341% {
+    content: "​ straightforward pricin";
+    content: "​ straightforward pricin"/"Simple &.";
+    alt: "Simple &.";
+  }
+  32.80651341%, 38.0258199234% {
+    content: "​ straightforward pricing";
+    content: "​ straightforward pricing"/"Simple &.";
+    alt: "Simple &.";
+  }
+  38.0268199234%, 38.2173908046% {
+    content: "​ straightforward pricin";
+    content: "​ straightforward pricin"/"Simple &.";
+    alt: "Simple &.";
+  }
+  38.2183908046%, 38.4089616858% {
+    content: "​ straightforward prici";
+    content: "​ straightforward prici"/"Simple &.";
+    alt: "Simple &.";
+  }
+  38.4099616858%, 38.600532567% {
+    content: "​ straightforward pric";
+    content: "​ straightforward pric"/"Simple &.";
+    alt: "Simple &.";
+  }
+  38.601532567%, 38.7921034483% {
+    content: "​ straightforward pri";
+    content: "​ straightforward pri"/"Simple &.";
+    alt: "Simple &.";
+  }
+  38.7931034483%, 38.9836743295% {
+    content: "​ straightforward pr";
+    content: "​ straightforward pr"/"Simple &.";
+    alt: "Simple &.";
+  }
+  38.9846743295%, 39.1752452107% {
+    content: "​ straightforward p";
+    content: "​ straightforward p"/"Simple &.";
+    alt: "Simple &.";
+  }
+  39.1762452107%, 39.366816092% {
+    content: "​ straightforward ";
+    content: "​ straightforward "/"Simple &.";
+    alt: "Simple &.";
+  }
+  39.367816092%, 39.5583869732% {
+    content: "​ straightforward";
+    content: "​ straightforward"/"Simple &.";
+    alt: "Simple &.";
+  }
+  39.5593869732%, 39.7499578544% {
+    content: "​ straightforwar";
+    content: "​ straightforwar"/"Simple &.";
+    alt: "Simple &.";
+  }
+  39.7509578544%, 39.9415287356% {
+    content: "​ straightforwa";
+    content: "​ straightforwa"/"Simple &.";
+    alt: "Simple &.";
+  }
+  39.9425287356%, 40.1330996169% {
+    content: "​ straightforw";
+    content: "​ straightforw"/"Simple &.";
+    alt: "Simple &.";
+  }
+  40.1340996169%, 40.3246704981% {
+    content: "​ straightfor";
+    content: "​ straightfor"/"Simple &.";
+    alt: "Simple &.";
+  }
+  40.3256704981%, 40.5162413793% {
+    content: "​ straightfo";
+    content: "​ straightfo"/"Simple &.";
+    alt: "Simple &.";
+  }
+  40.5172413793%, 40.7078122605% {
+    content: "​ straightf";
+    content: "​ straightf"/"Simple &.";
+    alt: "Simple &.";
+  }
+  40.7088122605%, 40.8993831418% {
+    content: "​ straight";
+    content: "​ straight"/"Simple &.";
+    alt: "Simple &.";
+  }
+  40.9003831418%, 41.090954023% {
+    content: "​ straigh";
+    content: "​ straigh"/"Simple &.";
+    alt: "Simple &.";
+  }
+  41.091954023%, 41.2825249042% {
+    content: "​ straig";
+    content: "​ straig"/"Simple &.";
+    alt: "Simple &.";
+  }
+  41.2835249042%, 41.4740957854% {
+    content: "​ strai";
+    content: "​ strai"/"Simple &.";
+    alt: "Simple &.";
+  }
+  41.4750957854%, 41.6656666667% {
+    content: "​ stra";
+    content: "​ stra"/"Simple &.";
+    alt: "Simple &.";
+  }
+  41.6666666667%, 41.8572375479% {
+    content: "​ str";
+    content: "​ str"/"Simple &.";
+    alt: "Simple &.";
+  }
+  41.8582375479%, 42.0488084291% {
+    content: "​ st";
+    content: "​ st"/"Simple &.";
+    alt: "Simple &.";
+  }
+  42.0498084291%, 42.2403793103% {
+    content: "​ s";
+    content: "​ s"/"Simple &.";
+    alt: "Simple &.";
+  }
+  42.2413793103%, 42.4319501916% {
+    content: "​ ";
+    content: "​ "/"Simple &.";
+    alt: "Simple &.";
+  }
+  42.4329501916%, 44.8265862069% {
+    content: "​";
+    content: "​"/"Simple &.";
+    alt: "Simple &.";
+  }
+  44.8275862069%, 45.0660498084% {
+    content: "​t";
+    content: "​t"/"Simple &.";
+    alt: "Simple &.";
+  }
+  45.0670498084%, 45.30551341% {
+    content: "​tr";
+    content: "​tr"/"Simple &.";
+    alt: "Simple &.";
+  }
+  45.30651341%, 45.5449770115% {
+    content: "​try";
+    content: "​try"/"Simple &.";
+    alt: "Simple &.";
+  }
+  45.5459770115%, 45.784440613% {
+    content: "​try ";
+    content: "​try "/"Simple &.";
+    alt: "Simple &.";
+  }
+  45.785440613%, 46.0239042146% {
+    content: "​try 1";
+    content: "​try 1"/"Simple &.";
+    alt: "Simple &.";
+  }
+  46.0249042146%, 46.2633678161% {
+    content: "​try 14";
+    content: "​try 14"/"Simple &.";
+    alt: "Simple &.";
+  }
+  46.2643678161%, 46.5028314176% {
+    content: "​try 14-";
+    content: "​try 14-"/"Simple &.";
+    alt: "Simple &.";
+  }
+  46.5038314176%, 46.7422950192% {
+    content: "​try 14-d";
+    content: "​try 14-d"/"Simple &.";
+    alt: "Simple &.";
+  }
+  46.7432950192%, 46.9817586207% {
+    content: "​try 14-da";
+    content: "​try 14-da"/"Simple &.";
+    alt: "Simple &.";
+  }
+  46.9827586207%, 47.2212222222% {
+    content: "​try 14-day";
+    content: "​try 14-day"/"Simple &.";
+    alt: "Simple &.";
+  }
+  47.2222222222%, 47.4606858238% {
+    content: "​try 14-day ";
+    content: "​try 14-day "/"Simple &.";
+    alt: "Simple &.";
+  }
+  47.4616858238%, 47.7001494253% {
+    content: "​try 14-day f";
+    content: "​try 14-day f"/"Simple &.";
+    alt: "Simple &.";
+  }
+  47.7011494253%, 47.9396130268% {
+    content: "​try 14-day fr";
+    content: "​try 14-day fr"/"Simple &.";
+    alt: "Simple &.";
+  }
+  47.9406130268%, 48.1790766284% {
+    content: "​try 14-day fre";
+    content: "​try 14-day fre"/"Simple &.";
+    alt: "Simple &.";
+  }
+  48.1800766284%, 48.4185402299% {
+    content: "​try 14-day free";
+    content: "​try 14-day free"/"Simple &.";
+    alt: "Simple &.";
+  }
+  48.4195402299%, 48.6580038314% {
+    content: "​try 14-day free ";
+    content: "​try 14-day free "/"Simple &.";
+    alt: "Simple &.";
+  }
+  48.6590038314%, 48.897467433% {
+    content: "​try 14-day free t";
+    content: "​try 14-day free t"/"Simple &.";
+    alt: "Simple &.";
+  }
+  48.898467433%, 49.1369310345% {
+    content: "​try 14-day free tr";
+    content: "​try 14-day free tr"/"Simple &.";
+    alt: "Simple &.";
+  }
+  49.1379310345%, 49.376394636% {
+    content: "​try 14-day free tri";
+    content: "​try 14-day free tri"/"Simple &.";
+    alt: "Simple &.";
+  }
+  49.377394636%, 49.6158582375% {
+    content: "​try 14-day free tria";
+    content: "​try 14-day free tria"/"Simple &.";
+    alt: "Simple &.";
+  }
+  49.6168582375%, 49.8553218391% {
+    content: "​try 14-day free trial";
+    content: "​try 14-day free trial"/"Simple &.";
+    alt: "Simple &.";
+  }
+  49.8563218391%, 55.0756283525% {
+    content: "​try 14-day free trial.";
+    content: "​try 14-day free trial."/"Simple &.";
+    alt: "Simple &.";
+  }
+  55.0766283525%, 55.2671992337% {
+    content: "​try 14-day free trial";
+    content: "​try 14-day free trial"/"Simple &.";
+    alt: "Simple &.";
+  }
+  55.2681992337%, 55.4587701149% {
+    content: "​try 14-day free tria";
+    content: "​try 14-day free tria"/"Simple &.";
+    alt: "Simple &.";
+  }
+  55.4597701149%, 55.6503409962% {
+    content: "​try 14-day free tri";
+    content: "​try 14-day free tri"/"Simple &.";
+    alt: "Simple &.";
+  }
+  55.6513409962%, 55.8419118774% {
+    content: "​try 14-day free tr";
+    content: "​try 14-day free tr"/"Simple &.";
+    alt: "Simple &.";
+  }
+  55.8429118774%, 56.0334827586% {
+    content: "​try 14-day free t";
+    content: "​try 14-day free t"/"Simple &.";
+    alt: "Simple &.";
+  }
+  56.0344827586%, 56.2250536398% {
+    content: "​try 14-day free ";
+    content: "​try 14-day free "/"Simple &.";
+    alt: "Simple &.";
+  }
+  56.2260536398%, 56.4166245211% {
+    content: "​try 14-day free";
+    content: "​try 14-day free"/"Simple &.";
+    alt: "Simple &.";
+  }
+  56.4176245211%, 56.6081954023% {
+    content: "​try 14-day fre";
+    content: "​try 14-day fre"/"Simple &.";
+    alt: "Simple &.";
+  }
+  56.6091954023%, 56.7997662835% {
+    content: "​try 14-day fr";
+    content: "​try 14-day fr"/"Simple &.";
+    alt: "Simple &.";
+  }
+  56.8007662835%, 56.9913371648% {
+    content: "​try 14-day f";
+    content: "​try 14-day f"/"Simple &.";
+    alt: "Simple &.";
+  }
+  56.9923371648%, 57.182908046% {
+    content: "​try 14-day ";
+    content: "​try 14-day "/"Simple &.";
+    alt: "Simple &.";
+  }
+  57.183908046%, 57.3744789272% {
+    content: "​try 14-day";
+    content: "​try 14-day"/"Simple &.";
+    alt: "Simple &.";
+  }
+  57.3754789272%, 57.5660498084% {
+    content: "​try 14-da";
+    content: "​try 14-da"/"Simple &.";
+    alt: "Simple &.";
+  }
+  57.5670498084%, 57.7576206897% {
+    content: "​try 14-d";
+    content: "​try 14-d"/"Simple &.";
+    alt: "Simple &.";
+  }
+  57.7586206897%, 57.9491915709% {
+    content: "​try 14-";
+    content: "​try 14-"/"Simple &.";
+    alt: "Simple &.";
+  }
+  57.9501915709%, 58.1407624521% {
+    content: "​try 14";
+    content: "​try 14"/"Simple &.";
+    alt: "Simple &.";
+  }
+  58.1417624521%, 58.3323333333% {
+    content: "​try 1";
+    content: "​try 1"/"Simple &.";
+    alt: "Simple &.";
+  }
+  58.3333333333%, 58.5239042146% {
+    content: "​try ";
+    content: "​try "/"Simple &.";
+    alt: "Simple &.";
+  }
+  58.5249042146%, 58.7154750958% {
+    content: "​try";
+    content: "​try"/"Simple &.";
+    alt: "Simple &.";
+  }
+  58.7164750958%, 58.907045977% {
+    content: "​tr";
+    content: "​tr"/"Simple &.";
+    alt: "Simple &.";
+  }
+  58.908045977%, 59.0986168582% {
+    content: "​t";
+    content: "​t"/"Simple &.";
+    alt: "Simple &.";
+  }
+  59.0996168582%, 61.4932528736% {
+    content: "​";
+    content: "​"/"Simple &.";
+    alt: "Simple &.";
+  }
+  61.4942528736%, 61.7327164751% {
+    content: "​n";
+    content: "​n"/"Simple &.";
+    alt: "Simple &.";
+  }
+  61.7337164751%, 61.9721800766% {
+    content: "​no";
+    content: "​no"/"Simple &.";
+    alt: "Simple &.";
+  }
+  61.9731800766%, 62.2116436782% {
+    content: "​no ";
+    content: "​no "/"Simple &.";
+    alt: "Simple &.";
+  }
+  62.2126436782%, 62.4511072797% {
+    content: "​no c";
+    content: "​no c"/"Simple &.";
+    alt: "Simple &.";
+  }
+  62.4521072797%, 62.6905708812% {
+    content: "​no cr";
+    content: "​no cr"/"Simple &.";
+    alt: "Simple &.";
+  }
+  62.6915708812%, 62.9300344828% {
+    content: "​no cre";
+    content: "​no cre"/"Simple &.";
+    alt: "Simple &.";
+  }
+  62.9310344828%, 63.1694980843% {
+    content: "​no cred";
+    content: "​no cred"/"Simple &.";
+    alt: "Simple &.";
+  }
+  63.1704980843%, 63.4089616858% {
+    content: "​no credi";
+    content: "​no credi"/"Simple &.";
+    alt: "Simple &.";
+  }
+  63.4099616858%, 63.6484252874% {
+    content: "​no credit";
+    content: "​no credit"/"Simple &.";
+    alt: "Simple &.";
+  }
+  63.6494252874%, 63.8878888889% {
+    content: "​no credit ";
+    content: "​no credit "/"Simple &.";
+    alt: "Simple &.";
+  }
+  63.8888888889%, 64.1273524904% {
+    content: "​no credit c";
+    content: "​no credit c"/"Simple &.";
+    alt: "Simple &.";
+  }
+  64.1283524904%, 64.366816092% {
+    content: "​no credit ca";
+    content: "​no credit ca"/"Simple &.";
+    alt: "Simple &.";
+  }
+  64.367816092%, 64.6062796935% {
+    content: "​no credit car";
+    content: "​no credit car"/"Simple &.";
+    alt: "Simple &.";
+  }
+  64.6072796935%, 64.845743295% {
+    content: "​no credit card";
+    content: "​no credit card"/"Simple &.";
+    alt: "Simple &.";
+  }
+  64.846743295%, 65.0852068966% {
+    content: "​no credit card ";
+    content: "​no credit card "/"Simple &.";
+    alt: "Simple &.";
+  }
+  65.0862068966%, 65.3246704981% {
+    content: "​no credit card r";
+    content: "​no credit card r"/"Simple &.";
+    alt: "Simple &.";
+  }
+  65.3256704981%, 65.5641340996% {
+    content: "​no credit card re";
+    content: "​no credit card re"/"Simple &.";
+    alt: "Simple &.";
+  }
+  65.5651340996%, 65.8035977011% {
+    content: "​no credit card req";
+    content: "​no credit card req"/"Simple &.";
+    alt: "Simple &.";
+  }
+  65.8045977011%, 66.0430613027% {
+    content: "​no credit card requ";
+    content: "​no credit card requ"/"Simple &.";
+    alt: "Simple &.";
+  }
+  66.0440613027%, 66.2825249042% {
+    content: "​no credit card requi";
+    content: "​no credit card requi"/"Simple &.";
+    alt: "Simple &.";
+  }
+  66.2835249042%, 66.5219885057% {
+    content: "​no credit card requir";
+    content: "​no credit card requir"/"Simple &.";
+    alt: "Simple &.";
+  }
+  66.5229885057%, 66.7614521073% {
+    content: "​no credit card require";
+    content: "​no credit card require"/"Simple &.";
+    alt: "Simple &.";
+  }
+  66.7624521073%, 71.9817586207% {
+    content: "​no credit card required";
+    content: "​no credit card required"/"Simple &.";
+    alt: "Simple &.";
+  }
+  71.9827586207%, 72.1733295019% {
+    content: "​no credit card require";
+    content: "​no credit card require"/"Simple &.";
+    alt: "Simple &.";
+  }
+  72.1743295019%, 72.3649003831% {
+    content: "​no credit card requir";
+    content: "​no credit card requir"/"Simple &.";
+    alt: "Simple &.";
+  }
+  72.3659003831%, 72.5564712644% {
+    content: "​no credit card requi";
+    content: "​no credit card requi"/"Simple &.";
+    alt: "Simple &.";
+  }
+  72.5574712644%, 72.7480421456% {
+    content: "​no credit card requ";
+    content: "​no credit card requ"/"Simple &.";
+    alt: "Simple &.";
+  }
+  72.7490421456%, 72.9396130268% {
+    content: "​no credit card req";
+    content: "​no credit card req"/"Simple &.";
+    alt: "Simple &.";
+  }
+  72.9406130268%, 73.131183908% {
+    content: "​no credit card re";
+    content: "​no credit card re"/"Simple &.";
+    alt: "Simple &.";
+  }
+  73.132183908%, 73.3227547893% {
+    content: "​no credit card r";
+    content: "​no credit card r"/"Simple &.";
+    alt: "Simple &.";
+  }
+  73.3237547893%, 73.5143256705% {
+    content: "​no credit card ";
+    content: "​no credit card "/"Simple &.";
+    alt: "Simple &.";
+  }
+  73.5153256705%, 73.7058965517% {
+    content: "​no credit card";
+    content: "​no credit card"/"Simple &.";
+    alt: "Simple &.";
+  }
+  73.7068965517%, 73.897467433% {
+    content: "​no credit car";
+    content: "​no credit car"/"Simple &.";
+    alt: "Simple &.";
+  }
+  73.898467433%, 74.0890383142% {
+    content: "​no credit ca";
+    content: "​no credit ca"/"Simple &.";
+    alt: "Simple &.";
+  }
+  74.0900383142%, 74.2806091954% {
+    content: "​no credit c";
+    content: "​no credit c"/"Simple &.";
+    alt: "Simple &.";
+  }
+  74.2816091954%, 74.4721800766% {
+    content: "​no credit ";
+    content: "​no credit "/"Simple &.";
+    alt: "Simple &.";
+  }
+  74.4731800766%, 74.6637509579% {
+    content: "​no credit";
+    content: "​no credit"/"Simple &.";
+    alt: "Simple &.";
+  }
+  74.6647509579%, 74.8553218391% {
+    content: "​no credi";
+    content: "​no credi"/"Simple &.";
+    alt: "Simple &.";
+  }
+  74.8563218391%, 75.0468927203% {
+    content: "​no cred";
+    content: "​no cred"/"Simple &.";
+    alt: "Simple &.";
+  }
+  75.0478927203%, 75.2384636015% {
+    content: "​no cre";
+    content: "​no cre"/"Simple &.";
+    alt: "Simple &.";
+  }
+  75.2394636015%, 75.4300344828% {
+    content: "​no cr";
+    content: "​no cr"/"Simple &.";
+    alt: "Simple &.";
+  }
+  75.4310344828%, 75.621605364% {
+    content: "​no c";
+    content: "​no c"/"Simple &.";
+    alt: "Simple &.";
+  }
+  75.622605364%, 75.8131762452% {
+    content: "​no ";
+    content: "​no "/"Simple &.";
+    alt: "Simple &.";
+  }
+  75.8141762452%, 76.0047471264% {
+    content: "​no";
+    content: "​no"/"Simple &.";
+    alt: "Simple &.";
+  }
+  76.0057471264%, 76.1963180077% {
+    content: "​n";
+    content: "​n"/"Simple &.";
+    alt: "Simple &.";
+  }
+  76.1973180077%, 78.590954023% {
+    content: "​";
+    content: "​"/"Simple &.";
+    alt: "Simple &.";
+  }
+  78.591954023%, 78.8304176245% {
+    content: "​P";
+    content: "​P"/"Simple &.";
+    alt: "Simple &.";
+  }
+  78.8314176245%, 79.0698812261% {
+    content: "​Pr";
+    content: "​Pr"/"Simple &.";
+    alt: "Simple &.";
+  }
+  79.0708812261%, 79.3093448276% {
+    content: "​Pri";
+    content: "​Pri"/"Simple &.";
+    alt: "Simple &.";
+  }
+  79.3103448276%, 79.5488084291% {
+    content: "​Pric";
+    content: "​Pric"/"Simple &.";
+    alt: "Simple &.";
+  }
+  79.5498084291%, 79.7882720307% {
+    content: "​Prici";
+    content: "​Prici"/"Simple &.";
+    alt: "Simple &.";
+  }
+  79.7892720307%, 80.0277356322% {
+    content: "​Pricin";
+    content: "​Pricin"/"Simple &.";
+    alt: "Simple &.";
+  }
+  80.0287356322%, 80.2671992337% {
+    content: "​Pricing";
+    content: "​Pricing"/"Simple &.";
+    alt: "Simple &.";
+  }
+  80.2681992337%, 80.5066628352% {
+    content: "​Pricing ";
+    content: "​Pricing "/"Simple &.";
+    alt: "Simple &.";
+  }
+  80.5076628352%, 80.7461264368% {
+    content: "​Pricing p";
+    content: "​Pricing p"/"Simple &.";
+    alt: "Simple &.";
+  }
+  80.7471264368%, 80.9855900383% {
+    content: "​Pricing pl";
+    content: "​Pricing pl"/"Simple &.";
+    alt: "Simple &.";
+  }
+  80.9865900383%, 81.2250536398% {
+    content: "​Pricing pla";
+    content: "​Pricing pla"/"Simple &.";
+    alt: "Simple &.";
+  }
+  81.2260536398%, 81.4645172414% {
+    content: "​Pricing plan";
+    content: "​Pricing plan"/"Simple &.";
+    alt: "Simple &.";
+  }
+  81.4655172414%, 81.7039808429% {
+    content: "​Pricing plans";
+    content: "​Pricing plans"/"Simple &.";
+    alt: "Simple &.";
+  }
+  81.7049808429%, 81.9434444444% {
+    content: "​Pricing plans ";
+    content: "​Pricing plans "/"Simple &.";
+    alt: "Simple &.";
+  }
+  81.9444444444%, 82.182908046% {
+    content: "​Pricing plans f";
+    content: "​Pricing plans f"/"Simple &.";
+    alt: "Simple &.";
+  }
+  82.183908046%, 82.4223716475% {
+    content: "​Pricing plans fo";
+    content: "​Pricing plans fo"/"Simple &.";
+    alt: "Simple &.";
+  }
+  82.4233716475%, 82.661835249% {
+    content: "​Pricing plans for";
+    content: "​Pricing plans for"/"Simple &.";
+    alt: "Simple &.";
+  }
+  82.662835249%, 82.9012988506% {
+    content: "​Pricing plans for ";
+    content: "​Pricing plans for "/"Simple &.";
+    alt: "Simple &.";
+  }
+  82.9022988506%, 83.1407624521% {
+    content: "​Pricing plans for e";
+    content: "​Pricing plans for e"/"Simple &.";
+    alt: "Simple &.";
+  }
+  83.1417624521%, 83.3802260536% {
+    content: "​Pricing plans for ev";
+    content: "​Pricing plans for ev"/"Simple &.";
+    alt: "Simple &.";
+  }
+  83.3812260536%, 83.6196896552% {
+    content: "​Pricing plans for eve";
+    content: "​Pricing plans for eve"/"Simple &.";
+    alt: "Simple &.";
+  }
+  83.6206896552%, 83.8591532567% {
+    content: "​Pricing plans for ever";
+    content: "​Pricing plans for ever"/"Simple &.";
+    alt: "Simple &.";
+  }
+  83.8601532567%, 84.0986168582% {
+    content: "​Pricing plans for every";
+    content: "​Pricing plans for every"/"Simple &.";
+    alt: "Simple &.";
+  }
+  84.0996168582%, 84.3380804598% {
+    content: "​Pricing plans for every ";
+    content: "​Pricing plans for every "/"Simple &.";
+    alt: "Simple &.";
+  }
+  84.3390804598%, 84.5775440613% {
+    content: "​Pricing plans for every B";
+    content: "​Pricing plans for every B"/"Simple &.";
+    alt: "Simple &.";
+  }
+  84.5785440613%, 84.8170076628% {
+    content: "​Pricing plans for every Bu";
+    content: "​Pricing plans for every Bu"/"Simple &.";
+    alt: "Simple &.";
+  }
+  84.8180076628%, 85.0564712644% {
+    content: "​Pricing plans for every Bus";
+    content: "​Pricing plans for every Bus"/"Simple &.";
+    alt: "Simple &.";
+  }
+  85.0574712644%, 85.2959348659% {
+    content: "​Pricing plans for every Buss";
+    content: "​Pricing plans for every Buss"/"Simple &.";
+    alt: "Simple &.";
+  }
+  85.2969348659%, 85.5353984674% {
+    content: "​Pricing plans for every Bussi";
+    content: "​Pricing plans for every Bussi"/"Simple &.";
+    alt: "Simple &.";
+  }
+  85.5363984674%, 85.774862069% {
+    content: "​Pricing plans for every Bussin";
+    content: "​Pricing plans for every Bussin"/"Simple &.";
+    alt: "Simple &.";
+  }
+  85.775862069%, 86.0143256705% {
+    content: "​Pricing plans for every Bussine";
+    content: "​Pricing plans for every Bussine"/"Simple &.";
+    alt: "Simple &.";
+  }
+  86.0153256705%, 86.253789272% {
+    content: "​Pricing plans for every Bussines";
+    content: "​Pricing plans for every Bussines"/"Simple &.";
+    alt: "Simple &.";
+  }
+  86.254789272%, 91.4740957854% {
+    content: "​Pricing plans for every Bussiness";
+    content: "​Pricing plans for every Bussiness"/"Simple &.";
+    alt: "Simple &.";
+  }
+  91.4750957854%, 91.6656666667% {
+    content: "​Pricing plans for every Bussines";
+    content: "​Pricing plans for every Bussines"/"Simple &.";
+    alt: "Simple &.";
+  }
+  91.6666666667%, 91.8572375479% {
+    content: "​Pricing plans for every Bussine";
+    content: "​Pricing plans for every Bussine"/"Simple &.";
+    alt: "Simple &.";
+  }
+  91.8582375479%, 92.0488084291% {
+    content: "​Pricing plans for every Bussin";
+    content: "​Pricing plans for every Bussin"/"Simple &.";
+    alt: "Simple &.";
+  }
+  92.0498084291%, 92.2403793103% {
+    content: "​Pricing plans for every Bussi";
+    content: "​Pricing plans for every Bussi"/"Simple &.";
+    alt: "Simple &.";
+  }
+  92.2413793103%, 92.4319501916% {
+    content: "​Pricing plans for every Buss";
+    content: "​Pricing plans for every Buss"/"Simple &.";
+    alt: "Simple &.";
+  }
+  92.4329501916%, 92.6235210728% {
+    content: "​Pricing plans for every Bus";
+    content: "​Pricing plans for every Bus"/"Simple &.";
+    alt: "Simple &.";
+  }
+  92.6245210728%, 92.815091954% {
+    content: "​Pricing plans for every Bu";
+    content: "​Pricing plans for every Bu"/"Simple &.";
+    alt: "Simple &.";
+  }
+  92.816091954%, 93.0066628352% {
+    content: "​Pricing plans for every B";
+    content: "​Pricing plans for every B"/"Simple &.";
+    alt: "Simple &.";
+  }
+  93.0076628352%, 93.1982337165% {
+    content: "​Pricing plans for every ";
+    content: "​Pricing plans for every "/"Simple &.";
+    alt: "Simple &.";
+  }
+  93.1992337165%, 93.3898045977% {
+    content: "​Pricing plans for every";
+    content: "​Pricing plans for every"/"Simple &.";
+    alt: "Simple &.";
+  }
+  93.3908045977%, 93.5813754789% {
+    content: "​Pricing plans for ever";
+    content: "​Pricing plans for ever"/"Simple &.";
+    alt: "Simple &.";
+  }
+  93.5823754789%, 93.7729463602% {
+    content: "​Pricing plans for eve";
+    content: "​Pricing plans for eve"/"Simple &.";
+    alt: "Simple &.";
+  }
+  93.7739463602%, 93.9645172414% {
+    content: "​Pricing plans for ev";
+    content: "​Pricing plans for ev"/"Simple &.";
+    alt: "Simple &.";
+  }
+  93.9655172414%, 94.1560881226% {
+    content: "​Pricing plans for e";
+    content: "​Pricing plans for e"/"Simple &.";
+    alt: "Simple &.";
+  }
+  94.1570881226%, 94.3476590038% {
+    content: "​Pricing plans for ";
+    content: "​Pricing plans for "/"Simple &.";
+    alt: "Simple &.";
+  }
+  94.3486590038%, 94.5392298851% {
+    content: "​Pricing plans for";
+    content: "​Pricing plans for"/"Simple &.";
+    alt: "Simple &.";
+  }
+  94.5402298851%, 94.7308007663% {
+    content: "​Pricing plans fo";
+    content: "​Pricing plans fo"/"Simple &.";
+    alt: "Simple &.";
+  }
+  94.7318007663%, 94.9223716475% {
+    content: "​Pricing plans f";
+    content: "​Pricing plans f"/"Simple &.";
+    alt: "Simple &.";
+  }
+  94.9233716475%, 95.1139425287% {
+    content: "​Pricing plans ";
+    content: "​Pricing plans "/"Simple &.";
+    alt: "Simple &.";
+  }
+  95.1149425287%, 95.30551341% {
+    content: "​Pricing plans";
+    content: "​Pricing plans"/"Simple &.";
+    alt: "Simple &.";
+  }
+  95.30651341%, 95.4970842912% {
+    content: "​Pricing plan";
+    content: "​Pricing plan"/"Simple &.";
+    alt: "Simple &.";
+  }
+  95.4980842912%, 95.6886551724% {
+    content: "​Pricing pla";
+    content: "​Pricing pla"/"Simple &.";
+    alt: "Simple &.";
+  }
+  95.6896551724%, 95.8802260536% {
+    content: "​Pricing pl";
+    content: "​Pricing pl"/"Simple &.";
+    alt: "Simple &.";
+  }
+  95.8812260536%, 96.0717969349% {
+    content: "​Pricing p";
+    content: "​Pricing p"/"Simple &.";
+    alt: "Simple &.";
+  }
+  96.0727969349%, 96.2633678161% {
+    content: "​Pricing ";
+    content: "​Pricing "/"Simple &.";
+    alt: "Simple &.";
+  }
+  96.2643678161%, 96.4549386973% {
+    content: "​Pricing";
+    content: "​Pricing"/"Simple &.";
+    alt: "Simple &.";
+  }
+  96.4559386973%, 96.6465095785% {
+    content: "​Pricin";
+    content: "​Pricin"/"Simple &.";
+    alt: "Simple &.";
+  }
+  96.6475095785%, 96.8380804598% {
+    content: "​Prici";
+    content: "​Prici"/"Simple &.";
+    alt: "Simple &.";
+  }
+  96.8390804598%, 97.029651341% {
+    content: "​Pric";
+    content: "​Pric"/"Simple &.";
+    alt: "Simple &.";
+  }
+  97.030651341%, 97.2212222222% {
+    content: "​Pri";
+    content: "​Pri"/"Simple &.";
+    alt: "Simple &.";
+  }
+  97.2222222222%, 97.4127931034% {
+    content: "​Pr";
+    content: "​Pr"/"Simple &.";
+    alt: "Simple &.";
+  }
+  97.4137931034%, 97.6043639847% {
+    content: "​P";
+    content: "​P"/"Simple &.";
+    alt: "Simple &.";
+  }
+  97.6053639847%, 100% {
+    content: "​";
+    content: "​"/"Simple &.";
+    alt: "Simple &.";
+  }
+}
+@keyframes typed-2-caret {
+  75% {
+    border-color: transparent;
+  }
+}

@@ -1,0 +1,186 @@
+﻿@typeparam TParent
+@typeparam TChild
+@typeparam TSelected
+
+@using Higgs.Blazor.Components.Platform.Mobile.Layout
+
+@code {
+    [Parameter] public HiggsPageControlData<TParent, TChild, TSelected> Builder { get; set; }
+	[Parameter] public RenderFragment<TParent>? HiggsAccordionHeader { get; set; } = null;
+	[Parameter] public RenderFragment<TChild>? HiggsAccordionContent { get; set; } = null;
+    [Parameter] public RenderFragment<(TChild Child, HiggsControlType Type)>? HiggsTemplate { get; set; } = null;
+    [Parameter] public EventCallback<(TParent ParentData, bool expand)> OnParentToggledHandler { get; set; }
+    [Parameter] public EventCallback<(TParent ParentData, HiggsActionType expand)> OnParentActionHandler { get; set; }
+    [Parameter] public EventCallback<MouseEventArgs> OnActionHandler { get; set; }
+    [Parameter] public EventCallback<TParent> OnFormSave { get; set; }
+    [Parameter] public EventCallback<IEnumerable<TParent>> OnSaveAll { get; set; }
+    [Parameter] public string AccordionIconClass { get; set; } = "fa fa-box color-blue-dark";
+}
+
+@switch (Builder.Layout.ControlType)
+{
+    case HiggsControlType.HiggsAccordionWithAction:
+    case HiggsControlType.HiggsAccordion:
+        <HiggsAccordion Selected="@Builder.Selected" TSelected="TSelected" TItem="TParent" DataSource="@Builder.Parent.Data"
+                        Title="@Builder.Parent.Title"
+                        Type="@Builder.Layout.ControlType"
+                        OnToggle="@OnParentToggledHandler"
+                        OnAction="@OnParentActionHandler"
+                        OnActionClick="@OnActionHandler"
+                        Description="@Builder.Parent.Description">
+            <HeaderTemplate Context="feature">
+                <HiggsIF Condition="HiggsAccordionHeader!=null">
+                    <Then>
+                        @HiggsAccordionHeader(feature)
+                    </Then>
+                    <Else>
+                        <HiggsIcon IconType="@IconType.IconOnly" Icon="@AccordionIconClass"> </HiggsIcon>
+                        <span class="font-14">
+                            @Builder.Parent.GetDisplayValue(feature)
+                        </span>
+                    </Else>
+                </HiggsIF>
+            </HeaderTemplate>
+            <ContentTemplate Context="feature">
+                <HiggsRenderFragment Items="@Builder.Child.Data"
+                                     ItemTemplate="HiggsAccordionContent">
+                    <ElseTemplate Context="contentpage">
+                        <a href="#">                           
+                            <span>@Builder.Child.GetDisplayValue(contentpage)</span>
+                            <HiggsIcon IconType="@IconType.IconOnly" Icon="fa fa-angle-right"> </HiggsIcon>
+                        </a>
+                    </ElseTemplate>
+                </HiggsRenderFragment>
+            </ContentTemplate>
+        </HiggsAccordion>
+        break;
+    case HiggsControlType.HiggsListWithAction:
+    case HiggsControlType.HiggsListView:
+    case HiggsControlType.HiggsListBoxWithAction:
+        <HiggsListView Selected="@Builder.Selected" TSelected="TSelected" TParent="TParent" TChild="TChild" DataSource="@Builder.Parent.Data"
+                        Title="@Builder.Parent.Title"
+                        Type="@Builder.Layout.ControlType"
+                        OnToggle="@OnParentToggledHandler"
+                        OnAction="@OnParentActionHandler"
+                        OnActionClick="@OnActionHandler"
+                        Description="@Builder.Parent.Description">
+            <HeaderTemplate Context="feature">
+                <HiggsIF Condition="HiggsAccordionHeader!=null">
+                    <Then>
+                        @HiggsAccordionHeader(feature)
+                    </Then>
+                    <Else>
+                        <i class="@AccordionIconClass"></i>
+                        <h2 class="mb-0"> @Builder.Parent.GetDisplayValue(feature)</h2>
+                        <p>@Builder.Parent.GetDisplayValue(feature, "Description")</p>
+                    </Else>
+                </HiggsIF>
+            </HeaderTemplate>
+            <ContentTemplate Context="child">                
+                <HiggsRenderFragment Item="@child"
+                                     ItemTemplate="HiggsAccordionContent">
+                    <ElseTemplate Context="contentpage">
+                        <a href="#">
+                            <i class="fa fa-file-invoice color-facebook"></i>
+                            <span>@Builder.Child.GetDisplayValue(contentpage)</span>
+                            <i class="fa fa-angle-right"></i>
+                        </a>
+                    </ElseTemplate>
+                </HiggsRenderFragment>
+            </ContentTemplate>
+        </HiggsListView>
+        break;
+    case HiggsControlType.HiggsListBoxWithTabAction:
+        <HiggsTabControl ParentGroupId="tab-group-1" TabStyles="HiggsTabStyle.Large | HiggsTabStyle.Rounded" HighlightClass="bg-highlight">
+            <HiggsTabItem Title="ListView">
+                <HiggsListView Selected="@Builder.Selected" TSelected="TSelected" TParent="TParent" TChild="TChild" DataSource="@Builder.Parent.Data"
+                               Title="@Builder.Parent.Title"
+                               Type="@HiggsControlType.HiggsListBoxWithAction"
+                               OnToggle="@OnParentToggledHandler"
+                               OnAction="@OnParentActionHandler"
+                               OnActionClick="@OnActionHandler"
+                               Description="@Builder.Parent.Description">
+                    <HeaderTemplate Context="feature">
+                        <HiggsIF Condition="HiggsAccordionHeader!=null">
+                            <Then>
+                                @HiggsAccordionHeader(feature)
+                            </Then>
+                            <Else>
+                                <i class="@AccordionIconClass"></i>
+                                <h2 class="mb-0"> @Builder.Parent.GetDisplayValue(feature)</h2>
+                                <p>@Builder.Parent.GetDisplayValue(feature, "Description")</p>
+                            </Else>
+                        </HiggsIF>
+                    </HeaderTemplate>
+                    <ContentTemplate Context="child">
+                        <HiggsRenderFragment Item="@child"
+                                             ItemTemplate="HiggsAccordionContent">
+                            <ElseTemplate Context="contentpage">
+                                <a href="#">
+                                    <i class="fa fa-file-invoice color-facebook"></i>
+                                    <span>@Builder.Child.GetDisplayValue(contentpage)</span>
+                                    <i class="fa fa-angle-right"></i>
+                                </a>
+                            </ElseTemplate>
+                        </HiggsRenderFragment>
+                    </ContentTemplate>
+                </HiggsListView>
+            </HiggsTabItem>
+            <HiggsTabItem Title="Preview">
+                <HiggsForm TParent="TParent" TChild="TChild" TSelected="TSelected" Builder="@Builder" DataSource="@Builder.Parent.Data"
+                           Title="@Builder.Parent.Title"
+                           Type="@HiggsControlType.HiggsFormView"
+                           OnActionClick="@OnActionHandler"
+                           OnSave="@OnFormSave"
+                           Description="@Builder.Parent.Description">
+                    <HeaderTemplate Context="feature">
+                        <HiggsIF Condition="HiggsAccordionHeader!=null">
+                            <Then>
+                                @HiggsAccordionHeader(feature)
+                            </Then>
+                            <Else>
+                                <i class="@AccordionIconClass"></i>
+                                <h2 class="mb-0"> @Builder.Parent.GetDisplayValue(feature)</h2>
+                                <p>@Builder.Parent.GetDisplayValue(feature, "Description")</p>
+                            </Else>
+                        </HiggsIF>
+                    </HeaderTemplate>
+                    <FormTemplate Context="Child">
+                        @if (HiggsTemplate != null)
+                        {
+                            @HiggsTemplate((Child, HiggsControlType.HiggsFormView))
+                            ;
+                        }
+                    </FormTemplate>
+                </HiggsForm>
+            </HiggsTabItem>
+        </HiggsTabControl>
+        break;
+    case HiggsControlType.HiggsFormView:    
+        <HiggsForm TParent="TParent" TChild="TChild" TSelected="TSelected" Builder="@Builder" DataSource="@Builder.Parent.Data"
+                   Title="@Builder.Parent.Title"
+                   Type="@HiggsControlType.HiggsFormView"
+                   OnActionClick="@OnActionHandler"
+                   Description="@Builder.Parent.Description">
+            <HeaderTemplate Context="feature">
+                <HiggsIF Condition="HiggsAccordionHeader!=null">
+                    <Then>
+                        @HiggsAccordionHeader(feature)
+                    </Then>
+                    <Else>
+                        <i class="@AccordionIconClass"></i>
+                        <h2 class="mb-0"> @Builder.Parent.GetDisplayValue(feature)</h2>
+                        <p>@Builder.Parent.GetDisplayValue(feature, "Description")</p>
+                    </Else>
+                </HiggsIF>
+            </HeaderTemplate>          
+			<FormTemplate Context="Child">
+                    @if (HiggsTemplate != null)
+                    {
+                        @HiggsTemplate((Child,HiggsControlType.HiggsFormView));
+			    	}
+            </FormTemplate>
+         </HiggsForm>
+        break;
+    // Add more cases for other control types as needed
+}

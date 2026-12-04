@@ -1,0 +1,134 @@
+@using DoWhatta.Web.Products.Studio.Core.Interface
+@using DoWhatta.Web.Products.Studio.Core.Services
+@using Higgs.Blazor.Foundation.Session.Context
+@using DoWhatta.Platform.DTO.Features.ProductNavigations.Models
+@rendermode Higgs.Blazor.Foundation.Extension.RenderModeService.ConfiguredRenderMode
+
+@inject IStudio iStudio
+@inject INavigationCacheService NavigationCache
+@inject IDoWhattaContextService AppContextService
+
+<!-- Debug output to verify component is rendering -->
+<div style="position: fixed; top: 100px; right: 0; background: lime; color: black; padding: 10px; z-index: 9999; font-weight: bold; font-size: 11px;">
+    🔥 NAVIGATIONLOADER ACTIVE
+    <br/>
+    Rendered: @(_componentRendered ? "YES" : "NO")
+    <br/>
+    AfterRender: @(_afterRenderCalled ? "YES" : "NO")
+    <br/>
+    FirstRender: @(_firstRender ? "YES" : "NO")
+    <br/>
+    Loading: @(_isLoading ? "YES" : "NO")
+    <br/>
+    Loaded: @(_hasLoaded ? "YES" : "NO")
+    <br/>
+    Authenticated: @(_isAuthenticated ? "YES" : "NO")
+    <br/>
+    Callback invoked: @(_callbackInvoked ? "YES" : "NO")
+    <br/>
+    Data sent: @(_dataSent ? "DATA" : "NULL")
+    <br/>
+    Exception: @(_exception ?? "None")
+</div>
+
+@code {
+    [Parameter]
+    public EventCallback<StudioProduct?> OnNavigationLoaded { get; set; }
+
+    private bool _isAuthenticated = false;
+    private bool _componentRendered = true;
+    private bool _afterRenderCalled = false;
+    private bool _firstRender = false;
+    private bool _isLoading = false;
+    private bool _hasLoaded = false;
+    private bool _callbackInvoked = false;
+    private bool _dataSent = false;
+    private string? _exception = null;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        _afterRenderCalled = true;
+        _firstRender = firstRender;
+
+        // Load navigation only once, even if firstRender is false
+        if (!_hasLoaded && !_isLoading)
+        {
+            _isLoading = true;
+            StateHasChanged();
+
+            Console.WriteLine($"[NavigationLoader] ==> OnAfterRenderAsync (firstRender={firstRender}) - loading navigation");
+            await LoadNavigationAsync();
+
+            _isLoading = false;
+            _hasLoaded = true;
+            StateHasChanged();
+        }
+    }
+
+    private async Task LoadNavigationAsync()
+    {
+        try
+        {
+            Console.WriteLine("[NavigationLoader] Starting LoadNavigationAsync");
+
+            // Initialize authentication context from browser storage
+            await AppContextService.InitializeAsync();
+            Console.WriteLine($"[NavigationLoader] Context initialized. Current: {AppContextService.Current != null}");
+
+            // Check authentication
+            _isAuthenticated = AppContextService.Current != null &&
+                             !string.IsNullOrWhiteSpace(AppContextService.Current.Token);
+
+            Console.WriteLine($"[NavigationLoader] IsAuthenticated: {_isAuthenticated}");
+
+            if (!_isAuthenticated)
+            {
+                Console.WriteLine("[NavigationLoader] User not authenticated, calling callback with null");
+                _callbackInvoked = true;
+                _dataSent = false;
+                await OnNavigationLoaded.InvokeAsync(null);
+                Console.WriteLine("[NavigationLoader] Callback invoked with null");
+                return;
+            }
+
+            // Try cache first
+            var cachedNav = await NavigationCache.GetNavigationAsync();
+            if (cachedNav != null)
+            {
+                Console.WriteLine("[NavigationLoader] ✓ Loading navigation from cache, calling callback");
+                _callbackInvoked = true;
+                _dataSent = true;
+                await OnNavigationLoaded.InvokeAsync(cachedNav);
+                Console.WriteLine("[NavigationLoader] Callback invoked with cached data");
+                return;
+            }
+
+            // Load from API
+            Console.WriteLine("[NavigationLoader] --> Calling iStudio.GetProduct()");
+            var studioProduct = await iStudio.GetProduct();
+            Console.WriteLine($"[NavigationLoader] <-- GetProduct returned. NavMenu: {studioProduct?.Navigation?.NavMenu != null}");
+
+            if (studioProduct?.Navigation?.NavMenu != null)
+            {
+                await NavigationCache.SetNavigationAsync(studioProduct);
+                Console.WriteLine("[NavigationLoader] ✓ Navigation cached");
+            }
+
+            Console.WriteLine("[NavigationLoader] Calling callback with API data");
+            _callbackInvoked = true;
+            _dataSent = studioProduct != null;
+            await OnNavigationLoaded.InvokeAsync(studioProduct);
+            Console.WriteLine("[NavigationLoader] Callback invoked with API data");
+        }
+        catch (Exception ex)
+        {
+            _exception = $"{ex.GetType().Name}: {ex.Message}";
+            Console.WriteLine($"[NavigationLoader] ❌ Error: {ex.GetType().Name}: {ex.Message}");
+            Console.WriteLine($"[NavigationLoader] StackTrace: {ex.StackTrace}");
+            _callbackInvoked = true;
+            _dataSent = false;
+            await OnNavigationLoaded.InvokeAsync(null);
+            Console.WriteLine("[NavigationLoader] Callback invoked with null due to exception");
+        }
+    }
+}

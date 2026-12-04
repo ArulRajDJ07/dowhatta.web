@@ -1,0 +1,54 @@
+﻿<div id="menu-navigation" class="menu-box menu-ready global-transition-effect menu-active" data-menu-type="menu-box-left" data-menu-width="280" data-menu-load="menu-sidebar-left.html" data-menu-active="nav-welcome" data-menu-effect="menu-reveal" style="width: 240px;height: auto;transform: translateX(-100%);display: block;z-index: 999!important;position: absolute;">
+    <div class="menu-wrapper">
+        <div class="menu-header">
+            <a href="#">Set your Delivery Location</a>
+            <em>The Connected  <span class="copyright-year">2020</span> Store</em>
+            <div @onclick="@OnCloseEvent" class="close-menu"><i class="fa fa-times color-red2-dark"></i></div>
+            <h4>
+                Add your delivery address
+                To find out if we can deliver to your location, enter your address.
+            </h4>
+        </div>
+        <div class="menu-list">
+            <a id="nav-welcome" class="menu-item active-nav" href="index.html"><i class="fa fa-star"></i><span>Welcome</span><i class="fa fa-angle-right"></i></a>
+            <a id="nav-homepages" class="menu-item" href="homepages.html"><i class="fa fa-home"></i><span>Homepages</span><i class="fa fa-angle-right"></i></a>
+            <a id="nav-components" class="menu-item" href="components.html"><i class="fa fa-cog"></i><span>Components</span><em class="menu-badge">NEW</em><i class="fa fa-angle-right"></i></a>
+            <a id="nav-mediapages" class="menu-item" href="media.html"><i class="fa fa-camera"></i><span>Media Pages</span><i class="fa fa-angle-right"></i></a>
+            <a id="nav-navigation" class="menu-item" href="navigations.html"><i class="fa fa-bars"></i><span>Navigations</span><i class="fa fa-angle-right"></i></a>
+            <a id="nav-sitepages" class="menu-item" href="pages.html"><i class="fa fa-heart"></i><span>Site Pages</span><i class="fa fa-angle-right"></i></a>
+            <a data-submenu="submenu-templates" class="menu-item" href="#"><i class="fa fa-file"></i><span>Templates</span><em class="menu-badge">3</em><em class="menu-badge">3</em><i class="fa fa-angle-right"></i></a>
+            <div id="submenu-templates" class="submenu global-transition-effect">
+                <a id="nav-sub-store" class="menu-item" href="store.html"><span>Store</span><i class="fa fa-angle-right"></i></a>
+                <a id="nav-sub-news" class="menu-item" href="news.html"><span>News</span><i class="fa fa-angle-right"></i></a>
+                <a id="nav-sub-blog" class="menu-item" href="blog.html"><span>Blog</span><i class="fa fa-angle-right"></i></a>
+            </div>
+            <a id="nav-contact" class="menu-item" href="page-contact.html"><i class="fa fa-envelope"></i><span>Contact</span><i class="fa fa-angle-right"></i></a>
+        </div>
+        <p class="menu-divider bottom-30">UPDATED FOR YOU</p>
+        <a href="#" class="menu-update">
+            <i class="fa fa-info-circle color-orange-dark"></i>
+            <strong>New Update Released</strong>
+            <em>100% Free for Existing Customers</em>
+        </a>
+        <a href="#" class="menu-update">
+            <i class="fa fa-star color-yellow1-dark"></i>
+            <strong>30 Color Highlights</strong>
+            <em>Select your Favorite Color Accent</em>
+        </a>
+        <a href="#" class="menu-update">
+            <i class="fa fa-cog color-green1-dark"></i>
+            <strong>It's PWA Compatible</strong>
+            <em>Enjoy PWA mode on Your HomeScreen </em>
+        </a>
+        <a href="#" class="menu-update">
+            <i class="fa fa-mobile-alt color-blue1-dark"></i>
+            <strong>PhoneGap &amp; Cordova</strong>
+            <em>App Included in the download Pack.</em>
+        </a>
+        <p class="menu-divider">COPYRIGHT ENABLED. ALL RIGHTS RESERVED</p>
+    </div>
+</div>
+
+@code {
+    [Parameter] public EventCallback OnCloseEvent { get; set; }
+}

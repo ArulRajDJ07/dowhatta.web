@@ -1,0 +1,424 @@
+@page "/builder"
+@page "/builder/create"
+@page "/builder/forms"
+@page "/builder/widgets"
+@rendermode Higgs.Blazor.Foundation.Extension.RenderModeService.ConfiguredRenderMode
+@layout StudioLayout
+@using DoWhatta.Platform.DTO.Features.Products.Models
+@using DoWhatta.Platform.DTO.Features.ProductFeatures.Models
+@using DoWhatta.Platform.DTO.Features.FeaturePage.Models
+@using DoWhatta.Platform.DTO.Features.PageSections.Models
+@using DoWhatta.Platform.DTO.Features.PageField.Models
+@using DoWhatta.Web.Platform.Service.Entitlement
+@using Higgs.Blazor.Foundation.Services
+@using Higgs.Blazor.Components.Feedback
+@using Higgs.Blazor.Components.Builder
+@using Higgs.Blazor.Models
+@using DoWhatta.Web.Products.Studio.Models
+@using DoWhatta.Web.Products.Studio.Components.Features.Builder
+@inject IEntitlementService LicenseService
+@inject LayoutManagerService LayoutManager
+@inject NavigationManager Navigation
+@implements IDisposable
+
+<!-- Success/Error Notification Toast -->
+<HiggsToast Type="@ToastType"
+            Message="@WorkflowSaveMessage"
+            IsVisible="@ShowWorkflowSaveSuccess"
+            AutoCloseDuration="3000" />
+
+
+<HiggsBuilderLayout IsExplorerCollapsed="@IsProductPanelCollapsed"
+                    ShowBuilder="@ShowBuilder">
+    <ExplorerContent>
+        @if (IsInitialPageLoading)
+        {
+            <div class="explorer-loading-state">
+                <HiggsLoader Type="HiggsLoaderType.Section"
+                             Size="HiggsLoaderSize.Large"
+                             Message="Loading products..."
+                             ShowProgress="false" />
+            </div>
+        }
+        else
+        {
+            <HiggsProductExplorer TProduct="HierarchyProduct"
+                                  Items="@Products"
+                                  SelectedItem="@SelectedProduct"
+                                  ActiveContextMenuId="@ActiveMenuNodeId"
+                                  GetItemId="@(p => p.Id)"
+                                  GetItemLabel="@(p => p.Name)"
+                                  IsCollapsed="@IsProductPanelCollapsed"
+                                  IsPinned="@IsProductPanelPinned"
+                                  OnItemClick="SelectProduct"
+                                  OnContextMenu="HandleProductContextMenu"
+                                  OnAddNew="AddNewProduct"
+                                  OnPinnedChanged="HandleProductPanelPinChanged">
+                <ItemTemplate Context="product">
+                    <i class="node-icon fe fe-package"></i>
+                    <span class="node-label">@product.Name</span>
+                    <button class="btn-node-menu" @onclick:stopPropagation>
+                        <i class="fe fe-more-vertical"></i>
+                    </button>
+                </ItemTemplate>
+                <ContextMenuTemplate Context="product">
+                    <HiggsContextMenu IsVisible="@(ActiveMenuNodeId == $"product-{product.Id}")" 
+                                      Items="@GetProductContextMenuItems(product)"
+                                      OnItemClick="HandleContextMenuItemClick" />
+                </ContextMenuTemplate>
+            </HiggsProductExplorer>
+        }
+    </ExplorerContent>
+
+    <ToolbarContent>
+        @if (SelectedProduct != null && ShowWorkflowPanel && WorkflowContext != null)
+        {
+            <HiggsBuilderToolbar>
+                <LeftContent>
+                    <button class="btn-toolbar-icon" title="Back to Builder" @onclick="CloseWorkflowPanel">
+                        <i class="fe fe-arrow-left"></i>
+                    </button>
+                    <div class="breadcrumb-trail">
+                        <span class="breadcrumb-item">@SelectedProduct.Name</span>
+                        <i class="fe fe-chevron-right breadcrumb-separator"></i>
+                        <span class="breadcrumb-item">
+                            <i class="fe @GetNodeTypeIcon(WorkflowContext.NodeType)"></i> Workflow: @WorkflowContext.NodeTitle
+                        </span>
+                        <span class="workflow-node-type-badge">@GetNodeTypeName(WorkflowContext.NodeType).ToUpper()</span>
+                    </div>
+                </LeftContent>
+                <RightContent>
+                    @if (workflowBuilder != null)
+                    {
+                        @workflowBuilder.GetToolbarActions()
+                    }
+                    else
+                    {
+                        <button class="btn-toolbar-icon" title="Show JSON" disabled>
+                            <i class="fe fe-code"></i>
+                        </button>
+                        <button class="breadcrumb-action-btn primary" @onclick="SaveWorkflowDefinition" title="Save workflow">
+                            <i class="fe fe-save"></i> Save
+                        </button>
+                    }
+                </RightContent>
+            </HiggsBuilderToolbar>
+        }
+        else if (SelectedProduct != null && ShowFormBuilderPanel && FormBuilderContext != null)
+        {
+            <HiggsBuilderToolbar>
+                <LeftContent>
+                    <button class="btn-toolbar-icon" title="Back to Builder" @onclick="CloseFormBuilderPanel">
+                        <i class="fe fe-arrow-left"></i>
+                    </button>
+                    <div class="breadcrumb-trail">
+                        <span class="breadcrumb-item">@SelectedProduct.Name</span>
+                        <i class="fe fe-chevron-right breadcrumb-separator"></i>
+                        <span class="breadcrumb-item">
+                            <i class="fe @GetNodeTypeIcon(FormBuilderContext.NodeType)"></i> Form Builder: @FormBuilderContext.NodeTitle
+                        </span>
+                        <span class="workflow-node-type-badge">@GetNodeTypeName(FormBuilderContext.NodeType).ToUpper()</span>
+                    </div>
+                </LeftContent>
+                <RightContent>
+                    @if (formBuilder != null)
+                    {
+                        @formBuilder.GetToolbarActions()
+                    }
+                    else
+                    {
+                        <button class="breadcrumb-action-btn" @onclick="ShowAddFormSectionDialog" title="Add Section">
+                            <i class="fe fe-plus"></i> Add Section
+                        </button>
+                        <button class="breadcrumb-action-btn" @onclick="SaveFormBuilderData" title="Save form">
+                            <i class="fe fe-save"></i> Save
+                        </button>
+                    }
+                </RightContent>
+            </HiggsBuilderToolbar>
+        }
+        else if (SelectedProduct != null && GetCurrentPageType() == "create" && !ShowWorkflowPanel)
+        {
+            <HiggsBuilderToolbar>
+                <LeftContent>
+                    <button class="btn-toolbar-icon" title="@(IsProductPanelCollapsed ? "Show Products" : "Hide Products")" @onclick="ToggleProductPanel">
+                        <i class="fe fe-@(IsProductPanelCollapsed ? "chevron-right" : "chevron-left")"></i>
+                    </button>
+                    <div class="toolbar-product-info">
+                        <div class="product-icon-wrapper">
+                            <i class="fe fe-package"></i>
+                        </div>
+                        <span class="toolbar-title">@SelectedProduct.Name</span>
+                    </div>
+                </LeftContent>
+                <RightContent>
+                    <button class="btn-toolbar" @onclick="AddFeature">
+                        <i class="fe fe-plus"></i> Add Feature
+                    </button>
+                    <button class="btn-toolbar" @onclick="CollapseAll">
+                        <i class="fe fe-minus"></i> Collapse All
+                    </button>
+                    <button class="btn-toolbar" @onclick="ExpandAll">
+                        <i class="fe fe-maximize-2"></i> Expand All
+                    </button>
+                    <div class="layout-dropdown-container">
+                        <button class="btn-toolbar-icon @(ActiveHierarchyLevel.HasValue ? "active-filter" : "")" 
+                                title="@(ActiveHierarchyLevel.HasValue ? $"Filter: Level {ActiveHierarchyLevel}" : "Hierarchy Levels")" 
+                                @onclick="ToggleHierarchyLevelMenu" 
+                                @onclick:stopPropagation="true">
+                            <i class="fe fe-layers"></i>
+                            @if (ActiveHierarchyLevel.HasValue)
+                            {
+                                <span class="filter-badge">@ActiveHierarchyLevel</span>
+                            }
+                        </button>
+                        @if (ShowHierarchyLevelMenu)
+                        {
+                            <div class="context-menu-popup" @onclick:stopPropagation="true">
+                                <div class="menu-header">Filter by Level</div>
+                                <div class="menu-item @(ActiveHierarchyLevel == 1 ? "active" : "")" @onclick="() => ExpandToLevel(1)">
+                                    <i class="fe fe-package"></i> Product
+                                    @if (ActiveHierarchyLevel == 1)
+                                    {
+                                        <i class="fe fe-check menu-item-check"></i>
+                                    }
+                                </div>
+                                <div class="menu-item @(ActiveHierarchyLevel == 2 ? "active" : "")" @onclick="() => ExpandToLevel(2)">
+                                    <i class="fe fe-grid"></i> Feature
+                                    @if (ActiveHierarchyLevel == 2)
+                                    {
+                                        <i class="fe fe-check menu-item-check"></i>
+                                    }
+                                </div>
+                                <div class="menu-item @(ActiveHierarchyLevel == 3 ? "active" : "")" @onclick="() => ExpandToLevel(3)">
+                                    <i class="fe fe-file-text"></i> Page
+                                    @if (ActiveHierarchyLevel == 3)
+                                    {
+                                        <i class="fe fe-check menu-item-check"></i>
+                                    }
+                                </div>
+                                <div class="menu-item @(ActiveHierarchyLevel == 4 ? "active" : "")" @onclick="() => ExpandToLevel(4)">
+                                    <i class="fe fe-layers"></i> Page Section
+                                    @if (ActiveHierarchyLevel == 4)
+                                    {
+                                        <i class="fe fe-check menu-item-check"></i>
+                                    }
+                                </div>
+                                @if (ActiveHierarchyLevel.HasValue)
+                                {
+                                    <div class="menu-divider"></div>
+                                    <div class="menu-item menu-item-secondary" @onclick="ClearLevelFilter">
+                                        <i class="fe fe-x"></i> Clear Filter
+                                    </div>
+                                }
+                            </div>
+                        }
+                    </div>
+                    <button class="btn-toolbar-icon" title="Inspector" @onclick="ToggleInspectorPanel">
+                        <i class="fe fe-sidebar"></i>
+                    </button>
+                    <div class="layout-dropdown-container">
+                        <button class="btn-toolbar-icon" title="Layout: @LayoutMode.ToString()" @onclick="ToggleLayoutMenu" @onclick:stopPropagation="true">
+                            <i class="fe fe-layout"></i>
+                        </button>
+                        @if (ShowLayoutMenu)
+                        {
+                            <div class="context-menu-popup" @onclick:stopPropagation="true">
+                                <div class="menu-item @(LayoutMode == HierarchyLayout.Vertical ? "active" : "")" @onclick="() => ChangeLayout(HierarchyLayout.Vertical)">
+                                    <i class="fe fe-minus"></i> Vertical
+                                </div>
+                                <div class="menu-item @(LayoutMode == HierarchyLayout.Horizontal ? "active" : "")" @onclick="() => ChangeLayout(HierarchyLayout.Horizontal)">
+                                    <i class="fe fe-menu"></i> Horizontal
+                                </div>
+                                <div class="menu-item @(LayoutMode == HierarchyLayout.Hybrid ? "active" : "")" @onclick="() => ChangeLayout(HierarchyLayout.Hybrid)">
+                                    <i class="fe fe-grid"></i> Hybrid (Auto)
+                                </div>
+                            </div>
+                        }
+                    </div>
+                </RightContent>
+            </HiggsBuilderToolbar>
+        }
+    </ToolbarContent>
+
+    <MainContent>
+        @if (IsInitialPageLoading)
+        {
+            <HiggsLoader Type="HiggsLoaderType.FullPage"
+                         Size="HiggsLoaderSize.Large"
+                         Message="Loading Hierarchy Builder..."
+                         ShowProgress="false" />
+        }
+        else if (SelectedProduct != null)
+        {
+            @if (IsLoadingProductHierarchy)
+            {
+                <HiggsLoader Type="HiggsLoaderType.Section"
+                             Size="HiggsLoaderSize.Large"
+                             Message="@HierarchyLoadingMessage"
+                             ShowProgress="true"
+                             Progress="@HierarchyLoadingProgress" />
+            }
+            else
+            {
+                @if (ShowWorkflowPanel && WorkflowContext != null)
+                {
+                    <StudioWorkflowBuilder @ref="workflowBuilder"
+                                           NodeId="@WorkflowContext.NodeId"
+                                           NodeTitle="@WorkflowContext.NodeTitle"
+                                           NodeTypeName="@GetNodeTypeName(WorkflowContext.NodeType)"
+                                           ProductName="@(SelectedProduct?.Name ?? "Product")"
+                                           WorkflowDefinition="@WorkflowDefinition"
+                                           WorkflowTriggers="@WorkflowTriggers"
+                                           ActionTemplates="@ActionTemplates"
+                                           IsJsonPanelCollapsed="@IsWorkflowJsonPanelCollapsed"
+                                           OnClose="CloseWorkflowPanel"
+                                           OnSave="SaveWorkflowDefinition"
+                                           OnToggleJsonPanel="ToggleWorkflowJsonPanel"
+                                           OnAddTrigger="ShowWorkflowTriggerSelection"
+                                           OnAddAction="ShowWorkflowActionSelection"
+                                           OnAddActionToTrigger="SelectTriggerAndAddWorkflowAction"
+                                           OnActionClick="EditWorkflowAction"
+                                           OnDeleteRouteRule="DeleteWorkflowRouteRule"
+                                           OnDeleteAssignmentRule="DeleteWorkflowAssignmentRule"
+                                           OnAddRouteRule="AddWorkflowRouteRule"
+                                           OnAddAssignmentRule="AddWorkflowAssignmentRule" />
+                }
+                else if (ShowFormBuilderPanel && FormBuilderContext != null && CurrentFormPage != null)
+                {
+                    <StudioFormBuilder @ref="formBuilder"
+                                       NodeId="@FormBuilderContext.NodeId"
+                                       NodeTitle="@FormBuilderContext.NodeTitle"
+                                       NodeTypeName="@GetNodeTypeName(FormBuilderContext.NodeType)"
+                                       ProductName="@(SelectedProduct?.Name ?? "Product")"
+                                       FormPage="@CurrentFormPage"
+                                       FieldTemplates="@FormFieldTemplates"
+                                       SectionTemplates="@FormSectionTemplates"
+                                       SelectedFieldId="@SelectedFormField?.Id"
+                                       OnClose="CloseFormBuilderPanel"
+                                       OnSave="SaveFormBuilderData"
+                                       OnAddSection="ShowAddFormSectionDialog"
+                                       OnAddField="HandleAddFormField"
+                                       OnSectionClick="HandleFormSectionClick"
+                                       OnSectionVisibilityToggle="HandleFormSectionVisibilityToggle"
+                                       OnSectionMoveUp="HandleFormSectionMoveUp"
+                                       OnSectionMoveDown="HandleFormSectionMoveDown"
+                                       OnSectionCollapseToggle="HandleFormSectionCollapseToggle"
+                                       OnSectionDelete="HandleFormSectionDelete"
+                                       OnFieldClick="HandleFormFieldClick"
+                                       OnFieldVisibilityToggle="HandleFormFieldVisibilityToggle"
+                                       OnFieldMoveUp="HandleFormFieldMoveUp"
+                                       OnFieldMoveDown="HandleFormFieldMoveDown"
+                                       OnFieldDelete="HandleFormFieldDelete"
+                                       OnFieldTemplateClick="HandleFieldTemplateClick" />
+                }
+                else if (GetCurrentPageType() == "create")
+                {
+                    <StudioHierarchyBuilder @ref="studioHierarchyBuilder"
+                                            SelectedProduct="@SelectedProduct"
+                                            LayoutMode="@LayoutMode"
+                                            ExpandedNodes="@ExpandedNodes"
+                                            SelectedNode="@SelectedNode"
+                                            ActiveMenuNodeId="@ActiveMenuNodeId"
+                                            ActiveHierarchyLevel="@ActiveHierarchyLevel"
+                                            IsInspectorPanelCollapsed="@IsInspectorPanelCollapsed"
+                                            IsCreatingNewNode="@IsCreatingNewNode"
+                                            PendingNode="@PendingNode"
+                                            NewNodeName="@NewNodeName"
+                                            NewNodeCode="@NewNodeCode"
+                                            NewNodeDescription="@NewNodeDescription"
+                                            NewFieldType="@NewFieldType"
+                                            InspectorTabs="@InspectorTabs"
+                                            InspectorSubTabs="@InspectorSubTabs"
+                                            ActiveInspectorTab="@ActiveInspectorTab"
+                                            ActiveInspectorSubTab="@ActiveInspectorSubTab"
+                                            RenderedSections="@RenderedSections"
+                                            OnNodeClick="HandleNodeClick"
+                                            OnNodeToggle="HandleNodeToggle"
+                                            OnNodeContextMenu="HandleNodeContextMenu"
+                                            OnAddChild="HandleAddChild"
+                                            OnSaveNewNode="EventCallback.Factory.Create<List<Higgs.Blazor.Common.HiggsField>>(this, SaveNewNode)"
+                                            OnCancelNodeCreation="CancelNodeCreation"
+                                            OnSaveCompleted="HandleSaveCompleted"
+                                            OnTabChanged="HandleTabChanged"
+                                            OnSubTabChanged="HandleSubTabChanged"
+                                            OnInspectorPinChanged="HandleInspectorPinChanged"
+                                            OnInspectorCollapseChanged="HandleInspectorCollapseChanged"
+                                            GetContextMenuItems="@GetContextMenuItems"
+                                            OnContextMenuItemClick="HandleContextMenuItemClick" />
+                }
+                else if (GetCurrentPageType() == "forms")
+                {
+                    <div class="forms-designer-content">
+                        <div class="empty-state">
+                            <div class="empty-icon"><i class="fe fe-file-text"></i></div>
+                            <h3>Forms Designer</h3>
+                            <p>Create and manage forms for @SelectedProduct.Name</p>
+                            <p class="text-muted">Coming soon: Drag-and-drop form builder with validation rules.</p>
+                        </div>
+                    </div>
+                }
+                else if (GetCurrentPageType() == "widgets")
+                {
+                    <div class="widgets-designer-content">
+                        <div class="empty-state">
+                            <div class="empty-icon"><i class="fe fe-grid"></i></div>
+                            <h3>Widgets Designer</h3>
+                            <p>Create custom widgets for @SelectedProduct.Name</p>
+                            <p class="text-muted">Coming soon: Drag-and-drop widget builder with live preview.</p>
+                        </div>
+                    </div>
+                }
+            }
+        }
+        else
+        {
+            <div class="empty-state">
+                <div class="empty-icon"><i class="fe fe-package"></i></div>
+                <h3>No Product Selected</h3>
+                <p>Select a product from the left panel to start building</p>
+                @if (Products.Any())
+                {
+                    <button class="btn btn-primary" @onclick="() => SelectProduct(Products.First())">
+                        Select @Products.First().Name
+                    </button>
+                }
+            </div>
+        }
+    </MainContent>
+
+    <InspectorContent>
+        @* Keep this empty - Inspector panel is now a slide-in *@
+    </InspectorContent>
+</HiggsBuilderLayout>
+
+@code {
+    partial void UpdateBreadcrumb()
+    {
+        var breadcrumbTitle = GetCurrentPageType() switch
+        {
+            "create" => "Studio Builder - Create",
+            "workflow" => "Studio Builder - Workflow",
+            "forms" => "Studio Builder - Forms",
+            "widgets" => "Studio Builder - Widgets",
+            _ => "Studio Builder"
+        };
+
+        if (!IsLoadingProductHierarchy && SelectedProduct != null)
+        {
+            LayoutManager.SetBreadcrumb(breadcrumbTitle,
+                @<div>
+                    <button class="breadcrumb-action-btn" @onclick="SaveDraft">Save Draft</button>
+                    <button class="breadcrumb-action-btn" @onclick="RuntimePreview">
+                        <i class="fe fe-eye"></i> Runtime Preview
+                    </button>
+                    <button class="breadcrumb-action-btn primary" @onclick="Publish">Publish...</button>
+                </div>
+            );
+        }
+        else
+        {
+            LayoutManager.SetBreadcrumb(breadcrumbTitle, null);
+        }
+    }
+}

@@ -1,0 +1,286 @@
+@namespace Higgs.Blazor.Components.Builder
+@typeparam TNode where TNode : IHierarchyNode
+@using Higgs.Blazor.Models
+@using Higgs.Blazor.Enums
+
+<div class="higgs-hierarchy-builder @CssClass" @attributes="Attributes">
+    @if (Data != null)
+    {
+        <div class="hierarchy-container">
+            <div class="hierarchy-canvas workflow-canvas">
+                <div class="hierarchy-root workflow-root">
+                    @if (NodeTemplate != null)
+                    {
+                        @RenderHierarchyRecursive(Data, 0)
+                    }
+                    else
+                    {
+                        <div class="empty-state">
+                            <div class="empty-icon"><i class="fe fe-file-text"></i></div>
+                            <p>No NodeTemplate provided</p>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+    else if (EmptyTemplate != null)
+    {
+        @EmptyTemplate
+    }
+    else
+    {
+        <div class="empty-state">
+            <div class="empty-icon"><i class="fe fe-file-text"></i></div>
+            <p>@EmptyMessage</p>
+        </div>
+    }
+</div>
+
+@code {
+    /// <summary>
+    /// The root node to display in the hierarchy.
+    /// </summary>
+    [Parameter]
+    public TNode? Data { get; set; }
+
+    /// <summary>
+    /// Layout mode for the hierarchy (Vertical, Horizontal, Hybrid).
+    /// </summary>
+    [Parameter]
+    public HierarchyLayout Layout { get; set; } = HierarchyLayout.Hybrid;
+
+    /// <summary>
+    /// Custom template for rendering each node.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<IHierarchyNode>? NodeTemplate { get; set; }
+
+    /// <summary>
+    /// Template to display when there is no data.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? EmptyTemplate { get; set; }
+
+    /// <summary>
+    /// Message to display when there is no data (used if EmptyTemplate is not provided).
+    /// </summary>
+    [Parameter]
+    public string EmptyMessage { get; set; } = "No data to display";
+
+    /// <summary>
+    /// Set of expanded node IDs.
+    /// </summary>
+    [Parameter]
+    public HashSet<string> ExpandedNodes { get; set; } = new();
+
+    /// <summary>
+    /// ID of the currently selected node.
+    /// </summary>
+    [Parameter]
+    public string? SelectedNodeId { get; set; }
+
+    /// <summary>
+    /// ID of the node with active context menu.
+    /// </summary>
+    [Parameter]
+    public string? ActiveMenuNodeId { get; set; }
+
+    /// <summary>
+    /// Threshold for hybrid layout (children count).
+    /// </summary>
+    [Parameter]
+    public int HybridThreshold { get; set; } = 3;
+
+    /// <summary>
+    /// Depth level at which children should always be displayed horizontally.
+    /// Default is 4 (for field nodes in a Product > Feature > Page > Section > Field hierarchy).
+    /// Set to -1 to disable this behavior.
+    /// </summary>
+    [Parameter]
+    public int ForceHorizontalAtDepth { get; set; } = 4;
+
+    /// <summary>
+    /// Event raised when a node is clicked.
+    /// </summary>
+    [Parameter]
+    public EventCallback<IHierarchyNode> OnNodeClick { get; set; }
+
+    /// <summary>
+    /// Event raised when a node is expanded/collapsed.
+    /// </summary>
+    [Parameter]
+    public EventCallback<IHierarchyNode> OnNodeToggle { get; set; }
+
+    /// <summary>
+    /// Event raised when context menu is requested for a node.
+    /// </summary>
+    [Parameter]
+    public EventCallback<(IHierarchyNode node, MouseEventArgs args)> OnNodeContextMenu { get; set; }
+
+    /// <summary>
+    /// Event raised when add button is clicked on a node connector.
+    /// </summary>
+    [Parameter]
+    public EventCallback<IHierarchyNode> OnAddChild { get; set; }
+
+    /// <summary>
+    /// Custom CSS class to apply to the root element.
+    /// </summary>
+    [Parameter]
+    public string? CssClass { get; set; }
+
+    private RenderFragment RenderHierarchyRecursive(IHierarchyNode node, int depth)
+    {
+        // Skip rendering if node is not visible
+        if (!node.IsVisible)
+        {
+            return @<text></text>;
+        }
+
+        var children = node.Children?.Where(c => c.IsVisible).ToList() ?? new List<IHierarchyNode>();
+        var childCount = children.Count;
+        
+        // Check if all children are leaf nodes (field nodes - nodes with no children)
+        var childrenAreLeafNodes = childCount > 0 && children.All(c => c.Children == null || !c.Children.Any());
+        
+        // Force horizontal layout for field nodes (or at specified depth)
+        var isFieldLevel = ForceHorizontalAtDepth >= 0 && depth == ForceHorizontalAtDepth;
+        
+        // Determine layout: if children are leaf nodes (fields), FORCE vertical layout
+        // Otherwise, use the configured layout mode
+        bool shouldUseHorizontal;
+        if (childrenAreLeafNodes)
+        {
+            // ALWAYS render field nodes vertically (override any layout setting)
+            shouldUseHorizontal = false;
+        }
+        else
+        {
+            // Use normal layout logic for non-field nodes
+            shouldUseHorizontal = isFieldLevel || 
+                                  Layout == HierarchyLayout.Horizontal ||
+                                  (Layout == HierarchyLayout.Hybrid && childCount <= HybridThreshold);
+        }
+        
+        var isExpanded = ExpandedNodes.Contains(node.Id);
+        var isSelected = SelectedNodeId == node.Id;
+        var hasActiveMenu = ActiveMenuNodeId == node.Id;
+        var showChildren = isExpanded || node.ShowChildrenWhenCollapsed;
+
+        return @<div class="node-container workflow-node-container" data-depth="@depth">
+            <div class="workflow-node node-card @(isSelected ? "selected" : "")" 
+                 @onclick="() => HandleNodeClick(node)" 
+                 @onclick:stopPropagation
+                 @oncontextmenu="(e) => HandleContextMenu(node, e)"
+                 @oncontextmenu:preventDefault="@(node.ShowContextMenu)">
+                @if (NodeTemplate != null)
+                {
+                    @NodeTemplate(node)
+                }
+            </div>
+
+            @if (childCount > 0 || (OnAddChild.HasDelegate && depth < 4))
+            {
+                <div class="workflow-connector-line">
+                    <div class="connector-buttons">
+                        @if (childCount > 0 && !node.ShowChildrenWhenCollapsed)
+                        {
+                            <button class="workflow-expand-btn @(isExpanded ? "expanded" : "")" @onclick="() => HandleToggle(node)" @onclick:stopPropagation title="@(isExpanded ? "Collapse" : "Expand")">
+                                <i class="fe fe-chevron-up"></i>
+                            </button>
+                        }
+                        @if (OnAddChild.HasDelegate && depth < 4)
+                        {
+                            <button class="workflow-add-btn" @onclick="() => HandleAddChild(node)" @onclick:stopPropagation title="Add child">
+                                <i class="fe fe-plus"></i>
+                            </button>
+                        }
+                    </div>
+                </div>
+            }
+
+            @if (showChildren && childCount > 0)
+            {
+                <div class="node-children workflow-children @(shouldUseHorizontal ? "horizontal" : "vertical")">
+                    @foreach (var child in children)
+                    {
+                        @RenderHierarchyRecursive(child, depth + 1)
+                    }
+                </div>
+            }
+        </div>;
+    }
+
+    private async Task HandleNodeClick(IHierarchyNode node)
+    {
+        if (OnNodeClick.HasDelegate)
+        {
+            await OnNodeClick.InvokeAsync(node);
+        }
+    }
+
+    private async Task HandleToggle(IHierarchyNode node)
+    {
+        if (ExpandedNodes.Contains(node.Id))
+        {
+            ExpandedNodes.Remove(node.Id);
+        }
+        else
+        {
+            ExpandedNodes.Add(node.Id);
+        }
+
+        if (OnNodeToggle.HasDelegate)
+        {
+            await OnNodeToggle.InvokeAsync(node);
+        }
+    }
+
+    private async Task HandleAddChild(IHierarchyNode node)
+    {
+        if (OnAddChild.HasDelegate)
+        {
+            await OnAddChild.InvokeAsync(node);
+        }
+    }
+
+    private async Task HandleContextMenu(IHierarchyNode node, MouseEventArgs args)
+    {
+        if (node.ShowContextMenu && OnNodeContextMenu.HasDelegate)
+        {
+            await OnNodeContextMenu.InvokeAsync((node, args));
+        }
+    }
+
+    /// <summary>
+    /// Expands all nodes in the hierarchy.
+    /// </summary>
+    public void ExpandAll()
+    {
+        if (Data == null) return;
+        ExpandAllRecursive(Data);
+        StateHasChanged();
+    }
+
+    /// <summary>
+    /// Collapses all nodes in the hierarchy.
+    /// </summary>
+    public void CollapseAll()
+    {
+        ExpandedNodes.Clear();
+        StateHasChanged();
+    }
+
+    private void ExpandAllRecursive(IHierarchyNode node)
+    {
+        ExpandedNodes.Add(node.Id);
+        if (node.Children != null)
+        {
+            foreach (var child in node.Children)
+            {
+                ExpandAllRecursive(child);
+            }
+        }
+    }
+}

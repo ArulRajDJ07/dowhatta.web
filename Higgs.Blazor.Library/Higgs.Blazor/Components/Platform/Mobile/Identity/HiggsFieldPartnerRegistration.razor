@@ -1,0 +1,229 @@
+@using Higgs.Blazor
+@using Higgs.Blazor.Models
+@using Higgs.Blazor.Components.Platform.Basic
+@inherits HiggsComponent
+
+<div class="field-partner-registration @GetContainerClass()">
+    @* Background image - always at the back *@
+    @if (!string.IsNullOrWhiteSpace(GetCurrentBackgroundImage()))
+    {
+        <div class="caption-bg" style="@GetCurrentBackgroundImage()"></div>
+    }
+
+    @* Header with back button *@
+    <div class="registration-header">
+        @if (ShowBackButton)
+        {
+            <button class="back-button" @onclick="HandleBackClick">
+                <i class="fa fa-arrow-left"></i>
+            </button>
+        }
+        <h2 class="registration-title">@RegistrationTitle</h2>
+    </div>
+
+    @* Content area with background *@
+    <div class="registration-content">
+        @switch (CurrentStage)
+        {
+            case IdentityStage.MobileEntry:
+                <HiggsMobileEntry 
+                    MobileNumber="@RegistrationData.MobileNumber"
+                    CountryCode="+91"
+                    OnSubmit="@HandleMobileSubmit"
+                    OnBack="@HandleBackClick"
+                    ProductType="@ProductType"
+                    BackgroundImage="@BackgroundImage" />
+                break;
+
+            case IdentityStage.OTPVerification:
+                <HiggsOTPVerification 
+                    MobileNumber="@RegistrationData.MobileNumber"
+                    OTP="@RegistrationData.OTP"
+                    OnVerify="@HandleOTPVerify"
+                    OnResend="@HandleOTPResend"
+                    OnBack="@HandleBackClick"
+                    ProductType="@ProductType"
+                    BackgroundImage="@BackgroundImage" />
+                break;
+
+            case IdentityStage.VehicleSelection:
+                <HiggsVehicleSelection 
+                    VehicleOptions="@VehicleOptions"
+                    SelectedVehicle="@RegistrationData.SelectedVehicle"
+                    OnSelect="@HandleVehicleSelect"
+                    OnBack="@HandleBackClick"
+                    ProductType="@ProductType"
+                    BackgroundImage="@BackgroundImage" />
+                break;
+
+            case IdentityStage.CitySelection:
+                <HiggsCitySelection 
+                    CityOptions="@CityOptions"
+                    SelectedCity="@RegistrationData.SelectedCity"
+                    CustomCity="@RegistrationData.CustomCity"
+                    OnSelect="@OnCitySelectionComplete"
+                    OnBack="@HandleBackClick"
+                    ProductType="@ProductType"
+                    BackgroundImage="@BackgroundImage" />
+                break;
+
+            case IdentityStage.DocumentUpload:
+                <HiggsDocumentUpload 
+                    Documents="@DocumentsToUpload"
+                    OnUploadComplete="@HandleDocumentUpload"
+                    OnBack="@HandleBackClick"
+                    ProductType="@ProductType"
+                    BackgroundImage="@BackgroundImage"
+                    RegistrationData="@RegistrationData" />
+                break;
+
+            case IdentityStage.RegistrationComplete:
+                <HiggsRegistrationComplete 
+                    RegistrationId="@RegistrationData.RegistrationId"
+                    MobileNumber="@RegistrationData.MobileNumber"
+                    CountryCode="+91"
+                    SelectedCity="@GetDisplayCity()"
+                    ProductType="@ProductType"
+                    BackgroundImage="@GetCurrentBackgroundImage()"
+                    ShowHomeButton="true"
+                    OnContinue="@HandleContinue"
+                    OnGoHome="@HandleGoHome" />
+                break;
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public FieldPartnerRegistrationData RegistrationData { get; set; } = new();
+    [Parameter] public IdentityStage CurrentStage { get; set; } = IdentityStage.MobileEntry;
+    [Parameter] public Product ProductType { get; set; } = Product.Konnect;
+    [Parameter] public string BackgroundImage { get; set; }
+    [Parameter] public string CompletionBackgroundImage { get; set; }
+    [Parameter] public string RegistrationTitle { get; set; } = "Field Partner Registration";
+    [Parameter] public bool ShowBackButton { get; set; } = true;
+    [Parameter] public bool ShowStepIndicator { get; set; } = true;
+    [Parameter] public List<VehicleOption> VehicleOptions { get; set; }
+    [Parameter] public List<CityOption> CityOptions { get; set; }
+    [Parameter] public List<DocumentUploadItem> DocumentsToUpload { get; set; }
+
+    [Parameter] public EventCallback<(IdentityStage, FieldPartnerRegistrationData)> OnStageChanged { get; set; }
+    [Parameter] public EventCallback<FieldPartnerRegistrationData> OnRegistrationComplete { get; set; }
+    [Parameter] public EventCallback OnBackClicked { get; set; }
+
+    private string GetCurrentBackgroundImage()
+    {
+        return CurrentStage == IdentityStage.RegistrationComplete && !string.IsNullOrWhiteSpace(CompletionBackgroundImage)
+            ? CompletionBackgroundImage
+            : BackgroundImage;
+    }
+
+    private int CurrentStep => CurrentStage switch
+    {
+        IdentityStage.MobileEntry => 1,
+        IdentityStage.OTPVerification => 2,
+        IdentityStage.VehicleSelection => 3,
+        IdentityStage.CitySelection => 4,
+        IdentityStage.DocumentUpload => 5,
+        IdentityStage.RegistrationComplete => 6,
+        _ => 1
+    };
+
+    private int TotalSteps => 6;
+
+    private string GetContainerClass() => ProductType == Product.Konnect ? "konnect-theme" : "default-theme";
+
+    private async Task HandleMobileSubmit(string mobileNumber)
+    {
+        RegistrationData.MobileNumber = mobileNumber;
+        RegistrationData.OTPSentTime = DateTime.UtcNow;
+        await OnStageChanged.InvokeAsync((IdentityStage.OTPVerification, RegistrationData));
+    }
+
+    private async Task HandleOTPVerify(string otp)
+    {
+        RegistrationData.OTP = otp;
+        await OnStageChanged.InvokeAsync((IdentityStage.VehicleSelection, RegistrationData));
+    }
+
+    private async Task HandleOTPResend()
+    {
+        RegistrationData.OTPResendCount++;
+        RegistrationData.OTPSentTime = DateTime.UtcNow;
+        // Trigger OTP resend API call here
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task HandleVehicleSelect(VehicleType vehicleType)
+    {
+        RegistrationData.SelectedVehicle = vehicleType;
+        await OnStageChanged.InvokeAsync((IdentityStage.CitySelection, RegistrationData));
+    }
+
+    private async Task OnCitySelectionComplete((string city, string customCity) cityData)
+    {
+        RegistrationData.SelectedCity = cityData.city;
+        RegistrationData.CustomCity = cityData.customCity;
+        await OnStageChanged.InvokeAsync((IdentityStage.DocumentUpload, RegistrationData));
+    }
+
+    private EventCallback<(string, string)> CreateCitySelectCallback() => 
+        Microsoft.AspNetCore.Components.EventCallback.Factory.Create<(string, string)>(this, OnCitySelectionComplete);
+
+    private async Task HandleDocumentUpload(FieldPartnerRegistrationData data)
+    {
+        RegistrationData = data;
+        // Generate registration ID (in real implementation, this comes from server)
+        RegistrationData.RegistrationId = GenerateRegistrationId();
+        await OnStageChanged.InvokeAsync((IdentityStage.RegistrationComplete, RegistrationData));
+    }
+
+    private async Task HandleContinue()
+    {
+        await OnRegistrationComplete.InvokeAsync(RegistrationData);
+    }
+
+    private async Task HandleGoHome()
+    {
+        await OnBackClicked.InvokeAsync();
+    }
+
+    private string GetDisplayCity()
+    {
+        if (string.IsNullOrEmpty(RegistrationData.SelectedCity))
+            return "";
+
+        return RegistrationData.SelectedCity == "Other" 
+            ? RegistrationData.CustomCity 
+            : RegistrationData.SelectedCity;
+    }
+
+    private string GenerateRegistrationId()
+    {
+        // Generate a unique registration ID (simplified for demo)
+        return $"FP{DateTime.UtcNow:yyyyMMdd}{new Random().Next(1000, 9999)}";
+    }
+
+    private async Task HandleBackClick()
+    {
+        // Don't allow going back from Registration Complete
+        if (CurrentStage == IdentityStage.RegistrationComplete)
+            return;
+
+        if (CurrentStage != IdentityStage.MobileEntry)
+        {
+            var previousStage = CurrentStage switch
+            {
+                IdentityStage.OTPVerification => IdentityStage.MobileEntry,
+                IdentityStage.VehicleSelection => IdentityStage.OTPVerification,
+                IdentityStage.CitySelection => IdentityStage.VehicleSelection,
+                IdentityStage.DocumentUpload => IdentityStage.CitySelection,
+                _ => IdentityStage.MobileEntry
+            };
+            await OnStageChanged.InvokeAsync((previousStage, RegistrationData));
+        }
+        else
+        {
+            await OnBackClicked.InvokeAsync();
+        }
+    }
+}

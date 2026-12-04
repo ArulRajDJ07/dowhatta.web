@@ -1,0 +1,50 @@
+@namespace DoWhatta.Web.Products.Studio.Components.DTOS
+
+<div class="dtos-shell">
+  <aside class="dtos-sidebar">
+    <div class="dtos-panel">
+      <div class="dtos-title">Builder Tree</div>
+      <div class="dtos-subtitle">Org → Product → Feature → Page → Section → Field</div>
+      <StudioTree Nodes="@Nodes" SelectedKey="@SelectedKey" OnSelected="@OnSelected" />
+    </div>
+  </aside>
+
+  <main class="dtos-main">
+    <div class="dtos-panel">
+      <div class="dtos-title">@Title</div>
+      @if (!string.IsNullOrWhiteSpace(Subtitle))
+      {
+        <div class="dtos-subtitle">@Subtitle</div>
+      }
+      @ChildContent
+    </div>
+  </main>
+
+  <aside class="dtos-inspector">
+    <div class="dtos-panel">
+      <StudioInspector SelectedKey="@SelectedKey" />
+    </div>
+  </aside>
+</div>
+
+@code {
+  [Parameter] public string Title { get; set; } = string.Empty;
+  [Parameter] public string? Subtitle { get; set; }
+  [Parameter] public RenderFragment? ChildContent { get; set; }
+
+  private string SelectedKey { get; set; } = "product:konnet";
+
+  private List<StudioNode> Nodes { get; } = new()
+  {
+    new("org:acme", "Org: Acme", "🟠 DRAFT"),
+    new("product:konnet", "Product: Konnet", "🟠 DRAFT"),
+    new("feature:catalog", "Feature: Catalog", "🟠 DRAFT"),
+    new("page:home", "Page: Home", "🟢 PUBLISHED"),
+    new("section:hero", "Section: Hero", "🟠 DRAFT"),
+    new("field:title", "Field: Title", "⚠️ WARNING")
+  };
+
+  private void OnSelected(string key) => SelectedKey = key;
+
+  public sealed record StudioNode(string Key, string Label, string Badge);
+}

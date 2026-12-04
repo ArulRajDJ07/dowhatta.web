@@ -1,0 +1,48 @@
+﻿
+@if (Visible)
+{
+    @if (this.Type == MenuType.Icon)
+    {
+        <li @attributes="Attributes" class="@GetCssClass()" style="@Style">
+            <a class="new nav-link" data-bs-target="#country-selector" data-bs-toggle="modal" @onclick="@OnButtonClick" >
+                <HiggsIcon Icon="@Icon" IconSize="@FontIconSize.Small"></HiggsIcon>
+                @if (ShowToastCount)
+                {
+                    <HiggsToastCount Type="@ToastType" Count="@Count"></HiggsToastCount>
+                }
+            </a>
+        </li>
+    }
+
+    @if (this.Type == MenuType.ContextMenu || this.Type == MenuType.ProfileMenu)
+    {
+        <li @attributes="Attributes" class="@GetCssClass()" style="@Style">
+            <a class="new nav-link" data-bs-target="#country-selector" data-bs-toggle="modal" @onclick="@OnToggle">
+                <HiggsIcon Icon="@Icon" IconSize="@FontIconSize.Small"></HiggsIcon>
+
+                @if (ShowToastCount)
+                {
+                    <HiggsToastCount Type="@ToastType" Count="@Count"></HiggsToastCount>
+                }
+            </a>
+
+			@if (IsOpen)
+			{
+				<div class="dropdown-menu @(this.IsOpen ? "show" : " ")">
+					@ChildContent
+				</div>				
+			}          
+
+        </li>
+    }
+    
+    @if (this.Type == MenuType.ToogleMenu )
+    {
+        <li @attributes="Attributes" class="@GetCssClass()" style="@Style">
+            <a class="new nav-link" data-bs-target="#country-selector" data-bs-toggle="modal" @onclick="@OnToogleButton">
+                <HiggsIcon Icon="@Icon" IconSize="@FontIconSize.Small"></HiggsIcon>                
+            </a>
+        </li>
+    }
+
+}

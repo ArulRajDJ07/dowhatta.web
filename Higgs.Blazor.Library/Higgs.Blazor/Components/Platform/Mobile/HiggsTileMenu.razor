@@ -1,0 +1,38 @@
+﻿@using System.Linq.Expressions
+@typeparam TItem
+@inherits TileMenuDataBind<TItem>
+
+@if (Visible)
+{
+	@if (DataSource != null)
+	{
+		<div class="store-categories bottom-30">
+			@foreach (var item in DataSource)
+			{
+				@if (Template != null)
+				{
+					@Template(item)
+				}
+				else
+				{
+					<span>Template</span>
+				}
+			}
+		</div>
+
+	}
+	else
+	{
+		<div class="store-categories bottom-30">
+			@if (ChildContent != null)
+			{
+				@ChildContent
+			}
+		</div>
+		
+	}
+}
+
+@code {
+
+}

@@ -1,0 +1,134 @@
+﻿HIGGS WORKFLOW ENGINE – PHASE 8: EXPRESSION ENGINE v2 BLUEPRINT
+================================================================
+
+1. PURPOSE OF EXPRESSION ENGINE v2
+-----------------------------------
+v2 Expression Engine is a richer implementation of IExpressionEvaluator to support:
+- Logical operators: &&, ||, !
+- Comparison operators: >, <, >=, <=, ==, !=
+- String literals: "OPEN", 'CLOSED'
+- Numeric and boolean handling
+- Parentheses for grouping
+
+Used by:
+- RoutingEngine (RouteRules)
+- AssignmentEngine (AssignmentRules)
+- ValidationEngine (ExpressionRule)
+- Any other rule that uses textual expressions.
+
+2. INTERFACE (UNCHANGED)
+-------------------------
+public interface IExpressionEvaluator
+{
+    bool Evaluate(string expression,
+                  IDictionary<string, object?> formData,
+                  IDictionary<string, object?> state);
+}
+
+3. IMPLEMENTATION (NCalc-STYLE / PARSER-BASED)
+-----------------------------------------------
+NOTE: This blueprint assumes you can plug in a library like NCalc, or implement a small expression parser.
+Here we provide a conceptual implementation using NCalc-like behavior.
+
+public sealed class AdvancedExpressionEvaluator : IExpressionEvaluator
+{
+    public bool Evaluate(
+        string expression,
+        IDictionary<string, object?> formData,
+        IDictionary<string, object?> state)
+    {
+        if (string.IsNullOrWhiteSpace(expression))
+            return false;
+
+        // Build a context dictionary
+        var context = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+
+        foreach (var kv in formData)
+            context[kv.Key] = kv.Value;
+
+        foreach (var kv in state)
+            context[kv.Key] = kv.Value;
+
+        return EvaluateWithContext(expression, context);
+    }
+
+    private bool EvaluateWithContext(string expr, IDictionary<string, object?> ctx)
+    {
+        try
+        {
+            // Example using NCalc (pseudo-code)
+            // var e = new NCalc.Expression(expr);
+            // e.EvaluateParameter += (name, args) => {
+            //     if (ctx.TryGetValue(name, out var val))
+            //         args.Result = val;
+            // };
+            // var result = e.Evaluate();
+            // return Convert.ToBoolean(result);
+
+            // For now, fallback to a simple DataTable-based approach:
+            var replaced = ReplaceTokens(expr, ctx);
+            var dt = new System.Data.DataTable();
+            var result = dt.Compute(replaced, null);
+            return Convert.ToBoolean(result);
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("[ExpressionEvaluator] Error: " + ex.Message);
+            return false;
+        }
+    }
+
+    private string ReplaceTokens(string expr, IDictionary<string, object?> ctx)
+    {
+        var output = expr;
+
+        foreach (var kv in ctx)
+        {
+            var key = kv.Key;
+            var val = kv.Value;
+
+            string replacement;
+            if (val is string s)
+            {
+                // wrap in quotes for string
+                replacement = "\"" + s.Replace("\"", "\\\"") + "\"";
+            }
+            else if (val is bool b)
+            {
+                replacement = b ? "true" : "false";
+            }
+            else if (val is null)
+            {
+                replacement = "null";
+            }
+            else
+            {
+                replacement = Convert.ToString(val, System.Globalization.CultureInfo.InvariantCulture) ?? "null";
+            }
+
+            output = System.Text.RegularExpressions.Regex.Replace(
+                output,
+                $@"\b{System.Text.RegularExpressions.Regex.Escape(key)}\b",
+                replacement,
+                System.Text.RegularExpressions.RegexOptions.IgnoreCase);
+        }
+
+        // Normalize operators (if needed)
+        output = output.Replace(" and ", " && ", StringComparison.OrdinalIgnoreCase)
+                       .Replace(" or ", " || ", StringComparison.OrdinalIgnoreCase);
+
+        return output;
+    }
+}
+
+4. DI REGISTRATION
+-------------------
+services.AddScoped<IExpressionEvaluator, AdvancedExpressionEvaluator>();
+
+5. EXAMPLE EXPRESSIONS
+-----------------------
+"Amount > 5000 && IsManager == true"
+"Status == \"Open\" && TotalHours >= 8"
+"UserRole == \"Admin\" || UserRole == \"Supervisor\""
+
+END OF PHASE 8 BLUEPRINT

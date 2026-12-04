@@ -1,0 +1,94 @@
+﻿@using Higgs.Blazor.Components.Platform.Basic
+
+
+
+<div class="page-content header-clear">
+
+    @if (Header != null && Type == HiggsMainPageType.Custom)
+    {
+        @Header
+    }
+    else
+    {
+        <HiggsPageHeader Title="@PageData.Header.Title"
+        AppState="@State"
+        IsVisible="@(Type == HiggsMainPageType.Custom && Header == null)" />
+    }
+
+
+    @if (Banner != null && Type == HiggsMainPageType.Custom)
+    {
+        @Banner
+    }
+    else
+    {
+        <HiggsBanner Name="@PageData.Banner.Name"
+                     Description="@PageData.Banner.Description"
+                     IsVisble="@PageData.Banner.IsVisble"
+                     IsShowTagLine="@PageData.Banner.IsShowTagLine"
+                     Type="@PageData.Banner.Type"
+                     Image="@PageData.Banner.Image"
+                     TagLine="@PageData.Banner.TagLine">
+        </HiggsBanner>
+    }
+</div>
+
+@if(Conent != null)
+{
+    <HiggsBanner Name="@PageData.Banner.Name"
+                 Description="@PageData.Banner.Description">
+    </HiggsBanner>
+}
+
+
+<div class="store-categories bottom-30 mb-4">
+
+    @if (Body != null)
+    {
+        @Body
+    }
+   
+</div>
+
+<div id="footer-menu" class="footer-menu-5-icons footer-menu-style-1 global-transition-effect mt-4">
+
+    @if (Footer != null)
+    {
+        @Footer
+    }
+</div>
+
+
+
+
+@code {
+
+    [Parameter]
+    public RenderFragment Header { get; set; }
+
+    [Parameter]
+    public RenderFragment Banner { get; set; }
+
+    [Parameter]
+    public RenderFragment Conent { get; set; }
+
+    [Parameter]
+    public RenderFragment Body { get; set; }
+
+    [Parameter]
+    public RenderFragment Footer { get; set; }
+
+    [Parameter]
+    public HiggsMainPageType Type { get; set; }
+
+    [Parameter]
+    public string  HeaderTitle { get; set; }
+
+    [Parameter] 
+    public ApplicationState State { get; set; }
+
+    [Parameter]
+    public HiggsControlData PageData { get; set; }
+
+
+}

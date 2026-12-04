@@ -1,0 +1,243 @@
+@namespace Higgs.Blazor.Components.Builder
+@using Microsoft.AspNetCore.Components.Web
+
+<aside class="higgs-inspector-panel studio-builder-inspector @(IsCollapsed ? "collapsed" : "") @(IsPinned ? "pinned" : "") @CssClass" 
+       @attributes="Attributes">
+    
+    <div class="inspector-header">
+        <div class="inspector-tabs">
+            @foreach (var tab in Tabs)
+            {
+                <button class="tab-btn @(ActiveTab == tab ? "active" : "")" 
+                        @onclick="() => SetActiveTab(tab)">
+                    @tab
+                </button>
+            }
+        </div>
+        <div class="inspector-tools">
+            @if (HeaderActions != null)
+            {
+                @HeaderActions
+            }
+            else
+            {
+                <button class="btn-icon-sm" title="Settings" @onclick="OnSettingsClick">
+                    <i class="fe fe-settings"></i>
+                </button>
+                <button class="btn-icon-sm" title="@(IsPinned ? "Unpin" : "Pin")" @onclick="TogglePin">
+                    <i class="fe fe-@(IsPinned ? "x" : "sidebar")"></i>
+                </button>
+            }
+        </div>
+    </div>
+    
+    @if (!IsCollapsed && ShowSubTabs && SubTabs.Any())
+    {
+        <div class="inspector-sub-tabs">
+            @foreach (var subTab in SubTabs)
+            {
+                <button class="sub-tab-btn @(ActiveSubTab == subTab ? "active" : "")" 
+                        @onclick="() => SetActiveSubTab(subTab)">
+                    @subTab
+                </button>
+            }
+        </div>
+    }
+    
+    @if (!IsCollapsed)
+    {
+        <div class="inspector-content">
+            @if (ContentTemplate != null)
+            {
+                @ContentTemplate
+            }
+            else if (SelectedItem == null && EmptyTemplate != null)
+            {
+                @EmptyTemplate
+            }
+            else if (SelectedItem == null)
+            {
+                <div class="inspector-empty">
+                    <div class="empty-icon"><i class="fe fe-eye"></i></div>
+                    <p>@EmptyMessage</p>
+                </div>
+            }
+            else if (PropertiesTemplate != null)
+            {
+                @PropertiesTemplate(SelectedItem)
+            }
+        </div>
+    }
+</aside>
+
+@code {
+    /// <summary>
+    /// Whether the inspector panel is collapsed.
+    /// </summary>
+    [Parameter]
+    public bool IsCollapsed { get; set; } = false;
+
+    /// <summary>
+    /// Whether the inspector panel is pinned.
+    /// </summary>
+    [Parameter]
+    public bool IsPinned { get; set; } = false;
+
+    /// <summary>
+    /// List of tab names to display.
+    /// </summary>
+    [Parameter]
+    public List<string> Tabs { get; set; } = new() { "Inspector", "Events", "Config" };
+
+    /// <summary>
+    /// List of sub-tab names to display.
+    /// </summary>
+    [Parameter]
+    public List<string> SubTabs { get; set; } = new() { "General", "Events", "Config" };
+
+    /// <summary>
+    /// Whether to show sub-tabs.
+    /// </summary>
+    [Parameter]
+    public bool ShowSubTabs { get; set; } = true;
+
+    /// <summary>
+    /// Currently active tab.
+    /// </summary>
+    [Parameter]
+    public string ActiveTab { get; set; } = "Inspector";
+
+    /// <summary>
+    /// Currently active sub-tab.
+    /// </summary>
+    [Parameter]
+    public string ActiveSubTab { get; set; } = "General";
+
+    /// <summary>
+    /// The currently selected item to inspect.
+    /// </summary>
+    [Parameter]
+    public object? SelectedItem { get; set; }
+
+    /// <summary>
+    /// Message to display when no item is selected.
+    /// </summary>
+    [Parameter]
+    public string EmptyMessage { get; set; } = "Select an item to inspect its details";
+
+    /// <summary>
+    /// Custom template for rendering the inspector content.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ContentTemplate { get; set; }
+
+    /// <summary>
+    /// Template for rendering properties of the selected item.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<object>? PropertiesTemplate { get; set; }
+
+    /// <summary>
+    /// Template to display when no item is selected.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? EmptyTemplate { get; set; }
+
+    /// <summary>
+    /// Custom header actions template.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? HeaderActions { get; set; }
+
+    /// <summary>
+    /// Event raised when a tab is changed.
+    /// </summary>
+    [Parameter]
+    public EventCallback<string> OnTabChanged { get; set; }
+
+    /// <summary>
+    /// Event raised when a sub-tab is changed.
+    /// </summary>
+    [Parameter]
+    public EventCallback<string> OnSubTabChanged { get; set; }
+
+    /// <summary>
+    /// Event raised when the collapsed state changes.
+    /// </summary>
+    [Parameter]
+    public EventCallback<bool> OnCollapsedChanged { get; set; }
+
+    /// <summary>
+    /// Event raised when the pinned state changes.
+    /// </summary>
+    [Parameter]
+    public EventCallback<bool> OnPinnedChanged { get; set; }
+
+    /// <summary>
+    /// Event raised when settings button is clicked.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnSettingsClick { get; set; }
+
+    /// <summary>
+    /// Custom CSS class to apply to the root element.
+    /// </summary>
+    [Parameter]
+    public string? CssClass { get; set; }
+
+    private async Task SetActiveTab(string tab)
+    {
+        ActiveTab = tab;
+        if (OnTabChanged.HasDelegate)
+        {
+            await OnTabChanged.InvokeAsync(tab);
+        }
+    }
+
+    private async Task SetActiveSubTab(string subTab)
+    {
+        ActiveSubTab = subTab;
+        if (OnSubTabChanged.HasDelegate)
+        {
+            await OnSubTabChanged.InvokeAsync(subTab);
+        }
+    }
+
+    /// <summary>
+    /// Toggles the collapsed state of the inspector.
+    /// </summary>
+    public async Task ToggleCollapsed()
+    {
+        IsCollapsed = !IsCollapsed;
+        if (OnCollapsedChanged.HasDelegate)
+        {
+            await OnCollapsedChanged.InvokeAsync(IsCollapsed);
+        }
+        StateHasChanged();
+    }
+
+    /// <summary>
+    /// Toggles the pinned state of the inspector.
+    /// </summary>
+    public async Task TogglePin()
+    {
+        IsPinned = !IsPinned;
+        
+        // When unpinning, collapse if no item selected
+        if (!IsPinned && SelectedItem == null)
+        {
+            IsCollapsed = true;
+        }
+        // When pinning, expand if there's a selected item
+        else if (IsPinned && SelectedItem != null)
+        {
+            IsCollapsed = false;
+        }
+        
+        if (OnPinnedChanged.HasDelegate)
+        {
+            await OnPinnedChanged.InvokeAsync(IsPinned);
+        }
+        StateHasChanged();
+    }
+}

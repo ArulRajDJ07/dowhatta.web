@@ -1,0 +1,223 @@
+﻿HIGGS WORKFLOW ENGINE – PHASE 7: VALIDATION ENGINE BLUEPRINT
+=============================================================
+
+1. PURPOSE OF VALIDATION ENGINE
+--------------------------------
+The Validation Engine evaluates validation rules defined in:
+- OnValidate          (form-level)
+- OnValidateField[f]  (field-level)
+
+It returns:
+- IsValid flag
+- List of validation errors (field + message)
+
+Validation rules themselves can be:
+- "ValidateRequired"
+- "ExpressionRule"
+- "Regex"
+- Or any other action-based rule
+
+2. VALIDATION MODELS
+---------------------
+public sealed class ValidationError
+{
+    public string FieldName { get; set; } = string.Empty;
+    public string Message { get; set; } = string.Empty;
+}
+
+public sealed class ValidationResult
+{
+    public bool IsValid => Errors.Count == 0;
+    public List<ValidationError> Errors { get; set; } = new();
+}
+
+3. VALIDATION ENGINE INTERFACE
+-------------------------------
+public interface IValidationEngine
+{
+    Task<ValidationResult> ValidateFormAsync(
+        HiggsEventContext context,
+        HiggsWorkflowDefinition workflow);
+
+    Task<ValidationResult> ValidateFieldAsync(
+        string fieldName,
+        HiggsEventContext context,
+        HiggsWorkflowDefinition workflow);
+}
+
+4. IMPLEMENTATION (ESSENTIAL VERSION)
+--------------------------------------
+public sealed class ValidationEngine : IValidationEngine
+{
+    private readonly IExpressionEvaluator _expressionEvaluator;
+
+    public ValidationEngine(IExpressionEvaluator expressionEvaluator)
+    {
+        _expressionEvaluator = expressionEvaluator;
+    }
+
+    public Task<ValidationResult> ValidateFormAsync(
+        HiggsEventContext context,
+        HiggsWorkflowDefinition workflow)
+    {
+        var result = new ValidationResult();
+
+        // Interpret each OnValidate action as a rule
+        foreach (var action in workflow.OnValidate)
+        {
+            ApplyRule(action, null, context, result);
+        }
+
+        return Task.FromResult(result);
+    }
+
+    public Task<ValidationResult> ValidateFieldAsync(
+        string fieldName,
+        HiggsEventContext context,
+        HiggsWorkflowDefinition workflow)
+    {
+        var result = new ValidationResult();
+
+        if (workflow.OnValidateField != null &&
+            workflow.OnValidateField.TryGetValue(fieldName, out var rules))
+        {
+            foreach (var action in rules)
+            {
+                ApplyRule(action, fieldName, context, result);
+            }
+        }
+
+        return Task.FromResult(result);
+    }
+
+    private void ApplyRule(
+        HiggsActionDef action,
+        string? fieldName,
+        HiggsEventContext context,
+        ValidationResult result)
+    {
+        switch (action.Action)
+        {
+            case "ValidateRequired":
+                ApplyRequiredRule(action, fieldName, context, result);
+                break;
+
+            case "ExpressionRule":
+                ApplyExpressionRule(action, fieldName, context, result);
+                break;
+
+            case "Regex":
+                ApplyRegexRule(action, fieldName, context, result);
+                break;
+
+            default:
+                // Ignore unsupported validation actions here
+                break;
+        }
+    }
+
+    private void ApplyRequiredRule(
+        HiggsActionDef action,
+        string? fieldName,
+        HiggsEventContext context,
+        ValidationResult result)
+    {
+        if (action.Parameters.TryGetValue("Fields", out var fieldsObj) &&
+            fieldsObj is IEnumerable<object> fieldsEnum)
+        {
+            foreach (var f in fieldsEnum)
+            {
+                var name = f?.ToString() ?? "";
+                if (!context.FormData.TryGetValue(name, out var value) || IsEmpty(value))
+                {
+                    result.Errors.Add(new ValidationError
+                    {
+                        FieldName = name,
+                        Message = $"{name} is required."
+                    });
+                }
+            }
+        }
+        else if (!string.IsNullOrEmpty(fieldName))
+        {
+            if (!context.FormData.TryGetValue(fieldName, out var value) || IsEmpty(value))
+            {
+                result.Errors.Add(new ValidationError
+                {
+                    FieldName = fieldName,
+                    Message = $"{fieldName} is required."
+                });
+            }
+        }
+    }
+
+    private void ApplyExpressionRule(
+        HiggsActionDef action,
+        string? fieldName,
+        HiggsEventContext context,
+        ValidationResult result)
+    {
+        if (!action.Parameters.TryGetValue("Expression", out var exprObj))
+            return;
+
+        var expr = exprObj?.ToString() ?? string.Empty;
+        var isValid = _expressionEvaluator.Evaluate(expr, context.FormData, context.State);
+
+        if (!isValid)
+        {
+            var msg = action.Parameters.TryGetValue("Message", out var m)
+                ? m?.ToString() ?? "Invalid value."
+                : "Invalid value.";
+
+            result.Errors.Add(new ValidationError
+            {
+                FieldName = fieldName ?? string.Empty,
+                Message = msg
+            });
+        }
+    }
+
+    private void ApplyRegexRule(
+        HiggsActionDef action,
+        string? fieldName,
+        HiggsEventContext context,
+        ValidationResult result)
+    {
+        if (string.IsNullOrEmpty(fieldName))
+            return;
+
+        if (!action.Parameters.TryGetValue("Pattern", out var p) ||
+            !action.Parameters.TryGetValue("Message", out var m))
+            return;
+
+        var pattern = p?.ToString() ?? "";
+        var message = m?.ToString() ?? "Invalid value.";
+
+        if (!context.FormData.TryGetValue(fieldName, out var value))
+            return;
+
+        var str = value?.ToString() ?? "";
+
+        if (!System.Text.RegularExpressions.Regex.IsMatch(str, pattern))
+        {
+            result.Errors.Add(new ValidationError
+            {
+                FieldName = fieldName,
+                Message = message
+            });
+        }
+    }
+
+    private bool IsEmpty(object? value)
+    {
+        if (value == null) return true;
+        if (value is string s) return string.IsNullOrWhiteSpace(s);
+        return false;
+    }
+}
+
+5. DI REGISTRATION
+-------------------
+services.AddScoped<IValidationEngine, ValidationEngine>();
+
+END OF PHASE 7 BLUEPRINT

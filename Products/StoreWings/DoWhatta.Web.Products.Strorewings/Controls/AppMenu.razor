@@ -1,0 +1,95 @@
+﻿<h2 class="pt-2 mb-0 color-orange-dark">
+    @MenuData.Name
+
+    @if (IsEditable)
+    {
+        <i class="fas fa-plus-circle fa-pull-right color-orange-dark" @onclick="@((e=>DoAddNewDish(MenuData)))"></i>
+    }
+
+</h2>
+<p>
+    @MenuData.Description
+</p>
+<div class="list-group list-custom-small check-visited mr-1">
+
+    @if (MenuData.DishList != null)
+    {
+        @foreach (Dish DishInfo in MenuData.DishList)
+        {
+            <div>
+                <h1 class="vcard-title  text-capitalize">
+                    @DishInfo.Name
+                    @if (IsEditable)
+                    {
+                        <i class="fas fa-edit fa-pull-right"></i>
+                    }
+
+                    @if (IsChangeState)
+                    {
+                        @if (DishInfo.IsAvailble == 1)
+                        {
+                            <h4>Active<i class="fas fa-toggle-on fa-pull-right fa-lg color-green-dark" @onclick="@((e=>OnSelection(DishInfo,false)))"></i></h4>
+                        }
+                        else
+                        {
+                            <h4>Active<i class="fas fa-toggle-off fa-pull-right fa-lg color-grey" @onclick="@((e=>OnSelection(DishInfo,true)))"></i></h4>
+                        }
+                    }
+                </h1>
+                <div class="vcard-title line-height-l pb-3">
+                    <strong>₹ @DishInfo.Price</strong>
+                    <a href="tel:+1 234 567 890">@((DishType)DishInfo.Type)</a>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <a href="page-store-home-1.html">
+            <i class="fa fa-shopping-bag font-15 color-blue-dark"></i>
+            <span>No Menu Available</span>
+            <i class="fa fa-angle-right"></i>
+        </a>
+    }
+
+
+</div>
+
+@code {
+    [Parameter] public Menu MenuData { get; set; }
+    [Parameter] public bool IsEditable { get; set; }
+    [Parameter] public bool IsChangeState { get; set; }
+    [Parameter] public EventCallback<Menu> AddNewDish { get; set; }
+    [Parameter] public EventCallback<Dish> OnClickEditDish { get; set; }
+    public string GetDishPhoto(string type)
+    {
+        if (type != null && type != string.Empty)
+        {
+            return "images/pictures/Product/" + type;
+        }
+        else
+        {
+            return "";
+        }
+    }
+
+    private void DoAddNewDish(Menu SelectedMenu)
+    {
+        AddNewDish.InvokeAsync(SelectedMenu);
+    }
+
+    private void OnSelection(Dish SelectedMenu, bool Status)
+    {
+        if (Status)
+        {
+            SelectedMenu.IsAvailble = 1;
+        }
+        else
+        {
+            SelectedMenu.IsAvailble = 0;
+        }
+
+        OnClickEditDish.InvokeAsync(SelectedMenu);
+    }
+
+}

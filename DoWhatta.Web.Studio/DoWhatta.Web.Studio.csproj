@@ -1,0 +1,37 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Web">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <BlazorDisableThrowNavigationException>true</BlazorDisableThrowNavigationException>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="8.0.0" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\DoWhatta.Web.Platform\DoWhatta.Web.Platform.csproj" />
+    <ProjectReference Include="..\Higgs.Blazor.Library\Higgs.Blazor\Higgs.Blazor.csproj" />
+    <ProjectReference Include="..\Higgs.Blazor.Library\Higgs.Blazor.Foundation\Higgs.Blazor.Foundation.csproj" />
+    <ProjectReference Include="..\Higgs.Blazor.Library\Higgs.Blazor.Theme\Higgs.Blazor.Theme.csproj" />
+    <ProjectReference Include="..\Products\Joshbrains\DoWhatta.Web.Products.Joshbrains\DoWhatta.Web.Products.Joshbrains.csproj" />
+    <ProjectReference Include="..\Products\Joshbrains\DoWhatta.Web.Product\DoWhatta.Web.Product.csproj" />
+    <ProjectReference Include="..\Products\KonnectIN\DoWhatta.Web.Products.KonnetIN\DoWhatta.Web.Products.KonnetIN.csproj" />
+    <ProjectReference Include="..\Products\StoreWings\DoWhatta.Web.Products.Strorewings\DoWhatta.Web.Products.StoreWings.csproj" />
+    <ProjectReference Include="..\Products\Studio\DoWhatta.Web.Products.Studio\DoWhatta.Web.Products.Studio.csproj" />
+    <ProjectReference Include="..\Products\Studio\DoWhatta.Web.Products.StudioMobile\DoWhatta.Web.Products.StudioMobile.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="DoWhatta.Platform.DTO">
+      <HintPath>..\Resource\DoWhatta.Platform.DTO.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Models\Validation\" />
+  </ItemGroup>
+
+</Project>

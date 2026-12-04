@@ -1,0 +1,1401 @@
+@page "/studio/builder/generate"
+@layout StudioLayout
+@using Microsoft.AspNetCore.Components
+@using Higgs.Blazor.Foundation.Services
+@inject NavigationManager NavigationManager
+@inject LayoutManagerService LayoutManager
+@implements IDisposable
+
+<div class="builder-chat-container" style="background: #f3f2f1; min-height: 100vh; display: flex; overflow: hidden;">
+    
+    <style>
+        .builder-chat-container {
+            --primary-color: #2879FF;
+            --border-color: #edebe9;
+            --text-primary: #323130;
+            --text-secondary: #605e5c;
+            --bg-white: #ffffff;
+            --shadow-sm: 0 2px 4px rgba(0,0,0,0.1);
+            --shadow-md: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .chat-section {
+            width: 420px;
+            background: var(--bg-white);
+            border-right: 1px solid var(--border-color);
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+
+        .chat-header {
+            padding: 20px 24px;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .chat-title {
+            font-size: 18px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin: 0;
+        }
+
+        .chat-messages {
+            flex: 0.8 1 0;
+            min-height: 0;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .chat-messages::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .chat-messages::-webkit-scrollbar-track {
+            background: #f3f2f1;
+            border-radius: 4px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: #c8c6c4;
+            border-radius: 4px;
+        }
+
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: #a19f9d;
+        }
+
+        .message {
+            display: flex;
+            gap: 12px;
+            animation: fadeIn 0.3s ease-in;
+        }
+
+        @@keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2879FF 0%, #1a5fd9 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 14px;
+            font-weight: 600;
+            flex-shrink: 0;
+        }
+
+        .message-avatar.user {
+            background: linear-gradient(135deg, #4a9fff 0%, #2879FF 100%);
+        }
+
+        .message-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .message-sender {
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--text-primary);
+        }
+
+        .message-text {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.5;
+        }
+
+        .entity-card {
+            background: #f8f9fa;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 16px;
+            margin-top: 12px;
+        }
+
+        .entity-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+        }
+
+        .entity-title {
+            font-weight: 600;
+            font-size: 14px;
+            color: var(--text-primary);
+        }
+
+        .entity-table {
+            width: 100%;
+            font-size: 12px;
+        }
+
+        .entity-table th {
+            background: #e1dfdd;
+            padding: 8px;
+            text-align: left;
+            font-weight: 600;
+            color: var(--text-secondary);
+            border: 1px solid var(--border-color);
+        }
+
+        .entity-table td {
+            padding: 8px;
+            border: 1px solid var(--border-color);
+            background: white;
+        }
+
+        .add-field-btn {
+            color: var(--primary-color);
+            background: transparent;
+            border: none;
+            font-size: 13px;
+            padding: 8px 0;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            transition: opacity 0.2s;
+        }
+
+        .add-field-btn:hover {
+            opacity: 0.8;
+        }
+
+        .chat-input-area {
+            padding: 16px 24px;
+            border-top: 1px solid var(--border-color);
+            background: var(--bg-white);
+        }
+
+        .chat-input-wrapper {
+            position: relative;
+            margin-bottom: 12px;
+        }
+
+        .chat-input {
+            width: 100%;
+            border: 1px solid var(--border-color);
+            border-radius: 4px;
+            padding: 12px 16px;
+            font-size: 14px;
+            resize: none;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            transition: border-color 0.2s;
+        }
+
+        .chat-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        .chat-input::placeholder {
+            color: #a19f9d;
+        }
+
+        .chat-actions {
+            display: flex;
+            gap: 8px;
+        }
+
+        .action-btn {
+            padding: 8px 16px;
+            border-radius: 4px;
+            font-size: 13px;
+            font-weight: 500;
+            border: 1px solid var(--border-color);
+            background: var(--bg-white);
+            color: var(--text-primary);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+
+        .action-btn:hover {
+            background: #f3f2f1;
+        }
+
+        .action-btn i {
+            font-size: 12px;
+        }
+
+        .preview-section {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            background: #faf9f8;
+        }
+
+        .preview-tabs {
+            background: var(--bg-white);
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 24px;
+            display: flex;
+            align-items: center;
+        }
+
+        .preview-tab {
+            padding: 16px 24px;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            border-bottom: 2px solid transparent;
+            transition: all 0.2s;
+            position: relative;
+        }
+
+        .preview-tab:hover {
+            color: var(--text-primary);
+        }
+
+        .preview-tab.active {
+            color: var(--primary-color);
+            border-bottom-color: var(--primary-color);
+        }
+
+        .preview-content {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 48px;
+        }
+
+        .preview-placeholder {
+            text-align: center;
+            max-width: 500px;
+        }
+
+        .preview-logo {
+            font-size: 48px;
+            font-weight: 700;
+            color: var(--text-primary);
+            margin-bottom: 24px;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        .preview-logo .highlight {
+            color: var(--primary-color);
+        }
+
+        .preview-status {
+            font-size: 24px;
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 16px;
+        }
+
+        .preview-description {
+            font-size: 14px;
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .loading-spinner {
+            display: inline-block;
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f2f1;
+            border-top-color: var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 24px;
+        }
+
+        @@keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        /* Rocket Animation */
+        .rocket-loader {
+            position: relative;
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 32px;
+            animation: rocketFloat 3s ease-in-out infinite;
+        }
+
+        .rocket-body {
+            position: absolute;
+            width: 40px;
+            height: 60px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, #1a5fd9 100%);
+            border-radius: 20px 20px 5px 5px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 4px 15px rgba(40, 121, 255, 0.3);
+        }
+
+        .rocket-window {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 50%;
+            top: 15px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .rocket-wing {
+            position: absolute;
+            width: 0;
+            height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 25px solid #1a5fd9;
+            bottom: 0;
+        }
+
+        .rocket-wing.left {
+            left: -20px;
+            transform: rotate(-15deg);
+        }
+
+        .rocket-wing.right {
+            right: -20px;
+            transform: rotate(15deg);
+        }
+
+        .rocket-flame {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 20px;
+            height: 30px;
+            background: linear-gradient(to bottom, #ff6b00 0%, #ff9500 50%, transparent 100%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: flame 0.2s ease-in-out infinite alternate;
+        }
+
+        .rocket-flame::before {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to bottom, #ffd500 0%, #ff9500 50%, transparent 100%);
+            border-radius: inherit;
+            animation: flame 0.15s ease-in-out infinite alternate-reverse;
+        }
+
+        @@keyframes rocketFloat {
+            0%, 100% {
+                transform: translateY(0) rotate(-5deg);
+            }
+            50% {
+                transform: translateY(-20px) rotate(5deg);
+            }
+        }
+
+        @@keyframes flame {
+            0% {
+                transform: translateX(-50%) scale(1, 1);
+                opacity: 1;
+            }
+            100% {
+                transform: translateX(-50%) scale(0.9, 1.1);
+                opacity: 0.8;
+            }
+        }
+
+        /* Floating particles */
+        .floating-particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .particle {
+            position: absolute;
+            background: var(--primary-color);
+            border-radius: 50%;
+            opacity: 0.4;
+            animation: float 8s infinite ease-in-out;
+        }
+
+        .particle:nth-child(1) { width: 4px; height: 4px; left: 10%; animation-delay: 0s; animation-duration: 8s; }
+        .particle:nth-child(2) { width: 3px; height: 3px; left: 20%; animation-delay: 1s; animation-duration: 10s; }
+        .particle:nth-child(3) { width: 5px; height: 5px; left: 30%; animation-delay: 2s; animation-duration: 7s; }
+        .particle:nth-child(4) { width: 4px; height: 4px; left: 40%; animation-delay: 3s; animation-duration: 9s; }
+        .particle:nth-child(5) { width: 6px; height: 6px; left: 50%; animation-delay: 4s; animation-duration: 8s; }
+        .particle:nth-child(6) { width: 3px; height: 3px; left: 60%; animation-delay: 5s; animation-duration: 11s; }
+        .particle:nth-child(7) { width: 4px; height: 4px; left: 70%; animation-delay: 6s; animation-duration: 7s; }
+        .particle:nth-child(8) { width: 5px; height: 5px; left: 80%; animation-delay: 7s; animation-duration: 9s; }
+        .particle:nth-child(9) { width: 3px; height: 3px; left: 90%; animation-delay: 1.5s; animation-duration: 10s; }
+        .particle:nth-child(10) { width: 4px; height: 4px; left: 15%; animation-delay: 2.5s; animation-duration: 8s; }
+        .particle:nth-child(11) { width: 6px; height: 6px; left: 25%; animation-delay: 3.5s; animation-duration: 7s; }
+        .particle:nth-child(12) { width: 3px; height: 3px; left: 35%; animation-delay: 4.5s; animation-duration: 11s; }
+        .particle:nth-child(13) { width: 5px; height: 5px; left: 45%; animation-delay: 5.5s; animation-duration: 9s; }
+        .particle:nth-child(14) { width: 4px; height: 4px; left: 55%; animation-delay: 6.5s; animation-duration: 8s; }
+        .particle:nth-child(15) { width: 3px; height: 3px; left: 65%; animation-delay: 0.5s; animation-duration: 10s; }
+        .particle:nth-child(16) { width: 5px; height: 5px; left: 75%; animation-delay: 1.8s; animation-duration: 7s; }
+        .particle:nth-child(17) { width: 4px; height: 4px; left: 85%; animation-delay: 2.8s; animation-duration: 9s; }
+        .particle:nth-child(18) { width: 6px; height: 6px; left: 95%; animation-delay: 3.8s; animation-duration: 8s; }
+
+        @@keyframes float {
+            0% {
+                transform: translateY(100vh) scale(0);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.3;
+            }
+            90% {
+                opacity: 0.3;
+            }
+            100% {
+                transform: translateY(-100px) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Ready state animations */
+        .ready-pulse {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @@keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            50% {
+                transform: scale(1.05);
+                opacity: 0.9;
+            }
+        }
+
+        .glow-effect {
+            position: relative;
+        }
+
+        .glow-effect::after {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            background: radial-gradient(circle, rgba(40, 121, 255, 0.1) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: glow 3s ease-in-out infinite;
+            z-index: -1;
+        }
+
+        @@keyframes glow {
+            0%, 100% {
+                opacity: 0.5;
+                transform: scale(1);
+            }
+            50% {
+                opacity: 1;
+                transform: scale(1.1);
+            }
+        }
+
+        /* AI Brain Animation */
+        .ai-brain-container {
+            position: relative;
+            width: 200px;
+            height: 180px;
+            margin: 0 auto 32px;
+            animation: brainFloat 4s ease-in-out infinite;
+        }
+
+        @@keyframes brainFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-15px);
+            }
+        }
+
+        .brain-shape {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Brain left hemisphere */
+        .brain-left {
+            position: absolute;
+            width: 90px;
+            height: 120px;
+            background: linear-gradient(135deg, var(--primary-color) 0%, #667eea 100%);
+            border-radius: 90px 20px 20px 90px;
+            left: 10px;
+            top: 20px;
+            opacity: 0.9;
+            animation: brainPulse 3s ease-in-out infinite;
+        }
+
+        /* Brain right hemisphere */
+        .brain-right {
+            position: absolute;
+            width: 90px;
+            height: 120px;
+            background: linear-gradient(135deg, #667eea 0%, var(--primary-color) 100%);
+            border-radius: 20px 90px 90px 20px;
+            right: 10px;
+            top: 20px;
+            opacity: 0.9;
+            animation: brainPulse 3s ease-in-out infinite 0.5s;
+        }
+
+        @@keyframes brainPulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.9;
+            }
+            50% {
+                transform: scale(1.05);
+                opacity: 1;
+            }
+        }
+
+        /* Neural connections */
+        .neural-network {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .synapse {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            animation: synapseFire 2s ease-in-out infinite;
+            box-shadow: 0 0 10px var(--primary-color);
+        }
+
+        .synapse::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: inherit;
+            border-radius: 50%;
+            animation: synapseRipple 2s ease-out infinite;
+        }
+
+        .synapse:nth-child(1) { left: 30%; top: 25%; animation-delay: 0s; }
+        .synapse:nth-child(2) { right: 30%; top: 25%; animation-delay: 0.3s; }
+        .synapse:nth-child(3) { left: 25%; top: 50%; animation-delay: 0.6s; }
+        .synapse:nth-child(4) { right: 25%; top: 50%; animation-delay: 0.9s; }
+        .synapse:nth-child(5) { left: 35%; top: 75%; animation-delay: 1.2s; }
+        .synapse:nth-child(6) { right: 35%; top: 75%; animation-delay: 1.5s; }
+        .synapse:nth-child(7) { left: 50%; top: 15%; animation-delay: 1.8s; }
+
+        @@keyframes synapseFire {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.6;
+            }
+            50% {
+                transform: scale(1.5);
+                opacity: 1;
+            }
+        }
+
+        @@keyframes synapseRipple {
+            0% {
+                transform: scale(1);
+                opacity: 1;
+            }
+            100% {
+                transform: scale(3);
+                opacity: 0;
+            }
+        }
+
+        /* Connection lines */
+        .connection-line {
+            position: absolute;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary-color), transparent);
+            transform-origin: left center;
+            opacity: 0.4;
+            animation: pulseConnection 2s ease-in-out infinite;
+        }
+
+        .connection-line:nth-child(1) {
+            width: 60px;
+            left: 35%;
+            top: 30%;
+            transform: rotate(45deg);
+            animation-delay: 0s;
+        }
+
+        .connection-line:nth-child(2) {
+            width: 50px;
+            left: 25%;
+            top: 55%;
+            transform: rotate(-30deg);
+            animation-delay: 0.4s;
+        }
+
+        .connection-line:nth-child(3) {
+            width: 55px;
+            right: 25%;
+            top: 40%;
+            transform: rotate(-45deg);
+            animation-delay: 0.8s;
+        }
+
+        .connection-line:nth-child(4) {
+            width: 45px;
+            left: 40%;
+            top: 70%;
+            transform: rotate(20deg);
+            animation-delay: 1.2s;
+        }
+
+        @@keyframes pulseConnection {
+            0%, 100% {
+                opacity: 0.2;
+            }
+            50% {
+                opacity: 0.6;
+            }
+        }
+
+        /* Unified Brain Design - Clean & Simple */
+        .brain-synapse {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            top: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 20px var(--primary-color);
+            animation: synapsePulse 2s ease-in-out infinite;
+        }
+
+        .brain-synapse::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: inherit;
+            border-radius: 50%;
+            animation: synapseRipple 2s ease-out infinite;
+        }
+
+        @@keyframes synapsePulse {
+            0%, 100% {
+                transform: translateX(-50%) scale(1);
+                opacity: 0.8;
+            }
+            50% {
+                transform: translateX(-50%) scale(1.3);
+                opacity: 1;
+            }
+        }
+
+        .brain-connection {
+            position: absolute;
+            width: 2px;
+            height: 30px;
+            background: linear-gradient(to bottom, var(--primary-color), rgba(40, 121, 255, 0.3));
+            top: 2px;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0.6;
+            animation: connectionPulse 2s ease-in-out infinite;
+        }
+
+        @@keyframes connectionPulse {
+            0%, 100% {
+                opacity: 0.4;
+            }
+            50% {
+                opacity: 0.8;
+            }
+        }
+
+        .brain-unified {
+            position: absolute;
+            width: 140px;
+            height: 100px;
+            top: 35px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(135deg, var(--primary-color) 0%, #667eea 50%, var(--primary-color) 100%);
+            border-radius: 70px 70px 50px 50px / 60px 60px 40px 40px;
+            opacity: 0.9;
+            animation: brainPulse 3s ease-in-out infinite;
+            box-shadow: 
+                0 8px 32px rgba(40, 121, 255, 0.3),
+                inset 0 -10px 20px rgba(0, 0, 0, 0.1);
+        }
+
+        .brain-unified::before {
+            content: '';
+            position: absolute;
+            width: 50%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 70px 0 0 50px / 60px 0 0 40px;
+            left: 0;
+            top: 0;
+        }
+
+        .brain-unified::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            height: 70%;
+            background: rgba(255, 255, 255, 0.2);
+            left: 50%;
+            top: 15%;
+            transform: translateX(-50%);
+            border-radius: 2px;
+        }
+
+        /* Brain waves */
+        .brain-wave {
+            position: absolute;
+            bottom: -20px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 180px;
+            height: 30px;
+            opacity: 0.3;
+        }
+
+        .wave-line {
+            position: absolute;
+            width: 100%;
+            height: 2px;
+            background: var(--primary-color);
+            animation: waveMove 3s ease-in-out infinite;
+        }
+
+        .wave-line:nth-child(1) { animation-delay: 0s; }
+        .wave-line:nth-child(2) { animation-delay: 0.3s; top: 10px; }
+        .wave-line:nth-child(3) { animation-delay: 0.6s; top: 20px; }
+
+        @@keyframes waveMove {
+            0%, 100% {
+                clip-path: polygon(
+                    0% 50%, 10% 30%, 20% 50%, 30% 70%, 40% 50%,
+                    50% 30%, 60% 50%, 70% 70%, 80% 50%, 90% 30%, 100% 50%
+                );
+            }
+            50% {
+                clip-path: polygon(
+                    0% 50%, 10% 70%, 20% 50%, 30% 30%, 40% 50%,
+                    50% 70%, 60% 50%, 70% 30%, 80% 50%, 90% 70%, 100% 50%
+                );
+            }
+        }
+
+        /* Simple Logo Design - {} in Circle */
+        .ai-logo-container {
+            position: relative;
+            width: 150px;
+            height: 150px;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            animation: logoFloat 4s ease-in-out infinite;
+        }
+
+        @@keyframes logoFloat {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .logo-circle {
+            border-radius: 50%;
+            background: white;
+            border: 1px solid var(--primary-color);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 
+                0 8px 32px rgba(40, 121, 255, 0.25),
+                0 0 0 0 rgba(40, 121, 255, 0.4);
+            animation: logoPulse 3s ease-in-out infinite;
+        }
+
+        @@keyframes logoPulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 
+                    0 8px 32px rgba(40, 121, 255, 0.25),
+                    0 0 0 0 rgba(40, 121, 255, 0.4);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 
+                    0 12px 40px rgba(40, 121, 255, 0.35),
+                    0 0 0 10px rgba(40, 121, 255, 0);
+            }
+        }
+
+        .logo-image {
+            width: 75px;
+            height: 75px;
+            object-fit: contain;
+            user-select: none;
+        }
+
+        /* Thinking indicator */
+        .thinking-dots {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 24px;
+        }
+
+        .thinking-dot {
+            width: 10px;
+            height: 10px;
+            background: var(--primary-color);
+            border-radius: 50%;
+            animation: thinkingBounce 1.4s ease-in-out infinite;
+        }
+
+        .thinking-dot:nth-child(1) { animation-delay: 0s; }
+        .thinking-dot:nth-child(2) { animation-delay: 0.2s; }
+        .thinking-dot:nth-child(3) { animation-delay: 0.4s; }
+
+        @@keyframes thinkingBounce {
+            0%, 80%, 100% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+            40% {
+                transform: scale(1.3);
+                opacity: 1;
+            }
+        }
+
+        /* Build progress indicator */
+        .build-progress {
+            width: 200px;
+            height: 4px;
+            background: #e1dfdd;
+            border-radius: 2px;
+            margin: 24px auto;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .build-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), #667eea);
+            border-radius: 2px;
+            transition: width 0.3s ease-in-out;
+        }
+
+        /* Stats counter animation */
+        .build-stats {
+            display: flex;
+            justify-content: center;
+            gap: 32px;
+            margin-top: 32px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 24px;
+            font-weight: 700;
+            color: var(--primary-color);
+            display: block;
+            margin-bottom: 4px;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .menu-btn {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 8px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .menu-btn:hover {
+            background: #f3f2f1;
+            color: var(--text-primary);
+        }
+    </style>
+
+    <!-- Chat Section -->
+    <div class="chat-section">
+        <div class="chat-header">
+            <h2 class="chat-title">Describe Your App</h2>
+            <button class="menu-btn" title="More options">
+                <i class="fas fa-ellipsis-h"></i>
+            </button>
+        </div>
+
+        <div class="chat-messages">
+            @foreach (var message in ChatMessages)
+            {
+                <div class="message">
+                    <div class="message-avatar @(message.IsUser ? "user" : "")">
+                        @if (message.IsUser)
+                        {
+                            <span>T</span>
+                        }
+                        else
+                        {
+                            <i class="fas fa-robot"></i>
+                        }
+                    </div>
+                    <div class="message-content">
+                        <div class="message-sender">@(message.IsUser ? "You" : "{ Studio }")</div>
+                        <div class="message-text">@message.Text</div>
+                        
+                        @if (message.Entity != null)
+                        {
+                            <div class="entity-card">
+                                <div class="entity-header">
+                                    <span class="entity-title">@message.Entity.Name { entity }</span>
+                                    <button class="menu-btn" title="More options">
+                                        <i class="fas fa-ellipsis-h"></i>
+                                    </button>
+                                </div>
+                                <table class="entity-table">
+                                    <thead>
+                                        <tr>
+                                            @foreach (var field in message.Entity.Fields)
+                                            {
+                                                <th>@field</th>
+                                            }
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        <tr>
+                                            @foreach (var field in message.Entity.Fields)
+                                            {
+                                                <td></td>
+                                            }
+                                        </tr>
+                                    </tbody>
+                                </table>
+                                <button class="add-field-btn">
+                                    <i class="fas fa-plus"></i> Add Field
+                                </button>
+                            </div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+
+        <div class="chat-input-area">
+            <div class="chat-input-wrapper">
+                <textarea class="chat-input" 
+                          rows="2" 
+                          placeholder="Describe your app idea..."
+                          @bind="UserInput"
+                          @onkeydown="HandleKeyDown"></textarea>
+            </div>
+            <div class="chat-actions">
+                <button class="action-btn" @onclick="AddEntity">
+                    <i class="fas fa-plus"></i> Add Entity
+                </button>
+                <button class="action-btn" @onclick="AddWorkflow">
+                    <i class="fas fa-plus"></i> Add Workflow
+                </button>
+                <button class="action-btn" @onclick="AddForm">
+                    <i class="fas fa-plus"></i> Add Form
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Preview/Builder Section -->
+    <div class="preview-section">
+        <div class="preview-tabs">
+            <button class="preview-tab @(ActiveTab == BuilderTab.Preview ? "active" : "")" 
+                    @onclick="() => SetTab(BuilderTab.Preview)">
+                Preview
+            </button>
+            <button class="preview-tab @(ActiveTab == BuilderTab.AIBuilder ? "active" : "")" 
+                    @onclick="() => SetTab(BuilderTab.AIBuilder)">
+                AI Builder
+            </button>
+            <button class="preview-tab @(ActiveTab == BuilderTab.VisualBuilder ? "active" : "")" 
+                    @onclick="() => SetTab(BuilderTab.VisualBuilder)">
+                Visual Builder
+            </button>
+            <button class="preview-tab @(ActiveTab == BuilderTab.Data ? "active" : "")" 
+                    @onclick="() => SetTab(BuilderTab.Data)">
+                Data
+            </button>
+            <button class="preview-tab @(ActiveTab == BuilderTab.Workflow ? "active" : "")" 
+                    @onclick="() => SetTab(BuilderTab.Workflow)">
+                Workflow
+            </button>
+        </div>
+
+        <div class="preview-content" style="position: relative;">
+            <!-- Floating particles background -->
+            <div class="floating-particles">
+                @for (int i = 0; i < 18; i++)
+                {
+                    <div class="particle"></div>
+                }
+            </div>
+
+            @if (ActiveTab == BuilderTab.Preview || ActiveTab == BuilderTab.AIBuilder)
+            {
+                <div class="preview-placeholder">
+                    @if (IsBuilding)
+                    {
+                        <!-- Rocket Animation -->
+                        <div class="rocket-loader">
+                            <div class="rocket-body">
+                                <div class="rocket-window"></div>
+                                <div class="rocket-wing left"></div>
+                                <div class="rocket-wing right"></div>
+                                <div class="rocket-flame"></div>
+                            </div>
+                        </div>
+
+                        <!-- Build Progress Bar -->
+                        <div class="build-progress">
+                            <div class="build-progress-bar" style="width: @BuildProgress%;"></div>
+                        </div>
+                    }
+                    else
+                    {
+                        <!-- Dowhatta Logo with Pulse Effect -->
+                        <div class="ai-logo-container">
+                            <div class="logo-circle">
+                                <img src="_content/Higgs.Blazor.Theme/appthemes/mobile/images/dowhatta-logo-favicon-2.png" 
+                                     alt="Dowhatta Logo" 
+                                     class="logo-image" />
+                            </div>
+                        </div>
+
+                        <!-- Thinking Indicator -->
+                        <div class="thinking-dots">
+                            <div class="thinking-dot"></div>
+                            <div class="thinking-dot"></div>
+                            <div class="thinking-dot"></div>
+                        </div>
+                    }
+
+                    <div class="preview-status">
+                        @if (IsBuilding)
+                        {
+                            <text>Building your app...</text>
+                        }
+                        else
+                        {
+                            <text>Ready to build</text>
+                        }
+                    </div>
+                    <div class="preview-description">
+                        @if (IsBuilding)
+                        {
+                            <text>We're creating your custom application with AI-powered tools. This will only take a moment.</text>
+                        }
+                        else
+                        {
+                            <text>Describe your application idea in the chat and watch as we build it in real-time using AI.</text>
+                        }
+                    </div>
+
+                    @if (IsBuilding)
+                    {
+                        <!-- Build Stats -->
+                        <div class="build-stats">
+                            <div class="stat-item">
+                                <span class="stat-number">@BuildProgress%</span>
+                                <span class="stat-label">Progress</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">@EntitiesCreated</span>
+                                <span class="stat-label">Entities</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-number">@WorkflowsCreated</span>
+                                <span class="stat-label">Workflows</span>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+            else if (ActiveTab == BuilderTab.VisualBuilder)
+            {
+                <!-- This will be replaced with actual Visual Builder content or navigate -->
+                <div class="preview-placeholder">
+                    <div class="preview-status">Visual Builder</div>
+                    <div class="preview-description">
+                        Switch to the advanced visual builder for detailed customization.
+                    </div>
+                    <button class="btn btn-primary mt-4" 
+                            style="background: var(--primary-color); border: none; padding: 12px 24px; border-radius: 4px; font-weight: 600; cursor: pointer;"
+                            @onclick="NavigateToStudioBuilder">
+                        <i class="fas fa-paint-brush me-2"></i> Open Visual Builder
+                    </button>
+                </div>
+            }
+            else if (ActiveTab == BuilderTab.Data)
+            {
+                <div class="preview-placeholder">
+                    <div class="preview-status">Data View</div>
+                    <div class="preview-description">
+                        View and manage your application's data entities and schema.
+                    </div>
+                </div>
+            }
+            else if (ActiveTab == BuilderTab.Workflow)
+            {
+                <div class="preview-placeholder">
+                    <div class="preview-status">Workflow Designer</div>
+                    <div class="preview-description">
+                        Design and configure workflows for your application.
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private enum BuilderTab
+    {
+        Preview,
+        AIBuilder,
+        VisualBuilder,
+        Data,
+        Workflow
+    }
+
+    [SupplyParameterFromQuery(Name = "description")]
+    public string? InitialDescription { get; set; }
+
+    private BuilderTab ActiveTab { get; set; } = BuilderTab.AIBuilder;
+    private string UserInput { get; set; } = string.Empty;
+    private bool IsBuilding { get; set; } = false;
+    private List<ChatMessage> ChatMessages { get; } = new();
+    private int BuildProgress { get; set; } = 0;
+    private int EntitiesCreated { get; set; } = 0;
+    private int WorkflowsCreated { get; set; } = 0;
+
+    protected override void OnInitialized()
+    {
+        NavigationManager.LocationChanged += OnLocationChanged;
+        InitializeChat();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            UpdateBreadcrumb();
+            StateHasChanged();
+        }
+        await base.OnAfterRenderAsync(firstRender);
+    }
+
+    private void InitializeChat()
+    {
+        // Initial greeting from Studio
+        ChatMessages.Add(new ChatMessage
+        {
+            IsUser = false,
+            Text = "I'd be happy to help you set up a data entity to build your app! To get started, could you describe the type of app you'd like to create?"
+        });
+
+        // If we have an initial description from navigation, process it
+        if (!string.IsNullOrWhiteSpace(InitialDescription))
+        {
+            UserInput = InitialDescription;
+            _ = SendMessage();
+        }
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+    {
+        StateHasChanged();
+        UpdateBreadcrumb();
+    }
+
+    public void Dispose()
+    {
+        LayoutManager.ClearBreadcrumb();
+        NavigationManager.LocationChanged -= OnLocationChanged;
+    }
+
+    private void UpdateBreadcrumb()
+    {
+        LayoutManager.SetBreadcrumb("DOWHATTA : AI BUILDER",
+            @<div>
+                <button class="breadcrumb-action-btn" @onclick="NavigateBack">
+                    <i class="fas fa-arrow-left"></i> Back to Dashboard
+                </button>
+                <button class="breadcrumb-action-btn primary" @onclick="NavigateToStudioBuilder">
+                    <i class="fas fa-paint-brush"></i> Visual Builder
+                </button>
+            </div>
+        );
+    }
+
+    private void NavigateBack()
+    {
+        NavigationManager.NavigateTo("/home");
+    }
+
+    private void SetTab(BuilderTab tab)
+    {
+        ActiveTab = tab;
+        
+        // Auto-navigate if Visual Builder is selected
+        if (tab == BuilderTab.VisualBuilder)
+        {
+            // You can uncomment this to auto-navigate
+            // NavigateToStudioBuilder();
+        }
+    }
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !e.ShiftKey)
+        {
+            await SendMessage();
+        }
+    }
+
+    private async Task SendMessage()
+    {
+        if (string.IsNullOrWhiteSpace(UserInput))
+            return;
+
+        var userMessage = UserInput.Trim();
+        UserInput = string.Empty;
+
+        // Add user message
+        ChatMessages.Add(new ChatMessage
+        {
+            IsUser = true,
+            Text = userMessage
+        });
+
+        StateHasChanged();
+
+        // Simulate AI response with build progress
+        IsBuilding = true;
+        BuildProgress = 0;
+        EntitiesCreated = 0;
+        WorkflowsCreated = 0;
+        StateHasChanged();
+
+        // Simulate progressive build
+        for (int i = 0; i <= 100; i += 20)
+        {
+            BuildProgress = i;
+            if (i >= 40) EntitiesCreated = 1;
+            if (i >= 70) WorkflowsCreated = 1;
+            StateHasChanged();
+            await Task.Delay(300);
+        }
+
+        // Add AI response with entity
+        ChatMessages.Add(new ChatMessage
+        {
+            IsUser = false,
+            Text = "Got it! I'll create a task management application that lets you easily create and manage to-do lists. I'll start by setting up a Task entity to track to-dos for your app.",
+            Entity = new EntityData
+            {
+                Name = "Task",
+                Fields = new List<string> { "ID", "Title", "Description", "Is Completed" }
+            }
+        });
+
+        IsBuilding = false;
+        StateHasChanged();
+    }
+
+    private void AddEntity()
+    {
+        // Handle add entity
+    }
+
+    private void AddWorkflow()
+    {
+        // Handle add workflow
+    }
+
+    private void AddForm()
+    {
+        // Handle add form
+    }
+
+    private void NavigateToStudioBuilder()
+    {
+        NavigationManager.NavigateTo("/builder");
+    }
+
+    private sealed class ChatMessage
+    {
+        public bool IsUser { get; set; }
+        public string Text { get; set; } = string.Empty;
+        public EntityData? Entity { get; set; }
+    }
+
+    private sealed class EntityData
+    {
+        public string Name { get; set; } = string.Empty;
+        public List<string> Fields { get; set; } = new();
+    }
+}

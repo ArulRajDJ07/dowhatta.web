@@ -1,0 +1,109 @@
+﻿@using DoWhatta.Web.Products.StoreWings.Core.Interface;
+@using DoWhatta.Web.Products.StoreWings.Components;
+@using DoWhatta.Web.Products.StoreWings.Controls;
+@inject IDashBoard  IDashBoardService;
+
+@if (ShowManageUser)
+{
+<div class="content mb-3">
+
+    <h2 class="pt-2 mb-0 color-orange-dark">
+        Manager User <i class="fas fa-plus-circle fa-pull-right color-orange-dark" @onclick="@DoAddNewUser"></i>
+    </h2>
+    <p>
+       Add / Edit User Credential for your restaurants
+    </p>
+    <div class="list-group list-custom-small check-visited mr-1">
+
+        @if (UserList != null)
+        {
+            @foreach (UserInfo User in UserList)
+            {
+                <div >
+                    <h1 class="vcard-title  text-capitalize">@User.UserName  <i class="fas fa-edit fa-pull-right" @onclick="@((e=>EditUser(User)))"></i></h1>
+                    <div class="vcard-title line-height-l pb-3">
+                        <strong>@(((UserType)AppState.UserInfo.RoleId)) -  @AppState.RestaurantInfo.Name </strong>
+                        <a href="tel:+1 234 567 890">@User.PhoneNumber  </a>
+                    </div>
+                </div>
+            }
+        }
+        else
+        {
+            <a href="page-store-home-1.html">
+                <i class="fa fa-shopping-bag font-15 color-blue-dark"></i>
+                <span>No Menu Available</span>
+                <i class="fa fa-angle-right"></i>
+            </a>
+        }
+
+
+    </div>
+
+</div>
+}
+
+@if (ShowAddUserView)
+{
+    <Page View="@View" AppState="@AppState" HasData="true">
+        <Content>
+            <Fields DataSource="@View.Fields" AppState="@AppState" DataCollections="@View"></Fields>
+            <ActionButton Name="CREATE NEW" Description="Are You sure Your Want to Save ?" OnClickEvent="@DoSaveNewUser">
+            </ActionButton>            
+        </Content>
+    </Page>
+
+
+}
+
+@code {
+    [Parameter] public SystemState AppState { get; set; }
+    [Parameter] public RestaurantInfo RestaurantData { get; set; }
+    [Parameter] public List<UserInfo> UserList { get; set; }
+    [Parameter] public PageView View { get; set; }
+    [Parameter] public EventCallback<bool> CreateUser { get; set; }
+    [Parameter] public EventCallback<UserInfo> EditUserDetails { get; set; }
+    [Parameter] public EventCallback<PageView> SaveNewUser { get; set; }
+    public bool ShowManageUser { get; set; }
+    public bool ShowAddUserView { get; set; }
+    public AppPages Pages { get; set; }
+
+    protected async override Task OnInitializedAsync()
+    {
+        switch (AppState.View)
+        {
+            case AppView.ManageUser:
+                ShowManageUser = true;
+                ShowAddUserView = false;
+                break;
+            case AppView.AddNewUser:
+                ShowManageUser = false;
+                ShowAddUserView = true;
+                break;
+
+        }
+    }
+
+    private void DoAddNewUser()
+    {
+        ShowManageUser = false;
+        ShowAddUserView = true;
+        CreateUser.InvokeAsync();
+    }
+
+    private void EditUser(UserInfo SelectedUser)
+    {
+        ShowManageUser = false;
+        ShowAddUserView = true;
+        EditUserDetails.InvokeAsync(SelectedUser);
+    }
+
+    private void DoSaveNewUser()
+    {
+        ShowManageUser = true;
+        ShowAddUserView = false;
+        SaveNewUser.InvokeAsync(View);
+    }
+}`
+
+

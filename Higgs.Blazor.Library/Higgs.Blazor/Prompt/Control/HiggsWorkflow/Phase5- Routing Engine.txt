@@ -1,0 +1,208 @@
+﻿HIGGS WORKFLOW ENGINE – PHASE 5: ROUTING ENGINE (STAGE TRANSITION ENGINE)
+==========================================================================
+
+1. PURPOSE OF ROUTING ENGINE
+-----------------------------
+The Routing Engine evaluates workflow routing rules:
+- Decides the next workflow stage
+- Runs after every save
+- Uses RouteRules from WorkflowJson
+- Supports expressions (Amount > 5000, IsManager == true, etc.)
+- Returns the resolved stage for SaveEngine
+
+RoutingEngine = “decision maker” for workflow progression.
+
+2. ROUTER INPUT
+----------------
+RoutingEngine receives:
+- EventContext.FormData           (field values)
+- EventContext.State              (runtime values)
+- Current Stage                   (context.CurrentStage)
+- List of RouteRules              (from FeaturePage.WorkflowJson)
+
+3. ROUTE RULE STRUCTURE
+------------------------
+[
+  {
+    "When": "Amount > 5000",
+    "GoToStage": "Review"
+  },
+  {
+    "When": "Amount <= 5000",
+    "GoToStage": "Approved"
+  }
+]
+
+4. ROUTING ENGINE INTERFACE
+----------------------------
+public interface IRoutingEngine
+{
+    Task<string> EvaluateAsync(
+        HiggsEventContext context,
+        HiggsWorkflowDefinition workflow);
+}
+
+5. ROUTING ENGINE IMPLEMENTATION
+---------------------------------
+public sealed class RoutingEngine : IRoutingEngine
+{
+    private readonly IExpressionEvaluator _expressionEvaluator;
+
+    public RoutingEngine(IExpressionEvaluator evaluator)
+    {
+        _expressionEvaluator = evaluator;
+    }
+
+    public Task<string> EvaluateAsync(
+        HiggsEventContext context,
+        HiggsWorkflowDefinition workflow)
+    {
+        // Default stage = existing stage OR workflow.Stage
+        string currentStage = context.CurrentStage 
+                              ?? workflow.Stage 
+                              ?? "Draft";
+
+        if (workflow.RouteRules == null || workflow.RouteRules.Count == 0)
+            return Task.FromResult(currentStage);
+
+        foreach (var rule in workflow.RouteRules)
+        {
+            bool condition = _expressionEvaluator.Evaluate(
+                rule.When,
+                context.FormData,
+                context.State);
+
+            if (condition)
+                return Task.FromResult(rule.GoToStage);
+        }
+
+        // No rule matched → stay in current stage
+        return Task.FromResult(currentStage);
+    }
+}
+
+6. EXPRESSION EVALUATOR INTERFACE
+----------------------------------
+Expressions like:
+- "Amount > 5000"
+- "IsManager == true"
+- "WorkType == 'OT'"
+- "Status != 'Closed'"
+
+public interface IExpressionEvaluator
+{
+    bool Evaluate(string expression, 
+                  IDictionary<string, object?> formData,
+                  IDictionary<string, object?> state);
+}
+
+7. SIMPLE EXPRESSION EVALUATOR (v1)
+------------------------------------
+This version:
+- Case-insensitive
+- Supports >, <, >=, <=, ==, !=
+- Supports numeric + string comparisons
+
+public sealed class SimpleExpressionEvaluator : IExpressionEvaluator
+{
+    public bool Evaluate(
+        string expression,
+        IDictionary<string, object?> formData,
+        IDictionary<string, object?> state)
+    {
+        if (string.IsNullOrWhiteSpace(expression))
+            return false;
+
+        // Replace tokens: Amount → value
+        foreach (var kv in formData)
+        {
+            var token = kv.Key;
+            var value = kv.Value?.ToString() ?? "null";
+
+            expression = expression
+                .Replace(token, value, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // Replace state variables
+        foreach (var kv in state)
+        {
+            var token = kv.Key;
+            var value = kv.Value?.ToString() ?? "null";
+
+            expression = expression
+                .Replace(token, value, StringComparison.OrdinalIgnoreCase);
+        }
+
+        // FINAL: use C# interpreter (NCalc or DataTable Compute)
+        return ComputeBooleanExpression(expression);
+    }
+
+    private bool ComputeBooleanExpression(string expr)
+    {
+        try
+        {
+            // Replace 'true'/'false'
+            expr = expr.Replace("=", "==").Replace("===", "==");
+
+            // Use DataTable or NCalc / best-effort parser
+            var dt = new System.Data.DataTable();
+            var result = dt.Compute(expr, null);
+
+            return Convert.ToBoolean(result);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+}
+
+8. ROUTING ENGINE REGISTRATION
+-------------------------------
+services.AddScoped<IRoutingEngine, RoutingEngine>();
+services.AddScoped<IExpressionEvaluator, SimpleExpressionEvaluator>();
+
+9. WORKFLOW JSON EXAMPLES
+--------------------------
+
+Example 1:
+----------
+RouteRules: [
+  { "When": "Amount > 5000", "GoToStage": "Review" },
+  { "When": "Amount <= 5000", "GoToStage": "Approved" }
+]
+
+Example 2:
+----------
+RouteRules: [
+  { "When": "UserRole == 'Admin'", "GoToStage": "FastTrack" }
+]
+
+Example 3:
+----------
+RouteRules: [
+  { "When": "Status == 'CorrectionNeeded'", "GoToStage": "Correction" }
+]
+
+10. SAVE ENGINE STAGE ROUTING USAGE
+------------------------------------
+Inside SaveEngine:
+
+var newStage = await _routingEngine.EvaluateAsync(context, pageWorkflow);
+context.State["Stage"] = newStage;
+
+11. SUMMARY
+------------
+Routing Engine decides next stage by:
+- Evaluating expressions
+- Matching RouteRules in order
+- Returning the first matching GoToStage
+- Falling back to current stage if none match
+
+Routing Engine enables:
+- Multi-step workflows
+- Kissflow-style stage transitions
+- Dynamic approval flows
+- PowerApps-style conditional routing
+
+END OF PHASE 5 BLUEPRINT

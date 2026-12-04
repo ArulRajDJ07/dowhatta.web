@@ -1,0 +1,115 @@
+@using Higgs.Blazor
+@using Higgs.Blazor.Models
+@inherits HiggsComponent
+
+<div class="role-selection-container @GetProductClass()">
+    <div class="role-selection-content">
+        @* Back Button *@
+        @if (ShowBackButton)
+        {
+            <div class="back-button-container">
+                <button class="back-button" @onclick="HandleBackClick">
+                    <i class="fa fa-arrow-left"></i>
+                </button>
+            </div>
+        }
+
+        @* Header Section *@
+        <div class="role-header @GetHeaderClass()">
+            @if (ShowLogo && !string.IsNullOrWhiteSpace(LogoUrl))
+            {
+                <div class="role-logo-container">
+                    <img src="@LogoUrl" alt="Logo" class="role-logo" />
+                </div>
+            }
+
+            <h1 class="role-title">@((MarkupString)HeaderTitle)</h1>
+            <p class="role-description">@((MarkupString)HeaderDescription)</p>
+        </div>
+
+        @* Role Cards *@
+        <div class="role-cards-container">
+            @if (Roles != null && Roles.Any())
+            {
+                @foreach (var role in Roles.Where(r => r.IsEnabled))
+                {
+                    <div class="role-card @GetCardClass()" @onclick="() => HandleRoleClick(role.Role)">
+                        <div class="role-card-content">
+                            <div class="role-icon">
+                                @if (!string.IsNullOrWhiteSpace(role.IconPath))
+                                {
+                                    <img src="@role.IconPath" alt="@role.Title" class="@role.IconClass" />
+                                }
+                                else if (!string.IsNullOrWhiteSpace(role.IconClass))
+                                {
+                                    <i class="@role.IconClass"></i>
+                                }
+                            </div>
+                            <div class="role-text">
+                                <h3 class="role-card-title">@role.Title</h3>
+                                <p class="role-card-description">@role.Description</p>
+                            </div>
+                            <div class="role-arrow">
+                                <i class="fa fa-chevron-right"></i>
+                            </div>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+
+    @* Background overlay and image layers (same as HiggsCarousel) *@
+    <div class="caption-overlay @GetOverlayClass()"></div>
+    @if (!string.IsNullOrWhiteSpace(BackgroundImage))
+    {
+        <div class="caption-bg" style="@BackgroundImage"></div>
+    }
+</div>
+
+@code {
+    [Parameter] public List<RoleOption> Roles { get; set; }
+    [Parameter] public Product ProductType { get; set; } = Product.Joshbrains;
+    [Parameter] public string HeaderTitle { get; set; } = "Choose Your Role";
+    [Parameter] public string HeaderDescription { get; set; } = "Select the role that best describes you to get started";
+    [Parameter] public string BackgroundImage { get; set; }
+    [Parameter] public string LogoUrl { get; set; }
+    [Parameter] public bool ShowLogo { get; set; } = false;
+    [Parameter] public bool ShowBackButton { get; set; } = true;
+    [Parameter] public EventCallback<PartnerRole> OnRoleSelected { get; set; }
+    [Parameter] public EventCallback OnBackClicked { get; set; }
+
+    private string GetProductClass()
+    {
+        return ProductType switch
+        {
+            Product.Konnect => "konnect-theme",
+            _ => "default-theme"
+        };
+    }
+
+    private string GetHeaderClass()
+    {
+        return ProductType == Product.Konnect ? "konnect-header" : "default-header";
+    }
+
+    private string GetCardClass()
+    {
+        return ProductType == Product.Konnect ? "konnect-card" : "default-card";
+    }
+
+    private string GetOverlayClass()
+    {
+        return ProductType == Product.Konnect ? "konnect-overlay" : "default-overlay";
+    }
+
+    private async Task HandleRoleClick(PartnerRole role)
+    {
+        await OnRoleSelected.InvokeAsync(role);
+    }
+
+    private async Task HandleBackClick()
+    {
+        await OnBackClicked.InvokeAsync();
+    }
+}

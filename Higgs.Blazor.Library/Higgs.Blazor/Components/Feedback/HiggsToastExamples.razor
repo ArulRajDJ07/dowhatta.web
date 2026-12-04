@@ -1,0 +1,124 @@
+@page "/higgs-toast-examples"
+@using Higgs.Blazor.Components.Feedback
+
+<h1>HiggsToast Examples</h1>
+
+<div style="padding: 20px;">
+    <h3>Toast Notification Types</h3>
+    
+    <div style="display: flex; gap: 10px; margin-bottom: 20px;">
+        <button class="btn btn-success" @onclick="ShowSuccessToast">Show Success</button>
+        <button class="btn btn-danger" @onclick="ShowErrorToast">Show Error</button>
+        <button class="btn btn-warning" @onclick="ShowWarningToast">Show Warning</button>
+        <button class="btn btn-info" @onclick="ShowInfoToast">Show Info</button>
+    </div>
+
+    <h3>With Close Button</h3>
+    <button class="btn btn-primary" @onclick="ShowToastWithCloseButton">Show Toast with Close Button</button>
+
+    <h3>No Auto-Close (Manual Close Only)</h3>
+    <button class="btn btn-secondary" @onclick="ShowPersistentToast">Show Persistent Toast</button>
+</div>
+
+<!-- Toast Notifications -->
+<HiggsToast @ref="successToast"
+            Type="HiggsToastType.Success"
+            Message="@successMessage"
+            IsVisible="false"
+            AutoCloseDuration="3000" />
+
+<HiggsToast @ref="errorToast"
+            Type="HiggsToastType.Error"
+            Message="@errorMessage"
+            IsVisible="false"
+            AutoCloseDuration="5000" />
+
+<HiggsToast @ref="warningToast"
+            Type="HiggsToastType.Warning"
+            Message="@warningMessage"
+            IsVisible="false"
+            AutoCloseDuration="4000" />
+
+<HiggsToast @ref="infoToast"
+            Type="HiggsToastType.Info"
+            Message="@infoMessage"
+            IsVisible="false"
+            AutoCloseDuration="3000" />
+
+<HiggsToast @ref="toastWithClose"
+            Type="HiggsToastType.Success"
+            Message="@closeButtonMessage"
+            IsVisible="false"
+            ShowCloseButton="true"
+            AutoCloseDuration="0" />
+
+<HiggsToast @ref="persistentToast"
+            Type="HiggsToastType.Warning"
+            Message="@persistentMessage"
+            IsVisible="false"
+            ShowCloseButton="true"
+            AutoCloseDuration="0" />
+
+@code {
+    private HiggsToast? successToast;
+    private HiggsToast? errorToast;
+    private HiggsToast? warningToast;
+    private HiggsToast? infoToast;
+    private HiggsToast? toastWithClose;
+    private HiggsToast? persistentToast;
+
+    private string successMessage = "Operation completed successfully!";
+    private string errorMessage = "An error occurred while processing your request.";
+    private string warningMessage = "Warning: This action cannot be undone.";
+    private string infoMessage = "New features are available. Check them out!";
+    private string closeButtonMessage = "This toast has a close button. Click to dismiss.";
+    private string persistentMessage = "This toast will stay until you close it manually.";
+
+    private async Task ShowSuccessToast()
+    {
+        if (successToast != null)
+        {
+            await successToast.Show();
+        }
+    }
+
+    private async Task ShowErrorToast()
+    {
+        if (errorToast != null)
+        {
+            await errorToast.Show();
+        }
+    }
+
+    private async Task ShowWarningToast()
+    {
+        if (warningToast != null)
+        {
+            await warningToast.Show();
+        }
+    }
+
+    private async Task ShowInfoToast()
+    {
+        if (infoToast != null)
+        {
+            await infoToast.Show();
+        }
+    }
+
+    private async Task ShowToastWithCloseButton()
+    {
+        if (toastWithClose != null)
+        {
+            await toastWithClose.Show();
+        }
+    }
+
+    private async Task ShowPersistentToast()
+    {
+        if (persistentToast != null)
+        {
+            await persistentToast.Show();
+        }
+    }
+}

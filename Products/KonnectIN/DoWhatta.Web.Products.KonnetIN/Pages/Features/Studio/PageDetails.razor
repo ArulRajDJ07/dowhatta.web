@@ -1,0 +1,18 @@
+﻿@page "/pagedetails"
+@layout KonnectINMaster
+@inherits PageBase<PageSectionResponse, PageFieldResponse, FeaturePageResponse>
+@inject HiggsAppStateService AppStateService
+
+<HiggsPageBuilder Title="@Title" Description="@Description"
+                  Builder="@PageBuilder"
+                  IconClass="fa fa-file-invoice color-facebook"
+                  OnToggleAccordion="@((args) => OnParentToggledHandler(args.Item1, args.Item2))">
+    <HiggsAccordionContent Context="contentpage">
+        <HiggsLink Icon="@($"{FontAwesomeIcons.Cogs} color-facebook")"
+                   Item="contentpage"
+                   ActionType="@HiggsActionType.View"
+                   OnActionClick="@OnPageClicked"
+                   Text="@PageBuilder.Child.GetDisplayValue(contentpage)">
+        </HiggsLink>
+    </HiggsAccordionContent>
+</HiggsPageBuilder>

@@ -1,0 +1,24 @@
+﻿@if (Visible)
+{
+
+    @if(this.Type == ToastType.Cart)
+    {
+        <span class="badge bg-warning header-badge">@Count</span>
+    }
+
+    @if (this.Type == ToastType.Message)
+    {
+        <span class="badge bg-secondary header-badge">@Count</span>
+    }
+
+    @if (this.Type == ToastType.NewNotifcation)
+    {
+        <span class="pulse"></span>
+    }
+   
+}
+
+
+@code {
+
+}

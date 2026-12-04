@@ -1,0 +1,73 @@
+﻿@import 'typed.scss';
+
+.input-wrapper {
+    display: block;
+    width: 100%;
+    height: 24px;
+    position: relative;
+
+    > input, > .placeholder {
+        display: block;
+        appearance: none;
+        position: absolute;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: transparent;
+        border: none;
+    }
+
+    > .placeholder {
+        pointer-events: none;
+
+        &::before {
+        }
+
+        @include typed( "Automate your: busywork","Approval flow", "sales outreach","lead flow", "to-do list","opportunities","contracts","Invoice Billing", "Employees OnBoarding","Ticketing System", "Issue Tracking", "IT Helpdesk", "Incident Management", 1.5, (caret-width: 2px, caret-space: 2px) );
+    }
+
+    > input {
+        &:focus, &:active {
+            + .placeholder {
+                display: none;
+            }
+        }
+    }
+}
+
+
+.input-banner {
+    display: block;
+    width: 100%;
+    height: 24px;
+    position: relative;
+
+
+    > .bannerholder {
+        pointer-events: none;
+
+        &::before {
+        }
+
+        @include typed( "jump-start workflow management.","digitize document processes.","lighting faster development.","save labour hours.","automate routine tasks.", 1.5, (caret-width: 2px, caret-space: 2px) );
+    }
+}
+
+
+.input-Pricing {
+    display: block;
+    width: 100%;
+    height: 24px;
+    position: relative;
+
+
+    > .Pricingholder {
+        pointer-events: none;
+
+        &::before {
+        }
+
+        @include typed( "Simple &.","Simple & Transparent."," straightforward pricing","try 14-day free trial.","no credit card required","Pricing plans for every Bussiness", 1.5, (caret-width: 2px, caret-space: 2px) );
+    }
+}

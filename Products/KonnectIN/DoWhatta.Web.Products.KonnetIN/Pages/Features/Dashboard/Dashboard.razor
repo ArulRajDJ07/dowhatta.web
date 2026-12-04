@@ -1,0 +1,152 @@
+﻿@page "/konnect-dashboard_1"
+@layout KonnectINMaster
+@inject ThemeService iThemeService
+@inject IBrowserService BrowserService
+@inject IDoWhattaContextService AppContextService
+@inject IUserAgentService UserService
+@inject ITokenService TokenService
+@inject DoWhattaAPISetting ServiceSettings
+@inject IHttpServiceClient HttpServiceClient
+@inject IEntitlementService LicenseService
+@using DoWhatta.Platform.DTO.Features.Products
+@using Higgs.Blazor.Icon
+@using Higgs.Blazor.Common
+@using Higgs.Blazor.Components.Platform.Mobile.Layout
+@inject HiggsAppStateService AppStateService
+
+@inherits HiggsPageActionBase<UserResponse>
+
+<HiggsInnerPage Type="@HiggsMainPageType.Custom">
+ <InnerBanner>
+        <HiggsBanner Name="Welcome,ArulRaj"
+        Description="Design your own hand crafted Products"
+        IsVisble="true"
+        IsShowTagLine="true"
+        Transform="@TextTransform.UpperCase"
+        Type="@HiggsBannerType.SimpleBanner"
+        Image="@iThemeService.backgroundImage("images/pictures/KonnectIN.jpg")"
+        TagLine="Enabled is a company focused on building gorgeous Mobile Websites.">
+        </HiggsBanner>
+    </InnerBanner>
+    <Conent>
+        <HiggsBanner Type="@HiggsBannerType.TextOnly" Name="Low-Code App Builder for Enterprise Apps"
+        IsVisble ="true" Transform="@TextTransform.None"
+        Description="Build custom AI-powered apps rapidly without complex coding. Go from idea to enterprise-ready solution in days, not months.">
+        </HiggsBanner>
+    </Conent>
+    <Body>
+
+        @if (ProductList != null)
+        {
+           
+            <HiggsTileMenu TItem="ProductResponse" DataSource="@ProductList">
+                <Template Context="StudioProduct">
+                    <HiggsTileMenuItem T="ProductResponse" Object="@StudioProduct" Type="@TileMenuType.Tile" OnRedirect="@OnRedirectCLick"
+                    Title="@StudioProduct.Name"
+                    Icon="@StudioProduct.Code"
+                    Path="@StudioProduct.Name">
+                    </HiggsTileMenuItem>
+                </Template>
+            </HiggsTileMenu>
+        }
+        @* <div ><i class="fas fa-shopping-basket fa-2x"></i><em>Grocery</em></div>
+                <div @onclick="@(e => DoCategorySelection(e,"Fruits"))"><i class="fab fa-raspberry-pi  fa-2x"></i><em>Fruits</em></div>
+                <div @onclick="@(e => DoCategorySelection(e,"Vegetables"))"><i class="fas fa-carrot fa-2x "></i><em>Vegetables</em></div>
+
+
+                <div @onclick="@(e => DoCategorySelection(e,"Personal Care"))"><i class="fas fa-spray-can fa-2x"></i><em>Personal Care</em></div>
+                <div @onclick="@(e => DoCategorySelection(e,"Baby Care"))"><i class="fas fa-baby fa-2x"></i><em>Baby Care </em></div>
+                <div @onclick="@(e => DoCategorySelection(e,"Health Care"))"><i class="fas fa-user-md fa-2x"></i><em>Health Care</em></div>
+
+                <div @onclick="@(e => DoCategorySelection(e,"Organi"))"><i class="fas fa-seedling  color-green2-dark fa-2x"></i><em>Organic </em></div>
+                <div @onclick="@(e => DoCategorySelection(e,"Edible Oils "))"><i class="fas fa-wine-bottle fa-2x"></i><em>Edible Oils </em></div>
+                <div @onclick="@(e => DoCategorySelection(e,"Eatables"))"><i class="fas fa-cookie-bite  fa-2x"></i><em>Eatables</em></div>
+
+
+                <div @onclick="@(e => DoCategorySelection(e,"Beverages"))"><i class="fab fa-untappd fa-2x"></i><em>Beverages</em></div>
+                <div @onclick="@(e => DoCategorySelection(e,"Sports Needs"))"><i class="fas fa-futbol color-red2-dark fa-2x"></i><em>Sports Needs </em></div>
+                <div @onclick="@(e => DoCategorySelection(e,"Bathroom Needs"))"><i class="fas fa-shower fa-2x"></i><em>Bathroom Needs</em></div>
+
+                <div @onclick="@(e => DoCategorySelection(e,"Pet Care"))"><i class="fas fa-dog fa-2x"></i><em>Pet Care</em></div>
+                <div @onclick="@(e => DoCategorySelection(e,"Electrical"))"><i class="fas fa-plug fa-2x"></i><em>Electrical</em></div>
+                <div @onclick="@(e => DoCategorySelection(e,"Gift & Stationary"))"><i class="fas fa-gifts  fa-2x"></i><em>Gift &amp; Stationary</em></div> *@
+
+    </Body>
+</HiggsInnerPage>
+
+
+
+
+@code {
+    private bool IsLoading = true;
+    private List<ProductResponse>? ProductList;
+    private List<ProductFeatureResponse>? FeatureList;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try
+        {
+            AppStateService.SetCustomTitle("Konnet");
+
+            // Load products asynchronously
+            ProductList = await LicenseService.GetAllProductbyOrganization(1);
+        }
+        catch (Exception ex)
+        {
+            // Log error
+            Console.WriteLine($"Error loading products: {ex.Message}");
+            ProductList = new List<ProductResponse>();
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            await HideLoaderAsync();
+        }
+        await base.OnAfterRenderAsync(firstRender);
+    }
+
+    private async Task HideLoaderAsync()
+    {
+        try
+        {
+            await JSRuntime.InvokeVoidAsync("eval", @"
+                const loader = document.getElementById('app-loader');
+                if (loader && loader.style.display !== 'none') {
+                    loader.style.animation = 'fadeOut 0.5s ease-out forwards';
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                        loader.style.opacity = '0';
+                        loader.style.visibility = 'hidden';
+                    }, 500);
+                }
+            ");
+        }
+        catch { }
+    }
+
+    private void DoCategorySelection(EventArgs Key, string Category)
+    {
+
+        this.StateHasChanged();
+    }
+
+    private async Task OnRedirectCLick(ProductResponse SelectedProduct)
+    {
+
+
+        FeatureList = await LicenseService.GetAllFeaturebyProduct(SelectedProduct.Id);
+       // base.PageNavigator.NavigateTo(string.Format("/page?id={0}&name={1}", SelectedProduct.Id, SelectedProduct.Name));
+
+        base.PageNavigator.NavigateWithPayload("/product", SelectedProduct, "selected-product");
+
+        this.StateHasChanged();
+    }
+}
+

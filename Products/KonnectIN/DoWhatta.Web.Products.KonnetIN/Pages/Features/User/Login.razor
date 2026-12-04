@@ -1,0 +1,106 @@
+@page "/"
+@inject ThemeService iThemeService
+@inject IBrowserService BrowserService
+@inject IDoWhattaContextService AppContextService 
+@inject IUserAgentService UserService
+@inject ITokenService TokenService
+@inject DoWhattaAPISetting ServiceSettings
+@inject IHttpServiceClient HttpServiceClient
+
+@inherits HiggsPageActionBase<UserResponse>
+
+@if (IsGetStarted)
+{
+    <HiggsIdentityForm FormView="@AppView.Login"
+                       FormName="Welcome to<br/><span class='brand-name'>KONNET</span>"
+                       AppState="@AppState"
+                       FormDescription="Connecting Brands with Real People"
+                       FormTagline=""
+                       ShowTagline="false"
+                       LogoUrl="@iThemeService.url("images/pictures/Konnent_Logo.png")"
+                       ShowLogo="true"
+                       LogoHeight="60"
+                       LogoWidth="280"
+                       Image="@iThemeService.backgroundImage("images/pictures/Konnect_getstarted.png")"
+                       AuthType="@IdentityAuthMethod.Basic"
+                       OnFormActionEvents="@OnActionHandler"
+                       Stage="@IdentityStage.GetStarted"
+                       CustomContainerClass="konnect-getstarted"
+                       CustomButtonClass="btn-getstarted"
+                       CustomLogoClass="konnect-logo"
+                       GetStartedSlides="@GetStartedSlides" />
+}
+
+@if (IsRoleSelection)
+{
+    <HiggsIdentityForm FormView="@AppView.Login"
+                       AppState="@AppState"
+                       AuthType="@IdentityAuthMethod.Basic"
+                       OnFormActionEvents="@OnActionHandler"
+                       OnRoleSelectedAction="@OnRoleSelectedHandler"
+                       Stage="@IdentityStage.RoleSelection"
+                       RoleOptions="@RoleOptions"
+                       ProductType="Product.Konnect"
+                       RoleSelectionTitle="Choose Your Role"
+                       RoleSelectionDescription="Select the role that best describes you to get started"
+                       RoleSelectionBackgroundImage="@iThemeService.backgroundImage("images/pictures/Konnect_getstarted_10.png")"
+                       ShowRoleSelectionBackButton="true"
+                       UseBanner="false" />
+}
+
+@if (IsFieldPartnerRegistration)
+{
+    <HiggsFieldPartnerRegistration 
+        RegistrationData="@FieldPartnerData"
+        CurrentStage="@CurrentRegistrationStage"
+        ProductType="Product.Konnect"
+        BackgroundImage="@iThemeService.backgroundImage("images/pictures/Konnect_getstarted_10.png")"
+        CompletionBackgroundImage="@iThemeService.backgroundImage("images/pictures/Konnect_getstarted_9.png")"
+        RegistrationTitle="Field Partner Registration"
+        ShowBackButton="true"
+        ShowStepIndicator="true"
+        VehicleOptions="@VehicleOptions"
+        CityOptions="@CityOptions"
+        DocumentsToUpload="@DocumentsToUpload"
+        OnStageChanged="@OnFieldPartnerStageChangedHandler"
+        OnRegistrationComplete="@OnFieldPartnerRegistrationCompleteHandler"
+        OnBackClicked="@OnFieldPartnerBackHandler" />
+}
+
+@if (IsLogin)
+{
+    <HiggsIdentityForm FormView="@AppView.Login"
+                       FormName="Enter Mobile"
+                       AppState="@AppState"
+                       FormDescription="Enter your mobile number<br/>to continue"
+                       Image="@iThemeService.backgroundImage("images/pictures/Konnect_getstarted_10.png")"
+                       LogoUrl="@iThemeService.url("images/pictures/Konnent_Logo.png")"
+                       ShowLogo="true"
+                       LogoHeight="60"
+                       LogoWidth="280"
+                       AuthType="@IdentityAuthMethod.Basic"
+                       OnFormActionEvents="@OnActionHandler"
+                       Stage="@IdentityStage.Login"
+                       ProductType="Product.Konnect"
+                       ShowBackButton="false"
+                       UseBanner="false" />
+}
+
+@if (IsPassword)
+{
+    <HiggsIdentityForm FormView="@AppView.Login"
+                       FormName="Enter Password"
+                       AppState="@AppState"
+                       FormDescription="To continue, first verify it’s you"
+                       Image="@iThemeService.backgroundImage("images/pictures/Konnect_getstarted_10.png")"
+                       LogoUrl="@iThemeService.url("images/pictures/Konnent_Logo.png")"
+                       ShowLogo="true"
+                       LogoHeight="60"
+                       LogoWidth="280"
+                       AuthType="@IdentityAuthMethod.Basic"
+                       OnFormActionEvents="@OnActionHandler"
+                       Stage="@IdentityStage.Password"
+                       ProductType="Product.Konnect"
+                       ShowBackButton="true"
+                       UseBanner="false" />
+}

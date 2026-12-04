@@ -1,0 +1,273 @@
+﻿@using DoWhatta.Web.Products.StoreWings.Core.Interface;
+@using DoWhatta.Web.Products.StoreWings.Components;
+@using DoWhatta.Web.Products.StoreWings.Controls;
+@using DoWhatta.Web.Products.Strorewings
+@inject IDashBoard  IDashBoardService;
+
+@if (ShowManageView)
+{
+
+    <div class="content">
+        <div @onclick="@DoAddNewPage" class="back-button button button-full button-s button-round-small bg-highlight top-30 bottom-30">ADD New Page</div>
+    </div>
+
+    <VeriticalMargin Show="true"></VeriticalMargin>
+    <div class="content mb-3">
+
+        @if (RestaurantData != null)
+        {
+            @if (RestaurantData.AppPagesList != null)
+            {
+                foreach (AppPagesforUI Page in RestaurantData.AppPagesList)
+                {
+                    <h2 class="pt-2 mb-0 color-orange-dark">
+                        @Page.Name <i class="fas fa-plus-circle fa-pull-right color-orange-dark" @onclick="@((e=>DoAddNewFields(Page)))"></i>
+                    </h2>
+                    <p>
+                        @Page.Description
+                    </p>
+                    <div class="list-group list-custom-small check-visited mr-1">
+
+                        @if (Page.FieldList != null)
+                        {
+                            @foreach (AppFields FieldsInfo in Page.FieldList)
+                            {
+                                <div>
+                                    <h1 class="vcard-title  text-capitalize">@FieldsInfo.DisplayName  <i class="fas fa-edit fa-pull-right"></i></h1>
+                                    <div class="vcard-title line-height-l pb-3">
+                                        <strong> @FieldsInfo.FieldType</strong>
+                                        <a href="tel:+1 234 567 890">@(FieldsInfo.TabOrder)</a>
+                                    </div>
+                                </div>
+                            }
+                        }
+                        else
+                        {
+                            <a href="page-store-home-1.html">
+                                <i class="fa fa-shopping-bag font-15 color-blue-dark"></i>
+                                <span>No Menu Available</span>
+                                <i class="fa fa-angle-right"></i>
+                            </a>
+                        }
+
+
+                    </div>
+                }
+            }
+
+        }
+
+    </div>
+}
+
+@if (ShowAddMenuView)
+{
+    <Page View="@View" AppState="@AppState">
+        <Content>
+            @if (IsAddPage)
+            {
+                <div class="input-style input-style-1 input-required">
+                    <span class="color-highlight">Name </span>
+                    <em>(required)</em>
+                    <input type="text" placeholder="Name" @bind="@AppPagesInfo.Name">
+                </div>
+                <div class="input-style input-style-1 input-required">
+                    <span class="color-highlight">Description </span>
+                    <em>(required)</em>
+                    <input type="text" placeholder="Description" @bind="@AppPagesInfo.Description">
+                </div>
+                <div class="input-style input-style-1 input-required">
+                    <span class="color-highlight">Table Name </span>
+                    <em>(required)</em>
+                    <input type="text" placeholder="Table Name" @bind="@AppPagesInfo.TableName">
+                </div>
+                <div class="input-style input-style-1 input-required">
+                    <span class="color-highlight">Code </span>
+                    <em>(required)</em>
+                    <input type="text" placeholder="Code" @bind="@AppPagesInfo.Code">
+                </div>
+
+                <div class="mb-0">
+                    @if (AppPagesInfo.Status)
+                    {
+                        <h4>Status<i class="fas fa-toggle-on fa-pull-right fa-2x color-green-dark" @onclick="@((e=>OnSelection(false)))"></i></h4> }
+                    else
+                    {
+                        <h4>Status<i class="fas fa-toggle-off fa-pull-right fa-2x color-grey" @onclick="@((e=>OnSelection(false)))"></i></h4>}
+                    <p>
+                        Do you want to Keep Active ?
+                    </p>
+                    <VeriticalMargin Show="true"></VeriticalMargin>
+                </div>
+                <div class="row mb-0">
+                    <div class="col-12 pr-1">
+
+                        <p>Are You sure Your Want to Save ?</p>
+                        <div @onclick="@DoSaveNewPage" class="back-button button button-full button-s button-round-small bg-highlight top-30 bottom-30">CREATE NEW PAGE</div>
+                    </div>
+                </div>
+            }
+
+            @if (IsAddFields)
+            {
+
+                <div class="input-style input-style-1 input-required">
+                    <span class="color-highlight">Field Name </span>
+                    <em>(required)</em>
+                    <input type="email" placeholder="Field Name" @bind="@AppFieldsInfo.DisplayName">
+                </div>               
+                <div class="input-style has-icon input-style-1 input-required">
+                    <span>Field Type</span>
+                    <em>(required)</em>
+                    <select @onchange="@(e => OnSelectionFieldType(e, AppFieldsInfo))">
+                        <option value="default" disabled selected>Select the Field Type</option>
+                        @if (FieldTypeList != null)
+                        {
+                            @foreach (EnumModel Payment in FieldTypeList)
+                            {
+                                <option value="@Payment.Value">@Payment.Name</option>
+                            }
+                        }
+                    </select>
+                </div>
+                <div class="input-style input-style-1 input-required">
+                    <span class="color-highlight">ColumnName </span>
+                    <em>(required)</em>
+                    <input type="email" placeholder="ColumnName" @bind="@AppFieldsInfo.ColumnName">
+                </div>
+                <div class="input-style input-style-1 input-required">
+                    <span class="color-highlight">TAB ORDER </span>
+                    <em>(required)</em>
+                    <input type="number" placeholder="TAB ORDER " @bind="@AppFieldsInfo.TabOrder">
+                </div>               
+                <div class="mb-0">
+                    @if (AppFieldsInfo.Status)
+                    {
+                        <h4>Status<i class="fas fa-toggle-on fa-pull-right fa-2x color-green-dark" @onclick="@((e=>OnSelection(false)))"></i></h4> }
+                    else
+                    {
+                        <h4>Status<i class="fas fa-toggle-off fa-pull-right fa-2x color-grey" @onclick="@((e=>OnSelection(true)))"></i></h4>}
+                    <p>
+                        Do you want to Keep Active ?
+                    </p>
+                    <VeriticalMargin Show="true"></VeriticalMargin>
+                </div>
+
+                <div class="row mb-0">
+                    <div class="col-12 pr-1">
+
+                        <p>Are You sure Your Want to Save ?</p>
+                        <div @onclick="@DoSaveNewFields" class="back-button button button-full button-s button-round-small bg-highlight top-30 bottom-30">CREATE NEW FIELDS</div>
+                    </div>
+                </div>
+            }
+        </Content>
+    </Page>
+
+
+}
+
+@code {
+    [Parameter] public SystemState AppState { get; set; }
+    [Parameter] public RestaurantInfo RestaurantData { get; set; }
+    [Parameter] public AppPages AppPagesInfo { get; set; }
+    [Parameter] public AppFields AppFieldsInfo { get; set; }
+    [Parameter] public PageView View { get; set; }
+
+    [Parameter] public EventCallback<AppPages> AddNewPage { get; set; }
+    private AppPagesforUI SelectedPage { get; set; }
+    public bool ShowManageView { get; set; }
+    public bool ShowAddMenuView { get; set; }
+    public bool IsAddPage { get; set; }
+    public bool IsAddFields { get; set; }
+    private List<EnumModel> FieldTypeList { get; set; }
+
+    public AppPages Pages { get; set; }
+
+    protected async override Task OnInitializedAsync()
+    {
+
+        AppPagesInfo = new AppPages();
+        AppFieldsInfo = new AppFields();
+        View = new PageView();
+        View.Page = new AppPages();
+        View.Page.Name = "Add New Page";
+        FieldTypeList = ((FieldType[])Enum.GetValues(typeof(FieldType))).Select(c => new EnumModel() { Value = (int)c, Name = c.ToString() }).ToList();
+
+
+        switch (AppState.View)
+        {
+            case AppView.Managepage:
+                ShowManageView = true;
+                ShowAddMenuView = false;
+                break;
+            case AppView.AddNewDish:
+                ShowManageView = false;
+                ShowAddMenuView = true;
+                break;
+
+        }
+    }
+
+    private void DoAddNewPage()
+    {
+        ShowManageView = false;
+        ShowAddMenuView = true;
+
+        IsAddPage = true;
+        IsAddFields = false;
+
+    }
+
+    private void DoAddNewFields(AppPagesforUI Page)
+    {
+        SelectedPage = Page;
+        ShowManageView = false;
+        ShowAddMenuView = true;
+        IsAddPage = false;
+        IsAddFields = true;
+
+    }
+
+    private async void DoSaveNewFields()
+    {
+        AppFieldsInfo.PageId = SelectedPage.PageId;
+        bool IsReturn = await IDashBoardService.CreateNewFields(AppState, AppFieldsInfo);
+        if (IsReturn)
+        {
+            ShowManageView = true;
+            ShowAddMenuView = false;
+            RestaurantData = await IDashBoardService.GetRestaurant(AppState.UserInfo.RestaurantID.ToString());
+        }
+
+    }
+
+    private async void DoSaveNewPage()
+    {
+
+        bool IsReturn = await IDashBoardService.CreateNewPage(AppState, AppPagesInfo);
+        if(IsReturn)
+        {
+            ShowManageView = true;
+            ShowAddMenuView = false;
+            RestaurantData = await IDashBoardService.GetRestaurant(AppState.UserInfo.RestaurantID.ToString());
+        }
+    }
+
+    private void OnSelection(bool Status)
+    {
+        if(IsAddFields)
+            AppFieldsInfo.Status = Status;
+
+        if(IsAddPage)
+            AppPagesInfo.Status = Status;
+
+    }
+
+    private void OnSelectionFieldType(ChangeEventArgs Dropdown, AppFields SelectedFields)
+    {
+        SelectedFields.FieldType =(FieldType)Convert.ToInt32(Dropdown.Value.ToString());
+    }
+    }`
+
+

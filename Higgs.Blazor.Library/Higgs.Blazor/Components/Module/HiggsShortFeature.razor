@@ -1,0 +1,46 @@
+﻿@inherits HiggsComponentWithChildren
+
+
+@if(Visible)
+{    
+    @if (ShortFeatureType == ShortFeature.ShortFeaturewithDescription)
+    {
+        if(DataSource != null)
+        {
+            foreach (LayoutModel Fl in DataSource)
+            {
+                <div class="@Class">
+                    <div class="feature feature-2  boxed boxed--border">
+                        <i class="icon  @Fl.Icon color--primary"></i>
+                        <div class="feature__body">
+                            <h4>@Fl.Title</h4>
+                            <p>
+                                @Fl.Description
+                            </p>
+                        </div>
+                    </div>
+                </div>
+              
+            }
+        }
+        else
+        {
+            <div class="feature feature-2  boxed boxed--border">
+                <i class="icon  @Icon color--primary"></i>
+                <div class="feature__body">
+                    <h4>@Title</h4>
+                    <p>
+                        @Description
+                    </p>
+                </div>
+            </div>
+        }        
+    }
+}
+
+
+
+@code {
+
+    
+}

@@ -1,0 +1,39 @@
+@namespace Higgs.Blazor.Components.Builder
+
+<div class="toolbar-left">
+    @if (LeftContent != null)
+    {
+        @LeftContent
+    }
+</div>
+<div class="toolbar-layout">
+    @if (LayoutContent != null)
+    {
+        @LayoutContent
+    }
+</div>
+<div class="toolbar-right">
+    @if (RightContent != null)
+    {
+        @RightContent
+    }
+</div>
+@code {
+    /// <summary>
+    /// Content for the left side of the toolbar.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? LeftContent { get; set; }
+
+    /// <summary>
+    /// Content for the layout selector section of the toolbar.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? LayoutContent { get; set; }
+
+    /// <summary>
+    /// Content for the right side of the toolbar.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? RightContent { get; set; }
+}

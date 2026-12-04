@@ -1,0 +1,655 @@
+/* ========================================
+   KONNECT UTILITIES & HELPERS
+   Additional Utility Classes
+   ======================================== */
+
+/* ========================================
+   1. LIST STYLES
+   ======================================== */
+
+.konnect-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.konnect-list-item {
+    padding: var(--konnect-space-md);
+    border-bottom: 1px solid var(--konnect-gray-200);
+}
+
+.konnect-list-item:last-child {
+    border-bottom: none;
+}
+
+.konnect-list-item:hover {
+    background: var(--konnect-gray-50);
+}
+
+/* ========================================
+   2. DIVIDERS
+   ======================================== */
+
+.konnect-divider {
+    height: 1px;
+    background: var(--konnect-gray-200);
+    margin: var(--konnect-space-lg) 0;
+}
+
+.konnect-divider-vertical {
+    width: 1px;
+    height: 100%;
+    background: var(--konnect-gray-200);
+}
+
+.konnect-divider-gradient {
+    height: 2px;
+    background: var(--konnect-gradient-primary);
+    margin: var(--konnect-space-xl) 0;
+}
+
+/* ========================================
+   3. ALERTS & NOTIFICATIONS
+   ======================================== */
+
+.konnect-alert {
+    padding: var(--konnect-space-lg);
+    border-radius: var(--konnect-radius-xl);
+    display: flex;
+    align-items: flex-start;
+    gap: var(--konnect-space-md);
+    margin-bottom: var(--konnect-space-lg);
+}
+
+.konnect-alert-icon {
+    font-size: var(--konnect-text-xl);
+    flex-shrink: 0;
+}
+
+.konnect-alert-content {
+    flex: 1;
+}
+
+.konnect-alert-title {
+    font-weight: var(--konnect-font-semibold);
+    margin-bottom: var(--konnect-space-xs);
+}
+
+.konnect-alert-message {
+    font-size: var(--konnect-text-sm);
+    line-height: var(--konnect-leading-normal);
+}
+
+.konnect-alert-success {
+    background: rgba(16, 185, 129, 0.1);
+    color: var(--konnect-success);
+    border: 1px solid rgba(16, 185, 129, 0.3);
+}
+
+.konnect-alert-warning {
+    background: rgba(245, 158, 11, 0.1);
+    color: var(--konnect-warning);
+    border: 1px solid rgba(245, 158, 11, 0.3);
+}
+
+.konnect-alert-error {
+    background: rgba(239, 68, 68, 0.1);
+    color: var(--konnect-error);
+    border: 1px solid rgba(239, 68, 68, 0.3);
+}
+
+.konnect-alert-info {
+    background: rgba(59, 130, 246, 0.1);
+    color: var(--konnect-info);
+    border: 1px solid rgba(59, 130, 246, 0.3);
+}
+
+.konnect-alert-primary {
+    background: var(--konnect-gradient-subtle);
+    color: var(--konnect-primary);
+    border: 1px solid rgba(200, 16, 46, 0.3);
+}
+
+/* ========================================
+   4. TOOLTIPS
+   ======================================== */
+
+.konnect-tooltip {
+    position: relative;
+    display: inline-block;
+}
+
+.konnect-tooltip-text {
+    visibility: hidden;
+    background-color: var(--konnect-gray-900);
+    color: var(--konnect-white);
+    text-align: center;
+    padding: var(--konnect-space-sm) var(--konnect-space-md);
+    border-radius: var(--konnect-radius-md);
+    position: absolute;
+    z-index: 1000;
+    bottom: 125%;
+    left: 50%;
+    transform: translateX(-50%);
+    white-space: nowrap;
+    font-size: var(--konnect-text-sm);
+    opacity: 0;
+    transition: opacity 0.2s;
+}
+
+.konnect-tooltip-text::after {
+    content: "";
+    position: absolute;
+    top: 100%;
+    left: 50%;
+    margin-left: -5px;
+    border-width: 5px;
+    border-style: solid;
+    border-color: var(--konnect-gray-900) transparent transparent transparent;
+}
+
+.konnect-tooltip:hover .konnect-tooltip-text {
+    visibility: visible;
+    opacity: 1;
+}
+
+/* ========================================
+   5. TABS
+   ======================================== */
+
+.konnect-tabs {
+    display: flex;
+    border-bottom: 2px solid var(--konnect-gray-200);
+    margin-bottom: var(--konnect-space-xl);
+}
+
+.konnect-tab {
+    padding: var(--konnect-space-md) var(--konnect-space-lg);
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    font-size: var(--konnect-text-base);
+    font-weight: var(--konnect-font-medium);
+    color: var(--konnect-gray-600);
+    border-bottom: 2px solid transparent;
+    margin-bottom: -2px;
+    transition: var(--konnect-transition-base);
+}
+
+.konnect-tab:hover {
+    color: var(--konnect-primary);
+    background: var(--konnect-gradient-subtle);
+}
+
+.konnect-tab.active {
+    color: var(--konnect-primary);
+    border-bottom-color: var(--konnect-primary);
+    font-weight: var(--konnect-font-semibold);
+}
+
+.konnect-tab-content {
+    animation: fadeInTab 0.3s ease;
+}
+
+@keyframes fadeInTab {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ========================================
+   6. ACCORDION
+   ======================================== */
+
+.konnect-accordion {
+    background: var(--konnect-white);
+    border-radius: var(--konnect-radius-xl);
+    overflow: hidden;
+    box-shadow: var(--konnect-shadow-md);
+}
+
+.konnect-accordion-item {
+    border-bottom: 1px solid var(--konnect-gray-200);
+}
+
+.konnect-accordion-item:last-child {
+    border-bottom: none;
+}
+
+.konnect-accordion-header {
+    padding: var(--konnect-space-lg);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--konnect-white);
+    transition: var(--konnect-transition-base);
+}
+
+.konnect-accordion-header:hover {
+    background: var(--konnect-gray-50);
+}
+
+.konnect-accordion-title {
+    font-size: var(--konnect-text-base);
+    font-weight: var(--konnect-font-semibold);
+    color: var(--konnect-black);
+}
+
+.konnect-accordion-icon {
+    transition: transform 0.3s ease;
+}
+
+.konnect-accordion-item.active .konnect-accordion-icon {
+    transform: rotate(180deg);
+}
+
+.konnect-accordion-content {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+}
+
+.konnect-accordion-item.active .konnect-accordion-content {
+    max-height: 1000px;
+}
+
+.konnect-accordion-body {
+    padding: var(--konnect-space-lg);
+    padding-top: 0;
+    color: var(--konnect-gray-700);
+}
+
+/* ========================================
+   7. PROGRESS BARS
+   ======================================== */
+
+.konnect-progress {
+    width: 100%;
+    height: 8px;
+    background: var(--konnect-gray-200);
+    border-radius: var(--konnect-radius-full);
+    overflow: hidden;
+}
+
+.konnect-progress-bar {
+    height: 100%;
+    background: var(--konnect-gradient-primary);
+    border-radius: var(--konnect-radius-full);
+    transition: width 0.3s ease;
+}
+
+.konnect-progress-thin {
+    height: 4px;
+}
+
+.konnect-progress-thick {
+    height: 12px;
+}
+
+.konnect-progress-label {
+    font-size: var(--konnect-text-sm);
+    color: var(--konnect-gray-600);
+    margin-bottom: var(--konnect-space-xs);
+    display: flex;
+    justify-content: space-between;
+}
+
+/* ========================================
+   8. AVATAR GROUP
+   ======================================== */
+
+.konnect-avatar-group {
+    display: flex;
+    align-items: center;
+}
+
+.konnect-avatar {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--konnect-gradient-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--konnect-white);
+    font-weight: var(--konnect-font-semibold);
+    border: 2px solid var(--konnect-white);
+    margin-left: -8px;
+}
+
+.konnect-avatar:first-child {
+    margin-left: 0;
+}
+
+.konnect-avatar-sm {
+    width: 32px;
+    height: 32px;
+    font-size: var(--konnect-text-sm);
+}
+
+.konnect-avatar-lg {
+    width: 56px;
+    height: 56px;
+    font-size: var(--konnect-text-xl);
+}
+
+.konnect-avatar img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* ========================================
+   9. BREADCRUMBS
+   ======================================== */
+
+.konnect-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: var(--konnect-space-sm);
+    font-size: var(--konnect-text-sm);
+    margin-bottom: var(--konnect-space-lg);
+}
+
+.konnect-breadcrumb-item {
+    color: var(--konnect-gray-600);
+    text-decoration: none;
+    transition: var(--konnect-transition-base);
+}
+
+.konnect-breadcrumb-item:hover {
+    color: var(--konnect-primary);
+}
+
+.konnect-breadcrumb-item.active {
+    color: var(--konnect-black);
+    font-weight: var(--konnect-font-semibold);
+}
+
+.konnect-breadcrumb-separator {
+    color: var(--konnect-gray-400);
+}
+
+/* ========================================
+   10. EMPTY STATES
+   ======================================== */
+
+.konnect-empty-state {
+    text-align: center;
+    padding: var(--konnect-space-5xl) var(--konnect-space-xl);
+}
+
+.konnect-empty-state-icon {
+    font-size: 80px;
+    color: var(--konnect-gray-300);
+    margin-bottom: var(--konnect-space-xl);
+}
+
+.konnect-empty-state-title {
+    font-size: var(--konnect-text-2xl);
+    font-weight: var(--konnect-font-semibold);
+    color: var(--konnect-black);
+    margin-bottom: var(--konnect-space-md);
+}
+
+.konnect-empty-state-description {
+    font-size: var(--konnect-text-base);
+    color: var(--konnect-gray-600);
+    max-width: 400px;
+    margin: 0 auto var(--konnect-space-xl);
+}
+
+/* ========================================
+   11. DROPDOWN MENU
+   ======================================== */
+
+.konnect-dropdown {
+    position: relative;
+    display: inline-block;
+}
+
+.konnect-dropdown-menu {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    margin-top: var(--konnect-space-sm);
+    background: var(--konnect-white);
+    border-radius: var(--konnect-radius-xl);
+    box-shadow: var(--konnect-shadow-xl);
+    min-width: 200px;
+    padding: var(--konnect-space-sm);
+    z-index: 1000;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-10px);
+    transition: all 0.2s ease;
+}
+
+.konnect-dropdown.active .konnect-dropdown-menu {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+.konnect-dropdown-item {
+    padding: var(--konnect-space-md);
+    border-radius: var(--konnect-radius-md);
+    cursor: pointer;
+    transition: var(--konnect-transition-base);
+    display: flex;
+    align-items: center;
+    gap: var(--konnect-space-md);
+    color: var(--konnect-gray-700);
+    text-decoration: none;
+}
+
+.konnect-dropdown-item:hover {
+    background: var(--konnect-gradient-subtle);
+    color: var(--konnect-primary);
+}
+
+.konnect-dropdown-divider {
+    height: 1px;
+    background: var(--konnect-gray-200);
+    margin: var(--konnect-space-sm) 0;
+}
+
+/* ========================================
+   12. SEARCH BAR
+   ======================================== */
+
+.konnect-search {
+    position: relative;
+    width: 100%;
+    max-width: 500px;
+}
+
+.konnect-search-input {
+    width: 100%;
+    padding: var(--konnect-space-md) var(--konnect-space-base);
+    padding-left: var(--konnect-space-3xl);
+    border: 1px solid var(--konnect-gray-300);
+    border-radius: var(--konnect-radius-full);
+    font-size: var(--konnect-text-base);
+    transition: var(--konnect-transition-base);
+}
+
+.konnect-search-input:focus {
+    outline: none;
+    border-color: var(--konnect-primary);
+    box-shadow: 0 0 0 3px rgba(200, 16, 46, 0.1);
+}
+
+.konnect-search-icon {
+    position: absolute;
+    left: var(--konnect-space-base);
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--konnect-gray-400);
+    font-size: var(--konnect-text-lg);
+}
+
+/* ========================================
+   13. PAGINATION
+   ======================================== */
+
+.konnect-pagination {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--konnect-space-sm);
+    margin-top: var(--konnect-space-2xl);
+}
+
+.konnect-pagination-item {
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--konnect-radius-md);
+    background: var(--konnect-white);
+    border: 1px solid var(--konnect-gray-300);
+    cursor: pointer;
+    transition: var(--konnect-transition-base);
+    color: var(--konnect-gray-700);
+    font-weight: var(--konnect-font-medium);
+}
+
+.konnect-pagination-item:hover {
+    background: var(--konnect-gradient-subtle);
+    border-color: var(--konnect-primary);
+    color: var(--konnect-primary);
+}
+
+.konnect-pagination-item.active {
+    background: var(--konnect-gradient-primary);
+    border-color: var(--konnect-primary);
+    color: var(--konnect-white);
+}
+
+.konnect-pagination-item:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+/* ========================================
+   14. FILTERS & CHIPS
+   ======================================== */
+
+.konnect-filter-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--konnect-space-sm);
+    margin-bottom: var(--konnect-space-lg);
+}
+
+.konnect-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--konnect-space-sm);
+    padding: var(--konnect-space-sm) var(--konnect-space-md);
+    background: var(--konnect-gray-100);
+    border: 1px solid var(--konnect-gray-300);
+    border-radius: var(--konnect-radius-full);
+    font-size: var(--konnect-text-sm);
+    color: var(--konnect-gray-700);
+    cursor: pointer;
+    transition: var(--konnect-transition-base);
+}
+
+.konnect-chip:hover {
+    background: var(--konnect-gradient-subtle);
+    border-color: var(--konnect-primary);
+    color: var(--konnect-primary);
+}
+
+.konnect-chip.active {
+    background: var(--konnect-gradient-primary);
+    border-color: var(--konnect-primary);
+    color: var(--konnect-white);
+}
+
+.konnect-chip-close {
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    border-radius: 50%;
+    transition: var(--konnect-transition-base);
+}
+
+.konnect-chip-close:hover {
+    background: rgba(0, 0, 0, 0.1);
+}
+
+/* ========================================
+   15. TIMELINE
+   ======================================== */
+
+.konnect-timeline {
+    position: relative;
+    padding-left: var(--konnect-space-2xl);
+}
+
+.konnect-timeline::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 2px;
+    height: 100%;
+    background: var(--konnect-gray-200);
+}
+
+.konnect-timeline-item {
+    position: relative;
+    padding-bottom: var(--konnect-space-xl);
+}
+
+.konnect-timeline-marker {
+    position: absolute;
+    left: -29px;
+    top: 0;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--konnect-white);
+    border: 3px solid var(--konnect-primary);
+}
+
+.konnect-timeline-content {
+    background: var(--konnect-white);
+    padding: var(--konnect-space-lg);
+    border-radius: var(--konnect-radius-xl);
+    box-shadow: var(--konnect-shadow-md);
+}
+
+.konnect-timeline-date {
+    font-size: var(--konnect-text-sm);
+    color: var(--konnect-gray-500);
+    margin-bottom: var(--konnect-space-sm);
+}
+
+.konnect-timeline-title {
+    font-size: var(--konnect-text-base);
+    font-weight: var(--konnect-font-semibold);
+    color: var(--konnect-black);
+    margin-bottom: var(--konnect-space-xs);
+}
+
+.konnect-timeline-description {
+    font-size: var(--konnect-text-sm);
+    color: var(--konnect-gray-600);
+}

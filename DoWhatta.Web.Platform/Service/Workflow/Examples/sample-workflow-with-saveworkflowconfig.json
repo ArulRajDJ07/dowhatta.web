@@ -1,0 +1,76 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Example Workflow Configuration with SaveWorkflowConfig",
+  "description": "This is a complete example showing how to use the saveworkflowconfig action type",
+  "stage": "Draft",
+  "events": {
+    "OnLoad": [
+      {
+        "actionType": "getValue",
+        "parameters": {
+          "source": "WorkflowStatus",
+          "target": "CurrentStatus"
+        },
+        "condition": ""
+      }
+    ],
+    "OnSave": [
+      {
+        "actionType": "validatePage",
+        "parameters": {},
+        "condition": ""
+      },
+      {
+        "actionType": "Save",
+        "parameters": {},
+        "condition": "",
+        "description": "Save field data using SaveConfigJson"
+      },
+      {
+        "actionType": "saveworkflowconfig",
+        "parameters": {
+          "mode": "internal",
+          "method": "POST",
+          "url": "pagesection/{id}/workflow-json",
+          "parameters": {
+            "id": "PageSectionId"
+          },
+          "use": "SaveResult"
+        },
+        "condition": "",
+        "description": "Save the workflow configuration JSON to the backend"
+      },
+      {
+        "actionType": "showMessage",
+        "parameters": {
+          "value": "Data and workflow configuration saved successfully!"
+        },
+        "condition": ""
+      }
+    ],
+    "OnFieldChange": [
+      {
+        "actionType": "setValue",
+        "parameters": {
+          "target": "LastModified",
+          "value": "{{NOW}}"
+        },
+        "condition": ""
+      }
+    ]
+  },
+  "routeRules": [
+    {
+      "id": "rule-1",
+      "when": "Status == 'Approved'",
+      "goToStage": "Published"
+    }
+  ],
+  "assignmentRules": [
+    {
+      "id": "assign-1",
+      "when": "Status == 'Pending Review'",
+      "assignTo": "ReviewTeam"
+    }
+  ]
+}

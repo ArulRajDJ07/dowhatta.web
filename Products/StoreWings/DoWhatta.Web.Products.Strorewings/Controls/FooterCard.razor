@@ -1,0 +1,59 @@
+﻿
+@if(AppState.CurrentPage.IsProductList || AppState.CurrentPage.IsExpressBilling)
+{
+<div class="card card-style bg-green-dark ml-0 mr-0 rounded-0" @onclick="@(e => DoCartSelection(e, Order))">
+    <div class="content mt0" style="top: 5px;">
+        <strong class="color-white float-left">Item @Order.OrderList.Count | ₹@Order.TotalPrice</strong>
+        <strong class="color-white float-right"><i class="fas fa-shopping-bag"></i>  View Cart</strong>
+    </div>
+</div>
+}
+
+@if(AppState.CurrentPage.IsCategory)
+{
+<div id="footer-menu" class="footer-menu-5-icons footer-menu-style-1 global-transition-effect">
+
+    @*@if (((UserType)AppState.UserInfo.RoleId) != UserType.SuperAdmin)
+    {
+        <div @onclick="@(e => DoFooterSelection(e,AppView.AdminAcccount))">
+            <i class="fas fa-concierge-bell"></i>
+        </div>
+    }*@
+
+    <div @onclick="@(e => DoFooterSelection(e,AppView.AdminAcccount))">
+        <i class="fas fa-concierge-bell"></i>
+    </div>
+
+    <div @onclick="@(e => DoFooterSelection(e,AppView.ExpressBilling))">
+        <i class="fas fa-cash-register"></i>
+    </div>
+    <div @onclick="@(e => DoFooterSelection(e,AppView.OrderConformation))">
+        <i class="fas fa-shopping-cart"></i>
+        <em class="badge bg-orange-light">@Order.OrderList.Count</em>
+    </div>
+    <div class="active-nav" @onclick="@(e => DoFooterSelection(e,AppView.OrderListing))">
+        <i class="fas fa-clipboard-list"></i>
+    </div>
+</div>
+
+}
+
+
+@code {
+    [Parameter] public OrderDetail Order { get; set; }
+    [Parameter] public SystemState AppState { get; set; }
+    [Parameter] public EventCallback<OrderDetail> OnClickViewCartEvent { get; set; }
+    [Parameter] public EventCallback<AppView> OnClickFooterEvent { get; set; }
+
+
+    private void DoCartSelection(EventArgs Key, OrderDetail Category)
+    {
+        OnClickViewCartEvent.InvokeAsync(Category);
+    }
+
+    private void DoFooterSelection(EventArgs Key, AppView View)
+    {
+        OnClickFooterEvent.InvokeAsync(View);
+    }
+
+}

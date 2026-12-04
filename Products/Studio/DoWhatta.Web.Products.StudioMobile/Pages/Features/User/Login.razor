@@ -1,0 +1,38 @@
+@page "/"
+@inject ThemeService iThemeService
+@inject IBrowserService BrowserService
+@inject IDoWhattaContextService AppContextService 
+@inject IUserAgentService UserService
+@inject ITokenService TokenService
+@inject DoWhattaAPISetting ServiceSettings
+@inject IHttpServiceClient HttpServiceClient
+
+@inherits HiggsPageActionBase<UserResponse>
+
+<HiggsPageHeader Title="KonnetIn"
+                 AppState="new ApplicationState()"
+                 IsVisible="true" />
+
+@if (IsLogin)
+{
+            <HiggsIdentityForm FormView="@AppView.Login"
+                       FormName="Konnet.in"
+                       AppState="@AppState"
+                       FormDescription="Let the Brand Connected"
+                       Image="@iThemeService.backgroundImage("images/pictures/KonnectIN.jpg")"
+                       AuthType="@IdentityAuthMethod.Basic"
+                       OnFormActionEvents="@OnActionHandler"
+                       Stage="@IdentityStage.Login" />
+}
+
+@if (IsPassword)
+{
+    <HiggsIdentityForm FormView="@AppView.Login"
+                       FormName="Enter Your Password"
+                       AppState="@AppState"
+                       FormDescription="To continue, first verify it’s you"
+                       Image="@iThemeService.backgroundImage("images/pictures/Gt10.jpg")"
+                       AuthType="@IdentityAuthMethod.Basic"
+                       OnFormActionEvents="@OnActionHandler"
+                       Stage="@IdentityStage.Password" />
+}

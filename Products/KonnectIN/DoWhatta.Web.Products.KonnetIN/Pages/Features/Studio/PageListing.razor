@@ -1,0 +1,55 @@
+﻿@page "/page"
+
+@layout KonnectINMaster
+@inherits PageBase<PageSectionsResponceDTO, HiggsField, FeaturePageResponse>
+@inject HiggsAppStateService AppStateService
+@inject IPageWorkflowService PageWorkflowService
+
+@using DoWhatta.Web.Platform.Service.Workflow.Services
+@using DoWhatta.Web.Platform.HiggsBlazor.Builder.Mapper
+@using Higgs.Blazor.Components.Platform.Mobile.Builder
+
+<HiggsPageBuilder TParent="PageSectionsResponceDTO" TChild="HiggsField" TSelected="FeaturePageResponse" Title="@Title" Description="@Description" ToogleExtendedContent="@ShowExtendedContent"
+                  Builder="@PageBuilder"
+                  OnParentAction="@(() => OnParentActionHandler(PageBuilder.Selected))"
+                  OnActionAccordion="@((args) => OnParentActionAccordion(args.Item1, args.Item2))"
+                  OnFormSave="@HandleFormSave"
+                  OnToggleAccordion="@((args) => OnParentToggledHandler(args.Item1, args.Item2))">
+    <HiggsAccordionHeader Context="feature">         
+        <h2 class="mb-0"> @PageBuilder.Parent.GetDisplayValue(feature)</h2>
+        <p class="mb-4">@PageBuilder.Parent.GetDisplayValue(feature, "Description")</p>       
+    </HiggsAccordionHeader>
+    <HiggsAccordionContent Context="contentpage">
+        <HiggsLink Icon="@($"{FontAwesomeIcons.ClipboardList}")"
+                   IconType="@IconType.RoundedIcon"
+                   Item="contentpage"
+                   ActionType="@HiggsActionType.Edit"
+                   OnActionClick="@OnChildActionHandler"
+                   Text="@PageBuilder.Child.GetDisplayValue(contentpage,"FieldName")"
+                   Description="@PageBuilder.Child.GetDisplayValue(contentpage)">
+        </HiggsLink>
+    </HiggsAccordionContent>
+    <HiggsTemplate Context="childContext">  
+        <HiggsFormBuilderLocal TField="HiggsField"
+                               FormBuilderType="@HiggsFormBuilderType.Form" 
+                               Field="@childContext.Child">
+        </HiggsFormBuilderLocal>
+    </HiggsTemplate>
+    <ExtendedContent>
+        <HiggsSideMenu MenuId="menu-property"
+                       Position="Position.Right"
+                       Width="450"
+                       MenuType="@HiggsSlideMenuType.WithHeader"
+                       HeaderTitle="@SelectedField?.FieldName"
+                       HeaderSubtitle="@SelectedField?.Placeholder"
+                       Visible="@ShowExtendedContent"
+                       VisibleChanged="@(v => ShowExtendedContent = v)">
+
+            <HiggsProperty Field="@SelectedField"
+                           RenderMode="HiggsPropertyRenderMode.Mobile"
+                           OnSave="@OnPropertySave"
+                           FieldChanged="@OnFieldChanged" />
+
+        </HiggsSideMenu>
+    </ExtendedContent>
+</HiggsPageBuilder>

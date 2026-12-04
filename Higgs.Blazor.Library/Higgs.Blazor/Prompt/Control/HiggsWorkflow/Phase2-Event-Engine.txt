@@ -1,0 +1,266 @@
+﻿HIGGS WORKFLOW ENGINE – PHASE 2: EVENT ENGINE BLUEPRINT
+========================================================
+
+1. PURPOSE OF EVENT ENGINE
+---------------------------
+The Event Engine is the “router” of the Higgs Workflow Engine. Its job is to map UI events 
+to workflow actions defined in FeaturePage.WorkflowJson and PageSection.SectionWorkflowJson.
+
+It does NOT execute actions. It only:
+- identifies which actions apply for a given event
+- merges page-level and section-level actions
+- calls ActionEngine.ExecuteAsync(actions, context)
+
+Action execution is handled in Phase 3 by the ActionEngine.
+
+2. RESPONSIBILITIES
+--------------------
+The Event Engine:
+- Listens to UI triggers: PageOnLoad, FieldOnChange, Save, Validate, CustomAction, etc.
+- Fetches the matching action arrays from JSON
+- Handles field-to-section mappings
+- Supports page-level and section-level workflows
+- Passes resolved actions to ActionEngine
+
+It is the central coordinator of workflow event routing.
+
+3. EVENT TYPES ENUM
+--------------------
+public enum HiggsEventType
+{
+    PageOnLoad,
+    PageOnVisible,
+    PageOnHidden,
+    PageOnRefresh,
+
+    FieldOnChange,
+    FieldOnFocus,
+    FieldOnBlur,
+    FieldLookupOnLoad,
+
+    ValidateForm,
+    ValidateField,
+
+    Save,
+    CustomAction
+}
+
+4. EVENT CONTEXT MODEL
+-----------------------
+public sealed class HiggsEventContext
+{
+    public int FeaturePageId { get; set; }
+    public int? PageSectionId { get; set; }     // null = page-level event
+    public string? FieldName { get; set; }
+    public string? CustomActionName { get; set; }
+
+    public IDictionary<string, object?> FormData { get; set; } 
+        = new Dictionary<string, object?>();
+
+    public string? CurrentStage { get; set; }
+    public string? UserId { get; set; }
+
+    public IDictionary<string, object?> State { get; set; }
+        = new Dictionary<string, object?>();
+}
+
+5. WORKFLOW JSON POCO MODELS
+-----------------------------
+public sealed class HiggsWorkflowDefinition
+{
+    public string? Stage { get; set; }
+
+    public List<HiggsActionDef> OnLoad { get; set; } = new();
+    public List<HiggsActionDef> OnVisible { get; set; } = new();
+    public List<HiggsActionDef> OnHidden { get; set; } = new();
+    public List<HiggsActionDef> OnRefresh { get; set; } = new();
+
+    public Dictionary<string, List<HiggsActionDef>> OnFieldChange { get; set; } = new();
+    public Dictionary<string, List<HiggsActionDef>> OnFocus { get; set; } = new();
+    public Dictionary<string, List<HiggsActionDef>> OnBlur { get; set; } = new();
+    public Dictionary<string, List<HiggsActionDef>> OnLookupLoad { get; set; } = new();
+
+    public List<HiggsActionDef> OnValidate { get; set; } = new();
+    public Dictionary<string, List<HiggsActionDef>> OnValidateField { get; set; } = new();
+
+    public List<RouteRuleDef> RouteRules { get; set; } = new();
+    public List<AssignmentRuleDef> AssignmentRules { get; set; } = new();
+
+    public List<TimerRuleDef> OnTimer { get; set; } = new();
+
+    public List<HiggsActionDef> OnSave { get; set; } = new();
+    public List<HiggsActionDef> OnSuccess { get; set; } = new();
+    public List<HiggsActionDef> OnFailure { get; set; } = new();
+
+    public Dictionary<string, List<HiggsActionDef>> OnCustomAction { get; set; } = new();
+}
+
+public sealed class SectionWorkflowDefinition
+{
+    public List<HiggsActionDef> OnVisible { get; set; } = new();
+    public List<HiggsActionDef> OnHidden { get; set; } = new();
+    public Dictionary<string, List<HiggsActionDef>> OnFieldChange { get; set; } = new();
+    public List<HiggsActionDef> OnLoad { get; set; } = new();
+}
+
+public sealed class HiggsActionDef
+{
+    public string Action { get; set; } = string.Empty;
+    public Dictionary<string, object?> Parameters { get; set; } = new();
+}
+
+public sealed class RouteRuleDef
+{
+    public string When { get; set; } = string.Empty;
+    public string GoToStage { get; set; } = string.Empty;
+}
+
+public sealed class AssignmentRuleDef
+{
+    public string When { get; set; } = string.Empty;
+    public string AssignTo { get; set; } = string.Empty;
+}
+
+public sealed class TimerRuleDef
+{
+    public int AfterMinutes { get; set; }
+    public HiggsActionDef Action { get; set; } = new();
+}
+
+6. ACTION ENGINE INTERFACE (PHASE 3 STUB)
+-----------------------------------------
+public interface IHiggsActionEngine
+{
+    Task ExecuteAsync(
+        IEnumerable<HiggsActionDef> actions,
+        HiggsEventContext context,
+        HiggsWorkflowDefinition pageWorkflow,
+        SectionWorkflowDefinition? sectionWorkflow = null);
+}
+
+7. EVENT ENGINE INTERFACE
+--------------------------
+public interface IHiggsEventEngine
+{
+    Task HandleEventAsync(
+        HiggsEventType eventType,
+        HiggsEventContext context,
+        HiggsWorkflowDefinition pageWorkflow,
+        IReadOnlyDictionary<int, SectionWorkflowDefinition> sectionWorkflows);
+}
+
+8. EVENT ENGINE IMPLEMENTATION
+-------------------------------
+public sealed class HiggsEventEngine : IHiggsEventEngine
+{
+    private readonly IHiggsActionEngine _actionEngine;
+
+    public HiggsEventEngine(IHiggsActionEngine actionEngine)
+    {
+        _actionEngine = actionEngine;
+    }
+
+    public async Task HandleEventAsync(
+        HiggsEventType eventType,
+        HiggsEventContext context,
+        HiggsWorkflowDefinition pageWorkflow,
+        IReadOnlyDictionary<int, SectionWorkflowDefinition> sectionWorkflows)
+    {
+        var actions = new List<HiggsActionDef>();
+
+        // (1) Page-level
+        actions.AddRange(GetPageLevelActions(eventType, context, pageWorkflow));
+
+        // (2) Section-level
+        SectionWorkflowDefinition? sectionWorkflow = null;
+        if (context.PageSectionId.HasValue &&
+            sectionWorkflows.TryGetValue(context.PageSectionId.Value, out var secWf))
+        {
+            sectionWorkflow = secWf;
+            actions.AddRange(GetSectionLevelActions(eventType, context, secWf));
+        }
+
+        if (actions.Count == 0)
+            return;
+
+        // (3) Delegate to Action Engine
+        await _actionEngine.ExecuteAsync(actions, context, pageWorkflow, sectionWorkflow);
+    }
+
+    private static IEnumerable<HiggsActionDef> GetPageLevelActions(
+        HiggsEventType eventType,
+        HiggsEventContext ctx,
+        HiggsWorkflowDefinition wf)
+    {
+        return eventType switch
+        {
+            HiggsEventType.PageOnLoad     => wf.OnLoad,
+            HiggsEventType.PageOnVisible  => wf.OnVisible,
+            HiggsEventType.PageOnHidden   => wf.OnHidden,
+            HiggsEventType.PageOnRefresh  => wf.OnRefresh,
+
+            HiggsEventType.FieldOnChange   => ResolveFieldMap(wf.OnFieldChange, ctx.FieldName),
+            HiggsEventType.FieldOnFocus    => ResolveFieldMap(wf.OnFocus, ctx.FieldName),
+            HiggsEventType.FieldOnBlur     => ResolveFieldMap(wf.OnBlur, ctx.FieldName),
+            HiggsEventType.FieldLookupOnLoad => ResolveFieldMap(wf.OnLookupLoad, ctx.FieldName),
+
+            HiggsEventType.ValidateForm   => wf.OnValidate,
+            HiggsEventType.ValidateField  => ResolveFieldMap(wf.OnValidateField, ctx.FieldName),
+
+            HiggsEventType.Save            => wf.OnSave,
+            HiggsEventType.CustomAction    => ResolveCustomAction(wf.OnCustomAction, ctx.CustomActionName),
+
+            _ => Array.Empty<HiggsActionDef>()
+        };
+    }
+
+    private static IEnumerable<HiggsActionDef> GetSectionLevelActions(
+        HiggsEventType eventType,
+        HiggsEventContext ctx,
+        SectionWorkflowDefinition wf)
+    {
+        return eventType switch
+        {
+            HiggsEventType.PageOnLoad     => wf.OnLoad,
+            HiggsEventType.PageOnVisible  => wf.OnVisible,
+            HiggsEventType.PageOnHidden   => wf.OnHidden,
+            HiggsEventType.FieldOnChange  => ResolveFieldMap(wf.OnFieldChange, ctx.FieldName),
+
+            _ => Array.Empty<HiggsActionDef>()
+        };
+    }
+
+    private static IEnumerable<HiggsActionDef> ResolveFieldMap(
+        IReadOnlyDictionary<string, List<HiggsActionDef>> map,
+        string? fieldName)
+    {
+        if (string.IsNullOrWhiteSpace(fieldName))
+            return Array.Empty<HiggsActionDef>();
+
+        foreach (var kvp in map)
+        {
+            if (string.Equals(kvp.Key, fieldName, StringComparison.OrdinalIgnoreCase))
+                return kvp.Value;
+        }
+
+        return Array.Empty<HiggsActionDef>();
+    }
+
+    private static IEnumerable<HiggsActionDef> ResolveCustomAction(
+        IReadOnlyDictionary<string, List<HiggsActionDef>> map,
+        string? actionName)
+    {
+        if (string.IsNullOrWhiteSpace(actionName))
+            return Array.Empty<HiggsActionDef>();
+
+        foreach (var kvp in map)
+        {
+            if (string.Equals(kvp.Key, actionName, StringComparison.OrdinalIgnoreCase))
+                return kvp.Value;
+        }
+
+        return Array.Empty<HiggsActionDef>();
+    }
+}
+
+END OF PHASE 2 BLUEPRINT

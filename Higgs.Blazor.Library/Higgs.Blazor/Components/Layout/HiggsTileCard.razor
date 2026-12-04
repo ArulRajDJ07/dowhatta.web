@@ -1,0 +1,28 @@
+﻿@inherits HiggsComponentWithChildren
+
+
+@if (Visible)
+{
+    <HiggsPanel RenderType="Responsive.Container" Allign="Allign.Center" PanelType="PanelType.TextBlock" Background="@Background">
+        <HiggsRow Allign="Allign.CenterAndJustify">
+            <HiggsColumn Class="col-md-10 col-lg-8">
+                <h2>@Title</h2>
+                <p class="lead">
+                    @((MarkupString)Description)
+                </p>
+            </HiggsColumn>
+        </HiggsRow>
+    </HiggsPanel>
+}
+
+
+
+
+@code {
+
+}
+
+
+
+
+

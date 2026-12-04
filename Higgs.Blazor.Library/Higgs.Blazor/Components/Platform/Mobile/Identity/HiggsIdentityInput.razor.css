@@ -1,0 +1,89 @@
+/* Konnect Input Styles */
+.higgs-identity-input {
+    background: white;
+    border-radius: 20px;
+    padding: 28px 20px;
+    box-shadow: 0 2px 16px rgba(0, 0, 0, 0.08);
+    max-width: 100%;
+    width: 100%;
+    margin: 0 auto;
+}
+
+.konnect-input-style {
+    margin-bottom: 20px;
+}
+
+.konnect-input-style span {
+    display: block;
+    font-size: 16px;
+    font-weight: 600;
+    color: #000;
+    margin-bottom: 12px;
+    text-align: left;
+}
+
+.konnect-input-style input {
+    width: 100%;
+    padding: 14px 16px;
+    border: 1px solid #e0e0e0;
+    border-radius: 8px;
+    font-size: 15px;
+    transition: all 0.3s ease;
+}
+
+.konnect-input-style input::placeholder {
+    color: #999;
+    font-size: 15px;
+}
+
+.konnect-input-style input:focus {
+    outline: none;
+    border-color: #d32f2f;
+    box-shadow: 0 0 0 3px rgba(211, 47, 47, 0.1);
+}
+
+/* Mobile Number Input Specific */
+.konnect-input-style .mobile-input-container {
+    display: flex;
+    gap: 8px;
+}
+
+.konnect-input-style .country-code {
+    width: 80px;
+    flex-shrink: 0;
+}
+
+.konnect-input-style .mobile-number {
+    flex: 1;
+}
+
+/* Konnect Button Styles */
+::deep .konnect-button {
+    background-color: #8B2500;
+    border: none;
+    border-radius: 12px;
+    color: white;
+    font-weight: 600;
+    padding: 16px 24px;
+    width: 100%;
+    font-size: 16px;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 16px;
+    display: block;
+    text-align: center;
+}
+
+::deep .konnect-button:hover:not(:disabled) {
+    background-color: #6B1D00;
+    transform: translateY(-1px);
+}
+
+::deep .konnect-button:active {
+    transform: translateY(0);
+}
+
+::deep .konnect-button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

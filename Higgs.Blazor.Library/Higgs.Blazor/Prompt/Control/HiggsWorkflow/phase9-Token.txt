@@ -1,0 +1,114 @@
+﻿HIGGS WORKFLOW ENGINE – PHASE 9: TOKEN RESOLVER ENGINE BLUEPRINT
+=================================================================
+
+1. PURPOSE OF TOKEN RESOLVER
+-----------------------------
+The Token Resolver replaces variable tokens inside strings with runtime values, e.g.:
+
+"{{Context.OrganizationId}}"
+"{{Form.Amount}}"
+"{{State.Stage}}"
+
+Used in:
+- SaveConfig.Parameters
+- Action parameters (Message, Url, etc.)
+- Any dynamic JSON field that can embed tokens.
+
+2. TOKEN PATTERNS
+------------------
+- {{Context.Key}}
+- {{Form.FieldName}}
+- {{State.Key}}
+
+3. INTERFACE
+-------------
+public interface ITokenResolver
+{
+    string? ResolveString(string? template, HiggsEventContext context);
+
+    object? ResolveObject(object? value, HiggsEventContext context);
+}
+
+4. IMPLEMENTATION
+------------------
+public sealed class TokenResolver : ITokenResolver
+{
+    private static readonly System.Text.RegularExpressions.Regex TokenRegex =
+        new(@"\{\{(Context|Form|State)\.([A-Za-z0-9_]+)\}\}",
+            System.Text.RegularExpressions.RegexOptions.Compiled);
+
+    public string? ResolveString(string? template, HiggsEventContext context)
+    {
+        if (string.IsNullOrEmpty(template))
+            return template;
+
+        return TokenRegex.Replace(template, match =>
+        {
+            var scope = match.Groups[1].Value;
+            var key = match.Groups[2].Value;
+
+            object? val = scope switch
+            {
+                "Context" => ResolveContext(key, context),
+                "Form"    => ResolveForm(key, context),
+                "State"   => ResolveState(key, context),
+                _         => null
+            };
+
+            return val?.ToString() ?? string.Empty;
+        });
+    }
+
+    public object? ResolveObject(object? value, HiggsEventContext context)
+    {
+        if (value is string s)
+            return ResolveString(s, context);
+
+        // For complex objects you could recurse properties, but v1 is string-focused.
+        return value;
+    }
+
+    private object? ResolveContext(string key, HiggsEventContext ctx)
+    {
+        return key switch
+        {
+            "FeaturePageId" => ctx.FeaturePageId,
+            "UserId"        => ctx.UserId,
+            "CurrentStage"  => ctx.CurrentStage,
+            _ => ctx.State.TryGetValue(key, out var v) ? v : null
+        };
+    }
+
+    private object? ResolveForm(string key, HiggsEventContext ctx)
+    {
+        return ctx.FormData.TryGetValue(key, out var v) ? v : null;
+    }
+
+    private object? ResolveState(string key, HiggsEventContext ctx)
+    {
+        return ctx.State.TryGetValue(key, out var v) ? v : null;
+    }
+}
+
+5. DI REGISTRATION
+-------------------
+services.AddScoped<ITokenResolver, TokenResolver>();
+
+6. INTEGRATION WITH SAVE ENGINE (EXAMPLE)
+------------------------------------------
+- Instead of hand-rolled ResolveToken, SaveEngine uses ITokenResolver:
+
+var resolvedParams = new Dictionary<string, object?>();
+foreach (var p in cfg.Parameters)
+{
+    resolvedParams[p.Key] = _tokenResolver.ResolveObject(p.Value, context);
+}
+
+7. EXAMPLE USAGE IN JSON
+-------------------------
+"Parameters": {
+  "OrganizationId": "{{Context.OrganizationId}}",
+  "UserId": "{{Context.UserId}}"
+}
+
+END OF PHASE 9 BLUEPRINT

@@ -1,0 +1,262 @@
+﻿Phase 4: Save Engine (ExecuteSaveConfig + DataDispatcher bridge + routing sequence)
+
+HIGGS WORKFLOW ENGINE – PHASE 4: SAVE ENGINE (EXECUTION LAYER)
+==============================================================
+
+1. PURPOSE OF SAVE ENGINE
+--------------------------
+The Save Engine is responsible for:
+1. Executing SaveConfigJson (POST or GET)
+2. Building payload dynamically from form data
+3. Calling IHiggsDataDispatcher for service invocation
+4. Handling success/failure callbacks
+5. Triggering routing rules
+6. Triggering assignment rules
+7. Triggering OnSuccess / OnFailure actions
+
+SaveEngine = the “save pipeline” of the workflow engine.
+
+2. SAVE ENGINE RESPONSIBILITIES
+-------------------------------
+When ExecuteSaveConfig action is triggered:
+
+Step 1 → Read FeaturePage.SaveConfigJson  
+Step 2 → Build payload using PayloadMap  
+Step 3 → Replace {{Context.*}} dynamic tokens  
+Step 4 → Call DataDispatcher (POST/GET)  
+Step 5 → Store result inside EventContext.State["SaveResult"]  
+Step 6 → Run RoutingEngine to evaluate Stage  
+Step 7 → Run AssignmentEngine (optional)  
+Step 8 → Trigger OnSuccess or OnFailure via ActionEngine  
+
+3. SAVE CONFIG JSON STRUCTURE
+------------------------------
+{
+  "Mode": "post",                       // post/get
+  "ServiceType": "IProductService",
+  "MethodName": "Create",
+  "Parameters": {
+    "OrganizationId": "{{Context.OrganizationId}}"
+  },
+  "PayloadMap": {
+    "Name": "ProductName",
+    "Code": "ProductCode"
+  },
+  "OnSuccess": [],
+  "OnFailure": []
+}
+
+4. SAVE ENGINE INTERFACE
+-------------------------
+public interface ISaveEngine
+{
+    Task<bool> ExecuteAsync(
+        HiggsEventContext context,
+        HiggsWorkflowDefinition pageWorkflow);
+}
+
+5. SAVE ENGINE IMPLEMENTATION
+------------------------------
+public sealed class SaveEngine : ISaveEngine
+{
+    private readonly IHiggsDataDispatcher _dispatcher;
+    private readonly IRoutingEngine _routingEngine;
+    private readonly IAssignmentEngine _assignmentEngine;
+    private readonly IHiggsActionEngine _actionEngine;
+
+    public SaveEngine(
+        IHiggsDataDispatcher dispatcher,
+        IRoutingEngine routingEngine,
+        IAssignmentEngine assignmentEngine,
+        IHiggsActionEngine actionEngine)
+    {
+        _dispatcher = dispatcher;
+        _routingEngine = routingEngine;
+        _assignmentEngine = assignmentEngine;
+        _actionEngine = actionEngine;
+    }
+
+    public async Task<bool> ExecuteAsync(
+        HiggsEventContext context,
+        HiggsWorkflowDefinition pageWorkflow)
+    {
+        var cfg = context.State["SaveConfig"] as SaveConfigModel;
+        if (cfg == null)
+        {
+            Console.WriteLine("[SaveEngine] No SaveConfig found in context.State");
+            return false;
+        }
+
+        // Build the parameter list dynamically
+        var parameters = ResolveParameters(cfg.Parameters, context);
+
+        // Build payload using PayloadMap
+        var payload = BuildPayload(cfg.PayloadMap, context.FormData, context);
+
+        bool success;
+
+        try
+        {
+            // Call Data Dispatcher
+            var result = await _dispatcher.ExecutePostAsync(
+                cfg.ServiceType,
+                cfg.MethodName,
+                parameters,
+                payload);
+
+            context.State["SaveResult"] = result;
+            success = true;
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine("[SaveEngine] Save failed: " + ex.Message);
+            success = false;
+        }
+
+        // (A) ROUTING ENGINE (Stage Update)
+        var newStage = await _routingEngine.EvaluateAsync(context, pageWorkflow);
+        context.State["Stage"] = newStage;
+
+        // (B) ASSIGNMENT ENGINE (Next Handler)
+        var assignment = await _assignmentEngine.AssignAsync(context, pageWorkflow);
+        context.State["AssignedUser"] = assignment;
+
+        // (C) Execute OnSuccess / OnFailure
+        await RunCallbacks(success, cfg, context, pageWorkflow);
+
+        return success;
+    }
+
+    private async Task RunCallbacks(
+        bool success,
+        SaveConfigModel cfg,
+        HiggsEventContext context,
+        HiggsWorkflowDefinition pageWorkflow)
+    {
+        IEnumerable<HiggsActionDef> actions =
+            success ? cfg.OnSuccess : cfg.OnFailure;
+
+        if (actions.Any())
+        {
+            await _actionEngine.ExecuteAsync(actions, context, pageWorkflow);
+        }
+    }
+
+    private Dictionary<string, object?> ResolveParameters(
+        Dictionary<string, object?> cfgParams,
+        HiggsEventContext ctx)
+    {
+        var resolved = new Dictionary<string, object?>();
+
+        foreach (var kv in cfgParams)
+        {
+            resolved[kv.Key] = ResolveToken(kv.Value?.ToString(), ctx);
+        }
+        return resolved;
+    }
+
+    private Dictionary<string, object?> BuildPayload(
+        Dictionary<string, string> map,
+        IDictionary<string, object?> form,
+        HiggsEventContext ctx)
+    {
+        var payload = new Dictionary<string, object?>();
+
+        foreach (var kv in map)
+        {
+            string dtoField = kv.Key;
+            string formField = kv.Value;
+
+            if (form.TryGetValue(formField, out var val))
+            {
+                payload[dtoField] = val;
+            }
+        }
+
+        return payload;
+    }
+
+    private object? ResolveToken(string? input, HiggsEventContext ctx)
+    {
+        if (input == null)
+            return null;
+
+        if (!input.Contains("{{"))
+            return input;
+
+        // {{Context.OrganizationId}}
+        if (input.StartsWith("{{Context."))
+        {
+            var key = input.Replace("{{Context.", "")
+                           .Replace("}}", "");
+
+            if (ctx.State.TryGetValue(key, out var val))
+                return val;
+
+            if (ctx.FormData.TryGetValue(key, out var val2))
+                return val2;
+
+            return null;
+        }
+
+        return input;
+    }
+}
+
+6. SAVE CONFIG MODEL (USED BY SAVE ENGINE)
+-------------------------------------------
+public sealed class SaveConfigModel
+{
+    public string Mode { get; set; } = "post";
+    public string ServiceType { get; set; } = "";
+    public string MethodName { get; set; } = "";
+
+    public Dictionary<string, object?> Parameters { get; set; } = new();
+    public Dictionary<string, string> PayloadMap { get; set; } = new();
+
+    public List<HiggsActionDef> OnSuccess { get; set; } = new();
+    public List<HiggsActionDef> OnFailure { get; set; } = new();
+}
+
+7. UPDATED DATADISPATCHER INTERFACE (FOR SAVE ENGINE)
+------------------------------------------------------
+public interface IHiggsDataDispatcher
+{
+    Task<object?> ExecuteGetAsync(
+        string serviceType,
+        string methodName,
+        Dictionary<string, object?> parameters);
+
+    Task<object?> ExecutePostAsync(
+        string serviceType,
+        string methodName,
+        Dictionary<string, object?> parameters,
+        object? body);
+}
+
+8. SAVE ENGINE REGISTRATION
+----------------------------
+services.AddScoped<ISaveEngine, SaveEngine>();
+
+9. SAVE PIPELINE FLOW (SUMMARY)
+--------------------------------
+User clicks Save →
+EventEngine triggers OnSave →
+ActionEngine sees action “ExecuteSaveConfig” →
+SaveEngine:
+  - Reads SaveConfigJson
+  - Builds DTO payload
+  - Calls Dispatch → Service Method
+  - Stores result
+  - Evaluates routing (RouteRules)
+  - Evaluates assignment (AssignmentRules)
+  - Executes OnSuccess OR OnFailure
+
+10. END OF PHASE 4 BLUEPRINT
+-----------------------------
+This completes the save pipeline with:
+- Data Dispatcher integration
+- Dynamic payload mapping
+- Stage routing
+- User assignment
+- Success/Failure callbacks

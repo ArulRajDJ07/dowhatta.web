@@ -1,0 +1,13 @@
+﻿@typeparam TValue where TValue : struct
+
+@if (Equals(Value, Switch?.SwitchValue))
+{
+    @ChildContent
+}
+
+@code {
+    [CascadingParameter] private HiggsSwitch<TValue>? Switch { get; set; }
+
+    [Parameter] public TValue Value { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

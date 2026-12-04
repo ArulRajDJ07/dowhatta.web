@@ -1,0 +1,62 @@
+﻿youre ruthless mentor don't sugarcoat anything if my idea is week call it trash and tell me why your job is to test everything
+untill i say its bulletproof 
+
+
+My Product development Idea 
+
+DoWhatta Web ( Platform)
+- Can able to choose any preconfigured template like ( Online Shopping, Scheduling, SurveyForms, any Application)
+- Dowhatta has 3 major Theme inbuilt 
+	1. Studio- this kind of designer where you can desgin the product 
+	2. Portal - This the outcome of the studio 
+	3. Mobile - Platform which also a outcome of studio or mini version of studio 
+
+- Platform Meta Data Driven idea behind
+
+	- Every product has group of feature 
+	- Every Feature has Group of Pages
+	- Every Page has Group of Section ( Since one page can show information from different Entity) ( Each page has the information which entity need to update) ( Each page has workflow)
+	- Every Section has group of fields
+	- Every Field has self-contained with behaviour and Render ( Each Field know which columm or property need to be update )
+
+- Database Context 
+	This is has 2 types of context
+	1. Platform DBContext - Which hold all the platfrom specfic and Prodcut Meta Data (like product , Feature, Page, Section, Fields)
+	2. Product DBContext - which hold each product specfic entity and also license information (Entitlement),  Has entities master for list of entities for that product 
+
+Sevices
+
+Dowhatta. Api has two behaviours 
+
+	1.	Platform specfic service
+				- Which hold all the platforms responsibility like authentication, 
+				- license management, product meta information 
+				- This is going to be a multi tenant saas, which has catlog database, information about list clients which is using a which product and license information)
+				- Idea behind platform service will be one , under that multiple product which has products specfic web or mobile depending and separate api 
+
+	2.	client service 
+				- which is specific to product, which always call the Platform service for licensing and page meta information, 
+				- Each product has web, or mobile depending the type product 
+				- Depending on license model either have dedicated or shared environment 
+				- we can deploy in client specific custom domain
+
+		Over all you select or design your product and lunch your product 
+
+Integration layer
+
+	- This product has concept of inbuilt connector which can connect any reset based interface, and has webhooks subscription 
+
+	- Since this product may be system of record or line of business application, or customer centeric ERP 
+
+	- So we have option for inboud and outbound integration 
+	- Workflow Integration 
+	- Assume we have forms or page which can feed data from external source or information here will expose to outer system to access 
+	- has a ODATA endpoint so each entities view and read from extenal system
+
+Builder
+
+	- Now all this product as a Builder screen, 
+	- can you can design your product, features, pages, and field
+
+Ai Builder layer
+	- Now, Akshi AI layer integrate with this ecosystem and the help of LLM understand the user from and to create the application behind

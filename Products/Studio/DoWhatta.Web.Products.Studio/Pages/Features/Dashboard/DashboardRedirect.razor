@@ -1,0 +1,9 @@
+@page "/dashboard"
+@inject NavigationManager NavigationManager
+
+@code {
+    protected override void OnInitialized()
+    {
+        NavigationManager.NavigateTo("/studio/dashboard", replace: true);
+    }
+}

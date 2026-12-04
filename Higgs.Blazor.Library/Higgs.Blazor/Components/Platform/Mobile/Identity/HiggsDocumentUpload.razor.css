@@ -1,0 +1,228 @@
+/* Document Upload Component Styles */
+.document-upload-wrapper {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    flex-direction: column;
+    z-index: 10;
+}
+
+.upload-header {
+    text-align: center;
+    padding: 24px;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+}
+
+.upload-title {
+    font-size: 22px;
+    font-weight: 700;
+    color: #2C2C2C;
+    margin: 0 0 8px 0;
+    line-height: 1.3;
+}
+
+.upload-description {
+    font-size: 14px;
+    color: #666;
+    margin: 0;
+    line-height: 1.5;
+}
+
+.document-upload-container {
+    background: #FFF9F5;
+    border-radius: 24px;
+    padding: 32px 24px 40px;
+    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.15), 0 4px 16px rgba(0, 0, 0, 0.1);
+    min-height: 500px;
+    display: flex;
+    flex-direction: column;
+    margin: 0 16px 24px 16px;
+    position: relative;
+    z-index: 10;
+}
+
+.document-upload-content {
+    display: flex;
+    flex-direction: column;
+    flex: 1;
+}
+
+.document-items {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+.document-card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: 2px solid transparent;
+    position: relative;
+    display: block;
+}
+
+.document-card:hover {
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    border-color: #E5E5E5;
+}
+
+.document-card-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+}
+
+.document-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 12px;
+    background: #F5F5F5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.document-icon i {
+    font-size: 24px;
+    color: #2C2C2C;
+}
+
+.document-text {
+    flex: 1;
+}
+
+.document-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #2C2C2C;
+    margin: 0 0 4px 0;
+}
+
+.document-description {
+    font-size: 12px;
+    color: #666;
+    margin: 0;
+}
+
+.document-action {
+    flex-shrink: 0;
+}
+
+.success-icon {
+    font-size: 24px;
+    color: #10B981;
+}
+
+.chevron-icon {
+    font-size: 16px;
+    color: #999;
+}
+
+.file-input {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.info-section {
+    margin-bottom: 24px;
+}
+
+.info-box {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    background: rgba(139, 37, 0, 0.05);
+    border-radius: 8px;
+}
+
+.info-box i {
+    color: #8B2500;
+    font-size: 16px;
+}
+
+.info-box p {
+    font-size: 12px;
+    color: #666;
+    margin: 0;
+    flex: 1;
+}
+
+.action-section {
+    margin-top: auto;
+}
+
+.btn-primary {
+    width: 100%;
+    padding: 16px;
+    border: none;
+    border-radius: 12px;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s;
+}
+
+.btn-primary:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.btn-konnect {
+    background-color: #8B2500;
+    color: white;
+}
+
+.btn-konnect:hover:not(:disabled) {
+    background-color: #6B1D00;
+    transform: translateY(-1px);
+}
+
+.btn-konnect:active:not(:disabled) {
+    transform: translateY(0);
+}
+
+.btn-default {
+    background-color: #2C2C2C;
+    color: white;
+}
+
+.btn-default:hover:not(:disabled) {
+    background-color: #1C1C1C;
+    transform: translateY(-1px);
+}
+
+/* Theme variations */
+.konnect-theme {
+    /* Inherits base styles */
+}
+
+.default-theme {
+    /* Inherits base styles */
+}
+
+.konnect-card {
+    /* Card-specific theme styles if needed */
+}
+
+.default-card {
+    /* Card-specific theme styles if needed */
+}

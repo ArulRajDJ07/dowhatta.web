@@ -1,0 +1,161 @@
+﻿@using DoWhatta.Web.Products.StoreWings.Components
+@if (AppState.IsLocationSet)
+{
+    @switch (AppState.UserGroup)
+    {
+        case UserType.RestaurantUser:
+        case UserType.FoodLover:
+        case UserType.GroceryBuyer:
+            @if (AppState.CurrentPage.IsCategory)
+            {
+                if (AppState.UserGroup == UserType.RestaurantUser || AppState.UserGroup == UserType.StoreUser)
+                {
+                    <BannerControl AppState="@AppState" Name="@AppState.StoreName"
+                                   Description="@AppState.Description"
+                                   BannerImage="@GetStorePhoto(AppState.StoreName)"
+                                   IsVisble="true"></BannerControl>
+
+                    <div class="card-bottom-right ">
+                        <div class="Action-icon header-icon-4">
+                            <i class="fas fa-ticket-alt"></i>
+                        </div>
+                    </div>
+                }
+                else
+                {
+                    <BannerControl AppState="@AppState" Name="@AppState.StoreName"
+                                   Description="Enjoy Food & Movie together"
+                                   BannerImage="@GetStorePhoto(AppState.StoreName)"
+                                   IsVisble="true"></BannerControl>
+
+                }
+
+            }
+
+            @if (AppState.CurrentPage.IsProductList)
+            {
+                if (SelectedCategory != null)
+                {
+                    <BannerControl AppState="@AppState" Name="@SelectedCategory.Name"
+                                   IsShowTagLine="false"
+                                   Description="@SelectedCategory.Description"
+                                   BannerImage="@GetPhoto(SelectedCategory.BannerImage)"
+                                   IsVisble="true"></BannerControl>
+                }
+            }
+
+            @if (AppState.CurrentPage.IsConformation || AppState.CurrentPage.IsOrderList)
+            {
+                <div class="content mt-10">
+                    <div class="d-flex mb-4">
+                        <div class="pr-3">
+                            <img src="images/pictures/Product/CinemaCafeLogo.png" width="50" />
+                        </div>
+                        <div class="pr-3">
+                            <h5>@AppState.StoreName</h5>
+                            <span class="color-theme opacity-50 font-12"><i class="fa fa-clock pr-2"></i><span>Delivery Free •  40–50 Min   •  4.6 (81)</span></span>
+
+                        </div>
+                    </div>
+                    <div class="divider"></div>
+                </div>
+            }
+
+            @if (AppState.CurrentPage.IsCheckout)
+            {
+                <div class="content mt-10">
+                    <div class="d-flex mb-4">
+                        <div class="pr-3">
+                            <img src="images/pictures/Product/CinemaCafeLogo.png" width="50" />
+                        </div>
+                        <div class="pr-3">
+                            <h5>@AppState.StoreName</h5>
+                            <span class="color-theme opacity-50 font-12"><i class="far fa-laugh-wink"></i><span>  <h5>Thanks For Your Order Conformation</h5></span></span>
+                        </div>
+                    </div>
+                    <div class="divider"></div>
+                </div>
+            }
+
+            @if (AppState.CurrentPage.IsAdminAcccount)
+            {
+                @if (AppState.View == AppView.AdminAcccount || AppState.View == AppView.ManageSales)
+                {
+                    <BannerControl AppState="@AppState" Name="@AppState.StoreName"
+                                   Description="@(("Customize your Menu for restaurant"))"
+                                   BannerImage="@GetStorePhoto(AppState.StoreName)"
+                                   IsShowTagLine="false"
+                                   IsVisble="true"></BannerControl>
+                }
+
+            }
+
+
+            @if (AppState.CurrentPage.IsManageUser || AppState.CurrentPage.IsManagePage || AppState.CurrentPage.IsInventory)
+            {
+                @if (AppState.View == AppView.ManageUser || AppState.View == AppView.Inventory)
+                {
+                    <BannerControl AppState="@AppState" Name="@AppState.StoreName"
+                                   Description="@(("Add User for restaurant"))"
+                                   BannerImage="background-image:url(images/pictures/11w.jpg)"
+                                   IsShowTagLine="false"
+                                   IsVisble="true"></BannerControl>
+                }
+
+                @if (AppState.View == AppView.Managepage)
+                {
+                    <BannerControl AppState="@AppState" Name="@AppState.StoreName"
+                                   Description="@(("Add Page to Manage Portal"))"
+                                   BannerImage="background-image:url(images/pictures/11w.jpg)"
+                                   IsShowTagLine="false"
+                                   IsVisble="true"></BannerControl>
+                }
+            }
+
+
+            break;
+    }
+}
+
+
+@code {
+    [Parameter] public SystemState AppState { get; set; }
+    [Parameter] public bool IsCategory { get; set; }
+    [Parameter] public bool IsProductList { get; set; }
+    [Parameter] public Menu SelectedCategory { get; set; }
+    [Parameter] public OrderDetail OrderInfo { get; set; }
+
+
+
+
+    public string GetPhoto(string type)
+    {
+        if (type != null && type != string.Empty)
+        {
+            if (!type.Contains("data:image/png;base64"))
+                return "background-image:url(images/pictures/" + type + ".jpg)";
+            else
+                return "background-image:url(" + type + ")";
+        }
+        else
+        {
+            return "background-image:url(images/pictures/Gt10.jpg)";
+        }
+
+
+    }
+
+    public string GetStorePhoto(string type)
+    {
+        if (AppState.UserGroup == UserType.RestaurantUser)
+        {
+            return "background-image:url(images/pictures/Gt19.jpg)";
+        }
+        else
+        {
+            return "background-image:url(images/pictures/" + type + ".jpg)";
+        }
+    }
+
+
+}

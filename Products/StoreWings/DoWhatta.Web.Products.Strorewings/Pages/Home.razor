@@ -1,0 +1,204 @@
+﻿@page "/"
+
+<div class="page-content header-clear">
+
+    <StoreHeader AppState="@AppState" IsCategory="IsCategory" IsProductList="IsProductList" IsShowMenuList="IsShowMenuList"
+                 OnShowHumbergerMenu="ShowHumbergerMenu" OnRefresh="GoBack" OnSetLocation="SetLocation"></StoreHeader>
+
+    @if (IsShowMenuList)
+    {
+        <SlideMenu OnCloseEvent="ShowHumbergerMenu"></SlideMenu>
+
+    }
+
+    @if (IsSetLocator)
+    {
+        <SetLocator OnCloseEvent="ShowHumbergerMenu"></SetLocator>
+
+    }
+
+
+    @if (IsCategory)
+    {
+        <div class="cover-home caption bottom-0">
+            <div class="caption-center center-text">
+                <h1 class="font-30 color-white uppercase bottom-15">online grocery </h1>
+                <h4 class="color-white uppercase boxed-text-huge opacity-70 bottom-0">
+                    Everyday Essentials get Deliver on your Door Step
+                </h4>
+            </div>
+            <div class="caption-overlay bg-black opacity-50"></div>
+            <div class="caption-bg" style="background-image:url(images/pictures/Gt5.jpg)"></div>
+        </div>
+
+        @*<div class="card mb-0 preload-img" style="background-image:url(images/pictures/Gt5.jpg)" data-card-height="45vh">
+                <div class="card-bottom ml-3">
+                    <h1 class="font-32 font-800 line-height-xl">online grocery</h1>
+                    <p class="pb-0 mb-0 font-12"><i class="fa fa-map-marker mr-2"></i> Everyday Essentials get Deliver on your Door Step</p>
+                    <p class="mb-2">
+                        Enabled is a company focused on building gorgeous Mobile Websites.
+                    </p>
+                </div>
+                <div class="card-overlay bg-gradient-fade-small"></div>
+            </div>*@
+
+
+        <div class="content">
+            <div class="content-full">
+                <h2 class="bold top-30 bottom-10 center-text"> What do you want to get done? Choose from a wide range</h2>
+                @*<p class="center-text boxed-text-large bottom-30">
+                       Groceries, Fresh Fruits & Vegetables, Bakery Products, Personal Care & baby care products from StoreWings
+                    </p>*@
+                <div class="store-categories bottom-30">
+                    <div @onclick="@Select"><i class="fas fa-shopping-basket fa-2x"></i><em>Grocery</em></div>
+                    <div @onclick="@(e => DoCategorySelection(e,"Fruits"))"><i class="fab fa-raspberry-pi color-purple-dark fa-2x"></i><em>Fruits</em></div>
+                    <div @onclick="@(e => DoCategorySelection(e,"Vegetables"))"><i class="fas fa-carrot fa-2x color-orange-dark"></i><em>Vegetables</em></div>
+
+
+                    <div @onclick="@(e => DoCategorySelection(e,"Personal Care"))"><i class="fas fa-spray-can fa-2x"></i><em>Personal Care</em></div>
+                    <div @onclick="@(e => DoCategorySelection(e,"Baby Care"))"><i class="fas fa-baby fa-2x"></i><em>Baby Care </em></div>
+                    <div @onclick="@(e => DoCategorySelection(e,"Health Care"))"><i class="fas fa-user-md fa-2x"></i><em>Health Care</em></div>
+
+                    <div @onclick="@(e => DoCategorySelection(e,"Organi"))"><i class="fas fa-seedling  color-green2-dark fa-2x"></i><em>Organic </em></div>
+                    <div @onclick="@(e => DoCategorySelection(e,"Edible Oils "))"><i class="fas fa-wine-bottle fa-2x"></i><em>Edible Oils </em></div>
+                    <div @onclick="@(e => DoCategorySelection(e,"Eatables"))"><i class="fas fa-cookie-bite color-brown-dark fa-2x"></i><em>Eatables</em></div>
+
+
+                    <div @onclick="@(e => DoCategorySelection(e,"Beverages"))"><i class="fab fa-untappd fa-2x"></i><em>Beverages</em></div>
+                    <div @onclick="@(e => DoCategorySelection(e,"Sports Needs"))"><i class="fas fa-futbol color-red2-dark fa-2x"></i><em>Sports Needs </em></div>
+                    <div @onclick="@(e => DoCategorySelection(e,"Bathroom Needs"))"><i class="fas fa-shower fa-2x"></i><em>Bathroom Needs</em></div>
+
+                    <div @onclick="@(e => DoCategorySelection(e,"Pet Care"))"><i class="fas fa-dog fa-2x"></i><em>Pet Care</em></div>
+                    <div @onclick="@(e => DoCategorySelection(e,"Electrical"))"><i class="fas fa-plug fa-2x"></i><em>Electrical</em></div>
+                    <div @onclick="@(e => DoCategorySelection(e,"Gift & Stationary"))"><i class="fas fa-gifts color-red fa-2x"></i><em>Gift &amp; Stationary</em></div>
+
+                </div>
+            </div>
+        </div>
+    }
+
+    @if (IsProductList)
+    {
+        <div class="cover-Productlist caption bottom-0 caption bottom-0">
+            <div class="caption-center center-text">
+                <h1 class="font-30 color-white uppercase bottom-15">@SelectedCategory</h1>
+                <h4 class="color-white uppercase boxed-text-huge opacity-70 bottom-0">
+                    Everyday Essentials get Deliver on your Door Step
+                </h4>
+            </div>
+            <div class="caption-overlay bg-black opacity-50"></div>
+            <div class="caption-bg" style="@GetPhoto(SelectedCategory)"></div>
+        </div>
+
+
+        <div class="store-slide-2">
+            <a href="#" class="store-slide-image">
+                <img class="preload-image" src="images/empty.png" data-src="images/placeholders/1.png" alt="img">
+            </a>
+            <div class="store-slide-title">
+                <strong>Black Smart Watch</strong>
+                <em class="color-gray2-dark">Sport Band, Water and Dust Resistant, Large Storage Capacity</em>
+            </div>
+            <div class="store-slide-button">
+                <strong><del class="color-red2-light font-10">Save 10 Items</del> $459.99</strong>
+                <a href="#"><i class="fa fa-shopping-cart color-theme"></i></a>
+                <a href="#"><i class="fa fa-heart color-highlight"></i></a>
+            </div>
+        </div>
+        <div class="divider bottom-0"></div>
+        <div class="store-slide-2">
+            <a href="#" class="store-slide-image">
+                <img class="preload-image" src="images/empty.png" data-src="images/placeholders/5.png" alt="img">
+            </a>
+            <div class="store-slide-title">
+                <strong>White Smart Phone</strong>
+                <em class="color-gray2-dark">Sport Band, Water and Dust Resistant, Large Storage Capacity</em>
+            </div>
+            <div class="store-slide-button">
+                <strong><del class="color-green2-light font-10">Save 15% Now</del> $1, 359.99</strong>
+                <a href="#"><i class="fa fa-shopping-cart color-theme"></i></a>
+                <a href="#"><i class="fa fa-heart color-highlight"></i></a>
+            </div>
+        </div>
+        <div class="divider bottom-0"></div>
+        <div class="store-slide-2">
+            <a href="#" class="store-slide-image">
+                <img class="preload-image" src="images/empty.png" data-src="images/placeholders/3.png" alt="img">
+            </a>
+            <div class="store-slide-title">
+                <strong>Green Smart Watch</strong>
+                <em class="color-gray2-dark">Sport Band, Water and Dust Resistant, Large Storage Capacity</em>
+            </div>
+            <div class="store-slide-button">
+                <strong><del class="color-blue2-light font-10">Was $250</del> $259.99</strong>
+                <a href="#"><i class="fa fa-shopping-cart color-theme"></i></a>
+                <a href="#"><i class="fa fa-heart color-highlight"></i></a>
+            </div>
+        </div>
+
+        <div class="divider divider-margins"></div>
+    }
+
+
+</div>
+
+
+@code {
+
+    private bool IsCategory { get; set; }
+    private bool IsProductList { get; set; }
+    private bool IsShowMenuList { get; set; }
+    private bool IsSetLocator { get; set; }
+    private string SelectedCategory { get; set; }
+    [Parameter] public SystemState AppState { get; set; }
+    [Parameter] public EventCallback<bool> OnAuthenticationSuccess { get; set; }
+
+    protected async override Task OnInitializedAsync()
+    {
+        IsCategory = true;
+        IsProductList = false;
+        IsShowMenuList = false;
+        this.StateHasChanged();
+    }
+
+    private void DoCategorySelection(EventArgs Key, string Category)
+    {
+        IsCategory = false;
+        IsProductList = true;
+        SelectedCategory = Category;
+        this.StateHasChanged();
+    }
+
+
+    private void Select()
+    {
+        IsCategory = false;
+        IsProductList = true;
+        this.StateHasChanged();
+    }
+
+
+    private void ShowHumbergerMenu()
+    {
+        IsShowMenuList = !IsShowMenuList;
+        this.StateHasChanged();
+    }
+
+    private void GoBack()
+    {
+        IsCategory = !IsCategory;
+        IsProductList = !IsProductList;
+        this.StateHasChanged();
+    }
+
+    private void SetLocation()
+    {
+        IsSetLocator = !IsSetLocator;
+        this.StateHasChanged();
+    }
+
+    public string GetPhoto(string type)
+    {
+        return "background-image:url(images/pictures/" + type + ".jpg)";
+    }
+}

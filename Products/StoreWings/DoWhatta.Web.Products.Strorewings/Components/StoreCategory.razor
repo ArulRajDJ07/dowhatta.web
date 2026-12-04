@@ -1,0 +1,49 @@
+﻿<div class="content">
+    <div class="content-full">
+        <h2 class="bold top-30 bottom-10 center-text"> What do you want to get done? Choose from a wide range</h2>
+        @*<p class="center-text boxed-text-large bottom-30">
+               Groceries, Fresh Fruits & Vegetables, Bakery Products, Personal Care & baby care products from StoreWings
+            </p>*@
+        <div class="store-categories bottom-30">
+            <div @onclick="@(e => DoCategorySelection(e,"Grocery"))"><i class="fas fa-shopping-basket fa-2x"></i><em>Grocery</em></div>
+            <div @onclick="@(e => DoCategorySelection(e,"Fruits"))"><i class="fab fa-raspberry-pi color-purple-dark fa-2x"></i><em>Fruits</em></div>
+            <div @onclick="@(e => DoCategorySelection(e,"Vegetables"))"><i class="fas fa-carrot fa-2x color-orange-dark"></i><em>Vegetables</em></div>
+
+
+            <div @onclick="@(e => DoCategorySelection(e,"Personal Care"))"><i class="fas fa-spray-can fa-2x"></i><em>Personal Care</em></div>
+            <div @onclick="@(e => DoCategorySelection(e,"Baby Care"))"><i class="fas fa-baby fa-2x"></i><em>Baby Care </em></div>
+            <div @onclick="@(e => DoCategorySelection(e,"Health Care"))"><i class="fas fa-user-md fa-2x"></i><em>Health Care</em></div>
+
+            <div @onclick="@(e => DoCategorySelection(e,"Organi"))"><i class="fas fa-seedling  color-green2-dark fa-2x"></i><em>Organic </em></div>
+            <div @onclick="@(e => DoCategorySelection(e,"Edible Oils "))"><i class="fas fa-wine-bottle fa-2x"></i><em>Edible Oils </em></div>
+            <div @onclick="@(e => DoCategorySelection(e,"Eatables"))"><i class="fas fa-cookie-bite color-brown-dark fa-2x"></i><em>Eatables</em></div>
+
+
+            <div @onclick="@(e => DoCategorySelection(e,"Beverages"))"><i class="fab fa-untappd fa-2x"></i><em>Beverages</em></div>
+            <div @onclick="@(e => DoCategorySelection(e,"Sports Needs"))"><i class="fas fa-futbol color-red2-dark fa-2x"></i><em>Sports Needs </em></div>
+            <div @onclick="@(e => DoCategorySelection(e,"Bathroom Needs"))"><i class="fas fa-shower fa-2x"></i><em>Bathroom Needs</em></div>
+
+            <div @onclick="@(e => DoCategorySelection(e,"Pet Care"))"><i class="fas fa-dog fa-2x"></i><em>Pet Care</em></div>
+            <div @onclick="@(e => DoCategorySelection(e,"Electrical"))"><i class="fas fa-plug fa-2x"></i><em>Electrical</em></div>
+            <div @onclick="@(e => DoCategorySelection(e,"Gift & Stationary"))"><i class="fas fa-gifts color-red fa-2x"></i><em>Gift &amp; Stationary</em></div>
+
+        </div>
+    </div>
+</div>
+
+@code {
+
+
+    [Parameter] public EventCallback<string> OnCategorySelection { get; set; }
+
+    protected async override Task OnInitializedAsync()
+    {
+       
+    }
+
+    private void DoCategorySelection(EventArgs Key, string Category)
+    {
+        OnCategorySelection.InvokeAsync(Category);
+    }
+
+}

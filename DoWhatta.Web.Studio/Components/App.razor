@@ -1,0 +1,463 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <base href="/" />
+    <title>@PageTitle</title>
+
+    <meta name="msapplication-TileColor" content="#da532c" />
+    <meta name="theme-color" content="#667eea" />
+    <meta property="og:url" content="http://www.joshbrains.com" />
+    <meta name="description" content="@PageDescription" />
+    <meta name="usecasevalue" content="branding" />
+    <meta name="productvalue" content="branding" />
+    <meta name="popupid" content="all-product-popup" />
+    <meta name="headervalue" content="brand" />
+    <meta name="country" content="in" />
+    <meta name="exit_popup_enabled" content="" />
+    <link href="manifest.json" rel="manifest" />
+    <link rel="apple-touch-icon" href="_content/Higgs.Blazor.Theme/img/theappstars-favicon.png" />
+    <link rel="icon" type="image/png" href="_content/Higgs.Blazor.Theme/img/theappstars-favicon.png" />
+    <link rel="icon" type="image/x-icon" href="favicon.ico" />
+
+    <!-- Preconnect to API endpoints for faster connection -->
+    <link rel="preconnect" href="https://dowhatta-api.azurewebsites.net" crossorigin />
+    <link rel="dns-prefetch" href="https://dowhatta-api.azurewebsites.net" />
+
+    <ResourcePreloader />
+    <link rel="stylesheet" href="@Assets["lib/bootstrap/dist/css/bootstrap.min.css"]" />
+    <link rel="stylesheet" href="@Assets["app.css"]" />
+    <link rel="stylesheet" href="@Assets["DoWhatta.Web.Studio.styles.css"]" />
+
+    <!-- Higgs Workflow Builder Component CSS - Load with media attribute for non-blocking -->
+    <link href="_content/Higgs.Blazor.Theme/css/components/workflow-builder.css" rel="stylesheet" media="print" onload="this.media='all'" />
+
+    <!-- PWA Install Prompt Styles -->
+    <link rel="stylesheet" href="@Assets["pwa-install.css"]" />
+
+    <ImportMap />
+    <HeadOutlet />
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .Loadcontainer {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e8ba3 100%);
+            width: 100%;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            z-index: 9999;
+        }
+
+        .loader-wrapper {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 30px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @@keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Rocket Animation */
+        .rocket-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+        }
+
+        .rocket {
+            width: 100px;
+            height: 100px;
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            animation: rocket-float 2s ease-in-out infinite;
+        }
+
+        @@keyframes rocket-float {
+            0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+            50% { transform: translate(-50%, -50%) translateY(-20px); }
+        }
+
+        .rocket-body {
+            width: 60px;
+            height: 80px;
+            background: linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%);
+            border-radius: 50% 50% 0 0;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 5px 20px rgba(79, 195, 247, 0.6);
+        }
+
+        .rocket-window {
+            width: 20px;
+            height: 20px;
+            background: #0d47a1;
+            border-radius: 50%;
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            border: 3px solid #fff;
+        }
+
+        .rocket-fin-left, .rocket-fin-right {
+            width: 0;
+            height: 0;
+            border-left: 20px solid transparent;
+            border-right: 20px solid transparent;
+            border-top: 30px solid #1976d2;
+            position: absolute;
+            bottom: -15px;
+        }
+
+        .rocket-fin-left {
+            left: -15px;
+            transform: rotate(-20deg);
+        }
+
+        .rocket-fin-right {
+            right: -15px;
+            transform: rotate(20deg);
+        }
+
+        .rocket-flame {
+            width: 30px;
+            height: 40px;
+            background: linear-gradient(to bottom, #42a5f5, #64b5f6, #90caf9);
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+            animation: flame 0.3s ease-in-out infinite alternate;
+        }
+
+        @@keyframes flame {
+            0% { transform: translateX(-50%) scaleY(1); opacity: 1; }
+            100% { transform: translateX(-50%) scaleY(1.2); opacity: 0.8; }
+        }
+
+        /* Orbiting particles */
+        .orbit {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            animation: rotate 10s linear infinite;
+        }
+
+        @@keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        .orbit-particle {
+            width: 8px;
+            height: 8px;
+            background: white;
+            border-radius: 50%;
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            box-shadow: 0 0 10px rgba(255, 255, 255, 0.8);
+        }
+
+        /* Loading text */
+        .loading-text {
+            color: #fff;
+            font-size: 28px;
+            font-weight: 700;
+            text-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            letter-spacing: 2px;
+        }
+
+        .loading-subtext {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Progress bar */
+        .progress-container {
+            width: 300px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            overflow: hidden;
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4fc3f7, #fff);
+            border-radius: 10px;
+            animation: progress 2s ease-in-out infinite;
+            box-shadow: 0 0 10px rgba(79, 195, 247, 0.7);
+        }
+
+        @@keyframes progress {
+            0% { width: 0%; }
+            50% { width: 70%; }
+            100% { width: 100%; }
+        }
+
+        /* Spinning dots */
+        .dots {
+            display: inline-block;
+        }
+
+        .dots::after {
+            content: '';
+            animation: dots 1.5s steps(4, end) infinite;
+        }
+
+        @@keyframes dots {
+            0%, 20% { content: ''; }
+            40% { content: '.'; }
+            60% { content: '..'; }
+            80%, 100% { content: '...'; }
+        }
+
+        /* Hide when Blazor loads */
+        .blazor-loaded .Loadcontainer {
+            animation: fadeOut 0.5s ease-out forwards;
+        }
+
+        @@keyframes fadeOut {
+            to {
+                opacity: 0;
+                visibility: hidden;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="Loadcontainer" id="app-loader">
+        <div class="loader-wrapper">
+            <div class="rocket-container">
+                <div class="orbit">
+                    <div class="orbit-particle"></div>
+                </div>
+                <div class="rocket">
+                    <div class="rocket-body">
+                        <div class="rocket-window"></div>
+                        <div class="rocket-fin-left"></div>
+                        <div class="rocket-fin-right"></div>
+                        <div class="rocket-flame"></div>
+                    </div>
+                </div>
+            </div>
+            <div class="loading-text">LOADING<span class="dots"></span></div>
+            <div class="loading-subtext">Preparing your experience</div>
+            <div class="progress-container">
+                <div class="progress-bar"></div>
+            </div>
+        </div>
+    </div>
+
+    <Routes />
+    <ReconnectModal />
+
+    <script src="@Assets["_framework/blazor.web.js"]"></script>
+    <script>
+        // Hide loader when Blazor Server interactive circuit is ready
+        (function() {
+            let loaderRemoved = false;
+            let checkInterval = null;
+            let observer = null;
+
+            function removeLoader() {
+                if (loaderRemoved) return;
+                loaderRemoved = true;
+
+                // Stop all checks and observers immediately
+                if (checkInterval) {
+                    clearInterval(checkInterval);
+                    checkInterval = null;
+                }
+                if (observer) {
+                    observer.disconnect();
+                    observer = null;
+                }
+
+                const loader = document.getElementById('app-loader');
+                if (loader) {
+                    console.log('Removing loader...');
+                    loader.style.animation = 'fadeOut 0.5s ease-out forwards';
+                    setTimeout(() => {
+                        loader.style.display = 'none';
+                        console.log('Loader removed');
+                    }, 500);
+                }
+            }
+
+            // Method 1: Check for actual page content
+            function checkPageRendered() {
+                // Look for the actual rendered page elements
+                const hasPage = document.getElementById('page') !== null;
+                const hasHeader = document.querySelector('.header') !== null;
+                const hasFooter = document.querySelector('.footer-menu') !== null;
+                const hasBlazorElement = document.querySelector('blazor-focus-on-navigate') !== null;
+                const hasContent = document.body.querySelector('[b-]') !== null; // Any Blazor rendered element
+
+                return hasPage || hasHeader || hasFooter || hasBlazorElement || hasContent;
+            }
+
+            // Start checking immediately when DOM is ready
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', startChecking);
+            } else {
+                startChecking();
+            }
+
+            function startChecking() {
+                // Check immediately
+                if (checkPageRendered()) {
+                    console.log('Page already rendered on DOMContentLoaded');
+                    setTimeout(removeLoader, 300);
+                    return;
+                }
+
+                // Poll for page content
+                let attempts = 0;
+                const maxAttempts = 80; // 8 seconds (80 * 100ms)
+
+                checkInterval = setInterval(function() {
+                    attempts++;
+
+                    if (checkPageRendered()) {
+                        console.log('Page content detected after ' + (attempts * 100) + 'ms');
+                        clearInterval(checkInterval);
+                        checkInterval = null;
+                        setTimeout(removeLoader, 300);
+                    } else if (attempts >= maxAttempts) {
+                        console.warn('Timeout waiting for page content - removing loader anyway');
+                        clearInterval(checkInterval);
+                        checkInterval = null;
+                        removeLoader();
+                    }
+                }, 100);
+            }
+
+            // Listen for Blazor enhanced navigation (if available)
+            if (typeof Blazor !== 'undefined') {
+                try {
+                    Blazor.addEventListener('enhancednavigationcompleted', function() {
+                        console.log('Enhanced navigation completed - hiding loader');
+                        setTimeout(removeLoader, 200);
+                    });
+                } catch (e) {
+                    console.log('Enhanced navigation not available', e);
+                }
+            }
+
+            // Also expose a global function to hide loader programmatically
+            window.hideAppLoader = removeLoader;
+
+            // Method 2: MutationObserver as backup
+            if (typeof MutationObserver !== 'undefined') {
+                observer = new MutationObserver(function(mutations) {
+                    if (loaderRemoved) return; // Don't check if already removed
+
+                    if (checkPageRendered()) {
+                        console.log('Page content detected by MutationObserver');
+                        if (observer) {
+                            observer.disconnect();
+                            observer = null;
+                        }
+                        setTimeout(removeLoader, 200);
+                    }
+                });
+
+                // Start observing as soon as possible
+                if (document.body) {
+                    observer.observe(document.body, {
+                        childList: true,
+                        subtree: true
+                    });
+                } else {
+                    document.addEventListener('DOMContentLoaded', function() {
+                        if (observer && !loaderRemoved) {
+                            observer.observe(document.body, {
+                                childList: true,
+                                subtree: true
+                            });
+                        }
+                    });
+                }
+            }
+
+            // Handle errors
+            window.addEventListener('error', function(event) {
+                if (event.message && event.message.includes('Blazor')) {
+                    console.error('Blazor error:', event.message);
+                    const loader = document.getElementById('app-loader');
+                    if (loader && !loaderRemoved) {
+                        const wrapper = loader.querySelector('.loader-wrapper');
+                        if (wrapper) {
+                            wrapper.innerHTML = '<div style="color: white; margin-top: 20px; text-align: center; padding: 20px;">Failed to start application. Please refresh the page.</div>' +
+                                              '<button onclick="location.reload()" style="margin-top: 20px; padding: 10px 20px; background: white; color: #1e3c72; border: none; border-radius: 5px; font-size: 16px; font-weight: bold; cursor: pointer;">Reload App</button>';
+                        }
+                    }
+                }
+            });
+        })();
+    </script>
+
+    <script>
+        // Performance optimization: Track loading metrics
+        (function() {
+            const startTime = performance.now();
+
+            // Add error message display for mobile
+            window.showError = function(message) {
+                const loader = document.getElementById('app-loader');
+                if (loader) {
+                    const wrapper = loader.querySelector('.loader-wrapper');
+                    if (wrapper) {
+                        wrapper.innerHTML += '<div style="color: white; margin-top: 20px; text-align: center; padding: 20px;">' + message + '</div>';
+                    }
+                }
+            };
+
+            // Log loading metrics
+            window.addEventListener('load', function() {
+                const loadTime = performance.now() - startTime;
+                console.log('Page loaded in ' + Math.round(loadTime) + 'ms');
+            });
+        })();
+    </script>
+
+    <script src="service-worker-register.js"></script>
+    <script src="js/canvas-pan.js" defer onerror="console.log('canvas-pan.js failed to load')"></script>
+</body>
+
+</html>

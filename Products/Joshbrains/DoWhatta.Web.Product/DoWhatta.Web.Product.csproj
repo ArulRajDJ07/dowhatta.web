@@ -1,0 +1,28 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+  <ItemGroup>
+    <SupportedPlatform Include="browser" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="8.0.12" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Higgs.Blazor">
+      <HintPath>..\..\..\Resource\Higgs.Blazor.dll</HintPath>
+    </Reference>
+    <Reference Include="Higgs.Blazor.Foundation">
+      <HintPath>..\..\..\Resource\Higgs.Blazor.Foundation.dll</HintPath>
+    </Reference>
+    <Reference Include="Higgs.Blazor.Theme">
+      <HintPath>..\..\..\Resource\Higgs.Blazor.Theme.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,295 @@
+@typeparam TField where TField : HiggsField
+@inject IHiggsDataDispatcher DataDispatcher
+
+
+@if (FormBuilderType is HiggsFormBuilderType.Collection)
+{
+    @if (DataSource != null)
+    {
+        foreach (var Field in DataSource)
+        {
+            switch ((HiggsFieldType)Field?.FieldType)
+            {
+                case HiggsFieldType.TextBox:
+                    <div class="input-style no-borders no-icon validate-field input-required">
+                        <label for="@Field.EntityFieldName" class="color-highlight">@Field?.Placeholder </label>
+                        <em>(required)</em>
+                        <input type="email" placeholder="@Field.Placeholder" class="form-control validate-name" id="@Field.EntityFieldName" @bind="@Field.Value">
+                    </div>
+                    break;
+                default:
+                    <div class="input-style no-borders no-icon validate-field input-required">
+                        <label for="@Field.EntityFieldName" class="color-highlight">@Field?.Placeholder </label>
+                        <em>(required)</em>
+                        <input type="email" placeholder="@Field.Placeholder" class="form-control validate-name" id="@Field.EntityFieldName" @bind="@Field.Value">
+                    </div>
+                    break;
+
+            }
+
+        }
+    }
+
+}
+
+@if (FormBuilderType is HiggsFormBuilderType.Form)
+{
+    @if (Field != null)
+    {
+         @switch (Field.FieldType)
+{
+    // ==============================
+    // 1 - 19 : Basic Input Controls
+    // ==============================
+    case HiggsFieldType.TextBox:
+    case HiggsFieldType.Label:
+    case HiggsFieldType.TextArea:
+    case HiggsFieldType.Password:
+    case HiggsFieldType.Email:
+    case HiggsFieldType.Number:
+    case HiggsFieldType.Date:
+    case HiggsFieldType.Time:
+    case HiggsFieldType.DateTime:
+    case HiggsFieldType.Month:
+    case HiggsFieldType.Week:
+    case HiggsFieldType.Url:
+    case HiggsFieldType.Telephone:
+    case HiggsFieldType.Search:
+    case HiggsFieldType.Color:
+    case HiggsFieldType.MaskedInput:
+    case HiggsFieldType.HtmlEditor:
+    case HiggsFieldType.ToggleSwitch:
+
+        @switch (Field.FieldType)
+        {
+            case HiggsFieldType.TextBox:
+            case HiggsFieldType.Email:
+            case HiggsFieldType.Password:
+            case HiggsFieldType.PhoneNumber:
+            case HiggsFieldType.SSN:
+                <HiggsTexBox Field="@Field" FieldType="@Field.FieldType"></HiggsTexBox>
+                break;
+
+            case HiggsFieldType.TextArea:
+                <HiggsTextArea Field="@Field" Rows="5" MaxLength="300"></HiggsTextArea>
+                break;
+
+            case HiggsFieldType.MaskedInput:
+                <HiggsInputMasked Field="@Field" Mask="##/##/####"></HiggsInputMasked>
+                break;
+
+            case HiggsFieldType.HtmlEditor:
+                <HiggsHtmlViewer Field="@Field" />
+                break;
+
+            case HiggsFieldType.Boolean:
+            case HiggsFieldType.ToggleSwitch:
+                <HiggsToogleSwitch Field="@Field"
+                             ToogleStyle="@HiggsToggleStyle.Inline"
+                             OnText="Enabled"
+                             OffText="Disabled" />
+                break;
+
+            case HiggsFieldType.Date:
+            case HiggsFieldType.DateTime:
+            case HiggsFieldType.Calendar:
+                <HiggsDataPicker Field="@Field"
+                                 FieldType="HiggsFieldType.Date"
+                                 Value="@Field?.Value"
+                                 ValueChanged="(val) => Field.Value = val">
+                </HiggsDataPicker>
+                break;
+        }
+        break;
+
+    // ==============================
+    // 20 - 29 : Choice Controls
+    // ==============================
+    case HiggsFieldType.DropDown:
+        <HiggsDropDown Field="@Field"
+                       TValue="string"
+                               DropDownType="HiggsDropDownType.Default" OnLoadOptions="@GetDataAsync" />
+        break;
+
+    case HiggsFieldType.MultiSelect:
+    case HiggsFieldType.RadioButton:
+    case HiggsFieldType.CheckBoxSingleSelect:
+    case HiggsFieldType.CheckBoxMultiSelect:
+    case HiggsFieldType.AutoComplete:
+    case HiggsFieldType.TagInput:
+    case HiggsFieldType.ChipList:
+        <HiggsDropDown Field="@Field"
+                       TValue="string"
+                               DropDownType="HiggsDropDownType.Default" OnLoadOptions="@GetDataAsync" />
+        break;
+
+    case HiggsFieldType.Question:
+        <HiggsQuestion Field="@Field"
+                       QuestionType="HiggsQuestionType.ButtonChoice" />
+        break;
+
+    // ==============================
+    // 30 - 39 : File and Media Inputs
+    // ==============================
+    case HiggsFieldType.FileUpload:
+    case HiggsFieldType.ImageUpload:
+    case HiggsFieldType.VideoUpload:
+    case HiggsFieldType.AudioUpload:
+    case HiggsFieldType.Image:
+    case HiggsFieldType.FilePreview:
+    case HiggsFieldType.DropFileArea:
+        <HiggsFileUpload Field="@Field"
+                         UploadType="HiggsFileUploadType.DropFileArea"                         
+                         ButtonText="Select File"
+                         AcceptedTypes=".pdf,.jpg,.png" />
+        break;
+
+    // ==============================
+    // 40 - 49 : Special Data / Numeric Controls
+    // ==============================   
+    case HiggsFieldType.Currency:
+    case HiggsFieldType.Percentage:
+    case HiggsFieldType.Rating:
+    case HiggsFieldType.Slider:
+    case HiggsFieldType.Range:
+    case HiggsFieldType.Stepper:
+    case HiggsFieldType.ProgressBar:
+    case HiggsFieldType.Spinner:
+        <HiggsTexBox Field="@Field"
+                     InputStyle="HiggsInputStyle.Minimalist"
+                     HasIcon="true"
+                     IconCss="fa fa-calculator" />
+        break;
+
+    // ==============================
+    // 50 - 59 : Layout / Structural
+    // ==============================
+    case HiggsFieldType.Divider:
+    case HiggsFieldType.SectionHeader:
+    case HiggsFieldType.Accordion:
+    case HiggsFieldType.TabControl:
+    case HiggsFieldType.Card:
+    case HiggsFieldType.Container:
+    case HiggsFieldType.Repeater:
+    case HiggsFieldType.Calendar:
+    case HiggsFieldType.Timeline:
+        <HiggsHtmlViewer Field="@Field" />
+        break;
+
+    // ==============================
+    // 60 - 69 : Interactive / Composite Controls
+    // ==============================
+    case HiggsFieldType.Button:
+    case HiggsFieldType.IconButton:
+    case HiggsFieldType.Link:
+    case HiggsFieldType.Map:
+    case HiggsFieldType.QRCode:
+    case HiggsFieldType.Captcha:   
+    case HiggsFieldType.CodeEditor:
+          <HiggsButton Field="@Field" />
+                break;
+    case HiggsFieldType.SignaturePad:
+           <HiggsSignaturePad Field="@Field" SignatureStyle="HiggsSignaturePadStyle.Inline" ></HiggsSignaturePad>     
+    break;
+
+    // ==============================
+    // 100+ : Domain-Specific Field Types
+    // ==============================
+    case HiggsFieldType.SSN:
+    case HiggsFieldType.PhoneNumber:
+    case HiggsFieldType.EmailAddress:
+    case HiggsFieldType.Height:
+    case HiggsFieldType.Aliases:
+    case HiggsFieldType.PreferredContactMethod:
+    case HiggsFieldType.ApplicantSignature:
+    case HiggsFieldType.SignerSignature:
+    case HiggsFieldType.BirthDate:
+    case HiggsFieldType.Address:
+    case HiggsFieldType.Country:
+    case HiggsFieldType.State:
+    case HiggsFieldType.ZipCode:
+    case HiggsFieldType.Gender:
+    case HiggsFieldType.MaritalStatus:
+        <HiggsTexBox Field="@Field" InputStyle="HiggsInputStyle.Minimalist" />
+        break;
+
+    // ==============================
+    // 200+ : Application-Specific / Business Fields
+    // ==============================
+    case HiggsFieldType.MealType:
+    case HiggsFieldType.Cuisine:
+    case HiggsFieldType.Price:
+    case HiggsFieldType.UserRole:
+    case HiggsFieldType.Menu:
+    case HiggsFieldType.Dish:
+    case HiggsFieldType.Inventory:
+        <HiggsDropDown Field="@Field"
+                       TValue="string"
+                       FieldType="@Field.FieldType"
+                       DropDownType="HiggsDropDownType.Default" />
+        break;
+
+    // ==============================
+    // Default Fallback
+    // ==============================
+    default:
+        <HiggsTexBox Field="@Field"
+                     InputStyle="HiggsInputStyle.Minimalist"
+                     HasIcon="true"
+                     IconCss="fa fa-user" />
+        break;
+}
+    }
+}
+
+
+
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Description { get; set; }
+    [Parameter] public HiggsControlType Type { get; set; } = HiggsControlType.HiggsAccordion;
+    [Parameter] public HiggsFormBuilderType FormBuilderType { get; set; } = HiggsFormBuilderType.Form;
+    [Parameter] public IEnumerable<TField>? DataSource { get; set; }
+    [Parameter] public TField? Field { get; set; }
+    [Parameter] public HiggsActionType ActionType { get; set; } = HiggsActionType.None;
+
+    [Parameter] public RenderFragment<TField>? ActionTemplate { get; set; }
+
+    private TField? expandedItem;
+
+    protected override void OnInitialized()
+    {
+
+        base.OnInitialized();
+    }
+
+
+    private bool IsExpanded(TField item) => EqualityComparer<TField>.Default.Equals(expandedItem, item);
+
+    public async Task<IEnumerable<HiggsDropDownItem>> GetDataAsync(HiggsField field, string? search)
+    {
+        await Task.Delay(200); // optional debounce / delay
+
+        var result = await DataDispatcher.LoadDataAsync(field, search);
+        if (result == null)
+            return Enumerable.Empty<HiggsDropDownItem>();
+
+        IEnumerable<HiggsDataTemplate> filtered = result;
+
+        // ? Only filter when search text is provided
+        if (!string.IsNullOrWhiteSpace(search))
+        {
+            filtered = result.Where(x =>
+                !string.IsNullOrEmpty(x.Name) &&
+                x.Name.Contains(search, StringComparison.OrdinalIgnoreCase));
+        }
+
+        return filtered.Select(x => new HiggsDropDownItem
+            {
+                Value = x.Value,
+                Text = x.Name
+            });
+    }
+
+}

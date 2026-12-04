@@ -1,0 +1,190 @@
+/* ============================================
+   Higgs Theme System - CSS Variables
+   ============================================ */
+
+:root {
+    /* ============================================
+       Color Palette - Light Theme (Default)
+       ============================================ */
+    
+    /* Primary Background Colors */
+    --higgs-bg-primary: #ffffff;
+    --higgs-bg-secondary: #f9fafb;
+    --higgs-bg-tertiary: #f3f4f6;
+    --higgs-bg-hover: #f3f4f6;
+    --higgs-bg-active: #e5e7eb;
+    
+    /* Text Colors */
+    --higgs-text-primary: #1f2937;
+    --higgs-text-secondary: #6b7280;
+    --higgs-text-tertiary: #9ca3af;
+    --higgs-text-disabled: #d1d5db;
+    
+    /* Border Colors */
+    --higgs-border-color: #e5e7eb;
+    --higgs-border-hover: #d1d5db;
+    --higgs-border-active: #9ca3af;
+    
+    /* Accent Color */
+    --higgs-accent-color: #3b82f6;
+    --higgs-accent-hover: #2563eb;
+    --higgs-accent-active: #1d4ed8;
+    
+    /* Success, Warning, Error */
+    --higgs-success: #10b981;
+    --higgs-warning: #f59e0b;
+    --higgs-error: #ef4444;
+    
+    /* ============================================
+       Spacing System (8px base)
+       ============================================ */
+    --higgs-spacing-xs: 4px;
+    --higgs-spacing-sm: 8px;
+    --higgs-spacing-md: 16px;
+    --higgs-spacing-lg: 24px;
+    --higgs-spacing-xl: 32px;
+    --higgs-spacing-2xl: 48px;
+    
+    /* ============================================
+       Typography
+       ============================================ */
+    --higgs-font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+    --higgs-font-size-xs: 11px;
+    --higgs-font-size-sm: 12px;
+    --higgs-font-size-base: 13px;
+    --higgs-font-size-md: 14px;
+    --higgs-font-size-lg: 16px;
+    --higgs-font-size-xl: 18px;
+    --higgs-font-size-2xl: 24px;
+    
+    --higgs-font-weight-normal: 400;
+    --higgs-font-weight-medium: 500;
+    --higgs-font-weight-semibold: 600;
+    --higgs-font-weight-bold: 700;
+    
+    --higgs-line-height-tight: 1.25;
+    --higgs-line-height-normal: 1.5;
+    --higgs-line-height-relaxed: 1.75;
+    
+    /* ============================================
+       Effects
+       ============================================ */
+    --higgs-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+    --higgs-shadow-md: 0 4px 8px rgba(0, 0, 0, 0.1);
+    --higgs-shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.1);
+    --higgs-shadow-xl: 0 12px 24px rgba(0, 0, 0, 0.15);
+    
+    --higgs-border-radius-sm: 4px;
+    --higgs-border-radius: 6px;
+    --higgs-border-radius-md: 8px;
+    --higgs-border-radius-lg: 12px;
+    --higgs-border-radius-full: 9999px;
+    
+    --higgs-transition-fast: 150ms;
+    --higgs-transition-normal: 250ms;
+    --higgs-transition-slow: 350ms;
+}
+
+/* ============================================
+   Dark Theme
+   ============================================ */
+
+.dark-theme {
+    /* Primary Background Colors */
+    --higgs-dark-bg-primary: #111827;
+    --higgs-dark-bg-secondary: #1f2937;
+    --higgs-dark-bg-tertiary: #374151;
+    --higgs-dark-bg-hover: #374151;
+    --higgs-dark-bg-active: #4b5563;
+    
+    /* Text Colors */
+    --higgs-dark-text-primary: #f9fafb;
+    --higgs-dark-text-secondary: #d1d5db;
+    --higgs-dark-text-tertiary: #9ca3af;
+    --higgs-dark-text-disabled: #6b7280;
+    
+    /* Border Colors - Updated for better visibility */
+    --higgs-dark-border-color: #4b5563;
+    --higgs-dark-border-hover: #6b7280;
+    --higgs-dark-border-active: #9ca3af;
+    
+    /* Shadows for Dark Theme */
+    --higgs-shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+    --higgs-shadow-md: 0 4px 8px rgba(0, 0, 0, 0.3);
+    --higgs-shadow-lg: 0 8px 16px rgba(0, 0, 0, 0.3);
+    --higgs-shadow-xl: 0 12px 24px rgba(0, 0, 0, 0.4);
+}
+
+/* ============================================
+   Base Styles with Theme Support
+   ============================================ */
+
+body {
+    font-family: var(--higgs-font-family);
+    font-size: var(--higgs-font-size-base);
+    line-height: var(--higgs-line-height-normal);
+    color: var(--higgs-text-primary);
+    background-color: var(--higgs-bg-primary);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+.dark-theme body {
+    color: var(--higgs-dark-text-primary);
+    background-color: var(--higgs-dark-bg-primary);
+}
+
+/* ============================================
+   Utility Classes
+   ============================================ */
+
+/* Backgrounds */
+.bg-primary { background-color: var(--higgs-bg-primary); }
+.bg-secondary { background-color: var(--higgs-bg-secondary); }
+.dark-theme .bg-primary { background-color: var(--higgs-dark-bg-primary); }
+.dark-theme .bg-secondary { background-color: var(--higgs-dark-bg-secondary); }
+
+/* Text Colors */
+.text-primary { color: var(--higgs-text-primary); }
+.text-secondary { color: var(--higgs-text-secondary); }
+.text-accent { color: var(--higgs-accent-color); }
+.dark-theme .text-primary { color: var(--higgs-dark-text-primary); }
+.dark-theme .text-secondary { color: var(--higgs-dark-text-secondary); }
+
+/* Borders */
+.border { border: 1px solid var(--higgs-border-color); }
+.border-top { border-top: 1px solid var(--higgs-border-color); }
+.border-bottom { border-bottom: 1px solid var(--higgs-border-color); }
+.dark-theme .border { border-color: var(--higgs-dark-border-color); }
+.dark-theme .border-top { border-top-color: var(--higgs-dark-border-color); }
+.dark-theme .border-bottom { border-bottom-color: var(--higgs-dark-border-color); }
+
+/* Rounded corners */
+.rounded-sm { border-radius: var(--higgs-border-radius-sm); }
+.rounded { border-radius: var(--higgs-border-radius); }
+.rounded-md { border-radius: var(--higgs-border-radius-md); }
+.rounded-lg { border-radius: var(--higgs-border-radius-lg); }
+.rounded-full { border-radius: var(--higgs-border-radius-full); }
+
+/* Shadows */
+.shadow-sm { box-shadow: var(--higgs-shadow-sm); }
+.shadow { box-shadow: var(--higgs-shadow-md); }
+.shadow-lg { box-shadow: var(--higgs-shadow-lg); }
+.shadow-xl { box-shadow: var(--higgs-shadow-xl); }
+
+/* Spacing */
+.p-xs { padding: var(--higgs-spacing-xs); }
+.p-sm { padding: var(--higgs-spacing-sm); }
+.p-md { padding: var(--higgs-spacing-md); }
+.p-lg { padding: var(--higgs-spacing-lg); }
+.p-xl { padding: var(--higgs-spacing-xl); }
+
+.m-xs { margin: var(--higgs-spacing-xs); }
+.m-sm { margin: var(--higgs-spacing-sm); }
+.m-md { margin: var(--higgs-spacing-md); }
+.m-lg { margin: var(--higgs-spacing-lg); }
+.m-xl { margin: var(--higgs-spacing-xl); }
+
+/* Transitions */
+.transition-fast { transition: all var(--higgs-transition-fast) ease; }
+.transition { transition: all var(--higgs-transition-normal) ease; }
+.transition-slow { transition: all var(--higgs-transition-slow) ease; }

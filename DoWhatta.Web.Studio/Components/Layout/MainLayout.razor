@@ -1,0 +1,54 @@
+﻿@inherits LayoutComponentBase
+@using Microsoft.JSInterop
+@inject IJSRuntime JSRuntime
+
+<div class="page">
+    <div class="sidebar">
+        <NavMenu />
+    </div>
+
+    <main>
+        <div class="top-row px-4">
+            <a href="https://learn.microsoft.com/aspnet/core/" target="_blank">About</a>
+        </div>
+
+        <article class="content px-4">
+            @Body
+        </article>
+    </main>
+</div>
+
+<div id="blazor-error-ui" data-nosnippet>
+    An unhandled error has occurred.
+    <a href="." class="reload">Reload</a>
+    <span class="dismiss">🗙</span>
+</div>
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                // Hide the loader after the first render
+                await JSRuntime.InvokeVoidAsync("eval", @"
+                    const loader = document.getElementById('app-loader');
+                    if (loader) {
+                        console.log('Hiding loader from Studio MainLayout...');
+                        loader.style.animation = 'fadeOut 0.5s ease-out forwards';
+                        setTimeout(() => {
+                            loader.style.display = 'none';
+                            console.log('Loader hidden from Studio MainLayout');
+                        }, 500);
+                    }
+                ");
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"Error hiding loader: {ex.Message}");
+            }
+        }
+        await base.OnAfterRenderAsync(firstRender);
+    }
+}

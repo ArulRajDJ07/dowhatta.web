@@ -1,0 +1,49 @@
+﻿<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Compile Remove="Core\Service\MessageClient.cs" />
+    <Compile Remove="Core\Service\NotificationService.cs" />
+    <Compile Remove="Pages\Restaurants.razor.cs" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Content Remove="Pages\Restaurants.razor" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="BlazorToastify" Version="1.0.1" />
+    <PackageReference Include="Microsoft.AspNetCore.Rewrite" Version="2.2.0" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Sqlite" Version="5.0.3" />
+    <PackageReference Include="Microsoft.EntityFrameworkCore.Tools" Version="5.0.3" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="8.0.12" />
+    <PackageReference Include="Microsoft.VisualStudio.Web.CodeGeneration.Design" Version="5.0.1" />
+    <PackageReference Include="Newtonsoft.Json" Version="13.0.3" />
+    <PackageReference Include="NLog" Version="4.7.10" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Folder Include="Components\" />
+    <Folder Include="Data\" />
+    <Folder Include="Core\" />
+    <Folder Include="Shared\" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="Higgs.Blazor">
+      <HintPath>..\..\..\Resource\Higgs.Blazor.dll</HintPath>
+    </Reference>
+    <Reference Include="Higgs.Blazor.Foundation">
+      <HintPath>..\..\..\Resource\Higgs.Blazor.Foundation.dll</HintPath>
+    </Reference>
+    <Reference Include="Higgs.Blazor.Theme">
+      <HintPath>..\..\..\Resource\Higgs.Blazor.Theme.dll</HintPath>
+    </Reference>
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,545 @@
+﻿@using BlazorToastify
+@inject IJSRuntime JSRuntime
+@inject IAuthentication  IAuthentication
+@inject IToastService ToastService;
+
+
+<div class="@ParentCSS">
+
+    @if (IsGetStarted)
+    {
+        <div class="cover-header caption bottom-0">
+            <div class="caption-center" style="margin-top: 25px;">
+                <h1 class="center-text color-white bottom-30"><i class="fa fa-bolt color-yellow1-dark fa-4x"></i></h1>
+                <h1 class="center-text color-white bolder font-30">Blazing Fast Delivery </h1>
+                <h4 class="center-text color-white bottom-30">Order Groceries Online</h4>
+                <p class="boxed-text-large color-white bottom-40 opacity-70">
+                    Shop Online for Groceries, Fresh Fruits & Vegetables, Bakery Products, Personal Care & baby care products from StoreWings
+                </p>
+                <button @onclick="DoGetStarted" class="button button-s bg-highlight button-round-small button-center-small">GET STARTED</button>
+            </div>
+            <div class="caption-overlay bg-black opacity-75"></div>
+            <div class="caption-bg" style="background-image:url(images/pictures/Gt3.jpg)"></div>
+        </div>
+    }
+
+    @if (IsLogin)
+    {
+        <BannerControl AppState="@AppState" Name="@StoreName" Description="@Deliver" IsVisble="true"
+                       BannerImage="background-image:url(images/pictures/Gt17.jpg)"></BannerControl>
+        <div id="timed-1"
+             class="menu menu-box-modal rounded-0"
+             data-menu-hide="1000"
+             data-menu-width="220"
+             data-menu-height="160">
+            <h1 class="text-center fa-5x mt-2 pt-3 pb-2"><i class="fa fa-check-circle color-green-dark"></i></h1>
+            <h2 class="text-center">Success</h2>
+        </div>
+
+        <div class="content bottom-0">
+            <div class="left-20 right-20 bottom-20 top-40">
+                <div class="input-style has-icon input-style-1 input-required">
+                    <i class="input-icon fas fa-mobile-alt font-20"></i>
+                    <span>Enter your phone number</span>
+                    <em>(required)</em>
+                    <input type="name" @bind="@AppState.UserInfo.PhoneNumber" placeholder="Enter your phone number">
+                </div>
+                <div class="clear"></div>
+
+                <div @onclick="@DoLogin" class="back-button button button-full button-s button-round-small bg-highlight top-30 bottom-30">Login</div>
+                <div class="divider bottom-10"></div>
+                <div class="one-half">
+                    <span @onclick="@InitRegistration" class="Cursor-Pointer font-11 color-theme opacity-50">Don’t have an account yet? Register on Storewings</span>
+                </div>
+                <div class="one-half last-column">
+                    <a href="page-signin-forgot-2.html" class="text-right font-11 color-theme opacity-50">Fogot Credentials</a>
+                </div>
+                <div class="clear"></div>
+
+            </div>
+        </div>
+    }
+
+    @if (IsRegister)
+    {
+        <div class="cover-banner caption bottom-0">
+            <div class="caption-center center-text">
+                <h1 class="font-30 color-white uppercase bottom-15">Let's get started </h1>
+                <h4 class="color-white uppercase boxed-text-huge opacity-70 bottom-0">
+                    Create a free account in Storewings.
+                </h4>
+            </div>
+            <div class="caption-overlay bg-black opacity-70"></div>
+            <div class="caption-bg" style="background-image:url(images/pictures/Gt1.jpg)"></div>
+        </div>
+
+
+        <div class="content bottom-0">
+            <div class="left-20 right-20 bottom-20 top-40">
+                <div class="input-style has-icon input-style-1 input-required">
+                    <i class="input-icon fas fa-mobile-alt font-20"></i>
+                    <span>Enter your phone number</span>
+                    <em>(required)</em>
+                    <input type="name" @bind="@AppState.UserInfo.PhoneNumber" placeholder="Enter your phone number">
+                </div>
+                @*<div class="input-style has-icon input-style-1 input-required">
+                        <i class="input-icon fas fa-fa-unlock-alt font-20"></i>
+                        <span>Enter your Password</span>
+                        <em>(required)</em>
+                        <input type="password" @bind="@AppState.UserInfo.Password" placeholder="Enter your Password">
+                    </div>
+                    <div class="input-style has-icon input-style-1 input-required">
+                        <i class="input-icon fas fa-unlock-alt font-20"></i>
+                        <span>Conform Password</span>
+                        <em>(required)</em>
+                        <input type="password" @bind="@AppState.UserInfo.Password" placeholder="Enter your Conform Password">
+                    </div>*@
+                <div class="clear"></div>
+
+                <div @onclick="@DoRegister" class="back-button button button-full button-s button-round-small bg-highlight top-30 bottom-30">Register & Login </div>
+                <div class="divider bottom-10"></div>
+                <div class="one-half">
+                    <a href="page-signin-2.html" class="font-11 color-theme opacity-50">Already Registered?</a>
+                </div>
+                <div class="one-half last-column">
+                    <a href="page-signin-forgot-2.html" class="text-right font-11 color-theme opacity-50">Fogot Credentials</a>
+                </div>
+                <div class="clear"></div>
+
+            </div>
+        </div>
+    }
+
+    @if (IsVerify)
+    {
+        <BannerControl AppState="@AppState" Name="@StoreName" Description="@Deliver" IsVisble="true"
+                       BannerImage="@BannerImage"></BannerControl>
+        <div class="content bottom-0">
+            <div class="left-20 right-20 bottom-20 top-40">
+                <div class="input-style has-icon input-style-1 input-required">
+                    <i class="input-icon fas fa-unlock-alt font-20"></i>
+                    <span>Enter your verfication code                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              </span>
+                    <em>(required)</em>
+                    <input type="name" @bind="@AppState.UserInfo.Verifcation" placeholder="Enter your verfication code">
+                </div>
+                <div class="clear"></div>
+                <div @onclick="DoVerify" class="back-button button button-full button-s button-round-small bg-highlight top-30 bottom-30">Verify OTP </div>
+                <div class="divider bottom-10"></div>
+                <div class="one-half">
+                    <a href="page-signin-2.html" class="font-11 color-theme opacity-50">Already Registered?</a>
+                </div>
+                <div class="one-half last-column">
+                    <a href="page-signin-forgot-2.html" class="text-right font-11 color-theme opacity-50">Fogot Credentials</a>
+                </div>
+                <div class="clear"></div>
+
+            </div>
+        </div>
+    }
+
+    @if (IsPassword)
+    {
+        <BannerControl AppState="@AppState" Name="@StoreName" Description="@Deliver" IsVisble="true"
+                       BannerImage="@BannerImage"></BannerControl>
+        <div class="content bottom-0">
+            <div class="left-20 right-20 bottom-20 top-40">
+                <div class="input-style has-icon input-style-1 input-required">
+                    <i class="input-icon fas fa-unlock-alt font-20"></i>
+                    <span>Enter your Password                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             </span>
+                    <em>(required)</em>
+                    <input type="password" @bind="@AppState.UserInfo.Password" placeholder="Enter your Password">
+                </div>
+                <div class="clear"></div>
+                <div @onclick="DoVerifywithPassword" class="back-button button button-full button-s button-round-small bg-highlight top-30 bottom-30">Login </div>
+                <div class="divider bottom-10"></div>
+                <div class="one-half">
+                    <a href="page-signin-2.html" class="font-11 color-theme opacity-50">Already Registered?</a>
+                </div>
+                <div class="one-half last-column">
+                    <a href="page-signin-forgot-2.html" class="text-right font-11 color-theme opacity-50">Fogot Credentials</a>
+                </div>
+                <div class="clear"></div>
+
+            </div>
+        </div>
+    }
+
+    @if (IsSetPassword)
+    {
+        <BannerControl AppState="@AppState" Name="@StoreName" Description="Set Your Own Password" IsVisble="true"
+                       BannerImage="@BannerImage"></BannerControl>
+        <div class="content bottom-0">
+            <div class="left-20 right-20 bottom-20 top-40">
+                <div class="input-style has-icon input-style-1 input-required">
+                    <i class="input-icon fas fa-unlock-alt font-20"></i>
+                    <span>Set your Password                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          </span>
+                    <em>(required)</em>
+                    <input type="password" @bind="@AppState.UserInfo.Password" placeholder="Enter your Password">
+                </div>
+                <div class="clear"></div>
+                <div @onclick="DoSetYourPassword" class="back-button button button-full button-s button-round-small bg-highlight top-30 bottom-30">Login </div>
+                <div class="divider bottom-10"></div>
+                <div class="one-half">
+                    <a href="page-signin-2.html" class="font-11 color-theme opacity-50">Already Registered?</a>
+                </div>
+                <div class="one-half last-column">
+                    <a href="page-signin-forgot-2.html" class="text-right font-11 color-theme opacity-50">Fogot Credentials</a>
+                </div>
+                <div class="clear"></div>
+
+            </div>
+        </div>
+    }
+
+    @if (IsLocation)
+    {
+        <div class="cover-banner caption bottom-0">
+            <div class="caption-center center-text">
+                <h1 class="font-30 color-white uppercase bottom-15">Let's get Location </h1>
+                <h4 class="color-white uppercase boxed-text-huge opacity-70 bottom-0">
+                    @Deliver
+                </h4>
+            </div>
+            <div class="caption-overlay bg-black opacity-50"></div>
+
+            <div class="caption-bg" style="@BannerImage"></div>
+        </div>
+        <div class="content bottom-0">
+            <div class="left-20 right-20 bottom-20 top-40">
+                <div class="input-style has-icon input-style-1 input-required">
+                    <i class="input-icon fas fa-map-marker-alt font-20"></i>
+                    <span>Enter Your Delivery Location                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              </span>
+                    <em>(required)</em>
+
+                    <div id='printoutPanel' style="display:none;"></div>
+                    <input type='text' @bind="@AppState.Location" style="display:none;" id='appsearchBox' />
+                    <div id='searchBoxContainer'><input type='text' placeholder="Enter your delivery location" id='searchBox' /></div>
+                </div>
+                <div class="clear"></div>
+                <div @onclick="DoSetLocation" class="back-button button button-full button-s button-round-small bg-highlight top-30 bottom-30">Set Location</div>
+                <div class="divider bottom-10"></div>
+                <div class="one-half">
+                    <a href="page-signin-2.html" class="font-11 color-theme opacity-50">Already Registered?</a>
+                </div>
+                <div class="one-half last-column">
+                    <a href="page-signin-forgot-2.html" class="text-right font-11 color-theme opacity-50">Fogot Credentials</a>
+                </div>
+                <div class="clear"></div>
+
+            </div>
+        </div>
+    }
+
+</div>
+
+
+
+@code {
+
+    [Parameter] public bool IsGetStarted { get; set; }
+    [Parameter] public bool IsRegister { get; set; }
+    [Parameter] public bool IsPassword { get; set; }
+    [Parameter] public bool IsLogin { get; set; }
+    [Parameter] public bool IsVerify { get; set; }
+    [Parameter] public bool IsLocation { get; set; }
+    [Parameter] public bool IsSetPassword { get; set; }
+    [Parameter] public string ParentCSS { get; set; }
+    [Parameter] public SystemState AppState { get; set; }
+    [Parameter] public EventCallback<SystemState> OnAuthentication { get; set; }
+    [Parameter] public EventCallback<SystemState> OnValidation { get; set; }
+    [Parameter] public EventCallback<SystemState> OnLocationSetSuccess { get; set; }
+    private string Deliver { get; set; }
+    private string BannerImage { get; set; }
+    private string StoreName { get; set; }
+
+
+    protected async override Task OnInitializedAsync()
+    {
+
+        SetinitiatedView();
+
+        this.StateHasChanged();
+    }
+
+
+    private void SetinitiatedView()
+    {
+        string Name = string.Empty;
+        Toogle();
+        if (ParentCSS == null || ParentCSS == string.Empty)
+            ParentCSS = "page-content header-clear";
+
+        @if (AppState != null)
+        {
+            @switch (AppState.UserGroup)
+            {
+                case UserType.FoodLover:
+                    Deliver = " Hungry? You're in the right place  Order your Favouirte Food";
+                    break;
+                case UserType.StoreUser:
+                    Deliver = " Where do you want to deliver your Food ?";
+                    break;
+                case UserType.RestaurantUser:
+                    StoreName = "STOREWINGS";
+                    Deliver = " Let's Add Wings to your Restaurant  ?";
+                    break;
+            }
+
+            @switch (AppState.View)
+            {
+                case AppView.Login:
+                    IsLogin = true;
+                    AppState.UserInfo = new UserInfo();
+                    break;
+                case AppView.GetStarted:
+                    IsGetStarted = true;
+                    break;
+                case AppView.Registration:
+                    IsRegister = true;
+                    AppState.UserInfo = new UserInfo();
+                    break;
+                case AppView.Verifiy:
+                    if (AppState.UserGroup == UserType.RestaurantUser)
+                    {
+                        Name = "Gt10";
+                    }
+                    else
+                    {
+                        Name = "Gt11";
+                    }
+                    IsVerify = true;
+                    break;
+                case AppView.SetLocation:
+                    Name = "Gt11";
+                    IsLocation = true;
+                    break;
+            }
+
+            BannerImage = "background-image:url(images/pictures/" + Name + ".jpg)";
+        }
+        else
+        {
+            Deliver = "Food & Groceries";
+        }
+
+
+    }
+
+
+
+    private void InitRegistration()
+    {
+        Toogle();
+        IsRegister = true;
+        AppState.View = AppView.Registration;
+        this.StateHasChanged();
+    }
+
+    private void Toogle()
+    {
+        IsGetStarted = IsVerify = IsRegister = IsLogin = IsPassword = IsSetPassword = IsLocation = false;
+    }
+
+    private async Task DoRegister()
+    {
+        var Return = await IAuthentication.RegisterwithPhoneNumner(AppState.UserInfo.PhoneNumber);
+        if (Return != null)
+        {
+            AppState.UserInfo = Return;
+            if (AppState.View == AppView.Registration)
+            {
+                Toogle();
+                IsVerify = true;
+            }
+            else
+            {
+                Toogle();
+                IsLocation = true;
+                this.StateHasChanged();
+            }
+        }
+    }
+
+
+    private async Task DoGetStarted()
+    {
+        Toogle();
+        IsRegister = true;
+        this.StateHasChanged();
+    }
+
+    private async Task DoVerify()
+    {
+        bool ReturnValue = await IAuthentication.VerifyWithPhoneNumber(AppState.UserInfo);
+        if (ReturnValue)
+        {
+
+            if (AppState.View == AppView.Registration)
+            {
+                Toogle();
+                IsSetPassword = true;
+                this.StateHasChanged();
+            }
+            else if (AppState.View == AppView.Login)
+            {
+                OnAuthentication.InvokeAsync(AppState);
+                this.StateHasChanged();
+            }
+            else
+            {
+                Toogle();
+                IsLocation = true;
+                this.StateHasChanged();
+            }
+        }
+
+
+
+    }
+
+    private async Task DoVerifywithPassword()
+    {
+        bool ReturnValue = await IAuthentication.VerifyWithPassword(AppState.UserInfo.PhoneNumber, AppState.UserInfo.Password);
+        if (ReturnValue)
+        {
+            if (AppState.View == AppView.Login)
+            {
+                OnAuthentication.InvokeAsync(AppState);
+                this.StateHasChanged();
+            }
+            else
+            {
+                Toogle();
+                IsLocation = true;
+                this.StateHasChanged();
+            }
+        }
+        else
+        {
+            await ToastService.AddToastAsync("error Toast", "error", "bounce", 10000);
+
+        }
+    }
+
+    private async Task DoSetYourPassword()
+    {
+        bool ReturnValue = await IAuthentication.SetYourPassword(AppState.UserInfo);
+        if (ReturnValue)
+        {
+            if (AppState.View == AppView.Registration)
+            {
+                OnAuthentication.InvokeAsync(AppState);
+                this.StateHasChanged();
+            }
+            else
+            {
+                Toogle();
+                IsLocation = true;
+                this.StateHasChanged();
+            }
+        }
+        else
+        {
+            await ToastService.AddToastAsync("error Toast", "error", "bounce", 10000);
+
+        }
+    }
+
+    private async Task DoLogin()
+    {
+        UserInfo ReturnValue = await IAuthentication.LoginWithPassword(AppState.UserInfo.PhoneNumber);
+        if (ReturnValue != null)
+        {
+            Toogle();
+            AppState.UserInfo = ReturnValue;
+            IsPassword = true;
+            SetInintPassword();
+            this.StateHasChanged();
+        }
+    }
+
+
+    private void SetInintPassword()
+    {
+        string Name = string.Empty;
+        StoreName = "Enter Your Password";
+        Deliver = "To continue, first verify it’s you";
+        if (AppState.UserGroup == UserType.RestaurantUser)
+        {
+            Name = "Gt10";
+        }
+        else
+        {
+            Name = "Gt11";
+        }
+        BannerImage = "background-image:url(images/pictures/" + Name + ".jpg)";
+    }
+
+    private void SetInintVerify()
+    {
+        string Name = string.Empty;
+        StoreName = "Enter OTP";
+        Deliver = "We've sent an OTP to your phone number.";
+        if (AppState.UserGroup == UserType.RestaurantUser)
+        {
+            Name = "Gt10";
+        }
+        else
+        {
+            Name = "Gt11";
+        }
+        BannerImage = "background-image:url(images/pictures/" + Name + ".jpg)";
+    }
+
+
+
+    private async Task DoSetLocation()
+    {
+        AppState.Location = await JSRuntime.InvokeAsync<string>("GetSelectedLocation", null);
+        OnLocationSetSuccess.InvokeAsync(AppState);
+        this.StateHasChanged();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (AppState.View == AppView.SetLocation || IsLocation)
+        {
+            if (firstRender)
+            {
+                await JSRuntime.InvokeVoidAsync("loadMapScenario", null);
+            }
+        }
+    }
+
+
+    public string GetBanner()
+    {
+        string BannerName = string.Empty;
+        @switch (AppState.View)
+        {
+            case AppView.Login:
+                BannerName = "Gt11";
+                break;
+            case AppView.GetStarted:
+                BannerName = "Gt3";
+                break;
+            case AppView.SetLocation:
+                BannerName = "Gt6";
+                break;
+            case AppView.Registration:
+                BannerName = "Gt11";
+                break;
+            case AppView.Verifiy:
+                BannerName = "Gt11";
+                break;
+            default:
+                BannerName = "Gt11";
+                break;
+
+        }
+
+        return "background-image:url(images/pictures/" + BannerName + ".jpg)";
+    }
+
+
+}

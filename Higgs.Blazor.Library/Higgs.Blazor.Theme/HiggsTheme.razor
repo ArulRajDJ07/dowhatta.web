@@ -1,0 +1,150 @@
+﻿@using Higgs.Blazor.Theme
+@inject NavigationManager NavigationManager
+@inject ThemeService ThemeService
+
+
+@*<link href="_content/Radzen.Blazor/css/@(ThemeService.CurrentTheme).css" rel="stylesheet" />
+<link href="@ThemeService.BaseThemepath/css/@(ThemeService.CurrentTheme).css" rel="stylesheet" type="text/css" media="all" />*@
+
+@*<link href="_content/Radzen.Blazor/css/@(ThemeService.CurrentTheme).css" rel="stylesheet" />
+<link href="@ThemeService.BaseThemepath/css/@(ThemeService.CurrentTheme).css" rel="stylesheet" type="text/css" media="all" />
+
+
+<link href="@ThemeService.BaseThemepath/css/@(ThemeService.CurrentTheme)" rel="stylesheet" type="text/css" media="all" />*@
+
+
+
+<HeadContent>
+
+    <title>@ThemeService.Product.ToString()</title>
+
+    @if (ThemeService.Product == Products.Joshbrains)
+    {
+        
+
+        <link rel="apple-touch-icon" sizes="180x180" href="_content/Higgs.Blazor.Theme/assets/img/favicon/apple-touch-icon.png">
+        <link rel="icon" type="image/png" sizes="32x32" href="_content/Higgs.Blazor.Theme/assets/img/favicon/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="_content/Higgs.Blazor.Theme/assets/img/favicon/favicon-16x16.png">
+        <link rel="mask-icon" href="assets/img/favicon/safari-pinned-tab.svg" color="#5bbad5">
+
+        <link href="@ThemeService.BaseThemepath/appthemes/portal/css/bootstrap.css" rel="stylesheet" type="text/css" media="all" />
+        <link href="@ThemeService.BaseThemepath/appthemes/portal/css/stack-interface.css" rel="stylesheet" type="text/css" media="all" />
+        <link href="@ThemeService.BaseThemepath/appthemes/portal/css/socicon.css" rel="stylesheet" type="text/css" media="all" />
+        <link href="@ThemeService.BaseThemepath/appthemes/portal/css/lightbox.min.css" rel="stylesheet" type="text/css" media="all" />
+        <link href="@ThemeService.BaseThemepath/appthemes/portal/css/flickity.css" rel="stylesheet" type="text/css" media="all" />
+        <link href="@ThemeService.BaseThemepath/appthemes/portal/css/iconsmind.css" rel="stylesheet" type="text/css" media="all" />
+        <link href="@ThemeService.BaseThemepath/appthemes/portal/css/jquery.steps.css" rel="stylesheet" type="text/css" media="all" />
+        <link href="@ThemeService.BaseThemepath/appthemes/portal/css/theme.css" rel="stylesheet" type="text/css" media="all" />
+
+        <link href="@ThemeService.BaseThemepath/appthemes/portal/css/font-rubiklato.css" rel="stylesheet" type="text/css" media="all" />
+        <link href="@ThemeService.BaseThemepath/appthemes/portal/assets/css/typedstyle.css" rel="stylesheet" />
+
+    }
+
+
+    @if (ThemeService.Product == Products.KonnetIn || ThemeService.Product == Products.Storewings)
+    {
+       
+
+        <link rel="apple-touch-icon" sizes="180x180" href="_content/Higgs.Blazor.Theme/assets/img/favicon/apple-touch-icon.png">
+        <link rel="icon" type="image/png" sizes="32x32" href="_content/Higgs.Blazor.Theme/assets/img/favicon/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="_content/Higgs.Blazor.Theme/assets/img/favicon/favicon-16x16.png">
+        <link rel="mask-icon" href="assets/img/favicon/safari-pinned-tab.svg" color="#5bbad5">
+
+        <link href="https://fonts.googleapis.com/css?family=Cookie|Open+Sans:400,600,700,800,900|Poppins:300,400,500,600,700|Playfair+Display:400,400i,700,700i,900" rel="stylesheet">
+        <link rel="preconnect" href="https://fonts.gstatic.com">
+        <link href="https://fonts.googleapis.com/css2?family=Open+Sans&display=swap" rel="stylesheet">
+        <link href="@ThemeService.BaseThemepath/appthemes/mobile/styles/bootstrap.css" rel="stylesheet" />
+        <link href="@ThemeService.BaseThemepath/appthemes/mobile/styles/style.css" rel="stylesheet" />
+        <link href="@ThemeService.BaseThemepath/appthemes/mobile/styles/store.css" rel="stylesheet" />
+        <link href="@ThemeService.BaseThemepath/appthemes/mobile/styles/framework.css" rel="stylesheet" />
+        <link href="@ThemeService.BaseThemepath/appthemes/mobile/styles/Custom.css" rel="stylesheet" />
+        <link href="@ThemeService.BaseThemepath/appthemes/mobile/styles/konnect-custom.css" rel="stylesheet" />
+        <link rel="@ThemeService.BaseThemepath/appthemes/mobile/stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Open+Sans:300,300i,400,400i,600,600i,700,700i,800,800i|Roboto:100,100i,300,300i,400,400i,500,500i,700,700i,900,900i">
+        <link href="@ThemeService.BaseThemepath/appthemes/mobile/fontawesome/css/all.css" rel="stylesheet" />
+
+    }
+
+
+    @if (ThemeService.Product == Products.appstudio)
+    {
+         <title>DoWhatta | Zero-Code  Platform </title>
+
+        <link rel="apple-touch-icon" sizes="180x180" href="_content/Higgs.Blazor.Theme/assets/img/favicon/apple-touch-icon.png">
+        <link rel="icon" type="image/png" sizes="32x32" href="_content/Higgs.Blazor.Theme/assets/img/favicon/favicon-32x32.png">
+        <link rel="icon" type="image/png" sizes="16x16" href="_content/Higgs.Blazor.Theme/assets/img/favicon/favicon-16x16.png">
+        <link rel="mask-icon" href="assets/img/favicon/safari-pinned-tab.svg" color="#5bbad5">
+
+        <link rel="icon" href="@ThemeService.BaseThemepath/appthemes/studio/assets/img/brand/favicon.png" type="image/x-icon" />
+        <link href="@ThemeService.BaseThemepath/appthemes/studio/assets/css/icons.css" rel="stylesheet">
+        <link id="style" href="@ThemeService.BaseThemepath/appthemes/studio/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+        <link href="@ThemeService.BaseThemepath/appthemes/studio/assets/css/style.css" rel="stylesheet">
+        <link href="@ThemeService.BaseThemepath/appthemes/studio/assets/css/style-dark.css" rel="stylesheet">
+        <link href="@ThemeService.BaseThemepath/appthemes/studio/css/style-transparent.css" rel="stylesheet">
+        <link href="@ThemeService.BaseThemepath/appthemes/studio/styles/studio-custom.css" rel="stylesheet" />
+        <link href="@ThemeService.BaseThemepath/appthemes/studio/styles/workflow-builder.css" rel="stylesheet" />
+        <link href="@ThemeService.BaseThemepath/appthemes/studio/styles/form-builder.css" rel="stylesheet" />
+        <link href="@ThemeService.BaseThemepath/appthemes/studio/styles/zoom-controls.css" rel="stylesheet" />
+        <link href="@ThemeService.BaseThemepath/appthemes/studio/styles/sidebar-border-fix.css" rel="stylesheet" />
+        <link href="@ThemeService.BaseThemepath/appthemes/studio/css/skin-modes.css" rel="stylesheet" />
+    }
+
+    <link href="@ThemeService.BaseThemepath/css/higgs-controls.css" rel="stylesheet" type="text/css" media="all" />
+    
+    <link href="@ThemeService.BaseThemepath/css/higgs-custom.css" rel="stylesheet" type="text/css" media="all" />
+
+    <link href="@ThemeService.BaseThemepath/css/higgs-variables.css" rel="stylesheet" type="text/css" media="all" />
+
+    <script src="@ThemeService.BaseThemepath/HiggsSignaturePad.js"></script>
+    <script src="@ThemeService.BaseThemepath/Higgs-Theme.js"></script>
+    <style>
+
+        :root {
+            --primary-bg-color: #4a90e2;
+            --primary-bg-hover: #4a90e2;
+            --primary-bg-border: #4a90e2;
+            --primary02: rgba(28, 213, 174, 0.2);
+            --primary05: rgba(28, 213, 174, 0.5);
+            --primary-transparentcolor: rgba(28, 213, 174, 0.2);
+            --transparentprimary-transparentcolor: rgba(255, 255, 255, 0.05);
+            --transparent-body: #38cab3;
+            --transparent-theme: rgba(0, 0, 0, 0.1);
+            --blue: $primary;
+            --indigo: $primary;
+            --purple: $purple;
+            --pink: $pink;
+            --red: $danger;
+            --orange: $orange;
+            --yellow: $warning;
+            --green: $success;
+            --teal: $teal;
+            --cyan: $info;
+            --white: $white;
+            --gray: $gray-600;
+            --gray-dark: $gray-800;
+            --secondary: $gray-600;
+            --success: $success;
+            --info: $info;
+            --warning: $warning;
+            --danger: $danger;
+            --light: $gray-100;
+            --dark: $gray-800;
+            --breakpoint-xs: 0;
+            --breakpoint-sm: 576px;
+            --breakpoint-md: 992px;
+            --breakpoint-lg: 992px;
+            --breakpoint-xl: 1200px;
+            --font-family-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+            --font-family-monospace: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+        }
+    </style>
+</HeadContent>
+
+@code {
+
+
+    protected override void OnInitialized()
+    {
+        ThemeService.Initialize(NavigationManager);
+    }
+}

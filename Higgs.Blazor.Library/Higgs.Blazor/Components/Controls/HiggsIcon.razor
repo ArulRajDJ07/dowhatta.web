@@ -1,0 +1,48 @@
+﻿@inherits HiggsComponentWithChildren
+
+@if (Visible)
+{
+    @if(this.IconType == Blazor.IconType.Icon)
+    {
+        <span class="@GetCssClass()">
+            <i class="@Icon @IconSize"></i>
+        </span>
+    }
+
+    @if (this.IconType == Blazor.IconType.SVG)
+    {
+        <span class="@GetCssClass()">
+            <i class="@Icon @IconSize"></i>
+        </span>
+
+
+    }
+    @if (this.IconType == Blazor.IconType.TextButton)
+    {
+        <i class="@Icon @IconSize"></i>@Text
+    }
+
+    @if (this.IconType == Blazor.IconType.IconOnly)
+    {
+               <i class="@Icon @IconSize"></i>
+    }
+
+    @if (this.IconType == Blazor.IconType.RoundedIcon)
+    {
+        <i class="@Icon @IconSize rounded-xl shadow-xl bg-blue-dark"></i>
+    }
+   
+    @if (this.IconType == Blazor.IconType.IconAction)
+    {
+        <i class="@Icon @IconSize" @onclick="@((e => AddHandleClick()))"></i>
+
+    }
+
+
+   
+}
+
+
+@code {
+
+}

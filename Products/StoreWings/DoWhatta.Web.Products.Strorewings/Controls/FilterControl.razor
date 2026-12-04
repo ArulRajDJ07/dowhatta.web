@@ -1,0 +1,38 @@
+﻿
+
+
+@if (DataSource != null)
+{
+    @foreach (FilterData Data in DataSource)
+    {
+        @if (Data.Selected)
+        {
+            <span class="color-red-dark border-tab border-red-dark no-click">@Data.Name</span>
+        }
+        else
+        {
+            <span class="float-left " data-tab="tab-2ab" @onclick="@((e=>DoFilter(Data)))">@Data.Name</span>
+        }
+
+    }
+}
+
+@code {
+    [Parameter] public List<FilterData> DataSource { get; set; }
+    [Parameter] public EventCallback<FilterData> OnFilterSelection { get; set; }
+
+    protected async override Task OnInitializedAsync()
+    {
+
+    }
+
+
+
+    private void DoFilter(FilterData OnSelectedFilter)
+    {
+        DataSource.ForEach(x => x.Selected = false);
+        DataSource.Where(x => x.Code == OnSelectedFilter.Code).ToList().ForEach(x => x.Selected = true);
+
+        OnFilterSelection.InvokeAsync(OnSelectedFilter);
+    }
+}

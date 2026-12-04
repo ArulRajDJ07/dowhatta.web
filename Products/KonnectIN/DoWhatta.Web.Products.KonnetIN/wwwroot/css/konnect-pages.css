@@ -1,0 +1,688 @@
+/* ========================================
+   KONNECT APPLICATION STYLES
+   Page-Specific & Component Styles
+   ======================================== */
+
+/* ========================================
+   1. DASHBOARD STYLES
+   ======================================== */
+
+.konnect-dashboard {
+    min-height: 100vh;
+    background: var(--konnect-gray-50);
+    padding: var(--konnect-space-xl);
+}
+
+.konnect-dashboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: var(--konnect-space-2xl);
+}
+
+.konnect-dashboard-title {
+    font-size: var(--konnect-text-4xl);
+    font-weight: var(--konnect-font-bold);
+    color: var(--konnect-black);
+}
+
+.konnect-dashboard-subtitle {
+    font-size: var(--konnect-text-base);
+    color: var(--konnect-gray-600);
+    margin-top: var(--konnect-space-sm);
+}
+
+.konnect-dashboard-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: var(--konnect-space-lg);
+    margin-bottom: var(--konnect-space-2xl);
+}
+
+.konnect-stat-card {
+    background: var(--konnect-white);
+    border-radius: var(--konnect-radius-xl);
+    padding: var(--konnect-space-xl);
+    box-shadow: var(--konnect-shadow-md);
+    transition: var(--konnect-transition-all);
+    position: relative;
+    overflow: hidden;
+}
+
+.konnect-stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: var(--konnect-gradient-primary);
+}
+
+.konnect-stat-card:hover {
+    transform: translateY(-4px);
+    box-shadow: var(--konnect-shadow-xl);
+}
+
+.konnect-stat-label {
+    font-size: var(--konnect-text-sm);
+    color: var(--konnect-gray-600);
+    margin-bottom: var(--konnect-space-sm);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.konnect-stat-value {
+    font-size: var(--konnect-text-4xl);
+    font-weight: var(--konnect-font-bold);
+    color: var(--konnect-black);
+    margin-bottom: var(--konnect-space-xs);
+}
+
+.konnect-stat-change {
+    display: inline-flex;
+    align-items: center;
+    font-size: var(--konnect-text-sm);
+    font-weight: var(--konnect-font-medium);
+}
+
+.konnect-stat-change.positive {
+    color: var(--konnect-success);
+}
+
+.konnect-stat-change.negative {
+    color: var(--konnect-error);
+}
+
+.konnect-stat-icon {
+    position: absolute;
+    top: var(--konnect-space-lg);
+    right: var(--konnect-space-lg);
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--konnect-radius-lg);
+    background: var(--konnect-gradient-subtle);
+    color: var(--konnect-primary);
+    font-size: var(--konnect-text-2xl);
+}
+
+/* ========================================
+   2. PRODUCT LISTING STYLES
+   ======================================== */
+
+.konnect-product-listing {
+    padding: var(--konnect-space-xl);
+    background: var(--konnect-gray-50);
+    min-height: 100vh;
+}
+
+.konnect-product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: var(--konnect-space-xl);
+}
+
+.konnect-product-card {
+    background: var(--konnect-white);
+    border-radius: var(--konnect-radius-2xl);
+    overflow: hidden;
+    box-shadow: var(--konnect-shadow-md);
+    transition: var(--konnect-transition-all);
+    cursor: pointer;
+}
+
+.konnect-product-card:hover {
+    transform: translateY(-6px);
+    box-shadow: var(--konnect-shadow-2xl);
+}
+
+.konnect-product-image {
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+    background: var(--konnect-gradient-subtle);
+}
+
+.konnect-product-content {
+    padding: var(--konnect-space-lg);
+}
+
+.konnect-product-title {
+    font-size: var(--konnect-text-lg);
+    font-weight: var(--konnect-font-semibold);
+    color: var(--konnect-black);
+    margin-bottom: var(--konnect-space-sm);
+}
+
+.konnect-product-description {
+    font-size: var(--konnect-text-sm);
+    color: var(--konnect-gray-600);
+    margin-bottom: var(--konnect-space-md);
+    line-height: var(--konnect-leading-relaxed);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+
+.konnect-product-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: var(--konnect-space-md);
+    border-top: 1px solid var(--konnect-gray-200);
+}
+
+.konnect-product-price {
+    font-size: var(--konnect-text-xl);
+    font-weight: var(--konnect-font-bold);
+    color: var(--konnect-primary);
+}
+
+.konnect-product-badge {
+    position: absolute;
+    top: var(--konnect-space-md);
+    right: var(--konnect-space-md);
+}
+
+/* ========================================
+   3. BOOKING STYLES
+   ======================================== */
+
+.konnect-booking-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: var(--konnect-space-2xl) var(--konnect-space-base);
+}
+
+.konnect-booking-header {
+    text-align: center;
+    margin-bottom: var(--konnect-space-3xl);
+}
+
+.konnect-booking-steps {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: var(--konnect-space-3xl);
+    position: relative;
+}
+
+.konnect-booking-steps::before {
+    content: '';
+    position: absolute;
+    top: 20px;
+    left: 0;
+    width: 100%;
+    height: 2px;
+    background: var(--konnect-gray-200);
+    z-index: 0;
+}
+
+.konnect-booking-step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+    flex: 1;
+}
+
+.konnect-booking-step-circle {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--konnect-white);
+    border: 2px solid var(--konnect-gray-300);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: var(--konnect-font-semibold);
+    color: var(--konnect-gray-500);
+    margin-bottom: var(--konnect-space-sm);
+    transition: var(--konnect-transition-base);
+}
+
+.konnect-booking-step.active .konnect-booking-step-circle {
+    background: var(--konnect-gradient-primary);
+    border-color: var(--konnect-primary);
+    color: var(--konnect-white);
+    box-shadow: var(--konnect-shadow-primary);
+}
+
+.konnect-booking-step.completed .konnect-booking-step-circle {
+    background: var(--konnect-success);
+    border-color: var(--konnect-success);
+    color: var(--konnect-white);
+}
+
+.konnect-booking-step-label {
+    font-size: var(--konnect-text-sm);
+    color: var(--konnect-gray-600);
+    text-align: center;
+}
+
+.konnect-booking-step.active .konnect-booking-step-label {
+    color: var(--konnect-primary);
+    font-weight: var(--konnect-font-semibold);
+}
+
+.konnect-booking-form {
+    background: var(--konnect-white);
+    border-radius: var(--konnect-radius-2xl);
+    padding: var(--konnect-space-2xl);
+    box-shadow: var(--konnect-shadow-lg);
+}
+
+.konnect-booking-summary {
+    background: var(--konnect-gradient-subtle);
+    border-radius: var(--konnect-radius-xl);
+    padding: var(--konnect-space-xl);
+    margin-top: var(--konnect-space-xl);
+}
+
+.konnect-booking-total {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: var(--konnect-space-lg);
+    border-top: 2px solid var(--konnect-primary);
+    margin-top: var(--konnect-space-lg);
+}
+
+.konnect-booking-total-label {
+    font-size: var(--konnect-text-lg);
+    font-weight: var(--konnect-font-semibold);
+    color: var(--konnect-black);
+}
+
+.konnect-booking-total-amount {
+    font-size: var(--konnect-text-3xl);
+    font-weight: var(--konnect-font-bold);
+    color: var(--konnect-primary);
+}
+
+/* ========================================
+   4. PARTNER PAGES (FIELD/BRAND)
+   ======================================== */
+
+.konnect-partner-container {
+    padding: var(--konnect-space-xl);
+    background: var(--konnect-gray-50);
+    min-height: 100vh;
+}
+
+.konnect-partner-header {
+    background: var(--konnect-white);
+    border-radius: var(--konnect-radius-2xl);
+    padding: var(--konnect-space-2xl);
+    margin-bottom: var(--konnect-space-2xl);
+    box-shadow: var(--konnect-shadow-md);
+}
+
+.konnect-partner-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    background: var(--konnect-gradient-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--konnect-white);
+    font-size: var(--konnect-text-4xl);
+    font-weight: var(--konnect-font-bold);
+    margin-bottom: var(--konnect-space-lg);
+}
+
+.konnect-partner-name {
+    font-size: var(--konnect-text-3xl);
+    font-weight: var(--konnect-font-bold);
+    color: var(--konnect-black);
+    margin-bottom: var(--konnect-space-xs);
+}
+
+.konnect-partner-role {
+    font-size: var(--konnect-text-base);
+    color: var(--konnect-primary);
+    font-weight: var(--konnect-font-medium);
+}
+
+.konnect-partner-info-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: var(--konnect-space-lg);
+    margin-top: var(--konnect-space-xl);
+}
+
+.konnect-partner-info-item {
+    display: flex;
+    flex-direction: column;
+}
+
+.konnect-partner-info-label {
+    font-size: var(--konnect-text-xs);
+    color: var(--konnect-gray-500);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: var(--konnect-space-xs);
+}
+
+.konnect-partner-info-value {
+    font-size: var(--konnect-text-base);
+    color: var(--konnect-black);
+    font-weight: var(--konnect-font-medium);
+}
+
+/* ========================================
+   5. TASKS PAGE
+   ======================================== */
+
+.konnect-tasks-container {
+    padding: var(--konnect-space-xl);
+    background: var(--konnect-gray-50);
+    min-height: 100vh;
+}
+
+.konnect-task-list {
+    display: flex;
+    flex-direction: column;
+    gap: var(--konnect-space-md);
+}
+
+.konnect-task-item {
+    background: var(--konnect-white);
+    border-radius: var(--konnect-radius-xl);
+    padding: var(--konnect-space-lg);
+    display: flex;
+    align-items: center;
+    gap: var(--konnect-space-lg);
+    box-shadow: var(--konnect-shadow-sm);
+    transition: var(--konnect-transition-all);
+    cursor: pointer;
+    border-left: 4px solid transparent;
+}
+
+.konnect-task-item:hover {
+    box-shadow: var(--konnect-shadow-md);
+    transform: translateX(4px);
+}
+
+.konnect-task-item.priority-high {
+    border-left-color: var(--konnect-error);
+}
+
+.konnect-task-item.priority-medium {
+    border-left-color: var(--konnect-warning);
+}
+
+.konnect-task-item.priority-low {
+    border-left-color: var(--konnect-success);
+}
+
+.konnect-task-checkbox {
+    width: 24px;
+    height: 24px;
+    border: 2px solid var(--konnect-gray-300);
+    border-radius: var(--konnect-radius-sm);
+    cursor: pointer;
+    transition: var(--konnect-transition-base);
+}
+
+.konnect-task-checkbox.checked {
+    background: var(--konnect-gradient-primary);
+    border-color: var(--konnect-primary);
+}
+
+.konnect-task-content {
+    flex: 1;
+}
+
+.konnect-task-title {
+    font-size: var(--konnect-text-base);
+    font-weight: var(--konnect-font-medium);
+    color: var(--konnect-black);
+    margin-bottom: var(--konnect-space-xs);
+}
+
+.konnect-task-description {
+    font-size: var(--konnect-text-sm);
+    color: var(--konnect-gray-600);
+}
+
+.konnect-task-meta {
+    display: flex;
+    align-items: center;
+    gap: var(--konnect-space-lg);
+    font-size: var(--konnect-text-sm);
+    color: var(--konnect-gray-500);
+}
+
+/* ========================================
+   6. NAVIGATION & HEADER
+   ======================================== */
+
+.konnect-navbar {
+    background: var(--konnect-white);
+    box-shadow: var(--konnect-shadow-sm);
+    padding: var(--konnect-space-base) var(--konnect-space-xl);
+    position: sticky;
+    top: 0;
+    z-index: 1000;
+}
+
+.konnect-navbar-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    max-width: 1400px;
+    margin: 0 auto;
+}
+
+.konnect-navbar-brand {
+    display: flex;
+    align-items: center;
+    gap: var(--konnect-space-md);
+}
+
+.konnect-navbar-logo {
+    height: 40px;
+    width: auto;
+}
+
+.konnect-navbar-menu {
+    display: flex;
+    align-items: center;
+    gap: var(--konnect-space-lg);
+}
+
+.konnect-navbar-link {
+    font-size: var(--konnect-text-base);
+    color: var(--konnect-gray-700);
+    font-weight: var(--konnect-font-medium);
+    text-decoration: none;
+    transition: var(--konnect-transition-base);
+    padding: var(--konnect-space-sm) var(--konnect-space-md);
+    border-radius: var(--konnect-radius-md);
+}
+
+.konnect-navbar-link:hover {
+    color: var(--konnect-primary);
+    background: var(--konnect-gradient-subtle);
+}
+
+.konnect-navbar-link.active {
+    color: var(--konnect-primary);
+    background: var(--konnect-gradient-subtle);
+    font-weight: var(--konnect-font-semibold);
+}
+
+.konnect-navbar-profile {
+    display: flex;
+    align-items: center;
+    gap: var(--konnect-space-sm);
+    cursor: pointer;
+}
+
+.konnect-navbar-avatar {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    background: var(--konnect-gradient-primary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--konnect-white);
+    font-weight: var(--konnect-font-semibold);
+}
+
+/* ========================================
+   7. MODALS & DIALOGS
+   ======================================== */
+
+.konnect-modal-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2000;
+    animation: fadeIn 0.2s ease;
+}
+
+.konnect-modal {
+    background: var(--konnect-white);
+    border-radius: var(--konnect-radius-2xl);
+    max-width: 600px;
+    width: 90%;
+    max-height: 90vh;
+    overflow: auto;
+    box-shadow: var(--konnect-shadow-2xl);
+    animation: slideUp 0.3s ease;
+}
+
+.konnect-modal-header {
+    padding: var(--konnect-space-xl);
+    border-bottom: 1px solid var(--konnect-gray-200);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.konnect-modal-title {
+    font-size: var(--konnect-text-2xl);
+    font-weight: var(--konnect-font-bold);
+    color: var(--konnect-black);
+}
+
+.konnect-modal-close {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--konnect-gray-500);
+    transition: var(--konnect-transition-base);
+}
+
+.konnect-modal-close:hover {
+    background: var(--konnect-gray-100);
+    color: var(--konnect-black);
+}
+
+.konnect-modal-body {
+    padding: var(--konnect-space-xl);
+}
+
+.konnect-modal-footer {
+    padding: var(--konnect-space-xl);
+    border-top: 1px solid var(--konnect-gray-200);
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--konnect-space-md);
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ========================================
+   8. LOADING STATES
+   ======================================== */
+
+.konnect-skeleton {
+    background: linear-gradient(90deg, var(--konnect-gray-200) 25%, var(--konnect-gray-100) 50%, var(--konnect-gray-200) 75%);
+    background-size: 200% 100%;
+    animation: shimmer 1.5s infinite;
+    border-radius: var(--konnect-radius-md);
+}
+
+@keyframes shimmer {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
+
+.konnect-spinner {
+    border: 3px solid var(--konnect-gray-200);
+    border-top-color: var(--konnect-primary);
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+    to { transform: rotate(360deg); }
+}
+
+/* ========================================
+   9. RESPONSIVE ADJUSTMENTS
+   ======================================== */
+
+@media (max-width: 768px) {
+    .konnect-dashboard,
+    .konnect-product-listing,
+    .konnect-partner-container,
+    .konnect-tasks-container {
+        padding: var(--konnect-space-base);
+    }
+
+    .konnect-product-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .konnect-booking-steps {
+        flex-direction: column;
+        gap: var(--konnect-space-lg);
+    }
+
+    .konnect-booking-steps::before {
+        display: none;
+    }
+
+    .konnect-navbar-menu {
+        display: none;
+    }
+}

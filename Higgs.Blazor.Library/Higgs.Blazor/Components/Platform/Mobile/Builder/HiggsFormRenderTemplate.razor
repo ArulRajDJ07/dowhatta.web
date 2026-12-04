@@ -1,0 +1,11 @@
+﻿@typeparam TItem
+
+@if (Template != null)
+{
+    @Template(Item)
+}
+
+@code {
+    [Parameter] public TItem Item { get; set; } = default!;
+    [Parameter] public RenderFragment<TItem>? Template { get; set; }
+}

@@ -1,0 +1,191 @@
+SAMPLE API Controller Template
+This file is for reference only - to be implemented in the backend API project
+
+using Microsoft.AspNetCore.Mvc;
+using System.Collections.Generic;
+using System.Linq;
+using System.Threading.Tasks;
+
+namespace DoWhatta.API.Controllers.Onboarding
+{
+    /// <summary>
+    /// API Controller for managing GetStarted carousel slides
+    /// </summary>
+    [ApiController]
+    [Route("api/onboarding")]
+    public class OnboardingController : ControllerBase
+    {
+        // TODO: Inject your data service/repository here
+        // private readonly IOnboardingService _onboardingService;
+
+        /// <summary>
+        /// Get GetStarted carousel slides for a specific product/tenant
+        /// </summary>
+        /// <param name="productId">Product identifier (e.g., "konnectin", "studio", "bewell")</param>
+        /// <returns>List of carousel slides</returns>
+        [HttpGet("getstarted-slides")]
+        public async Task<IActionResult> GetStartedSlides([FromQuery] string productId = "konnectin")
+        {
+            // TODO: Implement actual data retrieval from database
+            // var slides = await _onboardingService.GetSlidesByProductAsync(productId);
+
+            // Sample response - replace with actual database query
+            var slides = new GetStartedSlidesResponse
+            {
+                Slides = new List<GetStartedSlideDto>
+                {
+                    new GetStartedSlideDto
+                    {
+                        Id = 1,
+                        Order = 1,
+                        Title = "Welcome to<br/><span class='brand-name'>KONNET</span>",
+                        Description = "Connecting Brands with Real People",
+                        BackgroundImage = "images/pictures/Konnect_slide1.png",
+                        ButtonText = "Next",
+                        IsActive = true,
+                        ProductId = "konnectin"
+                    },
+                    new GetStartedSlideDto
+                    {
+                        Id = 2,
+                        Order = 2,
+                        Title = "Promote Your<br/>Brand Locally",
+                        Description = "Reach people in apartments, schools & local communities",
+                        BackgroundImage = "images/pictures/Konnect_slide2.png",
+                        ButtonText = "Next",
+                        IsActive = true,
+                        ProductId = "konnectin"
+                    },
+                    new GetStartedSlideDto
+                    {
+                        Id = 3,
+                        Order = 3,
+                        Title = "List Your<br/>Space",
+                        Description = "Apartments, schools & restaurants can host promotions",
+                        BackgroundImage = "images/pictures/Konnect_slide3.png",
+                        ButtonText = "Next",
+                        IsActive = true,
+                        ProductId = "konnectin"
+                    },
+                    new GetStartedSlideDto
+                    {
+                        Id = 4,
+                        Order = 4,
+                        Title = "Simple &<br/>Powerful",
+                        Description = "Brands create campaigns → Places host → People engage",
+                        BackgroundImage = "images/pictures/Konnect_slide4.png",
+                        ButtonText = "Next",
+                        IsActive = true,
+                        ProductId = "konnectin"
+                    },
+                    new GetStartedSlideDto
+                    {
+                        Id = 5,
+                        Order = 5,
+                        Title = "Start Connecting",
+                        Description = "Grow your brand or earn from your space",
+                        BackgroundImage = "images/pictures/Konnect_slide5.png",
+                        ButtonText = "Get Started",
+                        IsActive = true,
+                        ProductId = "konnectin"
+                    }
+                }
+            };
+
+            return Ok(slides);
+        }
+
+        /// <summary>
+        /// Create or update carousel slides (Admin endpoint)
+        /// </summary>
+        [HttpPost("getstarted-slides")]
+        // [Authorize(Roles = "Admin")] // Add authorization
+        public async Task<IActionResult> UpsertSlides([FromBody] List<GetStartedSlideDto> slides)
+        {
+            // TODO: Implement create/update logic
+            // await _onboardingService.UpsertSlidesAsync(slides);
+
+            return Ok(new { message = "Slides updated successfully" });
+        }
+
+        /// <summary>
+        /// Delete a specific slide (Admin endpoint)
+        /// </summary>
+        [HttpDelete("getstarted-slides/{id}")]
+        // [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> DeleteSlide(int id)
+        {
+            // TODO: Implement delete logic
+            // await _onboardingService.DeleteSlideAsync(id);
+
+            return Ok(new { message = $"Slide {id} deleted successfully" });
+        }
+
+        /// <summary>
+        /// Reorder slides (Admin endpoint)
+        /// </summary>
+        [HttpPut("getstarted-slides/reorder")]
+        // [Authorize(Roles = "Admin")]
+        public async Task<IActionResult> ReorderSlides([FromBody] List<SlideOrderDto> slideOrders)
+        {
+            // TODO: Implement reorder logic
+            // await _onboardingService.ReorderSlidesAsync(slideOrders);
+
+            return Ok(new { message = "Slides reordered successfully" });
+        }
+    }
+
+    #region DTOs
+
+    public class GetStartedSlidesResponse
+    {
+        public List<GetStartedSlideDto> Slides { get; set; }
+    }
+
+    public class GetStartedSlideDto
+    {
+        public int Id { get; set; }
+        public int Order { get; set; }
+        public string Title { get; set; }
+        public string Description { get; set; }
+        public string BackgroundImage { get; set; }
+        public string ButtonText { get; set; }
+        public bool IsActive { get; set; }
+        public string ProductId { get; set; }
+    }
+
+    public class SlideOrderDto
+    {
+        public int Id { get; set; }
+        public int Order { get; set; }
+    }
+
+    #endregion
+}
+
+/*
+ * DATABASE SCHEMA (Sample SQL)
+ * 
+ * CREATE TABLE OnboardingSlides (
+ *     Id INT PRIMARY KEY IDENTITY(1,1),
+ *     ProductId NVARCHAR(50) NOT NULL,
+ *     [Order] INT NOT NULL,
+ *     Title NVARCHAR(500) NOT NULL,
+ *     Description NVARCHAR(1000) NOT NULL,
+ *     BackgroundImage NVARCHAR(500) NOT NULL,
+ *     ButtonText NVARCHAR(50) NOT NULL,
+ *     IsActive BIT NOT NULL DEFAULT 1,
+ *     CreatedDate DATETIME NOT NULL DEFAULT GETDATE(),
+ *     ModifiedDate DATETIME NULL,
+ *     CONSTRAINT UQ_ProductSlide UNIQUE (ProductId, [Order])
+ * );
+ * 
+ * -- Sample data for KonnectIN
+ * INSERT INTO OnboardingSlides (ProductId, [Order], Title, Description, BackgroundImage, ButtonText)
+ * VALUES 
+ * ('konnectin', 1, 'Welcome to<br/><span class=''brand-name''>KONNET</span>', 
+ *  'Connecting Brands with Real People', 'images/pictures/Konnect_slide1.png', 'Next'),
+ * ('konnectin', 2, 'Promote Your<br/>Brand Locally', 
+ *  'Reach people in apartments, schools & local communities', 'images/pictures/Konnect_slide2.png', 'Next');
+ * -- Add remaining slides...
+ */

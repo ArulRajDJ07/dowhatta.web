@@ -1,0 +1,99 @@
+@inject IStudio iStudio
+@using Higgs.Blazor.Theme
+@inherits LayoutComponentBase
+
+
+
+
+<HiggsTheme />
+<div class="higgs-auth-root">
+    @Body
+</div>
+
+
+
+
+
+@code {
+
+	private bool IsDarkTheme { get; set; } = false;
+	private bool IsToogle { get; set; } = false;
+	private string PageTitle { get; set; }
+	private StudioProduct StudioProduct { get; set; }
+	protected async override void OnInitialized()
+	{
+		PageTitle = "Login";
+		StudioProduct = await iStudio.GetProduct();
+
+
+	}
+
+
+	public async Task OnToogleSideBarClick(bool Toogle)
+	{
+		IsToogle = Toogle;
+
+		if (Toogle)
+		{
+			JSRuntime.InvokeVoidAsync("HiggsTheme.SetClass", "app");
+			JSRuntime.InvokeVoidAsync("HiggsTheme.SetClass", "sidebar-mini");
+			JSRuntime.InvokeVoidAsync("HiggsTheme.SetClass", "sidenav-toggled");
+		}
+		else
+		{
+			JSRuntime.InvokeVoidAsync("HiggsTheme.RemoveClass", "app");
+			JSRuntime.InvokeVoidAsync("HiggsTheme.RemoveClass", "sidebar-mini");
+			JSRuntime.InvokeVoidAsync("HiggsTheme.RemoveClass", "sidenav-toggled");
+		}
+	}
+
+
+	public async Task OnToogleThemeClick(bool Toogle)
+	{
+		IsDarkTheme = Toogle;
+		if (IsDarkTheme)
+		{
+			JSRuntime.InvokeVoidAsync("HiggsTheme.SetClass", "dark-theme");
+		}
+		else
+		{
+			JSRuntime.InvokeVoidAsync("HiggsTheme.RemoveClass", "dark-theme");
+		}
+
+	}
+
+
+	void OnClick(string buttonName)
+	{
+		JSRuntime.InvokeVoidAsync("HiggsTheme.SetTheme", "dark-theme");
+	}
+
+	public async Task OnRefreshClick(MouseEventArgs args)
+	{
+
+		try
+		{
+			PageRoute.NavigateTo("/theappstars", true);
+		}
+		finally
+		{
+
+		}
+	}
+
+
+	public async Task OnRedirectClick(string Path)
+	{
+
+		try
+		{
+			PageTitle = Path;
+			PageRoute.NavigateTo("/"+Path, true);
+		}
+		finally
+		{
+
+		}
+	}
+
+}

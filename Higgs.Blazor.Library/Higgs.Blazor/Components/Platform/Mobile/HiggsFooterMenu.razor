@@ -1,0 +1,34 @@
+﻿@using Higgs.Blazor
+@inherits ComponentBase
+
+<div class="@FooterContainerClass">
+    @ChildContent
+</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback<HiggsFooterMenuItem> OnItemSelected { get; set; }
+    [Parameter] public string CssClass { get; set; } = "footer-menu-5-icons footer-menu-style-1 global-transition-effect";
+    [Parameter] public Product ProductType { get; set; } = Product.Joshbrains;
+
+    private string FooterContainerClass => 
+        ProductType == Product.Konnect 
+            ? $"konnect-footer {CssClass}" 
+            : CssClass;
+}
+
+<style>
+    .konnect-footer {
+        background: white;
+        border-top: 1px solid #E5E5EA;
+        display: flex;
+        justify-content: space-around;
+        align-items: center;
+        padding: 4px 0 max(4px, env(safe-area-inset-bottom));
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 999;
+    }
+</style>

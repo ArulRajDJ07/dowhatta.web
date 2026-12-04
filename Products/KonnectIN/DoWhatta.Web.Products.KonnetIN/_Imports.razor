@@ -1,0 +1,65 @@
+﻿@using DoWhatta.Platform.DTO.Features.Products
+@using DoWhatta.Platform.DTO.Features.FeaturePage.Models
+@using DoWhatta.Platform.DTO.Features.PageSections.Models
+@using DoWhatta.Platform.DTO.Features.PageField.Models
+@using Higgs.Blazor.Icon
+@using static Microsoft.AspNetCore.Components.Web.RenderMode
+@using Higgs.Blazor.Foundation.Extension
+
+@inject ThemeService iThemeService
+@inject IBrowserService BrowserService
+@inject IDoWhattaContextService AppContextService
+@inject IUserAgentService UserService
+@inject ITokenService TokenService
+@inject DoWhattaAPISetting ServiceSettings
+@inject IHttpServiceClient HttpServiceClient
+@inject IEntitlementService LicenseService
+@inject IRenderModeService RenderModeService
+
+
+@using DoWhatta.Platform.DTO.Features.Products.Models
+@using DoWhatta.Platform.DTO.Features.ProductFeatures.Models
+@using Higgs.Blazor.Common
+@using Higgs.Blazor.Components.Platform.Mobile.Layout
+
+@using Microsoft.AspNetCore.Components.Web
+@inject Microsoft.AspNetCore.Components.NavigationManager PageRoute
+@using Microsoft.JSInterop
+@inject IJSRuntime JSRuntime
+
+@using DoWhatta.Web.Platform.Service.Settings
+@using DoWhatta.Web.Platform.Service.Workflow
+@using DoWhatta.Web.Platform.HiggsBlazor.Builder.Page;
+@using DoWhatta.Web.Platform.HiggsBlazor.Builder.Mapper
+@using DoWhatta.Web.Platform.HiggsBlazor.Builder.Extenstions
+
+@using DoWhatta.Web.Products.KonnetIN.Components
+@using DoWhatta.Web.Products.KonnetIN.Controls
+@using DoWhatta.Web.Products.KonnetIN.Layout
+@using DoWhatta.Web.Products.KonnetIN.Pages
+@using DoWhatta.Platform.DTO.Features.User.Models
+
+
+@using Higgs.Blazor
+@using Higgs.Blazor.Builder
+@using Higgs.Blazor.Components.Layout
+@using Higgs.Blazor.Components.Platform
+@using Higgs.Blazor.Components.Platform.Basic
+@using Higgs.Blazor.Components.Platform.Mobile
+@using Higgs.Blazor.Components.Platform.Mobile.Identity
+@using Higgs.Blazor.Components.Platform.Mobile.Builder
+@using Higgs.Blazor.Components.Controls
+@using Higgs.Blazor.Components.Module
+@using Higgs.Blazor.Theme
+@using Higgs.Blazor.Foundation.Extension
+@using Higgs.Blazor.Foundation.Session.Storage
+@using Higgs.Blazor.Foundation.Session.Context
+@using Higgs.Blazor.Foundation.Communication.Device
+@using Higgs.Blazor.Foundation.Authentication.Token
+@using Higgs.Blazor.Foundation.Http
+
+@using DoWhatta.Web.Platform.Service.Entitlement
+@using DoWhatta.Platform.DTO
+
+
+

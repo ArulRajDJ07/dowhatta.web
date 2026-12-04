@@ -1,0 +1,128 @@
+﻿@using System.Text.RegularExpressions
+@using System.Linq.Expressions
+
+@if (RenderMode == FormBuilderRenderMode.Mobile)
+{
+    <div class="input-style input-style-1 @(Field?.IsRequired == true ? "input-required" : "") @(CssClass)">
+        <label class="color-highlight">@Field?.FieldName</label>
+        @if (Field?.IsRequired == true)
+        {
+            <em>(required)</em>
+        }
+
+        <input id="@Id"
+               type="text"
+               class="form-control @(Field?.CssClass)"
+               placeholder="@Field?.Placeholder"
+               value="@Value"
+               @oninput="OnInputChanged"
+               readonly="@IsReadOnly"
+               style="@Field?.Style"
+               @attributes="AdditionalAttributes" />
+
+        @if (!string.IsNullOrEmpty(ValidationMessage))
+        {
+            <small class="text-danger">@ValidationMessage</small>
+        }
+    </div>
+}
+else
+{
+    <div class="mb-3">
+        <label for="@Id" class="form-label">@Field?.FieldName</label>
+        
+        <input id="@Id"
+               type="text"
+               class="form-control @(Field?.CssClass) @(CssClass)"
+               placeholder="@Field?.Placeholder"
+               value="@Value"
+               @oninput="OnInputChanged"
+               readonly="@IsReadOnly"
+               style="@Field?.Style"
+               @attributes="AdditionalAttributes" />
+
+        @if (!string.IsNullOrEmpty(ValidationMessage))
+        {
+            <small class="text-danger d-block mt-1">@ValidationMessage</small>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public HiggsField? Field { get; set; }
+    [Parameter] public FormBuilderRenderMode RenderMode { get; set; } = FormBuilderRenderMode.Mobile;
+
+    // Two-way binding support for @bind-Value
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public Expression<Func<string?>>? ValueExpression { get; set; }
+
+    [Parameter] public string? Mask { get; set; } // e.g. "(999) 999-9999" or "##/##/####"
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter] public bool IsReadOnly { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string Id => Field?.EntityFieldName ?? Guid.NewGuid().ToString("N");
+    private string? ValidationMessage { get; set; }
+
+    private async void OnInputChanged(ChangeEventArgs e)
+    {
+        string? rawValue = e.Value?.ToString() ?? string.Empty;
+
+        if (!string.IsNullOrWhiteSpace(Mask))
+            rawValue = ApplyMask(rawValue);
+
+        Value = rawValue;
+        if (Field != null)
+            Field.Value = rawValue;
+
+        await ValueChanged.InvokeAsync(rawValue);
+        ValidateInput();
+    }
+
+    private string ApplyMask(string input)
+    {
+        if (string.IsNullOrEmpty(Mask))
+            return input;
+
+        var numeric = new Regex("[0-9]");
+        var result = "";
+        int inputIndex = 0;
+
+        foreach (var ch in Mask)
+        {
+            if (inputIndex >= input.Length)
+                break;
+
+            if (ch == '#' || ch == '9')
+            {
+                if (numeric.IsMatch(input[inputIndex].ToString()))
+                {
+                    result += input[inputIndex];
+                    inputIndex++;
+                }
+                else
+                {
+                    inputIndex++;
+                    continue;
+                }
+            }
+            else
+            {
+                result += ch;
+                if (input.Length > inputIndex && input[inputIndex] == ch)
+                    inputIndex++;
+            }
+        }
+
+        return result;
+    }
+
+    private void ValidateInput()
+    {
+        if (Field?.IsRequired == true && string.IsNullOrWhiteSpace(Value))
+            ValidationMessage = $"{Field?.FieldName} is required.";
+        else
+            ValidationMessage = null;
+    }
+}

@@ -1,0 +1,13 @@
+﻿@typeparam TValue
+
+@if (!Matched)
+{
+    @ChildContent
+}
+
+@code {
+    [CascadingParameter] private HiggsSwitch<TValue>? Switch { get; set; }
+
+    [Parameter] public bool Matched { get; set; } = false;
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

@@ -1,0 +1,89 @@
+﻿HIGGS WORKFLOW ENGINE – PHASE 6: ASSIGNMENT ENGINE BLUEPRINT
+=============================================================
+
+1. PURPOSE OF ASSIGNMENT ENGINE
+--------------------------------
+The Assignment Engine decides **who** should handle the next step of the workflow
+based on AssignmentRules defined in FeaturePage.WorkflowJson.
+
+Example:
+[
+  { "When": "Amount > 5000", "AssignTo": "Manager" },
+  { "When": "Amount <= 5000", "AssignTo": "Clerk" }
+]
+
+AssignmentEngine returns a string identifier:
+- a user id, or
+- a role name (to be resolved by higher layers)
+
+2. INPUTS
+---------
+- HiggsEventContext.FormData
+- HiggsEventContext.State
+- HiggsWorkflowDefinition.AssignmentRules
+- ExpressionEvaluator for rule conditions
+
+3. ASSIGNMENT ENGINE INTERFACE
+-------------------------------
+public interface IAssignmentEngine
+{
+    Task<string?> AssignAsync(
+        HiggsEventContext context,
+        HiggsWorkflowDefinition workflow);
+}
+
+4. IMPLEMENTATION
+------------------
+public sealed class AssignmentEngine : IAssignmentEngine
+{
+    private readonly IExpressionEvaluator _expressionEvaluator;
+
+    public AssignmentEngine(IExpressionEvaluator expressionEvaluator)
+    {
+        _expressionEvaluator = expressionEvaluator;
+    }
+
+    public Task<string?> AssignAsync(
+        HiggsEventContext context,
+        HiggsWorkflowDefinition workflow)
+    {
+        if (workflow.AssignmentRules == null || workflow.AssignmentRules.Count == 0)
+            return Task.FromResult<string?>(null);
+
+        foreach (var rule in workflow.AssignmentRules)
+        {
+            bool condition = _expressionEvaluator.Evaluate(
+                rule.When,
+                context.FormData,
+                context.State);
+
+            if (condition)
+            {
+                string target = rule.AssignTo;
+                context.State["AssignedUserOrRole"] = target;
+                Console.WriteLine($"[ASSIGNMENT] Rule matched → {target}");
+                return Task.FromResult<string?>(target);
+            }
+        }
+
+        // No rule matched
+        Console.WriteLine("[ASSIGNMENT] No assignment rule matched");
+        return Task.FromResult<string?>(null);
+    }
+}
+
+5. USAGE IN SAVE ENGINE
+------------------------
+In SaveEngine.ExecuteAsync:
+
+var newStage = await _routingEngine.EvaluateAsync(context, pageWorkflow);
+context.State["Stage"] = newStage;
+
+var assignment = await _assignmentEngine.AssignAsync(context, pageWorkflow);
+context.State["AssignedUser"] = assignment;
+
+6. DI REGISTRATION
+-------------------
+services.AddScoped<IAssignmentEngine, AssignmentEngine>();
+
+END OF PHASE 6 BLUEPRINT

@@ -1,0 +1,10 @@
+
+.identity-mobile {
+    padding: 16px;
+}
+
+.identity-web {
+    max-width: 380px;
+    margin: auto;
+    padding: 0;
+}

@@ -1,0 +1,57 @@
+@namespace Higgs.Blazor.Components.Builder
+
+<div class="builder-section-left">
+    @if (ShowToggleButton)
+    {
+        <button class="breadcrumb-back-btn"
+                @onclick="HandleToggleClick" 
+                title="@ToggleButtonTitle">
+            <i class="fe fe-@ToggleIcon"></i>
+        </button>
+    }
+    @if (TitleContent != null)
+    {
+        @TitleContent
+    }
+    else if (!string.IsNullOrEmpty(Title))
+    {
+        <h2 class="builder-section-title">@Title</h2>
+    }
+</div>
+<div class="builder-section-actions">
+    @if (ActionsContent != null)
+    {
+        @ActionsContent
+    }
+</div>
+
+@code {
+    [Parameter]
+    public string? Title { get; set; }
+
+    [Parameter]
+    public RenderFragment? TitleContent { get; set; }
+
+    [Parameter]
+    public RenderFragment? ActionsContent { get; set; }
+
+    [Parameter]
+    public bool ShowToggleButton { get; set; } = false;
+
+    [Parameter]
+    public string ToggleIcon { get; set; } = "chevron-left";
+
+    [Parameter]
+    public string ToggleButtonTitle { get; set; } = "Toggle Panel";
+
+    [Parameter]
+    public EventCallback OnToggleClick { get; set; }
+
+    private async Task HandleToggleClick()
+    {
+        if (OnToggleClick.HasDelegate)
+        {
+            await OnToggleClick.InvokeAsync();
+        }
+    }
+}

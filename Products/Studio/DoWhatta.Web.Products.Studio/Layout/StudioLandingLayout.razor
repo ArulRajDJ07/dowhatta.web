@@ -1,0 +1,16 @@
+﻿@inherits LayoutComponentBase
+@inject IStudio iStudio
+@using Higgs.Blazor.Theme
+@inject ThemeService iThemeService
+
+
+<HiggsTheme />
+<StudioLandingPage BackgroundImage="@iThemeService.url("images/pictures/On_Boarding_2.png")">
+    <LeftPanel>
+        @Body
+    </LeftPanel>   
+</StudioLandingPage>
+
+@code {
+
+}

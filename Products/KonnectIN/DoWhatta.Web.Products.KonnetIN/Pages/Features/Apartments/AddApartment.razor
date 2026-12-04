@@ -1,0 +1,577 @@
+@page "/add-apartment"
+@layout KonnectINMaster
+@using Higgs.Blazor
+@using Higgs.Blazor.Components.Platform.Basic
+@using Higgs.Blazor.Components.Platform.Mobile.Layout
+@inject NavigationManager NavigationManager
+@inject HiggsAppStateService AppStateService
+@implements IDisposable
+
+<div class="add-apartment-page">
+
+    <!-- Step Indicator -->
+    <div class="step-indicator">
+        <div class="step @(CurrentStep >= 1 ? "step-active" : "step-inactive")">
+            <div class="step-circle @(CurrentStep >= 1 ? "circle-active" : "circle-inactive")">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="3" width="18" height="18" rx="3" stroke="white" stroke-width="2" fill="none"/>
+                    <path d="M7 12h10M12 7v10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <span class="step-label @(CurrentStep == 1 ? "label-active" : "label-inactive")">Basic Info</span>
+        </div>
+
+        <div class="step-line @(CurrentStep >= 2 ? "line-active" : "line-inactive")"></div>
+
+        <div class="step @(CurrentStep >= 2 ? "step-active" : "step-inactive")">
+            <div class="step-circle @(CurrentStep >= 2 ? "circle-active" : "circle-inactive")">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <path d="M4 6h16M4 10h16M4 14h10" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <span class="step-label @(CurrentStep == 2 ? "label-active" : "label-inactive")">Households</span>
+        </div>
+
+        <div class="step-line @(CurrentStep >= 3 ? "line-active" : "line-inactive")"></div>
+
+        <div class="step @(CurrentStep >= 3 ? "step-active" : "step-inactive")">
+            <div class="step-circle @(CurrentStep >= 3 ? "circle-active" : "circle-inactive")">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                    <rect x="3" y="5" width="18" height="14" rx="2" stroke="white" stroke-width="2" fill="none"/>
+                    <circle cx="12" cy="12" r="3" stroke="white" stroke-width="2"/>
+                    <path d="M16 5V3M8 5V3" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <span class="step-label @(CurrentStep == 3 ? "label-active" : "label-inactive")">Photos</span>
+        </div>
+    </div>
+
+    <!-- Step 1: Basic Info -->
+    @if (CurrentStep == 1)
+    {
+        <div class="form-section">
+            <h2 class="form-section-title">Apartment Details</h2>
+
+            <div class="form-card">
+                <div class="form-group">
+                    <label class="form-label">Apartment / Society Name</label>
+                    <input class="form-input" type="text" placeholder="Sunshine Heights" @bind="ApartmentName" @bind:event="oninput" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Address</label>
+                    <input class="form-input" type="text" placeholder="12 Park Street, Downtown" @bind="Address" @bind:event="oninput" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">City</label>
+                    <input class="form-input" type="text" placeholder="Mumbai" @bind="City" @bind:event="oninput" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">State</label>
+                    <input class="form-input" type="text" placeholder="Maharashtra" @bind="State" @bind:event="oninput" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">PIN Code</label>
+                    <input class="form-input" type="text" placeholder="400001" maxlength="6" @bind="PinCode" @bind:event="oninput" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Total Households</label>
+                    <div class="counter-control">
+                        <button class="counter-btn" @onclick="DecrementHouseholds" disabled="@(TotalHouseholds <= 0)">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                <path d="M5 12h14" stroke="#555" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                        <span class="counter-value">@TotalHouseholds</span>
+                        <button class="counter-btn" @onclick="IncrementHouseholds">
+                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+                                <path d="M12 5v14M5 12h14" stroke="#555" stroke-width="2" stroke-linecap="round"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        @if (!string.IsNullOrEmpty(ValidationMessage))
+        {
+            <div class="validation-message">@ValidationMessage</div>
+        }
+
+        <div class="action-footer">
+            <button class="continue-btn" @onclick="ContinueFromBasicInfo">Continue</button>
+        </div>
+    }
+
+    <!-- Step 2: Households -->
+    @if (CurrentStep == 2)
+    {
+        <div class="form-section">
+            <h2 class="form-section-title">Household Details</h2>
+
+            <div class="form-card">
+                <div class="form-group">
+                    <label class="form-label">Number of Wings / Blocks</label>
+                    <input class="form-input" type="number" placeholder="e.g. 4" @bind="NumberOfWings" @bind:event="oninput" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Floors per Wing</label>
+                    <input class="form-input" type="number" placeholder="e.g. 10" @bind="FloorsPerWing" @bind:event="oninput" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Units per Floor</label>
+                    <input class="form-input" type="number" placeholder="e.g. 3" @bind="UnitsPerFloor" @bind:event="oninput" />
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label">Resident Type</label>
+                    <select class="form-input form-select" @bind="ResidentType">
+                        <option value="">Select type</option>
+                        <option value="Owner">Owner</option>
+                        <option value="Tenant">Tenant</option>
+                        <option value="Mixed">Mixed</option>
+                    </select>
+                </div>
+            </div>
+        </div>
+
+        <div class="action-footer two-buttons">
+            <button class="back-btn" @onclick="GoBack">Back</button>
+            <button class="continue-btn" @onclick="ContinueFromHouseholds">Continue</button>
+        </div>
+    }
+
+    <!-- Step 3: Photos -->
+    @if (CurrentStep == 3)
+    {
+        <div class="form-section">
+            <h2 class="form-section-title">Apartment Photos</h2>
+
+            <div class="form-card">
+                <p class="photos-hint">Add photos of the apartment entrance, notice board, and common areas.</p>
+
+                <div class="photo-upload-area" @onclick="TriggerPhotoUpload">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none">
+                        <rect x="3" y="5" width="18" height="14" rx="2" stroke="#AEAEB2" stroke-width="1.5" fill="none"/>
+                        <circle cx="12" cy="12" r="3" stroke="#AEAEB2" stroke-width="1.5"/>
+                        <path d="M16 5V3M8 5V3" stroke="#AEAEB2" stroke-width="1.5" stroke-linecap="round"/>
+                    </svg>
+                    <p class="upload-label">Tap to add photos</p>
+                    <p class="upload-sub">JPEG, PNG up to 5 MB each</p>
+                </div>
+
+                @if (UploadedPhotos.Count > 0)
+                {
+                    <div class="photo-thumbnails">
+                        @foreach (var photo in UploadedPhotos)
+                        {
+                            <div class="photo-thumb">
+                                <span class="photo-name">@photo</span>
+                                <button class="photo-remove" @onclick="@(() => RemovePhoto(photo))">✕</button>
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+
+        <div class="action-footer two-buttons">
+            <button class="back-btn" @onclick="GoBack">Back</button>
+            <button class="continue-btn submit-btn" @onclick="SubmitApartment">Submit</button>
+        </div>
+    }
+
+</div>
+
+<style>
+    .add-apartment-page {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: #F2F2F7;
+        min-height: 100vh;
+        padding-top: 60px;
+        padding-bottom: 100px;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    /* Step Indicator */
+    .step-indicator {
+        display: flex;
+        align-items: flex-start;
+        justify-content: center;
+        padding: 20px 24px 12px;
+        background: white;
+        gap: 0;
+    }
+
+    .step {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        flex-shrink: 0;
+    }
+
+    .step-circle {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .circle-active {
+        background: linear-gradient(135deg, #E63946, #FF8B3D);
+    }
+
+    .circle-inactive {
+        background: #D1D1D6;
+    }
+
+    .step-label {
+        font-size: 11px;
+        font-weight: 600;
+        white-space: nowrap;
+    }
+
+    .label-active {
+        color: #1A1A1A;
+    }
+
+    .label-inactive {
+        color: #AEAEB2;
+    }
+
+    .step-line {
+        flex: 1;
+        height: 2px;
+        margin-top: 19px;
+        min-width: 24px;
+    }
+
+    .line-active {
+        background: linear-gradient(90deg, #E63946, #FF8B3D);
+    }
+
+    .line-inactive {
+        background: #D1D1D6;
+    }
+
+    /* Form */
+    .form-section {
+        padding: 16px 16px 0;
+    }
+
+    .form-section-title {
+        font-size: 17px;
+        font-weight: 700;
+        color: #1A1A1A;
+        margin: 0 0 12px 0;
+    }
+
+    .form-card {
+        background: white;
+        border-radius: 14px;
+        padding: 16px;
+        box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+        display: flex;
+        flex-direction: column;
+        gap: 14px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+    }
+
+    .form-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #3A3A3C;
+    }
+
+    .form-input {
+        border: 1.5px solid #E5E5EA;
+        border-radius: 10px;
+        padding: 12px 14px;
+        font-size: 15px;
+        color: #1A1A1A;
+        background: white;
+        outline: none;
+        transition: border-color 0.2s;
+        width: 100%;
+        box-sizing: border-box;
+        -webkit-appearance: none;
+    }
+
+    .form-input:focus {
+        border-color: #E63946;
+    }
+
+    .form-select {
+        cursor: pointer;
+    }
+
+    /* Counter */
+    .counter-control {
+        display: flex;
+        align-items: center;
+        border: 1.5px solid #E5E5EA;
+        border-radius: 10px;
+        overflow: hidden;
+    }
+
+    .counter-btn {
+        background: #F2F2F7;
+        border: none;
+        padding: 12px 18px;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: background 0.15s;
+    }
+
+    .counter-btn:hover:not(:disabled) {
+        background: #E5E5EA;
+    }
+
+    .counter-btn:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+    }
+
+    .counter-value {
+        flex: 1;
+        text-align: center;
+        font-size: 17px;
+        font-weight: 600;
+        color: #1A1A1A;
+    }
+
+    /* Photo Upload */
+    .photos-hint {
+        font-size: 13px;
+        color: #8E8E93;
+        margin: 0 0 14px 0;
+    }
+
+    .photo-upload-area {
+        border: 2px dashed #D1D1D6;
+        border-radius: 12px;
+        padding: 32px 20px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        cursor: pointer;
+        background: #FAFAFA;
+        transition: border-color 0.2s;
+    }
+
+    .photo-upload-area:hover {
+        border-color: #E63946;
+    }
+
+    .upload-label {
+        font-size: 14px;
+        font-weight: 600;
+        color: #3A3A3C;
+        margin: 0;
+    }
+
+    .upload-sub {
+        font-size: 11px;
+        color: #AEAEB2;
+        margin: 0;
+    }
+
+    .photo-thumbnails {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+        margin-top: 12px;
+    }
+
+    .photo-thumb {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: #F2F2F7;
+        border-radius: 8px;
+        padding: 8px 12px;
+    }
+
+    .photo-name {
+        font-size: 13px;
+        color: #3A3A3C;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .photo-remove {
+        background: none;
+        border: none;
+        color: #E63946;
+        font-size: 14px;
+        cursor: pointer;
+        padding: 0 0 0 8px;
+        flex-shrink: 0;
+    }
+
+    /* Validation */
+    .validation-message {
+        margin: 8px 16px 0;
+        padding: 10px 14px;
+        background: #FFE8E8;
+        border-radius: 8px;
+        font-size: 13px;
+        color: #E63946;
+        font-weight: 500;
+    }
+
+    /* Footer Buttons */
+    .action-footer {
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        padding: 12px 16px;
+        background: white;
+        box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+        z-index: 100;
+    }
+
+    .action-footer.two-buttons {
+        display: flex;
+        gap: 10px;
+    }
+
+    .continue-btn {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #E63946, #FF8B3D);
+        color: white;
+        font-size: 16px;
+        font-weight: 700;
+        border: none;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: opacity 0.2s;
+    }
+
+    .continue-btn:hover {
+        opacity: 0.92;
+    }
+
+    .back-btn {
+        flex: 0 0 90px;
+        padding: 16px;
+        background: #F2F2F7;
+        color: #3A3A3C;
+        font-size: 16px;
+        font-weight: 600;
+        border: none;
+        border-radius: 14px;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+
+    .back-btn:hover {
+        background: #E5E5EA;
+    }
+
+    .submit-btn {
+        flex: 1;
+    }
+</style>
+
+@code {
+    private int CurrentStep = 1;
+
+    protected override void OnInitialized()
+    {
+        AppStateService.SetCustomTitle("Add Apartment");
+    }
+
+    public void Dispose()
+    {
+        AppStateService.ClearCustomTitle();
+    }
+
+    // Step 1 – Basic Info
+    private string ApartmentName = string.Empty;
+    private string Address = string.Empty;
+    private string City = string.Empty;
+    private string State = string.Empty;
+    private string PinCode = string.Empty;
+    private int TotalHouseholds = 120;
+    private string ValidationMessage = string.Empty;
+
+    // Step 2 – Households
+    private int? NumberOfWings;
+    private int? FloorsPerWing;
+    private int? UnitsPerFloor;
+    private string ResidentType = string.Empty;
+
+    // Step 3 – Photos
+    private List<string> UploadedPhotos = new();
+
+    private void IncrementHouseholds() => TotalHouseholds++;
+    private void DecrementHouseholds() { if (TotalHouseholds > 0) TotalHouseholds--; }
+
+    private void ContinueFromBasicInfo()
+    {
+        if (string.IsNullOrWhiteSpace(ApartmentName) ||
+            string.IsNullOrWhiteSpace(Address) ||
+            string.IsNullOrWhiteSpace(City) ||
+            string.IsNullOrWhiteSpace(State) ||
+            string.IsNullOrWhiteSpace(PinCode))
+        {
+            ValidationMessage = "Please fill in all required fields.";
+            return;
+        }
+
+        ValidationMessage = string.Empty;
+        CurrentStep = 2;
+    }
+
+    private void ContinueFromHouseholds()
+    {
+        CurrentStep = 3;
+    }
+
+    private void GoBack()
+    {
+        if (CurrentStep > 1)
+            CurrentStep--;
+        else
+            NavigationManager.NavigateTo("/home");
+    }
+
+    private void TriggerPhotoUpload()
+    {
+        // Photo upload logic to be wired to a file input
+        UploadedPhotos.Add($"photo_{UploadedPhotos.Count + 1}.jpg");
+    }
+
+    private void RemovePhoto(string photo)
+    {
+        UploadedPhotos.Remove(photo);
+    }
+
+    private void SubmitApartment()
+    {
+        // TODO: call apartment service to save
+        NavigationManager.NavigateTo("/my-apartments");
+    }
+}

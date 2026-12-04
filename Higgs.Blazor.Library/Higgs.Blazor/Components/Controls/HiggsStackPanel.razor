@@ -1,0 +1,111 @@
+﻿@using Microsoft.AspNetCore.Components
+
+<div class="card card-style @(CssClass)" style="@Style">
+    @if (HeroPanel)
+    {
+        <!-- ================= HERO PANEL (Center Display) ================= -->
+        <div class="content pb-0">
+            <h3 class="text-center text-uppercase">@Title</h3>
+            @if (!string.IsNullOrEmpty(Subtitle))
+            {
+                <p class="text-center">@Subtitle</p>
+            }
+        </div>
+    }
+    else
+    {
+        <!-- ================= NORMAL / COLLAPSIBLE / TOOLBAR ================= -->
+        <div class="content mb-0 d-flex justify-content-between align-items-center" @onclick="ToggleCollapse">
+            <div class="d-flex align-items-center">
+                @if (!string.IsNullOrEmpty(Icon))
+                {
+                    <i class="@Icon color-highlight me-2"></i>
+                }
+                <div>
+                    <h4 class="color-highlight mb-0">@Title</h4>
+                    @if (!string.IsNullOrEmpty(Subtitle))
+                    {
+                        <p class="font-12 color-gray mb-0">@Subtitle</p>
+                    }
+                </div>
+            </div>
+
+            @if (ShowToolbar)
+            {
+                <div class="d-flex align-items-center gap-2">
+                    @if (OnAdd.HasDelegate)
+                    {
+                        <a href="#" class="icon icon-xs rounded-m bg-green-dark" @onclick="OnAdd">
+                            <i class="fa fa-plus color-white"></i>
+                        </a>
+                    }
+                    @if (OnEdit.HasDelegate)
+                    {
+                        <a href="#" class="icon icon-xs rounded-m bg-blue-dark" @onclick="OnEdit">
+                            <i class="fa fa-edit color-white"></i>
+                        </a>
+                    }
+                    @if (OnDelete.HasDelegate)
+                    {
+                        <a href="#" class="icon icon-xs rounded-m bg-red-dark" @onclick="OnDelete">
+                            <i class="fa fa-trash color-white"></i>
+                        </a>
+                    }
+                    @if (Collapsible)
+                    {
+                        <a href="#" class="icon icon-xs rounded-m bg-gray-dark">
+                            <i class="fa @(IsCollapsed ? "fa-chevron-down" : "fa-chevron-up") color-white"></i>
+                        </a>
+                    }
+                </div>
+            }
+            else if (Collapsible)
+            {
+                <a href="#" class="icon icon-xs rounded-m bg-gray-dark">
+                    <i class="fa @(IsCollapsed ? "fa-chevron-down" : "fa-chevron-up") color-white"></i>
+                </a>
+            }
+        </div>
+
+        @if (!IsCollapsed)
+        {
+            <div class="content pt-2">
+                @ChildContent
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter] public string? Style { get; set; }
+
+    [Parameter] public bool Collapsible { get; set; } = false;
+    [Parameter] public bool DefaultExpanded { get; set; } = true;
+    [Parameter] public bool ShowToolbar { get; set; } = false;
+
+    // Final Property Name
+    [Parameter] public bool HeroPanel { get; set; } = false;
+
+    [Parameter] public EventCallback OnAdd { get; set; }
+    [Parameter] public EventCallback OnEdit { get; set; }
+    [Parameter] public EventCallback OnDelete { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private bool IsCollapsed;
+
+    protected override void OnInitialized()
+    {
+        IsCollapsed = Collapsible && !DefaultExpanded;
+    }
+
+    private void ToggleCollapse()
+    {
+        if (Collapsible)
+            IsCollapsed = !IsCollapsed;
+    }
+}

@@ -1,0 +1,880 @@
+﻿@using Microsoft.AspNetCore.Components
+
+@if (RenderMode == HiggsPropertyRenderMode.Builder)
+{
+    <!-- ========== BUILDER MODE (Card Panel) ========== -->
+    <div class="card card-style higgs-property-panel @(IsOpen ? "higgs-property-open" : "higgs-property-closed")">
+        @if (Field is not null)
+        {
+          
+            <!-- Higgs Tabs -->
+            <HiggsTabControl ParentGroupId="higgs-property-tabs"
+                             TabStyles="@(HiggsTabStyle.Large | HiggsTabStyle.Rounded | HiggsTabStyle.NoBorder)"
+                             HighlightClass="bg-highlight">
+                                           
+
+                <!-- GENERAL TAB -->
+                <HiggsTabItem Title="General">
+                    <div class="content">
+
+                        <h5 class="font-600 mb-2">General</h5>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Field Name</label>
+                            <input class="form-control"
+                                   @bind="Field.FieldName"
+                                   @bind:after="NotifyChanged" />
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Entity Field Name</label>
+                            <input class="form-control"
+                                   @bind="Field.EntityFieldName"
+                                   @bind:after="NotifyChanged" />
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Display Name</label>
+                            <input class="form-control"
+                                   @bind="Field.DisplayName"
+                                   @bind:after="NotifyChanged" />
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Field Type</label>
+                            <select class="form-control"
+                                    @bind="Field.FieldType"
+                                    @bind:after="NotifyChanged">
+                                @foreach (var t in Enum.GetValues<HiggsFieldType>())
+                                {
+                                    <option value="@t">@t</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Placeholder</label>
+                            <input class="form-control"
+                                   @bind="Field.Placeholder"
+                                   @bind:after="NotifyChanged" />
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Tooltip</label>
+                            <input class="form-control"
+                                   @bind="Field.Tooltip"
+                                   @bind:after="NotifyChanged" />
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Default Value</label>
+                            <input class="form-control"
+                                   @bind="Field.Value"
+                                   @bind:after="NotifyChanged" />
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Display Order</label>
+                            <input type="number"
+                                   class="form-control"
+                                   @bind="Field.DisplayOrder"
+                                   @bind:after="NotifyChanged" />
+                        </div>
+
+                        <!-- Visibility switches -->
+                        <div class="divider divider-margins"></div>
+                        <h5 class="font-600 mb-2">Visibility</h5>
+
+                        <div class="custom-control ios-switch ios-switch-icon mb-2">
+                            <input type="checkbox" class="ios-input" id="hp-required"
+                                   @bind="Field.IsRequired"
+                                   @bind:after="NotifyChanged" />
+                            <label class="custom-control-label" for="hp-required">Required</label>
+                        </div>
+
+                        <div class="custom-control ios-switch ios-switch-icon mb-2">
+                            <input type="checkbox" class="ios-input" id="hp-visible"
+                                   @bind="Field.IsVisible"
+                                   @bind:after="NotifyChanged" />
+                            <label class="custom-control-label" for="hp-visible">Visible</label>
+                        </div>
+
+                        <div class="custom-control ios-switch ios-switch-icon mb-2">
+                            <input type="checkbox" class="ios-input" id="hp-readonly"
+                                   @bind="Field.IsReadOnly"
+                                   @bind:after="NotifyChanged" />
+                            <label class="custom-control-label" for="hp-readonly">Read Only</label>
+                        </div>
+
+                        <div class="custom-control ios-switch ios-switch-icon mb-3">
+                            <input type="checkbox" class="ios-input" id="hp-active"
+                                   @bind="Field.IsActive"
+                                   @bind:after="NotifyChanged" />
+                            <label class="custom-control-label" for="hp-active">Active</label>
+                        </div>
+
+                        <!-- JSON -->
+                        <div class="divider divider-margins"></div>
+                        <h5 class="font-600 mb-2">JSON</h5>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Data Lookup (JSON)</label>
+                            <textarea class="form-control" rows="2"
+                                      @bind="Field.DataLookupJson"
+                                      @bind:after="NotifyChanged"></textarea>
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Options (JSON)</label>
+                            <textarea class="form-control" rows="2"
+                                      @bind="Field.OptionsJson"
+                                      @bind:after="NotifyChanged"></textarea>
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Render Condition Expression</label>
+                            <textarea class="form-control" rows="2"
+                                      @bind="Field.RenderConditionExpression"
+                                      @bind:after="NotifyChanged"></textarea>
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Validation Rules (JSON)</label>
+                            <textarea class="form-control" rows="2"
+                                      @bind="Field.ValidationRulesJson"
+                                      @bind:after="NotifyChanged"></textarea>
+                        </div>
+
+                    </div>
+                </HiggsTabItem>
+
+                 <!-- APPEARANCE TAB -->
+                <HiggsTabItem Title="Appearance">
+                    <div class="content">
+
+                        <!-- POSITION -->
+                        <h5 class="font-600 mb-2">Position</h5>
+
+                        <div class="row mb-2">
+                            <div class="col-6">
+                                <div class="input-style input-style-1 no-borders mb-2">
+                                    <label class="color-highlight">X</label>
+                                    <input type="number" class="form-control"
+                                           value="@GetIntParam(KeyX)"
+                                           @onchange='e => SetIntParam(KeyX, e)' />
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="input-style input-style-1 no-borders mb-2">
+                                    <label class="color-highlight">Y</label>
+                                    <input type="number" class="form-control"
+                                           value="@GetIntParam(KeyY)"
+                                           @onchange='e => SetIntParam(KeyY, e)' />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-6">
+                                <div class="input-style input-style-1 no-borders mb-2">
+                                    <label class="color-highlight">W</label>
+                                    <input type="number" class="form-control"
+                                           value="@GetIntParam(KeyW)"
+                                           @onchange='e => SetIntParam(KeyW, e)' />
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="input-style input-style-1 no-borders mb-2">
+                                    <label class="color-highlight">H</label>
+                                    <input type="number" class="form-control"
+                                           value="@GetIntParam(KeyH)"
+                                           @onchange='e => SetIntParam(KeyH, e)' />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3 align-items-end">
+                            <div class="col-6">
+                                <div class="input-style input-style-1 no-borders mb-2">
+                                    <label class="color-highlight">Rotate (°)</label>
+                                    <input type="number" class="form-control"
+                                           value="@GetIntParam(KeyRotate)"
+                                           @onchange='e => SetIntParam(KeyRotate, e)' />
+                                </div>
+                            </div>
+
+                            <div class="col-6 d-flex justify-content-between">
+                                <button class="btn btn-xs border rounded"><i class="fa fa-undo"></i></button>
+                                <button class="btn btn-xs border rounded"><i class="fa fa-arrows-alt-h"></i></button>
+                                <button class="btn btn-xs border rounded"><i class="fa fa-play"></i></button>
+                            </div>
+                        </div>
+
+                        <!-- TEXT -->
+                        <h5 class="font-600 mb-2">Text</h5>
+
+                        <div class="row mb-2">
+                            <div class="col-6">
+                                <div class="input-style input-style-1 no-borders mb-2">
+                                    <label class="color-highlight">Font</label>
+                                    <select class="form-control"
+                                            value="@GetParam(KeyFont)"
+                                            @onchange='e => SetParam(KeyFont, e)'>
+                                        <option>Open Sans</option>
+                                        <option>Roboto</option>
+                                        <option>Lato</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="input-style input-style-1 no-borders mb-2">
+                                    <label class="color-highlight">Weight</label>
+                                    <select class="form-control"
+                                            value="@GetParam(KeyFontWeight)"
+                                            @onchange='e => SetParam(KeyFontWeight, e)'>
+                                        <option>Regular</option>
+                                        <option>Medium</option>
+                                        <option>Bold</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-2">
+                            <div class="col-6">
+                                <div class="input-style input-style-1 no-borders mb-2 d-flex align-items-center">
+                                    <label class="me-2">A</label>
+                                    <input type="color" class="form-control"
+                                           value="@GetParam(KeyFontColor)"
+                                           @onchange='e => SetParam(KeyFontColor, e)' />
+                                </div>
+                            </div>
+
+                            <div class="col-3">
+                                <div class="input-style input-style-1 no-borders mb-2">
+                                    <label class="color-highlight">Size (px)</label>
+                                    <input type="number" class="form-control"
+                                           value="@GetIntParam(KeyFontSize)"
+                                           @onchange='e => SetIntParam(KeyFontSize, e)' />
+                                </div>
+                            </div>
+
+                            <div class="col-3 d-flex align-items-end">
+                                <button class="btn btn-xs border rounded w-100">
+                                    <strong>B</strong>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Text formatting rows -->
+                        <div class="d-flex flex-wrap gap-1 mb-2">
+                            <button class="btn btn-xs border rounded"><i class="fa fa-bold"></i></button>
+                            <button class="btn btn-xs border rounded"><i class="fa fa-italic"></i></button>
+                            <button class="btn btn-xs border rounded"><i class="fa fa-underline"></i></button>
+                            <button class="btn btn-xs border rounded"><i class="fa fa-align-left"></i></button>
+                            <button class="btn btn-xs border rounded"><i class="fa fa-align-center"></i></button>
+                            <button class="btn btn-xs border rounded"><i class="fa fa-align-right"></i></button>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-1 mb-3">
+                            <button class="btn btn-xs border rounded"><i class="fa fa-long-arrow-down"></i></button>
+                            <button class="btn btn-xs border rounded"><i class="fa fa-long-arrow-up"></i></button>
+                            <button class="btn btn-xs border rounded"><i class="fa fa-arrows-alt-v"></i></button>
+                        </div>
+
+                        <!-- FILLS & STROKES -->
+                        <h5 class="font-600 mb-2">Fills &amp; Strokes</h5>
+
+                        <div class="row mb-2">
+                            <div class="col-6">
+                                <div class="input-style input-style-1 no-borders mb-2">
+                                    <label class="color-highlight">Fill Color</label>
+                                    <input type="color" class="form-control"
+                                           value="@GetParam(KeyFillColor)"
+                                           @onchange='e => SetParam(KeyFillColor, e)' />
+                                </div>
+                            </div>
+
+                            <div class="col-6">
+                                <div class="input-style input-style-1 no-borders mb-2">
+                                    <label class="color-highlight">Stroke Color</label>
+                                    <input type="color" class="form-control"
+                                           value="@GetParam(KeyStrokeColor)"
+                                           @onchange='e => SetParam(KeyStrokeColor, e)' />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="row mb-3">
+                            <div class="col-4">
+                                <div class="input-style input-style-1 no-borders mb-2">
+                                    <label class="color-highlight">Stroke Width</label>
+                                    <input type="number" class="form-control"
+                                           value="@GetIntParam(KeyStrokeWidth)"
+                                           @onchange='e => SetIntParam(KeyStrokeWidth, e)' />
+                                </div>
+                            </div>
+
+                            <div class="col-8">
+                                <div class="input-style input-style-1 no-borders mb-2">
+                                    <label class="color-highlight">Stroke Type</label>
+                                    <select class="form-control"
+                                            value="@GetParam(KeyStrokeType)"
+                                            @onchange='e => SetParam(KeyStrokeType, e)'>
+                                        <option>Solid</option>
+                                        <option>Dashed</option>
+                                        <option>Dotted</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Collapsible summary rows -->
+                        <div class="d-flex justify-content-between py-2 border-top">
+                            <span>Opacity</span>
+                            <span>[+]</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between py-2 border-top">
+                            <span>Drop Shadow</span>
+                            <span>[+]</span>
+                        </div>
+
+                        <div class="d-flex justify-content-between py-2 border-top">
+                            <span>Blur</span>
+                            <span>[+]</span>
+                        </div>
+
+                    </div>
+                </HiggsTabItem>
+
+                <!-- EVENTS TAB -->
+                <HiggsTabItem Title="Events">
+                    <div class="content">
+
+                        <h5 class="font-600 mb-2">Events</h5>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">OnChange Handler</label>
+                            <input class="form-control"
+                                   value="@GetParam(KeyOnChange)"
+                                   @onchange='e => SetParam(KeyOnChange, e)' />
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">OnClick Handler</label>
+                            <input class="form-control"
+                                   value="@GetParam(KeyOnClick)"
+                                   @onchange='e => SetParam(KeyOnClick, e)' />
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">OnBlur Handler</label>
+                            <input class="form-control"
+                                   value="@GetParam(KeyOnBlur)"
+                                   @onchange='e => SetParam(KeyOnBlur, e)' />
+                        </div>
+
+                        <p class="font-11 color-gray mt-2">
+                            These handler names can be mapped to actual delegates or scripts by HiggsBuilder.
+                        </p>
+                    </div>
+                </HiggsTabItem>
+
+            </HiggsTabControl>
+        }
+        else
+        {
+            <div class="content">
+                <p class="color-gray">Select a field to view its properties.</p>
+            </div>
+        }
+    </div>
+}
+else
+{
+    <!-- ========== MOBILE MODE (content to put inside HiggsSlideMenu) ========== -->  
+        @if (Field is not null)
+        {
+            <HiggsTabControl ParentGroupId="higgs-property-mobile-tabs"
+                             TabStyles="@(HiggsTabStyle.Large | HiggsTabStyle.NoBorder)"
+                             HighlightClass="bg-highlight">
+
+                <!-- For now, a compact subset; you can paste full content if you want -->
+             
+                <!-- GENERAL TAB -->
+                <HiggsTabItem Title="General">
+                    <div class="content">
+
+                        <h5 class="font-600 mb-2">General</h5>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Field Name</label>
+                            <input class="form-control"
+                                   @bind="Field.FieldName"
+                                   @bind:after="NotifyChanged" />
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Entity Field Name</label>
+                            <input class="form-control"
+                                   @bind="Field.EntityFieldName"
+                                   @bind:after="NotifyChanged" />
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Display Name</label>
+                            <input class="form-control"
+                                   @bind="Field.DisplayName"
+                                   @bind:after="NotifyChanged" />
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Field Type</label>
+                            <select class="form-control"
+                                    @bind="Field.FieldType"
+                                    @bind:after="NotifyChanged">
+                                @foreach (var t in Enum.GetValues<HiggsFieldType>())
+                                {
+                                    <option value="@t">@t</option>
+                                }
+                            </select>
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Placeholder</label>
+                            <input class="form-control"
+                                   @bind="Field.Placeholder"
+                                   @bind:after="NotifyChanged" />
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Tooltip</label>
+                            <input class="form-control"
+                                   @bind="Field.Tooltip"
+                                   @bind:after="NotifyChanged" />
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Default Value</label>
+                            <input class="form-control"
+                                   @bind="Field.Value"
+                                   @bind:after="NotifyChanged" />
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Display Order</label>
+                            <input type="number"
+                                   class="form-control"
+                                   @bind="Field.DisplayOrder"
+                                   @bind:after="NotifyChanged" />
+                        </div>
+
+                        <!-- Visibility switches -->
+                        <div class="divider divider-margins"></div>
+                        <h5 class="font-600 mb-2">Visibility</h5>
+
+                        <div class="custom-control ios-switch ios-switch-icon mb-2">
+                            <input type="checkbox" class="ios-input" id="hp-required"
+                                   @bind="Field.IsRequired"
+                                   @bind:after="NotifyChanged" />
+                            <label class="custom-control-label" for="hp-required">Required</label>
+                        </div>
+
+                        <div class="custom-control ios-switch ios-switch-icon mb-2">
+                            <input type="checkbox" class="ios-input" id="hp-visible"
+                                   @bind="Field.IsVisible"
+                                   @bind:after="NotifyChanged" />
+                            <label class="custom-control-label" for="hp-visible">Visible</label>
+                        </div>
+
+                        <div class="custom-control ios-switch ios-switch-icon mb-2">
+                            <input type="checkbox" class="ios-input" id="hp-readonly"
+                                   @bind="Field.IsReadOnly"
+                                   @bind:after="NotifyChanged" />
+                            <label class="custom-control-label" for="hp-readonly">Read Only</label>
+                        </div>
+
+                        <div class="custom-control ios-switch ios-switch-icon mb-3">
+                            <input type="checkbox" class="ios-input" id="hp-active"
+                                   @bind="Field.IsActive"
+                                   @bind:after="NotifyChanged" />
+                            <label class="custom-control-label" for="hp-active">Active</label>
+                        </div>
+
+                        <!-- JSON -->
+                        <div class="divider divider-margins"></div>
+                        <h5 class="font-600 mb-2">JSON</h5>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Data Lookup (JSON)</label>
+                            <textarea class="form-control" rows="2"
+                                      @bind="Field.DataLookupJson"
+                                      @bind:after="NotifyChanged"></textarea>
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Options (JSON)</label>
+                            <textarea class="form-control" rows="2"
+                                      @bind="Field.OptionsJson"
+                                      @bind:after="NotifyChanged"></textarea>
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Render Condition Expression</label>
+                            <textarea class="form-control" rows="2"
+                                      @bind="Field.RenderConditionExpression"
+                                      @bind:after="NotifyChanged"></textarea>
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">Validation Rules (JSON)</label>
+                            <textarea class="form-control" rows="2"
+                                      @bind="Field.ValidationRulesJson"
+                                      @bind:after="NotifyChanged"></textarea>
+                        </div>
+
+                    </div>
+                </HiggsTabItem>
+
+                 <!-- APPEARANCE TAB -->
+                 <HiggsTabItem Title="Appearance">
+                <div class="content">
+
+                    <!-- POSITION -->
+                    <h5 class="font-600 mb-2">Position</h5>
+
+                    <div class="row mb-2">
+                        <div class="col-6">
+                            <div class="input-style input-style-1 no-borders mb-2">
+                                <label class="color-highlight">X</label>
+                                <input type="number" class="form-control"
+                                       value="@GetIntParam(KeyX)"
+                                       @onchange='e => SetIntParam(KeyX, e)' />
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="input-style input-style-1 no-borders mb-2">
+                                <label class="color-highlight">Y</label>
+                                <input type="number" class="form-control"
+                                       value="@GetIntParam(KeyY)"
+                                       @onchange='e => SetIntParam(KeyY, e)' />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-6">
+                            <div class="input-style input-style-1 no-borders mb-2">
+                                <label class="color-highlight">W</label>
+                                <input type="number" class="form-control"
+                                       value="@GetIntParam(KeyW)"
+                                       @onchange='e => SetIntParam(KeyW, e)' />
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="input-style input-style-1 no-borders mb-2">
+                                <label class="color-highlight">H</label>
+                                <input type="number" class="form-control"
+                                       value="@GetIntParam(KeyH)"
+                                       @onchange='e => SetIntParam(KeyH, e)' />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3 align-items-end">
+                        <div class="col-6">
+                            <div class="input-style input-style-1 no-borders mb-2">
+                                <label class="color-highlight">Rotate (°)</label>
+                                <input type="number" class="form-control"
+                                       value="@GetIntParam(KeyRotate)"
+                                       @onchange='e => SetIntParam(KeyRotate, e)' />
+                            </div>
+                        </div>
+
+                        <div class="col-6 d-flex justify-content-between">
+                            <button class="btn btn-xs border rounded"><i class="fa fa-undo"></i></button>
+                            <button class="btn btn-xs border rounded"><i class="fa fa-arrows-alt-h"></i></button>
+                            <button class="btn btn-xs border rounded"><i class="fa fa-play"></i></button>
+                        </div>
+                    </div>
+
+                    <!-- TEXT -->
+                    <h5 class="font-600 mb-2">Text</h5>
+
+                    <div class="row mb-2">
+                        <div class="col-6">
+                            <div class="input-style input-style-1 no-borders mb-2">
+                                <label class="color-highlight">Font</label>
+                                <select class="form-control"
+                                        value="@GetParam(KeyFont)"
+                                        @onchange='e => SetParam(KeyFont, e)'>
+                                    <option>Open Sans</option>
+                                    <option>Roboto</option>
+                                    <option>Lato</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="input-style input-style-1 no-borders mb-2">
+                                <label class="color-highlight">Weight</label>
+                                <select class="form-control"
+                                        value="@GetParam(KeyFontWeight)"
+                                        @onchange='e => SetParam(KeyFontWeight, e)'>
+                                    <option>Regular</option>
+                                    <option>Medium</option>
+                                    <option>Bold</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-2">
+                        <div class="col-6">
+                            <div class="input-style input-style-1 no-borders mb-2 d-flex align-items-center">
+                                <label class="me-2">A</label>
+                                <input type="color" class="form-control"
+                                       value="@GetParam(KeyFontColor)"
+                                       @onchange='e => SetParam(KeyFontColor, e)' />
+                            </div>
+                        </div>
+
+                        <div class="col-3">
+                            <div class="input-style input-style-1 no-borders mb-2">
+                                <label class="color-highlight">Size (px)</label>
+                                <input type="number" class="form-control"
+                                       value="@GetIntParam(KeyFontSize)"
+                                       @onchange='e => SetIntParam(KeyFontSize, e)' />
+                            </div>
+                        </div>
+
+                        <div class="col-3 d-flex align-items-end">
+                            <button class="btn btn-xs border rounded w-100">
+                                <strong>B</strong>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Text formatting rows -->
+                    <div class="d-flex flex-wrap gap-1 mb-2">
+                        <button class="btn btn-xs border rounded"><i class="fa fa-bold"></i></button>
+                        <button class="btn btn-xs border rounded"><i class="fa fa-italic"></i></button>
+                        <button class="btn btn-xs border rounded"><i class="fa fa-underline"></i></button>
+                        <button class="btn btn-xs border rounded"><i class="fa fa-align-left"></i></button>
+                        <button class="btn btn-xs border rounded"><i class="fa fa-align-center"></i></button>
+                        <button class="btn btn-xs border rounded"><i class="fa fa-align-right"></i></button>
+                    </div>
+
+                    <div class="d-flex flex-wrap gap-1 mb-3">
+                        <button class="btn btn-xs border rounded"><i class="fa fa-long-arrow-down"></i></button>
+                        <button class="btn btn-xs border rounded"><i class="fa fa-long-arrow-up"></i></button>
+                        <button class="btn btn-xs border rounded"><i class="fa fa-arrows-alt-v"></i></button>
+                    </div>
+
+                    <!-- FILLS & STROKES -->
+                    <h5 class="font-600 mb-2">Fills &amp; Strokes</h5>
+
+                    <div class="row mb-2">
+                        <div class="col-6">
+                            <div class="input-style input-style-1 no-borders mb-2">
+                                <label class="color-highlight">Fill Color</label>
+                                <input type="color" class="form-control"
+                                       value="@GetParam(KeyFillColor)"
+                                       @onchange='e => SetParam(KeyFillColor, e)' />
+                            </div>
+                        </div>
+
+                        <div class="col-6">
+                            <div class="input-style input-style-1 no-borders mb-2">
+                                <label class="color-highlight">Stroke Color</label>
+                                <input type="color" class="form-control"
+                                       value="@GetParam(KeyStrokeColor)"
+                                       @onchange='e => SetParam(KeyStrokeColor, e)' />
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="row mb-3">
+                        <div class="col-4">
+                            <div class="input-style input-style-1 no-borders mb-2">
+                                <label class="color-highlight">Stroke Width</label>
+                                <input type="number" class="form-control"
+                                       value="@GetIntParam(KeyStrokeWidth)"
+                                       @onchange='e => SetIntParam(KeyStrokeWidth, e)' />
+                            </div>
+                        </div>
+
+                        <div class="col-8">
+                            <div class="input-style input-style-1 no-borders mb-2">
+                                <label class="color-highlight">Stroke Type</label>
+                                <select class="form-control"
+                                        value="@GetParam(KeyStrokeType)"
+                                        @onchange='e => SetParam(KeyStrokeType, e)'>
+                                    <option>Solid</option>
+                                    <option>Dashed</option>
+                                    <option>Dotted</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Collapsible summary rows -->
+                    <div class="d-flex justify-content-between py-2 border-top">
+                        <span>Opacity</span>
+                        <span>[+]</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between py-2 border-top">
+                        <span>Drop Shadow</span>
+                        <span>[+]</span>
+                    </div>
+
+                    <div class="d-flex justify-content-between py-2 border-top">
+                        <span>Blur</span>
+                        <span>[+]</span>
+                    </div>
+
+                </div>
+            </HiggsTabItem>
+
+                <!-- EVENTS TAB -->
+                <HiggsTabItem Title="Events">
+                    <div class="content">
+
+                        <h5 class="font-600 mb-2">Events</h5>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">OnChange Handler</label>
+                            <input class="form-control"
+                                   value="@GetParam(KeyOnChange)"
+                                   @onchange='e => SetParam(KeyOnChange, e)' />
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">OnClick Handler</label>
+                            <input class="form-control"
+                                   value="@GetParam(KeyOnClick)"
+                                   @onchange='e => SetParam(KeyOnClick, e)' />
+                        </div>
+
+                        <div class="input-style input-style-1 no-borders mb-3">
+                            <label class="color-highlight">OnBlur Handler</label>
+                            <input class="form-control"
+                                   value="@GetParam(KeyOnBlur)"
+                                   @onchange='e => SetParam(KeyOnBlur, e)' />
+                        </div>
+
+                        <p class="font-11 color-gray mt-2">
+                            These handler names can be mapped to actual delegates or scripts by HiggsBuilder.
+                        </p>
+                    </div>
+                </HiggsTabItem>
+
+            </HiggsTabControl>
+        }
+        else
+        {
+            <p class="color-gray">Select a field to view its properties.</p>
+        }
+   
+}
+
+@code {
+    
+    [Parameter] public HiggsField? Field { get; set; }
+
+    [Parameter] public bool IsOpen { get; set; } = true;
+    [Parameter] public EventCallback<bool> IsOpenChanged { get; set; }
+
+    [Parameter] public EventCallback<HiggsField> FieldChanged { get; set; }
+
+    [Parameter] public HiggsPropertyRenderMode RenderMode { get; set; } = HiggsPropertyRenderMode.Builder;
+
+    [Parameter] public EventCallback<HiggsField> OnSave { get; set; }
+
+    // parameter keys
+    const string KeyX = "X";
+    const string KeyY = "Y";
+    const string KeyW = "W";
+    const string KeyH = "H";
+    const string KeyRotate = "Rotate";
+    const string KeyFont = "Font";
+    const string KeyFontWeight = "FontWeight";
+    const string KeyFontColor = "FontColor";
+    const string KeyFontSize = "FontSize";
+    const string KeyFillColor = "FillColor";
+    const string KeyStrokeColor = "StrokeColor";
+    const string KeyStrokeWidth = "StrokeWidth";
+    const string KeyStrokeType = "StrokeType";
+    const string KeyOnChange = "OnChange";
+    const string KeyOnClick = "OnClick";
+    const string KeyOnBlur = "OnBlur";
+
+    void ToggleOpen()
+    {
+        IsOpen = !IsOpen;
+        if (IsOpenChanged.HasDelegate)
+            IsOpenChanged.InvokeAsync(IsOpen);
+    }
+
+    void Save()
+    {
+        if (Field != null && OnSave.HasDelegate)
+            OnSave.InvokeAsync(Field);
+    }
+
+    string GetParam(string key)
+    {
+        if (Field?.Parameters == null) return string.Empty;
+        return Field.Parameters.TryGetValue(key, out var v)
+            ? Convert.ToString(v) ?? string.Empty
+            : string.Empty;
+    }
+
+    int GetIntParam(string key)
+    {
+        if (Field?.Parameters == null) return 0;
+        if (Field.Parameters.TryGetValue(key, out var v) &&
+            int.TryParse(Convert.ToString(v), out var i))
+            return i;
+        return 0;
+    }
+
+    void SetParam(string key, ChangeEventArgs e) => SetParam(key, e.Value?.ToString());
+
+    void SetParam(string key, string? value)
+    {
+        if (Field == null) return;
+        Field.Parameters ??= new();
+        Field.Parameters[key] = value ?? string.Empty;
+        _ = NotifyChanged();
+    }
+
+    void SetIntParam(string key, ChangeEventArgs e)
+    {
+        if (Field == null) return;
+        Field.Parameters ??= new();
+        if (int.TryParse(e.Value?.ToString(), out var i))
+            Field.Parameters[key] = i;
+        else
+            Field.Parameters[key] = 0;
+        _ = NotifyChanged();
+    }
+
+    async Task NotifyChanged()
+    {
+        if (Field is null) return;
+
+        if (FieldChanged.HasDelegate)
+            await FieldChanged.InvokeAsync(Field);
+
+        if (Field.FieldChanged.HasDelegate)
+            await Field.FieldChanged.InvokeAsync(Field);
+    }
+}

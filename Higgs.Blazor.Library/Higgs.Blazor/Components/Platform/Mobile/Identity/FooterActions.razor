@@ -1,0 +1,91 @@
+﻿@using Microsoft.AspNetCore.Components
+@using Higgs.Blazor.Components.Platform.Basic
+@using Higgs.Blazor.Components.Platform.Identity
+
+
+@if (RenderMode is IdentityRenderMode.Mobile)
+{
+    @if (ProductType == Product.Konnect)
+    {
+        <div class="konnect-footer">
+            @if (SecondaryAction != null)
+            {
+                <div class="konnect-footer-secondary">
+                    @SecondaryAction
+                </div>
+            }
+            @if (PrimaryAction != null)
+            {
+                <div class="konnect-footer-primary">
+                    @PrimaryAction
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <div class="divider bottom-10"></div>
+        <div class="one-half">
+            @PrimaryAction
+        </div>
+        <div class="one-half last-column text-right">
+            @SecondaryAction
+        </div>
+        <div class="clear"></div>
+
+        @if (OptionalAction!= null)
+        {
+            <div class="text-center mt-4">
+                @OptionalAction
+            </div>
+        }
+    }
+}
+
+@if(RenderMode is IdentityRenderMode.Web)
+{
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-2">
+
+            <!-- Top Links -->
+            <div class="d-flex gap-3">
+                @PrimaryAction
+
+                <span class="text-muted">|</span>
+
+                @SecondaryAction
+            </div>
+
+            <!-- Divider -->
+            <hr class="my-3">
+
+            <!-- Signup Section -->
+            <div class="d-flex justify-content-between align-items-center">
+                <div class="text-muted">
+                    <strong class="text-dark">@OptionalText</strong><br>
+                    @OptionalTag
+                </div>
+
+
+                @if (OptionalAction!= null)
+                {
+                    @OptionalAction
+                }
+            </div>
+
+        </div>
+    </div>
+
+}
+
+
+
+@code {
+    [Parameter] public RenderFragment PrimaryAction { get; set; }
+    [Parameter] public RenderFragment SecondaryAction { get; set; }
+    [Parameter] public RenderFragment OptionalAction { get; set; }
+    [Parameter] public RenderFragment OptionalText { get; set; }
+    [Parameter] public RenderFragment OptionalTag { get; set; }
+    [Parameter] public IdentityRenderMode RenderMode { get; set; } = IdentityRenderMode.Mobile;
+    [Parameter] public Product ProductType { get; set; } = Product.Joshbrains;
+}

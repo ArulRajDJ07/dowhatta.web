@@ -1,0 +1,104 @@
+﻿@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web
+@using Higgs.Blazor.Components.Platform.Basic
+@using Higgs.Blazor.Components.Platform.Identity
+
+
+
+<div class="@GetContainerClass()">
+    <div class="@GetInnerContainerClass()">
+
+        @if (RenderMode is IdentityRenderMode.Mobile)
+        {
+            <div class="@GetInputClass()">
+                @if (ProductType != Product.Konnect)
+                {
+                    <i class="input-identity-icon @IconClass font-20"></i>
+                }
+                <span>@Label</span>
+                @if (ProductType != Product.Konnect)
+                {
+                    <em>(required)</em>
+                }
+
+                @if (InputField!= null)
+                {
+                    @InputField
+                }
+
+            </div>
+        }
+        else
+        {
+            <div class="mb-3">
+                <label class="form-label">@Label</label>
+                @if (InputField!= null)
+                {
+                    @InputField
+                }
+            </div>
+
+        }
+
+
+        <div class="clear"></div>
+        @if (Action!= null)
+        {
+            @Action
+        }
+
+        @if (HiggsIdentityFooter != null)
+        {
+            @HiggsIdentityFooter
+        }
+    </div>
+</div>
+
+
+@code {
+    [Parameter] public string Label { get; set; }
+    [Parameter] public string InputType { get; set; } = "text";
+    [Parameter] public string ButtonText { get; set; }
+    [Parameter] public EventCallback<MouseEventArgs> Click { get; set; }
+    [Parameter] public string IconClass { get; set; } = "fas fa-mobile-alt";
+    [Parameter] public string Value { get; set; }
+    [Parameter] public EventCallback<string> ValueChanged { get; set; }
+    [Parameter] public RenderFragment InputField { get; set; }
+    [Parameter] public RenderFragment Action { get; set; }
+    [Parameter] public RenderFragment HiggsIdentityFooter { get; set; }
+    [Parameter] public IdentityRenderMode RenderMode { get; set; } = IdentityRenderMode.Mobile;
+    [Parameter] public Product ProductType { get; set; } = Product.Joshbrains;
+
+
+    private async Task OnValueChanged(ChangeEventArgs e)
+    {
+        if (ValueChanged.HasDelegate)
+        {
+            await ValueChanged.InvokeAsync(e?.Value?.ToString());
+        }
+    }
+
+    private Task OnClick(MouseEventArgs e) => Click.InvokeAsync(e);
+
+    private string GetContainerClass()
+    {
+        return ProductType == Product.Konnect 
+            ? "higgs-identity-input" 
+            : "content bottom-0";
+    }
+
+    private string GetInnerContainerClass()
+    {
+        return ProductType == Product.Konnect 
+            ? "" 
+            : "left-20 right-20 bottom-20 top-40";
+    }
+
+    private string GetInputClass()
+    {
+        return ProductType == Product.Konnect 
+            ? "konnect-input-style" 
+            : "input-style has-icon input-style-1 input-required";
+    }
+}
+

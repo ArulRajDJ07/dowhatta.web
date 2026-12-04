@@ -1,0 +1,18 @@
+@using Microsoft.AspNetCore.Components.Web
+
+<div class="studio-breadcrumb">
+    <div class="breadcrumb-left">
+        <span class="breadcrumb-title">@Title</span>
+    </div>
+    <div class="breadcrumb-right">
+        @ActionButtons
+    </div>
+</div>
+
+@code {
+    [Parameter]
+    public string Title { get; set; } = string.Empty;
+
+    [Parameter]
+    public RenderFragment? ActionButtons { get; set; }
+}

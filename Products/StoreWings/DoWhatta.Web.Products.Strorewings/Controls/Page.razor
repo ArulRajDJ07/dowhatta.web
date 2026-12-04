@@ -1,0 +1,25 @@
+﻿<div class="content mt-4 mb-0">
+
+    <h1 class="font-800 mb-n1 font-29">@((View.Page.Name+" for " + (AppState.View == AppView.AddNewDish ? AppState.AddNewForSelectedMenu.Name : "Your restaurants")))</h1>
+    <p class="color-highlight font-11">@View.Page.Description</p>
+    @if (HasData)
+    {
+        @Content
+    }
+    else
+    {
+        <a href="page-store-home-1.html">
+            <i class="fa fa-shopping-bag font-15 color-blue-dark"></i>
+            <span>No Menu Available</span>
+            <i class="fa fa-angle-right"></i>
+        </a>
+    }
+</div>
+
+@code {
+    [Parameter] public SystemState AppState { get; set; }
+    [Parameter] public PageView View { get; set; }
+    [Parameter] public bool HasData { get; set; }
+    [Parameter] public RenderFragment Content { get; set; }
+
+}

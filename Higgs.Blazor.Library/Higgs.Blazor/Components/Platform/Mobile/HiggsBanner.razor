@@ -1,0 +1,162 @@
+﻿@using Higgs.Blazor
+@using Higgs.Blazor.Components.Controls
+@inherits HiggsComponent
+
+@if (IsVisble)
+{
+
+    @if(Type == HiggsBannerType.Banner)
+    {
+        <div class="@BannerControlCss caption bottom-0">
+            <div class="@BannerClass">
+                <h1 class="font-30 color-white @GetTextTransformClass() bottom-15">@Name </h1>
+                <h4 class="font-20 color-white @GetTextTransformClass()   bottom-0">
+                    @((MarkupString)Description)
+                </h4>
+                @if (IsShowTagLine)
+                {
+                    <h5 class="font-20 color-white @GetTextTransformClass()   bottom-0">
+                        @TagLine
+                    </h5>
+                }
+
+            </div>
+            <div class="caption-overlay bg-black opacity-50"></div>
+            <div class="caption-bg" style="@Image"></div>
+
+        </div>
+    }
+
+    @if(Type == HiggsBannerType.BannerWithAction)
+    {
+        <div class="cover-header caption bottom-0 @CustomContainerClass">
+            <div class="caption-center @(string.IsNullOrWhiteSpace(CustomContainerClass) ? "text-center" : "")">
+                @if (ShowLogo && !string.IsNullOrWhiteSpace(LogoUrl))
+                {
+                    <div class="mb-4">
+                        <img src="@LogoUrl" alt="Logo" class="@CustomLogoClass" />
+                    </div>
+                }
+                else if (string.IsNullOrWhiteSpace(LogoUrl))
+                {
+                    <h1 class="color-white mb-4"><i class="fa fa-bolt color-yellow1-dark fa-4x"></i></h1>
+                }
+                <h1 class="@(string.IsNullOrWhiteSpace(CustomContainerClass) ? "color-white" : "") font-700 font-30 mb-0">@((MarkupString)Name) </h1>
+
+                <p class="@(string.IsNullOrWhiteSpace(CustomContainerClass) ? "color-white" : "") opacity-80 mt-3 mb-3" style="font-size: 18px; @(string.IsNullOrWhiteSpace(CustomContainerClass) ? "max-width: 85%; margin-left: auto; margin-right: auto;" : "")">
+                    @((MarkupString)Description)
+                </p>
+
+                @if (IsShowTagLine)
+                {
+                    <p class="@(string.IsNullOrWhiteSpace(CustomContainerClass) ? "color-white" : "") opacity-70 mt-2 mb-4" style="font-size: 15px; @(string.IsNullOrWhiteSpace(CustomContainerClass) ? "max-width: 85%; margin-left: auto; margin-right: auto;" : "")">@TagLine</p>
+                }
+
+                <div class="mt-4">
+                    <HiggsButton Click="OnButtonClick" Text="@ActionName" ButtonType="ButtonType.Submit" ButtonStyle="ButtonStyle.Colored" Transform="TextTransform.UpperCase" Class="@CustomButtonClass" /> 
+                </div>
+
+                @if (!string.IsNullOrWhiteSpace(PaginationDotsHtml))
+                {
+                    @((MarkupString)PaginationDotsHtml)
+                }
+            </div>
+            <div class="caption-overlay @(string.IsNullOrWhiteSpace(CustomContainerClass) ? "bg-black opacity-30" : "")"></div>
+            <div class="caption-bg" style="@Image"></div>
+        </div>
+    }
+
+    @if (Type == HiggsBannerType.SimpleBanner)
+    {
+        <div class="cover-banner caption bottom-0">
+            <div class="caption-center center-text">
+                <h1 class="font-30 color-white @GetTextTransformClass() bottom-15">@Name </h1>
+                <h4 class="color-white @GetTextTransformClass() boxed-text-huge opacity-70 bottom-0">
+                    @((MarkupString)Description)
+                </h4>
+            </div>
+            <div class="caption-overlay bg-black opacity-70"></div>
+            <div class="caption-bg" style="@Image"></div>
+        </div>
+
+    }
+
+
+    @if(Type == HiggsBannerType.TextOnly)
+    {
+        <div class="content mt-4">
+            <div class="content-full">
+                <h2 class="bold top-30 bottom-10 @GetTextTransformClass() center-text"> @Name</h2>
+                <p class="center-text boxed-text-large @GetTextTransformClass() bottom-30">
+                    @((MarkupString)Description)
+                </p>
+            </div>
+        </div>
+    }
+
+    @if (Type == HiggsBannerType.TileCard)
+    {
+        <div class="mt-10 card card-style preload-img entered loaded" style="@($"height: {@Width}px!important"); @Image;">
+            <div class="card-center text-center">
+                <h1 class="font-20 @GetTextTransformClass() color-white pt-3">@Name</h1>
+                <p class="color-white opacity-70">@Description</p>
+
+                <HiggsButton Click="@OnButtonClick"
+                             Text="@ActionName"
+                             Class="btn btn-m rounded-s btn-center bg-highlight font-900 text-uppercase"
+                             ButtonType="ButtonType.Submit"
+                             ButtonStyle="ButtonStyle.Colored"
+                             Transform="TextTransform.UpperCase" />
+            </div>
+            <div class="card-overlay bg-black opacity-80"></div>
+        </div>
+    }
+
+    
+}
+
+@code {
+    [Parameter] public HiggsBannerType Type { get; set; } = HiggsBannerType.Banner;
+    [Parameter] public AppView AppView { get; set; }
+    [Parameter] public string Name { get; set; }
+    [Parameter] public string FontSize { get; set; } = "font-30";
+    [Parameter] public string ActionName { get; set; }
+    [Parameter] public string Description { get; set; }
+    [Parameter] public int Width { get; set; } = 250;
+    [Parameter] public string Image { get; set; }
+    [Parameter] public string LogoUrl { get; set; }
+    [Parameter] public bool ShowLogo { get; set; } = true;
+    [Parameter] public int LogoHeight { get; set; } = 60;
+    [Parameter] public int LogoWidth { get; set; } = 200;
+    [Parameter] public string TagLine { get; set; }
+    [Parameter] public bool IsShowTagLine { get; set; }
+    [Parameter] public bool IsVisble { get; set; }
+    [Parameter] public string BannerClass { get; set; }
+    [Parameter] public EventCallback<MouseEventArgs> OnActionEvent { get; set; }
+    [Parameter] public string CustomContainerClass { get; set; } = "";
+    [Parameter] public string CustomButtonClass { get; set; } = "";
+    [Parameter] public string CustomLogoClass { get; set; } = "";
+    [Parameter] public string PaginationDotsHtml { get; set; } = "";
+
+
+
+    public string BannerControlCss { get; set; } = "cover-home caption bottom-0";
+
+    private string GetTextTransformClass()
+    {
+        return Transform switch
+        {
+            TextTransform.UpperCase => "uppercase",
+            TextTransform.Italic => "lowercase",
+            TextTransform.Bold => "Bold",
+            TextTransform.None => "",
+            _ => string.Empty
+        };
+    }
+
+    private async Task OnButtonClick(MouseEventArgs arg)
+    {
+        await OnActionEvent.InvokeAsync(arg);
+    }
+}
+

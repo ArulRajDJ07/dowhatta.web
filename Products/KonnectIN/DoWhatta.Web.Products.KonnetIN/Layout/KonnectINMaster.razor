@@ -1,0 +1,154 @@
+﻿@inherits LayoutComponentBase
+@using Higgs.Blazor
+@using Higgs.Blazor.Theme
+@using Higgs.Blazor.Components.Platform.Basic
+@using Higgs.Blazor.Components.Platform.Mobile.Layout
+@inject HiggsAppStateService AppStateService
+@inject NavigationManager Navigation
+@inject ThemeService ThemeService
+
+<HiggsTheme />
+
+<HiggsMasterPage Type="@HiggsMainPageType.Custom">
+
+    <!-- HEADER -->
+    <Header>
+        <HiggsPageHeader Title="@_pageTitle"
+                         IsDashboardPage="@IsDashboardPage"
+                         ProductType="Product.Konnect"
+                         NotificationCount="@_notificationCount"
+                         LogoUrl="@iThemeService.url("images/pictures/Konnent_Logo.png")"
+                         OnMenuClick="ToggleSidebar"
+                         OnGoBack="GoBack"
+                         OnSetLocation="SetLocation"
+                         OnNotificationClick="HandleNotificationClick" />
+    </Header>
+
+    <!-- SIDEBAR -->
+    <NavMenu>
+        @if (AppStateService.IsSidebarVisible)
+        {
+            <HiggsSideMenu HeaderTitle="KONNET"
+                           HeaderSubtitle="Field Partner Network"
+                           Visible="true">
+                <HiggsSideMenuList TItem="string">
+                    <Items>
+                        <HiggsSideMenuItem Name="Dashboard" Icon="fas fa-home" OnMenuItemClick="@(() => NavigateTo("/home"))" />
+                        <HiggsSideMenuItem Name="My Tasks" Icon="fas fa-tasks" OnMenuItemClick="@(() => NavigateTo("/my-tasks"))" />
+                        <HiggsSideMenuItem Name="My Apartments" Icon="fas fa-building" OnMenuItemClick="@(() => NavigateTo("/my-apartments"))" />
+                        <HiggsSideMenuItem Name="Add Apartment" Icon="fas fa-plus-circle" OnMenuItemClick="@(() => NavigateTo("/add-apartment"))" />
+                        <HiggsSideMenuItem Name="Profile" Icon="fas fa-user" OnMenuItemClick="@(() => NavigateTo("/profile"))" />
+                    </Items>
+                </HiggsSideMenuList>
+            </HiggsSideMenu>
+        }
+    </NavMenu>
+
+    <!-- BODY -->
+    <Body>
+        @Body
+    </Body>
+
+    <!-- FOOTER -->
+    <Footer>
+        <HiggsFooterMenuItem Name="Dashboard" Icon="@FontAwesomeIcons.Laptop" OnFooterClick="@(() => NavigateTo("/dashboard"))" />
+        <HiggsFooterMenuItem Name="Builder" Icon="@FontAwesomeIcons.PuzzlePiece" OnFooterClick="@(() => NavigateTo("/builder"))" />
+        <HiggsFooterMenuItem Name="Workflow" Icon="@FontAwesomeIcons.ClipboardCheck" OnFooterClick="@(() => NavigateTo("/workflow"))" />
+        <HiggsFooterMenuItem Name="Settings" Icon="@FontAwesomeIcons.Cogs" OnFooterClick="@(() => NavigateTo("/settings"))" />
+
+    </Footer>
+</HiggsMasterPage>
+
+@code {
+    #region Fields
+    private string _pageTitle = "Home";
+    private int _notificationCount = 3; // This can be updated from a service
+    #endregion
+
+    #region Computed Properties
+
+    private bool IsDashboardPage =>
+        AppStateService.CurrentPage.Equals("/", StringComparison.OrdinalIgnoreCase) ||
+        AppStateService.CurrentPage.Contains("dashboard", StringComparison.OrdinalIgnoreCase) ||
+        AppStateService.CurrentPage.Contains("home", StringComparison.OrdinalIgnoreCase);
+
+    #endregion
+
+    #region Lifecycle
+
+    protected override void OnInitialized()
+    {
+        // Initialize from current state
+        _pageTitle = !string.IsNullOrEmpty(AppStateService.PageTitle)
+            ? AppStateService.PageTitle
+            : "Home";
+
+        // Subscribe to service events
+        AppStateService.OnPageChanged += HandlePageChanged;
+        AppStateService.OnSidebarChanged += HandleSidebarChanged;
+        AppStateService.OnTitleChanged += HandleTitleChanged;
+    }
+
+    public void Dispose()
+    {
+        AppStateService.OnPageChanged -= HandlePageChanged;
+        AppStateService.OnSidebarChanged -= HandleSidebarChanged;
+        AppStateService.OnTitleChanged -= HandleTitleChanged;
+    }
+
+    #endregion
+
+    #region Event Handlers
+
+    private void HandleTitleChanged(string newTitle)
+    {
+        _pageTitle = newTitle;
+        this.InvokeAsync(StateHasChanged);
+    }
+
+    private void HandleSidebarChanged(bool visible)
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void HandlePageChanged(string newPage)
+    {
+       
+        InvokeAsync(StateHasChanged);
+    }
+
+    #endregion
+
+    #region Header & Navigation Actions
+
+    private void ToggleSidebar() => AppStateService.ToggleSidebar();
+    private void GoBack() => AppStateService.GoBack();
+    private void SetLocation() => Console.WriteLine("📍 Set Location Triggered");
+
+    private void HandleNotificationClick()
+    {
+        Console.WriteLine("🔔 Notification Clicked");
+        // TODO: Navigate to notifications page or show notification panel
+    }
+
+    private void NavigateTo(string path)
+    {
+        AppStateService.HideSidebar();
+        Navigation.NavigateTo(path);
+    }
+
+    private bool IsActivePage(string path)
+    {
+        return Navigation.Uri.Contains(path, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void HandleFooterNavigation(HiggsFooterMenuItem item)
+    {
+        if (item?.Navigate != null)
+        {
+            Navigation.NavigateTo(item.Navigate.ToString());
+        }
+    }
+
+    #endregion
+}

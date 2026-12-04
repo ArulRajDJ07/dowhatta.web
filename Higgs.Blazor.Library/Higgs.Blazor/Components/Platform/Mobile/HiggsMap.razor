@@ -1,0 +1,52 @@
+@using Higgs.Blazor
+@using Higgs.Blazor.Components.Platform.Mobile
+@inherits HiggsComponent
+
+@if (Visible)
+{
+    <div class="higgs-map-wrapper" style="height:@Height; @Style">
+        <div id="@_mapId" class="higgs-map-container"></div>
+    </div>
+}
+
+<style>
+    .higgs-map-wrapper {
+        width: 100%;
+        overflow: hidden;
+        border-radius: var(--higgs-map-radius, 0px);
+        position: relative;
+    }
+
+    .higgs-map-container {
+        width: 100%;
+        height: 100%;
+    }
+
+    /* Keep Leaflet layers below the app header */
+    .higgs-map-wrapper .leaflet-pane        { z-index: 1   !important; }
+    .higgs-map-wrapper .leaflet-top,
+    .higgs-map-wrapper .leaflet-bottom      { z-index: 10  !important; }
+    .higgs-map-wrapper .leaflet-control     { z-index: 10  !important; }
+
+    /* Remove Leaflet's default div-icon background */
+    .higgs-map-icon {
+        background: none !important;
+        border:     none !important;
+    }
+
+    /* Popup chrome */
+    .higgs-map-popup .leaflet-popup-content-wrapper {
+        border-radius: 10px;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.14);
+        padding: 2px 4px;
+    }
+
+    .higgs-map-popup .leaflet-popup-tip {
+        background: white;
+    }
+</style>
+
+@code {
+
+}

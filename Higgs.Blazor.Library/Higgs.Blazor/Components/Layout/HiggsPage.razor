@@ -1,0 +1,13 @@
+﻿@inherits HiggsComponentWithChildren
+
+@if (Visible)
+{
+        <div style=@Style @attributes=@Attributes class=@GetCssClass()>
+            <CascadingValue Value=@this>@ChildContent</CascadingValue>
+        </div>
+}
+
+
+@code {
+
+}

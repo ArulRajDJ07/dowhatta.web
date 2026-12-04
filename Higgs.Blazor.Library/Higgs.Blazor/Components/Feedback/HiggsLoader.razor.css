@@ -1,0 +1,12 @@
+/* ================================================
+   HiggsLoader Component Styles
+   
+   NOTE: Loader styles have been moved to:
+   DoWhatta.Web\wwwroot\_content\Higgs.Blazor.Theme\css\higgs-custom.css
+   
+   This allows the loader styles to be shared across all products
+   and ensures consistent theme support globally.
+   
+   All Azure-style loader classes are now centralized in higgs-custom.css
+   with full theme-aware support using Higgs CSS variables.
+   ================================================ */

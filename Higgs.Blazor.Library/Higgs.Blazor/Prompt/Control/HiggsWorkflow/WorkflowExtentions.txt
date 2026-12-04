@@ -1,0 +1,123 @@
+﻿HIGGS WORKFLOW ENGINE — FUTURE-PROOF ARCHITECTURE BLUEPRINT
+===========================================================
+
+1. CORE DECISION
+----------------
+The Higgs Workflow Engine MUST NOT be placed inside the DoWhatta.Web project.
+
+It SHOULD live as:
+- A standalone library today (Higgs.WorkflowEngine)
+- Inside the DoWhatta.Web *solution*
+- But NOT inside the UI project
+
+This preserves the ability to evolve it into a full microservice in the future.
+
+Correct structure TODAY:
+DoWhatta.Web.sln
+ ├── DoWhatta.Web              (Blazor UI)
+ ├── DoWhatta.Api              (Backend APIs)
+ ├── HiggsBlazor               (UI Components)
+ ├── Higgs.WorkflowEngine      (Workflow Runtime)
+ └── DoWhatta.Domain (optional)
+
+2. WHY NOT INSIDE DOWHATTA.WEB PROJECT?
+----------------------------------------
+Because it creates hard coupling between:
+- UI logic
+- workflow runtime engine
+
+And prevents engine reuse from:
+- DoWhatta.Api
+- mobile apps
+- external tools
+- DoWhatta.Studio designer
+- future microservices
+
+3. FUTURE PATH: WORKFLOW AS MICROSERVICE
+-----------------------------------------
+If the workflow engine must scale independently in the future, the architecture evolves to:
+
+DoWhatta.Web → WorkflowClient → Higgs.WorkflowService (microservice)
+DoWhatta.Api → WorkflowClient → Higgs.WorkflowService (microservice)
+
+The workflow engine becomes:
+- A hosted service
+- A long-running orchestrator
+- Scalable independently
+- Stateless execution per request
+- Capable of timers, routing, expression evaluation
+
+4. WHY CURRENT DESIGN IS PERFECT FOR MICROSERVICE?
+--------------------------------------------------
+The engine is already:
+- Stateless
+- Event-driven
+- JSON-based
+- Metadata-driven
+- DTO-flexible (dynamic Type resolution)
+- Pluggable (ActionHandlers, Validators, Routing)
+- UI-agnostic
+- EF-independent
+
+It is already cloud-native and ready to be lifted into a separate service.
+
+5. FUTURE WORKFLOW MICROSERVICE TARGET ARCHITECTURE
+----------------------------------------------------
+Higgs.WorkflowService (future microservice)
+ ├── POST /run
+ ├── POST /validate
+ ├── POST /save
+ ├── POST /route
+ ├── POST /execute-actions
+ ├── GET /workflow/{id}/state
+ ├── WorkflowRuntime
+ ├── Distributed Timer Engine
+ ├── Persistent State Store (SQL/Redis)
+ ├── EventBus (Kafka or ServiceBus)
+ └── Webhooks back to DoWhatta.Web
+
+Future DoWhatta.Web / DoWhatta.Api integration:
+DoWhatta.Web  → WorkflowClient → WorkflowService
+DoWhatta.Api  → WorkflowClient → WorkflowService
+
+6. PHASED EVOLUTION PLAN
+-------------------------
+Phase 1 — TODAY
+- Higgs.WorkflowEngine as class library in DoWhatta.Web solution
+- Local execution inside Web + API
+
+Phase 2
+- Add WorkflowClient wrapper
+- Allow toggling between LocalEngine and RemoteEngine
+
+Phase 3
+- Host WorkflowEngine inside DoWhatta.Api
+- Expose REST endpoints
+
+Phase 4
+- Split into dedicated Higgs.WorkflowService microservice
+- Add horizontal scaling + queues
+
+Phase 5
+- Distributed timers, long-running workflows, scheduled actions
+- Store state in SQL/Redis
+- Add telemetry + dashboard
+
+7. SUMMARY
+----------
+DO NOT embed workflow engine inside DoWhatta.Web.
+
+Keep workflow engine as standalone library in the SAME SOLUTION.
+This enables:
+- reuse
+- scaling
+- microservice migration
+- performance isolation
+- domain growth
+- AI-based workflow generation
+- Cloud-native future architecture
+
+You already architected the workflow engine PERFECTLY for future microservice evolution.
+Just keep it separate and clean from UI.
+
+END OF BLUEPRINT

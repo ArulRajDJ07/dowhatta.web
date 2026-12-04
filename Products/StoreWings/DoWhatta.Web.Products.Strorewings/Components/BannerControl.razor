@@ -1,0 +1,85 @@
+﻿
+
+@if (IsVisble)
+{
+
+        <div class="@BannerControlCss caption bottom-0">
+            <div class="@BannerClass">
+                <h1 class="font-30 color-white uppercase bottom-15">@Name </h1>
+                <h4 class="font-20 color-white uppercase   bottom-0">
+                    @((MarkupString)Description)
+                </h4>
+                @if (IsShowTagLine)
+                {
+                    <h5 class="font-20 color-white uppercase   bottom-0">
+                        @TagLine
+                    </h5>
+                }
+
+            </div>
+            <div class="caption-overlay bg-black opacity-50"></div>
+            <div class="caption-bg" style="@BannerImage"></div>
+
+        </div>
+
+}
+
+@code {
+    [Parameter] public SystemState AppState { get; set; }
+    [Parameter] public string Name { get; set; }
+    [Parameter] public string FontSize { get; set; }
+    [Parameter] public string Description { get; set; }
+    [Parameter] public string BannerImage { get; set; }
+    [Parameter] public string TagLine { get; set; }
+    [Parameter] public bool IsShowTagLine { get; set; }
+    [Parameter] public bool IsVisble { get; set; }
+    [Parameter] public string BannerClass { get; set; }
+    public string BannerControlCss { get; set; }
+
+
+    protected async override Task OnInitializedAsync()
+    {
+        SetInitiatedView();
+    }
+
+
+    private void SetInitiatedView()
+    {
+        @switch (AppState.UserGroup)
+        {
+            case UserType.RestaurantUser:
+                if (AppState.View == AppView.CategoryListing )
+                {
+                    BannerControlCss = "cover-home";
+                    BannerClass = "card-bottom ml-3";
+                    IsShowTagLine = true;
+                    FontSize = "font-50";
+                    TagLine = "Delivery Free •  40–50 Min   •  4.6 (81)";
+
+                }
+                else
+                {
+                    if (AppState.View == AppView.ProductListing)
+                        BannerControlCss = "cover-productList";
+                    else
+                        BannerControlCss = "cover-home";
+                    BannerClass = "caption-center center-text";
+                    FontSize = "font-30";
+                    IsShowTagLine = false;
+                }
+
+                if (AppState.View == AppView.AdminAcccount || AppState.View == AppView.AddNewMenu)
+                {
+                    BannerControlCss = "cover-productList";
+                    BannerClass = "caption-center center-text";
+                    FontSize = "font-20";
+                }
+                break;
+            default:
+                BannerClass = "caption-center center-text";
+                FontSize = "font-30";
+                IsShowTagLine = false;
+                break;
+        }
+    }
+}

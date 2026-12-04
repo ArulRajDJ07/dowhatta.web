@@ -1,0 +1,262 @@
+@namespace Higgs.Blazor.Components.Builder
+@typeparam TProduct
+
+<aside class="higgs-product-explorer studio-builder-explorer @(IsCollapsed ? "collapsed" : "") @(IsPinned ? "pinned" : "") @CssClass" 
+       @attributes="Attributes">
+    <div class="explorer-header-section">
+        <h3 class="explorer-section-title">@Title</h3>
+        <div class="explorer-actions">
+            @if (HeaderActions != null)
+            {
+                @HeaderActions
+            }
+            else
+            {
+                @if (OnAddNew.HasDelegate)
+                {
+                    <button class="btn-toolbar-icon" @onclick="HandleAddNew" title="@AddNewTitle">
+                        <i class="fe fe-folder-plus"></i>
+                    </button>
+                }
+                <button class="btn-toolbar-icon" @onclick="TogglePin" title="@(IsPinned ? "Unpin" : "Pin")">
+                    <i class="fe fe-sidebar"></i>
+                </button>
+            }
+        </div>
+    </div>
+    <div class="explorer-tree">
+        @if (Items != null && Items.Any())
+        {
+            @foreach (var item in Items)
+            {
+                <div class="explorer-product-node @(IsItemSelected(item) ? "active" : "")"
+                     @onclick="() => HandleItemClick(item)"
+                     @oncontextmenu="(e) => HandleContextMenu(item, e)"
+                     @oncontextmenu:preventDefault="true">
+                    @if (ItemTemplate != null)
+                    {
+                        @ItemTemplate(item)
+                    }
+                    else
+                    {
+                        <i class="node-icon fe fe-package"></i>
+                        <span class="node-label">@GetItemLabel(item)</span>
+                        <button class="btn-node-menu" @onclick="(e) => HandleContextMenu(item, e)" @onclick:stopPropagation>
+                            <i class="fe fe-more-vertical"></i>
+                        </button>
+                    }
+                </div>
+                @if (IsItemContextMenuActive(item) && ContextMenuTemplate != null)
+                {
+                    <div class="context-menu-popup">
+                        @ContextMenuTemplate(item)
+                    </div>
+                }
+            }
+        }
+        else if (EmptyTemplate != null)
+        {
+            @EmptyTemplate
+        }
+        else
+        {
+            <div class="explorer-empty">
+                <p>@EmptyMessage</p>
+            </div>
+        }
+    </div>
+</aside>
+
+@code {
+    /// <summary>
+    /// Whether the explorer panel is collapsed.
+    /// </summary>
+    [Parameter]
+    public bool IsCollapsed { get; set; } = false;
+
+    /// <summary>
+    /// Whether the explorer panel is pinned.
+    /// </summary>
+    [Parameter]
+    public bool IsPinned { get; set; } = true;
+
+    /// <summary>
+    /// Title of the explorer panel.
+    /// </summary>
+    [Parameter]
+    public string Title { get; set; } = "Products";
+
+    /// <summary>
+    /// Title for the add new button.
+    /// </summary>
+    [Parameter]
+    public string AddNewTitle { get; set; } = "New Product";
+
+    /// <summary>
+    /// List of items to display.
+    /// </summary>
+    [Parameter]
+    public IEnumerable<TProduct>? Items { get; set; }
+
+    /// <summary>
+    /// Currently selected item.
+    /// </summary>
+    [Parameter]
+    public TProduct? SelectedItem { get; set; }
+
+    /// <summary>
+    /// ID of the item with active context menu.
+    /// </summary>
+    [Parameter]
+    public string? ActiveContextMenuId { get; set; }
+
+    /// <summary>
+    /// Function to get the ID of an item.
+    /// </summary>
+    [Parameter]
+    public Func<TProduct, string>? GetItemId { get; set; }
+
+    /// <summary>
+    /// Function to get the label of an item.
+    /// </summary>
+    [Parameter]
+    public Func<TProduct, string>? GetItemLabel { get; set; }
+
+    /// <summary>
+    /// Message to display when there are no items.
+    /// </summary>
+    [Parameter]
+    public string EmptyMessage { get; set; } = "No items available";
+
+    /// <summary>
+    /// Custom template for rendering each item.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<TProduct>? ItemTemplate { get; set; }
+
+    /// <summary>
+    /// Template for context menu.
+    /// </summary>
+    [Parameter]
+    public RenderFragment<TProduct>? ContextMenuTemplate { get; set; }
+
+    /// <summary>
+    /// Template to display when there are no items.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? EmptyTemplate { get; set; }
+
+    /// <summary>
+    /// Custom header actions template.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? HeaderActions { get; set; }
+
+    /// <summary>
+    /// Event raised when an item is clicked.
+    /// </summary>
+    [Parameter]
+    public EventCallback<TProduct> OnItemClick { get; set; }
+
+    /// <summary>
+    /// Event raised when context menu is requested.
+    /// </summary>
+    [Parameter]
+    public EventCallback<(TProduct item, MouseEventArgs args)> OnContextMenu { get; set; }
+
+    /// <summary>
+    /// Event raised when add new button is clicked.
+    /// </summary>
+    [Parameter]
+    public EventCallback OnAddNew { get; set; }
+
+    /// <summary>
+    /// Event raised when the collapsed state changes.
+    /// </summary>
+    [Parameter]
+    public EventCallback<bool> OnCollapsedChanged { get; set; }
+
+    /// <summary>
+    /// Event raised when the pinned state changes.
+    /// </summary>
+    [Parameter]
+    public EventCallback<bool> OnPinnedChanged { get; set; }
+
+    /// <summary>
+    /// Custom CSS class to apply to the root element.
+    /// </summary>
+    [Parameter]
+    public string? CssClass { get; set; }
+
+    private bool IsItemSelected(TProduct item)
+    {
+        if (SelectedItem == null || GetItemId == null) return false;
+        return GetItemId(item) == GetItemId(SelectedItem);
+    }
+
+    private bool IsItemContextMenuActive(TProduct item)
+    {
+        if (ActiveContextMenuId == null || GetItemId == null) return false;
+        return GetItemId(item) == ActiveContextMenuId || $"product-{GetItemId(item)}" == ActiveContextMenuId;
+    }
+
+    private async Task HandleItemClick(TProduct item)
+    {
+        if (OnItemClick.HasDelegate)
+        {
+            await OnItemClick.InvokeAsync(item);
+        }
+    }
+
+    private async Task HandleContextMenu(TProduct item, MouseEventArgs args)
+    {
+        if (OnContextMenu.HasDelegate)
+        {
+            await OnContextMenu.InvokeAsync((item, args));
+        }
+    }
+
+    private async Task HandleAddNew()
+    {
+        if (OnAddNew.HasDelegate)
+        {
+            await OnAddNew.InvokeAsync();
+        }
+    }
+
+    /// <summary>
+    /// Toggles the pinned state of the explorer.
+    /// </summary>
+    public async Task TogglePin()
+    {
+        IsPinned = !IsPinned;
+        
+        if (!IsPinned)
+        {
+            IsCollapsed = true;
+        }
+        else
+        {
+            IsCollapsed = false;
+        }
+        
+        if (OnPinnedChanged.HasDelegate)
+        {
+            await OnPinnedChanged.InvokeAsync(IsPinned);
+        }
+        StateHasChanged();
+    }
+
+    /// <summary>
+    /// Toggles the collapsed state of the explorer.
+    /// </summary>
+    public async Task ToggleCollapsed()
+    {
+        IsCollapsed = !IsCollapsed;
+        if (OnCollapsedChanged.HasDelegate)
+        {
+            await OnCollapsedChanged.InvokeAsync(IsCollapsed);
+        }
+        StateHasChanged();
+    }
+}

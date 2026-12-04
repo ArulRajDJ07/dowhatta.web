@@ -1,0 +1,28 @@
+﻿
+
+<div @onclick="@(e => DoCategorySelection(e, Menu))">
+    @if (Menu.ImageType == ImageType.Image)
+    {
+        <img src="@Menu.Image" />
+    }
+    else
+    {
+        <i class="@Menu.Image"></i>
+    }
+
+    <em>@Menu.Name</em>
+</div>
+
+@code {
+    [Parameter] public Menu Menu { get; set; }
+    [Parameter] public EventCallback<Menu> OnCategoryitemSelection { get; set; }
+
+    protected async override Task OnInitializedAsync()
+    {
+    }
+
+    private void DoCategorySelection(EventArgs Key, Menu Category)
+    {
+        OnCategoryitemSelection.InvokeAsync(Category);
+    }
+}

@@ -1,0 +1,293 @@
+﻿HIGGS WORKFLOW ENGINE – PHASE 3: ACTION ENGINE (EXECUTION LAYER)
+=================================================================
+
+1. PURPOSE OF ACTION ENGINE
+----------------------------
+The Action Engine is responsible for *executing* workflow actions produced by the 
+EventEngine. It receives:
+- A list of HiggsActionDef actions
+- The current event context
+- Page workflow & section workflow definitions
+
+The Action Engine does the actual work:
+- ShowMessage / ShowError
+- UI operations (HideSection, Collapse, RefreshLookup, SetValue, ClearValue)
+- Save execution via SaveEngine
+- Routing evaluation
+- Stage transition
+- Assignment rules
+- Custom logic
+
+ActionEngine = the “executor” of Higgs Workflow.
+
+2. RESPONSIBILITIES
+--------------------
+For each action:
+- Identify action type
+- Locate appropriate handler
+- Execute synchronously or asynchronously
+- Update state, form data, UI, or workflow progression
+
+Separates:
+- routing
+- validation
+- save pipeline
+- UI effects
+- state management
+
+3. ACTION ENGINE INTERFACE
+---------------------------
+public interface IHiggsActionEngine
+{
+    Task ExecuteAsync(
+        IEnumerable<HiggsActionDef> actions,
+        HiggsEventContext context,
+        HiggsWorkflowDefinition pageWorkflow,
+        SectionWorkflowDefinition? sectionWorkflow = null);
+}
+
+4. INTERNAL HANDLERS (REGISTRATION MODEL)
+------------------------------------------
+Actions are mapped to handlers using a dictionary:
+
+- "ShowMessage" → ShowMessageActionHandler
+- "ShowError"   → ShowErrorActionHandler
+- "Navigate"    → NavigateActionHandler
+- "SetValue"    → SetValueActionHandler
+- "HideSection" → HideSectionActionHandler
+- "Collapse"    → CollapseActionHandler
+- "ExecuteSaveConfig" → SaveActionHandler
+- "EvaluateRouting" → RoutingActionHandler
+- "AssignUser" → AssignmentActionHandler
+- etc.
+
+Each handler implements:
+
+public interface IActionHandler
+{
+    Task HandleAsync(
+        HiggsActionDef action,
+        HiggsEventContext context,
+        HiggsWorkflowDefinition pageWorkflow,
+        SectionWorkflowDefinition? sectionWorkflow);
+}
+
+5. ACTION ENGINE IMPLEMENTATION
+--------------------------------
+public sealed class HiggsActionEngine : IHiggsActionEngine
+{
+    private readonly Dictionary<string, IActionHandler> _handlers;
+
+    public HiggsActionEngine(IEnumerable<IActionHandler> handlers)
+    {
+        // Build map: "ShowMessage" → instance
+        _handlers = handlers.ToDictionary(
+            h => h.ActionName, 
+            h => h,
+            StringComparer.OrdinalIgnoreCase);
+    }
+
+    public async Task ExecuteAsync(
+        IEnumerable<HiggsActionDef> actions,
+        HiggsEventContext context,
+        HiggsWorkflowDefinition pageWorkflow,
+        SectionWorkflowDefinition? sectionWorkflow = null)
+    {
+        foreach (var action in actions)
+        {
+            if (!_handlers.TryGetValue(action.Action, out var handler))
+            {
+                Console.WriteLine($"[ActionEngine] No handler for action: {action.Action}");
+                continue;
+            }
+
+            await handler.HandleAsync(action, context, pageWorkflow, sectionWorkflow);
+        }
+    }
+}
+
+6. BASE HANDLER INTERFACE
+--------------------------
+public interface IActionHandler
+{
+    string ActionName { get; }
+    
+    Task HandleAsync(
+        HiggsActionDef action,
+        HiggsEventContext context,
+        HiggsWorkflowDefinition pageWorkflow,
+        SectionWorkflowDefinition? sectionWorkflow);
+}
+
+7. EXAMPLE BUILT-IN ACTION HANDLERS
+------------------------------------
+
+7.1 ShowMessage Handler
+------------------------
+public sealed class ShowMessageActionHandler : IActionHandler
+{
+    public string ActionName => "ShowMessage";
+
+    public Task HandleAsync(
+        HiggsActionDef action,
+        HiggsEventContext context,
+        HiggsWorkflowDefinition pageWorkflow,
+        SectionWorkflowDefinition? sectionWorkflow)
+    {
+        var msg = action.Parameters.TryGetValue("Message", out var m) ? m?.ToString() : "";
+        Console.WriteLine($"[UI] SHOW MESSAGE: {msg}");
+        return Task.CompletedTask;
+    }
+}
+
+7.2 ShowError Handler
+----------------------
+public sealed class ShowErrorActionHandler : IActionHandler
+{
+    public string ActionName => "ShowError";
+
+    public Task HandleAsync(
+        HiggsActionDef action,
+        HiggsEventContext context,
+        HiggsWorkflowDefinition pageWorkflow,
+        SectionWorkflowDefinition? sectionWorkflow)
+    {
+        var msg = action.Parameters.TryGetValue("Message", out var m) ? m?.ToString() : "";
+        Console.WriteLine($"[UI ERROR] {msg}");
+        return Task.CompletedTask;
+    }
+}
+
+7.3 SetValue Handler
+---------------------
+public sealed class SetValueActionHandler : IActionHandler
+{
+    public string ActionName => "SetValue";
+
+    public Task HandleAsync(
+        HiggsActionDef action,
+        HiggsEventContext context,
+        HiggsWorkflowDefinition pageWorkflow,
+        SectionWorkflowDefinition? sectionWorkflow)
+    {
+        if (action.Parameters.TryGetValue("Field", out var f) &&
+            action.Parameters.TryGetValue("Value", out var v))
+        {
+            string field = f?.ToString() ?? "";
+            context.FormData[field] = v;
+            Console.WriteLine($"[ACTION] Set {field} = {v}");
+        }
+        return Task.CompletedTask;
+    }
+}
+
+7.4 ExecuteSaveConfig Handler (calls SaveEngine)
+------------------------------------------------
+public sealed class ExecuteSaveConfigActionHandler : IActionHandler
+{
+    private readonly ISaveEngine _saveEngine;
+
+    public string ActionName => "ExecuteSaveConfig";
+
+    public ExecuteSaveConfigActionHandler(ISaveEngine saveEngine)
+    {
+        _saveEngine = saveEngine;
+    }
+
+    public async Task HandleAsync(
+        HiggsActionDef action,
+        HiggsEventContext context,
+        HiggsWorkflowDefinition pageWorkflow,
+        SectionWorkflowDefinition? sectionWorkflow)
+    {
+        await _saveEngine.ExecuteAsync(context, pageWorkflow);
+    }
+}
+
+7.5 Routing Handler (Evaluate RouteRules)
+------------------------------------------
+public sealed class EvaluateRoutingActionHandler : IActionHandler
+{
+    private readonly IRoutingEngine _routingEngine;
+
+    public string ActionName => "EvaluateRouting";
+
+    public EvaluateRoutingActionHandler(IRoutingEngine routingEngine)
+    {
+        _routingEngine = routingEngine;
+    }
+
+    public async Task HandleAsync(
+        HiggsActionDef action,
+        HiggsEventContext context,
+        HiggsWorkflowDefinition pageWorkflow,
+        SectionWorkflowDefinition? sectionWorkflow)
+    {
+        var newStage = await _routingEngine.EvaluateAsync(context, pageWorkflow);
+        context.State["Stage"] = newStage;
+        Console.WriteLine($"[ROUTING] STAGE SET TO: {newStage}");
+    }
+}
+
+7.6 Assignment Handler
+-----------------------
+public sealed class AssignUserActionHandler : IActionHandler
+{
+    private readonly IAssignmentEngine _assignmentEngine;
+
+    public string ActionName => "AssignUser";
+
+    public AssignUserActionHandler(IAssignmentEngine assignmentEngine)
+    {
+        _assignmentEngine = assignmentEngine;
+    }
+
+    public async Task HandleAsync(
+        HiggsActionDef action,
+        HiggsEventContext context,
+        HiggsWorkflowDefinition pageWorkflow,
+        SectionWorkflowDefinition? sectionWorkflow)
+    {
+        var user = await _assignmentEngine.AssignAsync(context, pageWorkflow);
+        context.State["AssignedUser"] = user;
+        Console.WriteLine($"[ASSIGNMENT] Assigned to: {user}");
+    }
+}
+
+8. SAVE ENGINE & ROUTING ENGINE INTERFACES (USED BY HANDLERS)
+--------------------------------------------------------------
+public interface ISaveEngine
+{
+    Task ExecuteAsync(HiggsEventContext context, HiggsWorkflowDefinition pageWorkflow);
+}
+
+public interface IRoutingEngine
+{
+    Task<string> EvaluateAsync(HiggsEventContext context, HiggsWorkflowDefinition pageWorkflow);
+}
+
+public interface IAssignmentEngine
+{
+    Task<string> AssignAsync(HiggsEventContext context, HiggsWorkflowDefinition pageWorkflow);
+}
+
+9. ACTION ENGINE REGISTRATION IN DI
+------------------------------------
+services.AddScoped<IHiggsActionEngine, HiggsActionEngine>();
+services.AddScoped<IActionHandler, ShowMessageActionHandler>();
+services.AddScoped<IActionHandler, ShowErrorActionHandler>();
+services.AddScoped<IActionHandler, SetValueActionHandler>();
+services.AddScoped<IActionHandler, ExecuteSaveConfigActionHandler>();
+services.AddScoped<IActionHandler, EvaluateRoutingActionHandler>();
+services.AddScoped<IActionHandler, AssignUserActionHandler>();
+
+10. SUMMARY
+------------
+The Action Engine:
+- is the execution brain of the workflow system
+- contains pluggable handlers
+- supports all UI, workflow, routing, save, assignment, and validation actions
+- scales with new custom actions easily
+- is the base for Stage-driven workflows, PowerApps-like logic, and Kissflow-style flows
+
+END OF PHASE 3 BLUEPRINT

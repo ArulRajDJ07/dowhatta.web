@@ -1,0 +1,147 @@
+﻿KONNET — PRODUCT & PLATFORM BLUEPRINT (FULL SPEC)
+
+Konnet is a three-sided Brand Visibility Marketplace connecting:
+1. Brand Partners (companies wanting to promote products/services)
+2. Space Partners (apartments, gyms, salons, stores, malls offering physical advertisement space)
+3. Field Partners (gig workers executing on-ground brand activation tasks)
+
+Konnet is fully built on the DoWhatta Platform Ecosystem, using:
+- Studio (Builder for Features, Pages, Sections, Fields)
+- Portal (Dynamic web experience)
+- Mobile (Field partner + apartment mobile runtime)
+- HiggsWorkflow Basic (UI-level rules, validations, conditional rendering)
+- HiggsWorkflow Advanced (multi-step approval flows, assignments, escalations, integrations)
+- Integration Layer (REST connectors, webhooks, event triggers)
+- Akshi.AI (AI-driven campaign builder, metadata generator, recommendations)
+- Multi-tenant Platform Architecture
+
+──────────────────────────────────────────────
+1. ECOSYSTEM LAYERS
+──────────────────────────────────────────────
+
+A) Platform Layer (Shared)
+- Authentication, Roles, License, Tenants
+- Dynamic Page Renderer (Pages/Sections/Fields)
+- Platform DB Context (Product, Feature, PageMeta, WorkflowMeta)
+- Workflow Engine (Basic + Advanced)
+- Integration Engine (REST, Webhook, ODATA)
+- Notification Engine
+- AI Builder Interface (Akshi.AI → Metadata Generator)
+
+B) Konnet Product Layer (Exclusive)
+Stored in Product DB Context.
+
+User Domain
+- User, UserProfile, UserRole (BrandPartner / FieldPartner / ApartmentPartner / Customer / Admin)
+
+Brand Domain
+- Brand, BrandCampaign, CampaignRequirements, CampaignBudget, BrandBilling
+
+Space Domain
+- Space, SpaceType (Apartment, Gym, Salon, Mall, Store)
+- SpaceInventory (ad slots), SpaceDocuments, SpaceBooking
+
+Field Partner Domain
+- FieldPartner, PartnerKYC, Assignment, PartnerTask, PartnerActivityLog, PartnerEarning
+
+Marketplace Domain
+- PromotionListing, PrimeLocationListing
+- BookingRequest, BookingStatus, Brand→Space Mapping
+
+──────────────────────────────────────────────
+2. KONNET FEATURES (BUILT USING DOWHATTA STUDIO)
+──────────────────────────────────────────────
+
+Feature: User Registration & Onboarding
+Pages: Register User, Become Brand Partner, Become Field Partner, Become Apartment Partner
+Workflows:
+- Basic: Field validation, conditional visibility, autofill
+- Advanced: Approval flow, KYC verification, background check
+
+Feature: Brand Partner Dashboard
+Pages: Brand Registration, Create Campaign, Manage Campaigns, Campaign Insights
+Workflows:
+- Campaign Lifecycle: Draft → Review → Approve → Assign Spaces → Field Execution → Completion
+- AI Generation: Akshi.AI suggests campaign content, location targeting, pricing
+
+Feature: Space Partner (Apartment/Gym/Store)
+Pages: Register Space, Add Inventory, Document Upload, Pricing Setup
+Workflows:
+- Space Verification → Pricing Review → Publish to Marketplace
+
+Feature: Field Partner Application
+Pages: Task List, Accept Task, Start Activity, Upload Proof (photo/video), Earnings Summary
+Workflows:
+- Assignment Flow: Assigned → Accepted → Executed → Verified → Payout Released
+
+Feature: Marketplace & Prime Listings
+Pages: Discover Spaces, Discover Brands, Booking Calendar, Campaign→Space Mapping
+Workflows:
+- Booking Workflow: Request → Space Owner Approval → Konnet Admin Review → Final Confirmation
+
+──────────────────────────────────────────────
+3. WORKFLOWS (HIGGS BASIC & ADVANCED)
+──────────────────────────────────────────────
+
+HiggsWorkflow BASIC (UI-Level)
+- Field validation
+- Conditional display/hide of sections
+- Auto calculations (AdCost, Budget, Duration)
+- Default values and auto-bind
+Examples:
+- If UserRole = FieldPartner → Show KYC Section
+- If CampaignType = Offline → Show Space Selection
+
+HiggsWorkflow ADVANCED (End-to-End Business Flows)
+- Multi-step approvals
+- Assignment logic
+- SLA timers and escalations
+- Notifications and event triggers
+- Integration steps (payment, CRM, external APIs)
+Examples:
+User Registration → KYC → Admin Approval
+Campaign Approval → Space Matching → Field Partner Assignment → Proof Submission → Payment Release
+
+──────────────────────────────────────────────
+4. AKSHI.AI INTEGRATION
+──────────────────────────────────────────────
+
+Akshi.AI capabilities for Konnet:
+- Generate campaign metadata (fields, sections, workflows)
+- Recommend spaces based on brand category
+- Auto-create workflows (approval, assignment, verification)
+- Create ad creatives (text/images)
+- Pricing suggestions for spaces (Prime Listing)
+- Recommend field partners based on location & ratings
+
+AI Input Examples:
+“Create a Diwali campaign for a clothing brand for apartments in Bangalore.”
+“Suggest 10 best apartment partners for a fitness brand.”
+“Generate workflow for campaign approval.”
+
+──────────────────────────────────────────────
+5. END-TO-END FLOW SUMMARY
+──────────────────────────────────────────────
+
+1. Brand Partner registers → KYC approved (Advanced Workflow)
+2. Brand creates campaign (Studio page + Basic Workflow)
+3. AI suggests campaign + spaces (Akshi.AI)
+4. Space Partners list their inventory
+5. Campaign booked into spaces (Advanced Workflow)
+6. Field Partners assigned tasks via workflow
+7. Field Partner executes task → uploads proof (Mobile)
+8. Admin verifies → Payment released
+9. Analytics dashboard updates in Portal
+
+──────────────────────────────────────────────
+6. PURPOSE OF KONNET IN ECOSYSTEM
+──────────────────────────────────────────────
+Konnet becomes:
+- A live showcase of the DoWhatta Platform
+- A real product powered by dynamic metadata
+- A multi-role application demonstrating Basic & Advanced workflows
+- A perfect use-case for AI-driven app creation (Akshi.AI)
+
+Konnet = Brand Visibility Marketplace + Workflow Engine + AI Builder on top of DoWhatta.
+
+END OF BLUEPRINT

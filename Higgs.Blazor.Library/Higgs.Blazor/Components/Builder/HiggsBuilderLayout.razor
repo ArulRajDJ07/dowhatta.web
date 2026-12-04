@@ -1,0 +1,106 @@
+@namespace Higgs.Blazor.Components.Builder
+
+<div class="higgs-builder-layout studio-builder-app-content @CssClass" @attributes="Attributes">
+    <div class="studio-builder-page">
+        @if (ShowExplorer && !IsExplorerCollapsed && ExplorerContent != null)
+        {
+            @ExplorerContent
+        }
+
+        <div class="studio-builder-main-wrapper">
+            @if (ShowBuilder && BuilderHeaderContent != null)
+            {
+                <div class="builder-section-header-global">
+                    @BuilderHeaderContent
+                </div>
+            }
+
+            <div class="studio-builder-content-area">
+                <main class="studio-builder-main">
+                    <div class="studio-builder-main-inner">
+                        @if (ShowBuilder && ToolbarContent != null)
+                        {
+                            <div class="builder-toolbar">
+                                @ToolbarContent
+                            </div>
+                        }
+
+                        @if (MainContent != null)
+                        {
+                            @MainContent
+                        }
+                    </div>
+                </main>
+
+                @if (ShowInspector && InspectorContent != null)
+                {
+                    @InspectorContent
+                }
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    /// <summary>
+    /// Whether to show the explorer panel.
+    /// </summary>
+    [Parameter]
+    public bool ShowExplorer { get; set; } = true;
+
+    [Parameter]
+    public bool ShowBuilder { get; set; } = false;
+
+    /// <summary>
+    /// Whether the explorer panel is collapsed.
+    /// </summary>
+    [Parameter]
+    public bool IsExplorerCollapsed { get; set; } = false;
+
+    /// <summary>
+    /// Whether to show the inspector panel.
+    /// </summary>
+    [Parameter]
+    public bool ShowInspector { get; set; } = true;
+
+    /// <summary>
+    /// Content for the explorer panel (left sidebar).
+    /// Typically a HiggsProductExplorer component.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ExplorerContent { get; set; }
+
+    /// <summary>
+    /// Content for the global header section.
+    /// Contains navigation, title, and action buttons.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? BuilderHeaderContent { get; set; }
+
+    /// <summary>
+    /// Content for the toolbar section.
+    /// Contains layout selector, add buttons, etc.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? ToolbarContent { get; set; }
+
+    /// <summary>
+    /// Main content area.
+    /// Typically a HiggsHierarchyBuilder component.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? MainContent { get; set; }
+
+    /// <summary>
+    /// Content for the inspector panel (right sidebar).
+    /// Typically a HiggsInspectorPanel component.
+    /// </summary>
+    [Parameter]
+    public RenderFragment? InspectorContent { get; set; }
+
+    /// <summary>
+    /// Custom CSS class to apply to the root element.
+    /// </summary>
+    [Parameter]
+    public string? CssClass { get; set; }
+}

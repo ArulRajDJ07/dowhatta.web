@@ -1,0 +1,647 @@
+@namespace Higgs.Blazor.Components.Builder
+@inherits ComponentBase
+@typeparam TSection
+@typeparam TField
+@typeparam TFieldTemplate
+
+<div class="higgs-form-designer @CssClass">
+    @if (ShowFieldPalette && FieldTemplates != null)
+    {
+        <div class="form-designer-palette @(IsFieldPaletteCollapsed ? "collapsed" : "")">
+            <HiggsFieldPalette TFieldTemplate="TFieldTemplate"
+                             FieldTemplates="FieldTemplates"
+                             GetTemplateLabel="GetFieldTemplateLabel"
+                             GetTemplateDescription="GetFieldTemplateDescription"
+                             GetTemplateIcon="GetFieldTemplateIcon"
+                             GetTemplateCategory="GetFieldTemplateCategory"
+                             OnTemplateClick="HandleFieldTemplateClick"
+                             Title="@FieldPaletteTitle"
+                             ShowSearch="@ShowFieldPaletteSearch"
+                             SearchPlaceholder="@FieldPaletteSearchPlaceholder"
+                             GroupByCategory="@GroupFieldsByCategory" />
+            
+            <button class="palette-toggle-btn" @onclick="ToggleFieldPalette">
+                <i class="fe @(IsFieldPaletteCollapsed ? "fe-chevron-right" : "fe-chevron-left")"></i>
+            </button>
+        </div>
+    }
+
+    <div class="form-designer-main @(ShowFieldPalette ? "with-palette" : "")">
+        @if (FormSections == null || !FormSections.Any())
+        {
+            <div class="form-designer-empty-canvas">
+                <div class="empty-canvas-content">
+                    @if (EmptyTemplate != null)
+                    {
+                        @EmptyTemplate
+                    }
+                    else
+                    {
+                        <i class="fe fe-layers empty-icon"></i>
+                        <h3>Build your form</h3>
+                        <p>Start by adding sections, then add fields to organize your form structure</p>
+                        
+                        <div class="form-designer-actions">
+                            <button class="btn-add-section" @onclick="HandleAddSectionClick">
+                                <i class="fe fe-layers"></i> Add Section
+                            </button>
+                        </div>
+                    }
+                </div>
+            </div>
+        }
+        else
+        {
+            <div class="form-designer-canvas-scroll">
+                @foreach (var section in FormSections.OrderBy(GetSectionDisplayOrder))
+                {
+                    var sectionFields = GetSectionFields(section);
+                    var isCollapsed = GetSectionCollapsed != null && GetSectionCollapsed(section);
+                    
+                    <div class="form-section-card @(isCollapsed ? "collapsed" : "")">
+                        <div class="section-header" @onclick="() => HandleSectionClick(section)">
+                            @if (ShowSectionDragHandle)
+                            {
+                                <i class="section-drag-handle fe fe-move-vertical"></i>
+                            }
+                            <div class="section-icon">
+                                <i class="fe @GetSectionIcon(section)"></i>
+                            </div>
+                            <div class="section-info">
+                                <div class="section-name">@GetSectionName(section)</div>
+                                @if (GetSectionDescription != null)
+                                {
+                                    <div class="section-meta">
+                                        @GetSectionDescription(section)
+                                    </div>
+                                }
+                            </div>
+                            <div class="section-actions" @onclick:stopPropagation>
+                                @if (ShowSectionVisibilityToggle)
+                                {
+                                    <button class="section-action-btn" 
+                                            @onclick="() => HandleSectionVisibilityToggle(section)" 
+                                            title="@(GetSectionEnabled(section) ? "Disable" : "Enable")">
+                                        <i class="fe @(GetSectionEnabled(section) ? "fe-eye" : "fe-eye-off")"></i>
+                                    </button>
+                                }
+                                @if (ShowSectionReorder && GetSectionDisplayOrder(section) > 0)
+                                {
+                                    <button class="section-action-btn" @onclick="() => HandleSectionMoveUp(section)" title="Move up">
+                                        <i class="fe fe-chevron-up"></i>
+                                    </button>
+                                }
+                                @if (ShowSectionReorder)
+                                {
+                                    <button class="section-action-btn" @onclick="() => HandleSectionMoveDown(section)" title="Move down">
+                                        <i class="fe fe-chevron-down"></i>
+                                    </button>
+                                }
+                                @if (ShowSectionCollapse)
+                                {
+                                    <button class="section-action-btn" @onclick="() => HandleSectionCollapseToggle(section)" title="Toggle collapse">
+                                        <i class="fe @(isCollapsed ? "fe-chevron-down" : "fe-chevron-up")"></i>
+                                    </button>
+                                }
+                                @if (ShowSectionMenu)
+                                {
+                                    <button class="section-action-btn" @onclick="() => HandleSectionMenuClick(section)" title="More options">
+                                        <i class="fe fe-more-horizontal"></i>
+                                    </button>
+                                }
+                                @if (ShowSectionDelete)
+                                {
+                                    <button class="section-action-btn" @onclick="() => HandleSectionDelete(section)" title="Delete">
+                                        <i class="fe fe-trash-2"></i>
+                                    </button>
+                                }
+                            </div>
+                        </div>
+                        
+                        @if (!isCollapsed)
+                        {
+                            <div class="section-fields">
+                                @if (sectionFields != null && sectionFields.Any())
+                                {
+                                    @foreach (var field in sectionFields.OrderBy(GetFieldDisplayOrder))
+                                    {
+                                        var isSelected = SelectedFieldId != null && GetFieldId(field) == SelectedFieldId;
+                                        
+                                        <div class="field-item @(isSelected ? "selected" : "")"
+                                             @onclick="() => HandleFieldClick(field)">
+                                            @if (ShowFieldDragHandle)
+                                            {
+                                                <i class="field-drag-handle fe fe-move-vertical"></i>
+                                            }
+                                            <div class="field-icon">
+                                                <i class="fe @GetFieldIcon(field)"></i>
+                                            </div>
+                                            <div class="field-info">
+                                                @if (FieldTemplate != null)
+                                                {
+                                                    @FieldTemplate(field)
+                                                }
+                                                else
+                                                {
+                                                    <div class="field-name">@GetFieldName(field)</div>
+                                                    @if (GetFieldDescription != null)
+                                                    {
+                                                        <div class="field-meta">@GetFieldDescription(field)</div>
+                                                    }
+                                                }
+                                            </div>
+                                            <div class="field-actions" @onclick:stopPropagation>
+                                                @if (ShowFieldVisibilityToggle)
+                                                {
+                                                    <button class="field-action-btn" 
+                                                            @onclick="() => HandleFieldVisibilityToggle(field)" 
+                                                            title="@(GetFieldEnabled(field) ? "Disable" : "Enable")">
+                                                        <i class="fe @(GetFieldEnabled(field) ? "fe-eye" : "fe-eye-off")"></i>
+                                                    </button>
+                                                }
+                                                @if (ShowFieldReorder)
+                                                {
+                                                    <button class="field-action-btn" @onclick="() => HandleFieldMoveUp(field)" title="Move up">
+                                                        <i class="fe fe-chevron-up"></i>
+                                                    </button>
+                                                    <button class="field-action-btn" @onclick="() => HandleFieldMoveDown(field)" title="Move down">
+                                                        <i class="fe fe-chevron-down"></i>
+                                                    </button>
+                                                }
+                                                @if (ShowFieldMenu)
+                                                {
+                                                    <button class="field-action-btn" @onclick="() => HandleFieldMenuClick(field)" title="More options">
+                                                        <i class="fe fe-more-horizontal"></i>
+                                                    </button>
+                                                }
+                                                @if (ShowFieldDelete)
+                                                {
+                                                    <button class="field-action-btn" @onclick="() => HandleFieldDelete(field)" title="Delete">
+                                                        <i class="fe fe-trash-2"></i>
+                                                    </button>
+                                                }
+                                            </div>
+                                        </div>
+                                    }
+                                }
+                                
+                                @if (OnAddField.HasDelegate)
+                                {
+                                    <button class="add-field-btn" @onclick="() => HandleAddFieldToSection(section)">
+                                        <i class="fe fe-plus"></i> Add Field
+                                    </button>
+                                }
+                            </div>
+                        }
+                    </div>
+                }
+
+                @if (OnAddSection.HasDelegate)
+                {
+                    <div class="form-add-section">
+                        <button class="add-section-btn-inline" @onclick="HandleAddSectionClick">
+                            <i class="fe fe-plus"></i> Add Section
+                        </button>
+                    </div>
+                }
+
+                @if (AdditionalContent != null)
+                {
+                    @AdditionalContent
+                }
+            </div>
+        }
+    </div>
+</div>
+
+@code {
+    /// <summary>
+    /// Collection of form sections
+    /// </summary>
+    [Parameter]
+    public IEnumerable<TSection>? FormSections { get; set; }
+
+    /// <summary>
+    /// Function to extract fields from a section
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Func<TSection, IEnumerable<TField>>? GetSectionFields { get; set; }
+
+    /// <summary>
+    /// Function to get section name
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Func<TSection, string>? GetSectionName { get; set; }
+
+    /// <summary>
+    /// Function to get section description
+    /// </summary>
+    [Parameter]
+    public Func<TSection, string>? GetSectionDescription { get; set; }
+
+    /// <summary>
+    /// Function to get section icon class
+    /// </summary>
+    [Parameter]
+    public Func<TSection, string>? GetSectionIcon { get; set; }
+
+    /// <summary>
+    /// Function to get section enabled state
+    /// </summary>
+    [Parameter]
+    public Func<TSection, bool>? GetSectionEnabled { get; set; }
+
+    /// <summary>
+    /// Function to get section collapsed state
+    /// </summary>
+    [Parameter]
+    public Func<TSection, bool>? GetSectionCollapsed { get; set; }
+
+    /// <summary>
+    /// Function to get section display order
+    /// </summary>
+    [Parameter]
+    public Func<TSection, int>? GetSectionDisplayOrder { get; set; }
+
+    /// <summary>
+    /// Function to get field name
+    /// </summary>
+    [Parameter, EditorRequired]
+    public Func<TField, string>? GetFieldName { get; set; }
+
+    /// <summary>
+    /// Function to get field description
+    /// </summary>
+    [Parameter]
+    public Func<TField, string>? GetFieldDescription { get; set; }
+
+    /// <summary>
+    /// Function to get field icon class
+    /// </summary>
+    [Parameter]
+    public Func<TField, string>? GetFieldIcon { get; set; }
+
+    /// <summary>
+    /// Function to get field enabled state
+    /// </summary>
+    [Parameter]
+    public Func<TField, bool>? GetFieldEnabled { get; set; }
+
+    /// <summary>
+    /// Function to get field display order
+    /// </summary>
+    [Parameter]
+    public Func<TField, int>? GetFieldDisplayOrder { get; set; }
+
+    /// <summary>
+    /// Function to get field ID
+    /// </summary>
+    [Parameter]
+    public Func<TField, string>? GetFieldId { get; set; }
+
+    /// <summary>
+    /// Custom template for rendering fields
+    /// </summary>
+    [Parameter]
+    public RenderFragment<TField>? FieldTemplate { get; set; }
+
+    /// <summary>
+    /// Template shown when form is empty
+    /// </summary>
+    [Parameter]
+    public RenderFragment? EmptyTemplate { get; set; }
+
+    /// <summary>
+    /// Additional content to render after sections
+    /// </summary>
+    [Parameter]
+    public RenderFragment? AdditionalContent { get; set; }
+
+    /// <summary>
+    /// ID of the currently selected field
+    /// </summary>
+    [Parameter]
+    public string? SelectedFieldId { get; set; }
+
+    /// <summary>
+    /// Whether to show section drag handle
+    /// </summary>
+    [Parameter]
+    public bool ShowSectionDragHandle { get; set; } = true;
+
+    /// <summary>
+    /// Whether to show section visibility toggle
+    /// </summary>
+    [Parameter]
+    public bool ShowSectionVisibilityToggle { get; set; } = true;
+
+    /// <summary>
+    /// Whether to show section reorder buttons
+    /// </summary>
+    [Parameter]
+    public bool ShowSectionReorder { get; set; } = true;
+
+    /// <summary>
+    /// Whether to show section collapse button
+    /// </summary>
+    [Parameter]
+    public bool ShowSectionCollapse { get; set; } = true;
+
+    /// <summary>
+    /// Whether to show section menu button
+    /// </summary>
+    [Parameter]
+    public bool ShowSectionMenu { get; set; } = false;
+
+    /// <summary>
+    /// Whether to show section delete button
+    /// </summary>
+    [Parameter]
+    public bool ShowSectionDelete { get; set; } = true;
+
+    /// <summary>
+    /// Whether to show field drag handle
+    /// </summary>
+    [Parameter]
+    public bool ShowFieldDragHandle { get; set; } = true;
+
+    /// <summary>
+    /// Whether to show field visibility toggle
+    /// </summary>
+    [Parameter]
+    public bool ShowFieldVisibilityToggle { get; set; } = true;
+
+    /// <summary>
+    /// Whether to show field reorder buttons
+    /// </summary>
+    [Parameter]
+    public bool ShowFieldReorder { get; set; } = true;
+
+    /// <summary>
+    /// Whether to show field menu button
+    /// </summary>
+    [Parameter]
+    public bool ShowFieldMenu { get; set; } = false;
+
+    /// <summary>
+    /// Whether to show field delete button
+    /// </summary>
+    [Parameter]
+    public bool ShowFieldDelete { get; set; } = true;
+
+    /// <summary>
+    /// Custom CSS class to apply to the root element
+    /// </summary>
+    [Parameter]
+    public string? CssClass { get; set; }
+
+    /// <summary>
+    /// Event raised when add section button is clicked
+    /// </summary>
+    [Parameter]
+    public EventCallback OnAddSection { get; set; }
+
+    /// <summary>
+    /// Event raised when add field button is clicked
+    /// </summary>
+    [Parameter]
+    public EventCallback<TSection> OnAddField { get; set; }
+
+    /// <summary>
+    /// Event raised when a section is clicked
+    /// </summary>
+    [Parameter]
+    public EventCallback<TSection> OnSectionClick { get; set; }
+
+    /// <summary>
+    /// Event raised when a section visibility is toggled
+    /// </summary>
+    [Parameter]
+    public EventCallback<TSection> OnSectionVisibilityToggle { get; set; }
+
+    /// <summary>
+    /// Event raised when a section is moved up
+    /// </summary>
+    [Parameter]
+    public EventCallback<TSection> OnSectionMoveUp { get; set; }
+
+    /// <summary>
+    /// Event raised when a section is moved down
+    /// </summary>
+    [Parameter]
+    public EventCallback<TSection> OnSectionMoveDown { get; set; }
+
+    /// <summary>
+    /// Event raised when a section collapse is toggled
+    /// </summary>
+    [Parameter]
+    public EventCallback<TSection> OnSectionCollapseToggle { get; set; }
+
+    /// <summary>
+    /// Event raised when a section menu button is clicked
+    /// </summary>
+    [Parameter]
+    public EventCallback<TSection> OnSectionMenuClick { get; set; }
+
+    /// <summary>
+    /// Event raised when a section delete button is clicked
+    /// </summary>
+    [Parameter]
+    public EventCallback<TSection> OnSectionDelete { get; set; }
+
+    /// <summary>
+    /// Event raised when a field is clicked
+    /// </summary>
+    [Parameter]
+    public EventCallback<TField> OnFieldClick { get; set; }
+
+    /// <summary>
+    /// Event raised when a field visibility is toggled
+    /// </summary>
+    [Parameter]
+    public EventCallback<TField> OnFieldVisibilityToggle { get; set; }
+
+    /// <summary>
+    /// Event raised when a field is moved up
+    /// </summary>
+    [Parameter]
+    public EventCallback<TField> OnFieldMoveUp { get; set; }
+
+    /// <summary>
+    /// Event raised when a field is moved down
+    /// </summary>
+    [Parameter]
+    public EventCallback<TField> OnFieldMoveDown { get; set; }
+
+    /// <summary>
+    /// Event raised when a field menu button is clicked
+    /// </summary>
+    [Parameter]
+    public EventCallback<TField> OnFieldMenuClick { get; set; }
+
+    /// <summary>
+    /// Event raised when a field delete button is clicked
+    /// </summary>
+    [Parameter]
+    public EventCallback<TField> OnFieldDelete { get; set; }
+
+    /// <summary>
+    /// Whether to show field palette
+    /// </summary>
+    [Parameter]
+    public bool ShowFieldPalette { get; set; } = true;
+
+    /// <summary>
+    /// Field templates for the palette
+    /// </summary>
+    [Parameter]
+    public IEnumerable<TFieldTemplate>? FieldTemplates { get; set; }
+
+    /// <summary>
+    /// Function to get field template label
+    /// </summary>
+    [Parameter]
+    public Func<TFieldTemplate, string>? GetFieldTemplateLabel { get; set; }
+
+    /// <summary>
+    /// Function to get field template description
+    /// </summary>
+    [Parameter]
+    public Func<TFieldTemplate, string>? GetFieldTemplateDescription { get; set; }
+
+    /// <summary>
+    /// Function to get field template icon
+    /// </summary>
+    [Parameter]
+    public Func<TFieldTemplate, string>? GetFieldTemplateIcon { get; set; }
+
+    /// <summary>
+    /// Function to get field template category
+    /// </summary>
+    [Parameter]
+    public Func<TFieldTemplate, string>? GetFieldTemplateCategory { get; set; }
+
+    /// <summary>
+    /// Event raised when a field template is clicked
+    /// </summary>
+    [Parameter]
+    public EventCallback<TFieldTemplate> OnFieldTemplateClick { get; set; }
+
+    /// <summary>
+    /// Title for the field palette
+    /// </summary>
+    [Parameter]
+    public string FieldPaletteTitle { get; set; } = "Field Palette";
+
+    /// <summary>
+    /// Whether to show search in field palette
+    /// </summary>
+    [Parameter]
+    public bool ShowFieldPaletteSearch { get; set; } = true;
+
+    /// <summary>
+    /// Search placeholder for field palette
+    /// </summary>
+    [Parameter]
+    public string FieldPaletteSearchPlaceholder { get; set; } = "Search fields...";
+
+    /// <summary>
+    /// Whether to group fields by category in palette
+    /// </summary>
+    [Parameter]
+    public bool GroupFieldsByCategory { get; set; } = true;
+
+    private bool IsFieldPaletteCollapsed { get; set; } = true;
+
+    private void ToggleFieldPalette()
+    {
+        IsFieldPaletteCollapsed = !IsFieldPaletteCollapsed;
+        StateHasChanged();
+    }
+
+    private async Task HandleFieldTemplateClick(TFieldTemplate template)
+    {
+        await OnFieldTemplateClick.InvokeAsync(template);
+    }
+
+    private async Task HandleAddSectionClick()
+    {
+        await OnAddSection.InvokeAsync();
+    }
+
+    private async Task HandleAddFieldToSection(TSection section)
+    {
+        // Show the field palette when Add Field is clicked
+        if (IsFieldPaletteCollapsed && ShowFieldPalette && FieldTemplates != null && FieldTemplates.Any())
+        {
+            IsFieldPaletteCollapsed = false;
+        }
+        
+        await OnAddField.InvokeAsync(section);
+    }
+
+    private async Task HandleSectionClick(TSection section)
+    {
+        await OnSectionClick.InvokeAsync(section);
+    }
+
+    private async Task HandleSectionVisibilityToggle(TSection section)
+    {
+        await OnSectionVisibilityToggle.InvokeAsync(section);
+    }
+
+    private async Task HandleSectionMoveUp(TSection section)
+    {
+        await OnSectionMoveUp.InvokeAsync(section);
+    }
+
+    private async Task HandleSectionMoveDown(TSection section)
+    {
+        await OnSectionMoveDown.InvokeAsync(section);
+    }
+
+    private async Task HandleSectionCollapseToggle(TSection section)
+    {
+        await OnSectionCollapseToggle.InvokeAsync(section);
+    }
+
+    private async Task HandleSectionMenuClick(TSection section)
+    {
+        await OnSectionMenuClick.InvokeAsync(section);
+    }
+
+    private async Task HandleSectionDelete(TSection section)
+    {
+        await OnSectionDelete.InvokeAsync(section);
+    }
+
+    private async Task HandleFieldClick(TField field)
+    {
+        await OnFieldClick.InvokeAsync(field);
+    }
+
+    private async Task HandleFieldVisibilityToggle(TField field)
+    {
+        await OnFieldVisibilityToggle.InvokeAsync(field);
+    }
+
+    private async Task HandleFieldMoveUp(TField field)
+    {
+        await OnFieldMoveUp.InvokeAsync(field);
+    }
+
+    private async Task HandleFieldMoveDown(TField field)
+    {
+        await OnFieldMoveDown.InvokeAsync(field);
+    }
+
+    private async Task HandleFieldMenuClick(TField field)
+    {
+        await OnFieldMenuClick.InvokeAsync(field);
+    }
+
+    private async Task HandleFieldDelete(TField field)
+    {
+        await OnFieldDelete.InvokeAsync(field);
+    }
+}

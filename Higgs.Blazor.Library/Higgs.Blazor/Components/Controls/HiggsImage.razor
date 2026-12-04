@@ -1,0 +1,28 @@
+﻿@inherits HiggsComponentWithChildren
+
+@if (Visible)
+{
+    @if (ImageType == ImageRender.Background)
+    {
+        <div class="@($"{GetComponentCssClass()} {Class} position-relative")"
+             style="@($"{BackgroundStyle}{SizeStyle}")">
+
+            @if (Overlay)
+            {
+                <div class="position-absolute top-0 start-0 w-100 h-100"
+                     style="@OverlayStyle">
+                </div>
+            }
+
+            @ChildContent
+        </div>
+    }
+    else
+    {
+        <img src="@ImageSource"
+             alt="@Alt"
+             class="@Class"
+             style="@($"{Style}{SizeStyle}")"
+             loading="@Loading" />
+    }
+}

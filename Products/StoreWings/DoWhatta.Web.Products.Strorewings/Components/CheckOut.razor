@@ -1,0 +1,197 @@
+﻿
+@if (AppState.CurrentPage.IsCheckout || AppState.CurrentPage.IsInvoice)
+{
+    <div class="content">
+        <h4>Order Summary</h4>
+        <p>
+
+        </p>
+
+        <div class="row mb-3">
+            @foreach (Dish dishitem in OrderInfo.OrderList)
+            {
+                <div class="col-6">
+                    <h5 class="font-500 opacity-70">@dishitem.Count of  @dishitem.Name</h5>
+                </div>
+                <div class="col-6 text-right">
+
+                    @switch (OrderInfo.OrderForDB.OrderType)
+                    {
+                        case "Dinning ":
+                        case "TakeAway":
+                            <h5 class="font-500 opacity-70">₹ @dishitem.PriceforQuantity</h5>
+                            break;
+                        case "Swiggy":
+                        case "StoreWings":
+                        case "Zomato":
+                            <h5 class="font-500 opacity-70">₹ @dishitem.PartnerPriceforQuantity</h5>
+                            break;
+
+                    }
+
+
+                </div>
+            }
+
+            <div class="col-6">
+                <h5 class="font-500 opacity-70">Subtotal</h5>
+            </div>
+            <div class="col-6 text-right">
+                <h5 class="font-500 opacity-70">₹ @OrderInfo.TotalPrice</h5>
+            </div>
+            <div class="divider w-100 divider-margins mt-2 mb-3"></div>
+            <div class="col-6">
+                <h5>Grand Total</h5>
+            </div>
+            <div class="col-6 text-right">
+                <h5>₹ @OrderInfo.TotalPrice</h5>
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <h4>Payment Details </h4>
+        <p>This information will be added to your bill as well, so be sure it's absolutely correct.</p>
+        <div class="row mb-3">
+            <div class="col-6">
+                <h5 class="font-500 opacity-70">Name</h5>
+            </div>
+            <div class="col-6 text-right">
+                <h5 class="font-500 opacity-70">@OrderInfo.OrderForDB.CustomerName</h5>
+            </div>
+            <div class="col-6">
+                <h5 class="font-500 opacity-70">Phone</h5>
+            </div>
+            <div class="col-6 text-right">
+                <h5 class="font-500 opacity-70">@OrderInfo.OrderForDB.CustomerPhone</h5>
+            </div>
+            <div class="col-6">
+                <h5 class=" font-500 opacity-70">Type of Order</h5>
+            </div>
+            <div class="col-6 text-right">
+                <h5 class="font-500 opacity-70">@OrderInfo.OrderForDB.OrderType</h5>
+            </div>
+            <div class="col-6">
+                <h5 class="font-500 opacity-70">Mode of Payment</h5>
+            </div>
+            <div class="col-6 text-right">
+                <h5 class="font-500 opacity-70">@((PaymentMode)OrderInfo.OrderForDB.PaymentMode)</h5>
+            </div>
+        </div>
+        <div class="divider"></div>
+
+        @if (AppState.CurrentPage.IsCheckout)
+        {
+            <div @onclick="@OnSubmitClick" class="btn btn-full btn-m bg-highlight text-uppercase">Submit Order</div>
+        }
+
+
+    </div>
+}
+
+
+@code {
+    [Parameter] public bool IsProductImage { get; set; }
+    [Parameter] public bool IsCheckOut { get; set; }
+    [Parameter] public List<Dish> DishList { get; set; }
+    [Parameter] public OrderDetail OrderInfo { get; set; }
+    [Parameter] public SystemState AppState { get; set; }
+    [Parameter] public EventCallback<OrderDetail> OnCartSelectionChangeEvent { get; set; }
+    [Parameter] public EventCallback<OrderDetail> OnSubmitOrder { get; set; }
+    protected async override Task OnInitializedAsync()
+    {
+        @if (!AppState.CurrentPage.IsConformation && !AppState.CurrentPage.IsCheckout)
+            OrderInfo = new OrderDetail();
+    }
+
+    public int Totalcount { get; set; }
+    public decimal TotalPrice { get; set; }
+
+    public string GetDishPhoto(string type)
+    {
+        if (type != null && type != string.Empty)
+        {
+            return "images/pictures/Product/" + type;
+        }
+        else
+        {
+            return "";
+        }
+    }
+
+    public string GetDishType(DishType type)
+    {
+        if (type == DishType.Vegetarian)
+        {
+            return "images/pictures/Product/Veg.png";
+        }
+        else
+        {
+            return "images/pictures/Product/NonVeg.png";
+        }
+    }
+
+    public void CountMinus(EventArgs Key, Dish Selected)
+    {
+        Selected.Count--;
+
+        decimal NewPrice = Convert.ToDecimal(Selected.Price) * Selected.Count;
+        Selected.PriceforQuantity = NewPrice.ToString();
+
+        if (OrderInfo.OrderList.Contains(Selected))
+        {
+            if (Selected.Count == 0)
+            {
+                OrderInfo.OrderList.Remove(Selected);
+            }
+            else
+            {
+                (OrderInfo.OrderList.Where(c => c.MenuID == Selected.MenuID).ToList()).ForEach(x => x = Selected);
+
+            }
+        }
+
+        GetTotalPrice();
+
+    }
+
+    public void CountPlus(EventArgs Key, Dish Selected)
+    {
+        Selected.Count++;
+        Totalcount++;
+        decimal NewPrice = Convert.ToDecimal(Selected.Price) * Selected.Count;
+        Selected.PriceforQuantity = NewPrice.ToString();
+
+        if (!OrderInfo.OrderList.Contains(Selected))
+        {
+
+            OrderInfo.OrderList.Add(Selected);
+        }
+        else
+        {
+            (OrderInfo.OrderList.Where(c => c.MenuID == Selected.MenuID).ToList()).ForEach(x => x = Selected);
+
+        }
+
+        GetTotalPrice();
+
+    }
+
+    public void GetTotalPrice()
+    {
+        OrderInfo.TotalPrice = 0;
+        foreach (Dish OrderItem in OrderInfo.OrderList)
+        {
+            OrderInfo.TotalPrice = OrderInfo.TotalPrice + Convert.ToDecimal(OrderItem.PriceforQuantity);
+        }
+        OnCartSelectionChangeEvent.InvokeAsync(OrderInfo);
+
+    }
+
+
+    public void OnSubmitClick()
+    {
+        OnSubmitOrder.InvokeAsync(OrderInfo);
+    }
+
+}

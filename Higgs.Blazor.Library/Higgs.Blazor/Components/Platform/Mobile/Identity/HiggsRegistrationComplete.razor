@@ -1,0 +1,73 @@
+@using Higgs.Blazor
+@using Higgs.Blazor.Models
+@inherits HiggsComponent
+
+<div class="registration-complete-wrapper">
+    @* Background image - always at the back *@
+    @if (!string.IsNullOrWhiteSpace(BackgroundImage))
+    {
+        <div class="caption-bg" style="@BackgroundImage"></div>
+    }
+
+    <div class="complete-header">
+        <!-- Header content removed, will be in the card -->
+    </div>
+
+    <div class="registration-complete-container @GetProductClass()">
+        <div class="registration-complete-content">
+            <div class="success-animation">
+                <div class="checkmark-circle">
+                    <i class="fa fa-check"></i>
+                </div>
+            </div>
+
+            <h1 class="complete-title">Congratulations!</h1>
+            <p class="complete-description">
+                Your profile is under review.<br/>
+                We will notify you once approved.
+            </p>
+
+            <div class="action-section">
+                <button class="btn-primary @GetButtonClass()" 
+                        @onclick="HandleContinue">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string RegistrationId { get; set; }
+    [Parameter] public string MobileNumber { get; set; }
+    [Parameter] public string CountryCode { get; set; } = "+91";
+    [Parameter] public string SelectedCity { get; set; }
+    [Parameter] public Product ProductType { get; set; } = Product.Konnect;
+    [Parameter] public string BackgroundImage { get; set; }
+    [Parameter] public bool ShowHomeButton { get; set; } = false;
+    [Parameter] public EventCallback OnContinue { get; set; }
+    [Parameter] public EventCallback OnGoHome { get; set; }
+
+    private string FormattedMobileNumber
+    {
+        get
+        {
+            if (string.IsNullOrEmpty(MobileNumber) || MobileNumber.Length != 10)
+                return $"{CountryCode} {MobileNumber}";
+            return $"{CountryCode} {MobileNumber.Substring(0, 5)} {MobileNumber.Substring(5)}";
+        }
+    }
+
+    private async Task HandleContinue()
+    {
+        await OnContinue.InvokeAsync();
+    }
+
+    private async Task HandleGoHome()
+    {
+        await OnGoHome.InvokeAsync();
+    }
+
+    private string GetProductClass() => ProductType == Product.Konnect ? "konnect-theme" : "default-theme";
+    private string GetButtonClass() => ProductType == Product.Konnect ? "btn-konnect" : "btn-default";
+}

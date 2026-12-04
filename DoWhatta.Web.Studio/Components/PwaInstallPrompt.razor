@@ -1,0 +1,152 @@
+@inject IJSRuntime JSRuntime
+@implements IAsyncDisposable
+
+@if (ShowInstallButton && CanInstall && !IsInstalled)
+{
+    <div class="pwa-install-banner @(IsMinimized ? "minimized" : "")" id="pwa-install-banner">
+        @if (!IsMinimized)
+        {
+            <div class="pwa-install-content">
+                <div class="pwa-icon">
+                    <img src="_content/Higgs.Blazor.Theme/img/theappstars-favicon.png" alt="DoWhatta Studio" />
+                </div>
+                <div class="pwa-text">
+                    <h3>Install DoWhatta Studio</h3>
+                    <p>Install our app for a better experience and quick access</p>
+                </div>
+                <div class="pwa-actions">
+                    <button class="btn-install" @onclick="InstallApp">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                        </svg>
+                        Install
+                    </button>
+                    <button class="btn-dismiss" @onclick="DismissBanner">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+            </div>
+        }
+        else
+        {
+            <button class="pwa-mini-button" @onclick="ShowBanner" title="Install App">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3"/>
+                </svg>
+            </button>
+        }
+    </div>
+}
+
+@code {
+    [Parameter]
+    public bool ShowInstallButton { get; set; } = true;
+
+    private bool CanInstall { get; set; } = false;
+    private bool IsInstalled { get; set; } = false;
+    private bool IsMinimized { get; set; } = false;
+    private IJSObjectReference? _module;
+    private DotNetObjectReference<PwaInstallPrompt>? _dotNetRef;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+        {
+            try
+            {
+                _dotNetRef = DotNetObjectReference.Create(this);
+                
+                // Check if PWA is available
+                IsInstalled = await JSRuntime.InvokeAsync<bool>("blazorPWA.isAppInstalled");
+                CanInstall = await JSRuntime.InvokeAsync<bool>("blazorPWA.canInstall");
+
+                // Setup event listeners
+                await JSRuntime.InvokeVoidAsync("eval", @"
+                    window.addEventListener('pwa-install-available', () => {
+                        blazorPWA.canInstall() && window.dotNetPwaRef.invokeMethodAsync('OnInstallAvailable');
+                    });
+                    window.addEventListener('pwa-installed', () => {
+                        window.dotNetPwaRef.invokeMethodAsync('OnInstalled');
+                    });
+                    window.dotNetPwaRef = arguments[0];
+                ", _dotNetRef);
+
+                StateHasChanged();
+            }
+            catch (Exception ex)
+            {
+                Console.WriteLine($"[PWA] Initialization error: {ex.Message}");
+            }
+        }
+    }
+
+    [JSInvokable]
+    public async Task OnInstallAvailable()
+    {
+        CanInstall = true;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    [JSInvokable]
+    public async Task OnInstalled()
+    {
+        IsInstalled = true;
+        CanInstall = false;
+        await InvokeAsync(StateHasChanged);
+    }
+
+    private async Task InstallApp()
+    {
+        try
+        {
+            var result = await JSRuntime.InvokeAsync<InstallResult>("blazorPWA.showInstallPrompt");
+            
+            if (result.Outcome == "accepted")
+            {
+                IsInstalled = true;
+                CanInstall = false;
+                StateHasChanged();
+            }
+            else if (result.Outcome == "dismissed")
+            {
+                // User dismissed, minimize the banner
+                IsMinimized = true;
+                StateHasChanged();
+            }
+        }
+        catch (Exception ex)
+        {
+            Console.WriteLine($"[PWA] Install error: {ex.Message}");
+        }
+    }
+
+    private void DismissBanner()
+    {
+        IsMinimized = true;
+        StateHasChanged();
+    }
+
+    private void ShowBanner()
+    {
+        IsMinimized = false;
+        StateHasChanged();
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        if (_module != null)
+        {
+            await _module.DisposeAsync();
+        }
+        _dotNetRef?.Dispose();
+    }
+
+    private class InstallResult
+    {
+        public string Outcome { get; set; } = string.Empty;
+        public string? Error { get; set; }
+    }
+}

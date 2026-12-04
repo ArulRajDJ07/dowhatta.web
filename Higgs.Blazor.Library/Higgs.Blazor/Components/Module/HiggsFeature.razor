@@ -1,0 +1,116 @@
+﻿@inherits HiggsComponentWithChildren
+
+@if (Visible)
+{
+    @if (FeatureType == FeatureType.FeatureLong5)
+    {
+        @if (DataSource != null)
+        {
+            <div class="feature-large__group">
+                <HiggsRow>
+                    @foreach(LayoutModel lm in DataSource)
+                    {
+                        <HiggsColumn Class="@Class">
+
+                                <i class="icon icon--lg @lm.Icon color--primary"></i>
+                                <h4>@lm.Index.  @((MarkupString)lm.Title) </h4>
+                                <p>
+                                     @((MarkupString)lm.Description)
+                                </p>
+                            </HiggsColumn>
+                    }                   
+                </HiggsRow>
+                <!--end of row-->
+            </div>
+        }
+        else
+        {
+            <div class="feature feature-6">
+                <i class="icon icon--lg @Icon color--primary"></i>
+                <h4>@Index. @Title </h4>
+                <p>
+                    @Description
+                </p>
+            </div>
+        }
+    }
+
+
+    @if (ProcessFeatureType == ProcessFeature.Imageblock)
+    {
+        @if (DataSource != null)
+        {
+            <ol class="process-3">
+                @foreach (LayoutModel Fl in DataSource)
+                {
+                    <li class="process_item">
+                        <div class="process__number">
+                            <span>@Fl.Index.ToString()</span>
+                        </div>
+                        <div class="process__body">
+                            <h4> @((MarkupString)Fl.Title)</h4>
+                            <p>
+                                 @((MarkupString)Fl.Description)
+                            </p>
+                        </div>
+                    </li>
+                }
+
+            </ol>
+        }
+        else
+        {
+            <ol class="process-3">
+                <li class="process_item">
+                    <div class="process__number">
+                        <span>@Index.ToString()</span>
+                    </div>
+                    <div class="process__body">
+                        <h4>>@Title</h4>
+                        <p>
+                            @Description
+                        </p>
+                    </div>
+                </li>
+
+            </ol>
+        }
+    }
+
+    @if (FeatureType == FeatureType.FeaturewithDescription)
+    {
+        @if (DataSource != null)
+        {
+            
+
+        }
+        else
+        {
+            <section class="switchable feature-large">
+                <div class="container">
+                    <div class="row justify-content-around">
+                        <div class="col-md-6">
+                            <img alt="Image" class="border--round" src="@Image" />
+                        </div>
+                        <div class="col-md-6 col-lg-5">
+                            <div class="switchable__text">
+                                <h2>@Title</h2>
+                                <h4 class="lead">
+                                    @Description
+                                </h4>
+                                <a href="#">@Action &raquo;</a>
+                            </div>
+                        </div>
+                    </div>
+                    <!--end of row-->
+                </div>
+                <!--end of container-->
+            </section>
+        }
+    }
+
+}
+
+@code {
+
+}

@@ -1,0 +1,72 @@
+﻿@if (Visible)
+{
+	@if(this.Type == NavMenuType.Category)
+	{
+		<li class="side-item side-item-category">
+			<span class="category-icon-wrapper">
+				<HiggsIcon Icon="@Icon" IconType="@IconType.IconOnly" IconSize="@FontIconSize.Small"></HiggsIcon>
+			</span>
+			@if (!IsSidebarToggled)
+			{
+				<span class="category-text">@Title</span>
+			}
+			else
+			{
+				<span class="category-text">@Title</span>
+			}
+		</li>
+	}
+
+
+	@if (this.Type == NavMenuType.Menu)
+	{
+		<li class="slide @(this.IsActive ? "is-expanded" : "") @(IsSidebarToggled && ChildContent != null ? "slide-toggled-hover" : "")">
+			<a class="side-menu__item @(this.IsActive ? "active" : "")" @onclick="@OnToggle">
+				<span class="side-appmenu__icon">
+					<HiggsIcon Icon="@Icon" IconType="@IconType.IconOnly" IconSize="@FontIconSize.Small"></HiggsIcon>
+				</span>
+				@if (IsSidebarToggled)
+				{
+					<span class="side-menu__label--toggled">@Title</span>
+				}
+				else
+				{
+					<span class="side-menu__label">@Title</span>
+				}
+				@if (ChildContent != null)
+				{
+					<i class="angle fe fe-chevron-right @(this.IsOpen || this.IsActive ? "rotate-90" : "")"></i>
+				}
+			</a>
+			@if (IsSidebarToggled)
+			{
+				<ul class="slide-menu slide-menu-hover">
+					@if(ChildContent != null)
+					{
+						@ChildContent
+					}
+				</ul>
+			}
+			else
+			{
+				<ul class="slide-menu @(this.IsOpen ? "open show" : "")" style="display: @(this.IsOpen ? "block;" : "none;")">
+					@if(ChildContent != null)
+					{
+						@ChildContent
+					}
+				</ul>
+			}
+		</li>
+	}
+
+
+	@if (this.Type == NavMenuType.MenuItem)
+	{
+		<li class="@(this.IsActive ? "is-expanded" : "")"><a class="slide-item @(this.IsActive ? "active" : "")" @onclick="@OnToggle">@Title</a></li>
+	}
+
+}
+
+@code {
+
+}

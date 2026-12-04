@@ -1,0 +1,123 @@
+﻿@using Microsoft.AspNetCore.Components
+@using Higgs.Blazor.Common
+
+<CascadingValue Value="this">
+    <div class="@GetTabContainerClass()" data-highlight="@HighlightClass">
+        @foreach (var tab in Tabs)
+        {
+            <a href="#"
+               class="@GetTabCss(tab)"
+               data-bs-toggle="collapse"
+               data-bs-target="#@tab.TargetId"
+               @onclick="() => OnTabClick(tab)">
+                @if (!string.IsNullOrEmpty(tab.Icon))
+                {
+                    <i class="@tab.Icon me-1"></i>
+                }
+                @tab.Title
+            </a>
+        }
+    </div>
+
+    <div class="clearfix mb-3"></div>
+   
+    @foreach (var tab in Tabs)
+    {
+        <div data-bs-parent="#@ParentGroupId"
+             class="collapse @(tab.IsActive ? "show" : "")"
+             id="@tab.TargetId">
+            @if (!LazyLoad || tab.IsActive)
+            {
+                @tab.ChildContent
+            }
+        </div>
+    }
+
+    @ChildContent
+</CascadingValue>
+
+@code {
+    [Parameter] public string ParentGroupId { get; set; } = "tab-group-1";
+    [Parameter] public string HighlightClass { get; set; } = "bg-highlight text-white fw-bold";
+
+    [Parameter] public HiggsTabStyle TabStyles { get; set; } = HiggsTabStyle.Default;
+    [Parameter] public bool LazyLoad { get; set; } = false;
+
+    [Parameter] public string? ActiveTabId { get; set; }
+    [Parameter] public EventCallback<string?> ActiveTabIdChanged { get; set; }
+
+    public List<HiggsTabItem> Tabs { get; set; } = new();
+
+    protected override void OnAfterRender(bool firstRender)
+    {
+        if (firstRender)
+            StateHasChanged();
+    }
+
+    public void RegisterTab(HiggsTabItem tab)
+    {
+        if (!Tabs.Contains(tab))
+        {
+            if (Tabs.Count == 0)
+                tab.IsActive = true;
+
+            Tabs.Add(tab);
+
+            if (tab.IsActive)
+                ActiveTabId = tab.TargetId;
+
+            StateHasChanged();
+        }
+    }
+
+    public async void OnTabClick(HiggsTabItem tab)
+    {
+        foreach (var t in Tabs)
+            t.IsActive = false;
+
+        tab.IsActive = true;
+        ActiveTabId = tab.TargetId;
+
+        await ActiveTabIdChanged.InvokeAsync(ActiveTabId);
+        StateHasChanged();
+    }
+
+    private string GetTabContainerClass()
+    {
+        var baseClass = "tab-controls";
+        List<string> styleClasses = new();
+
+        if (TabStyles.HasFlag(HiggsTabStyle.Rounded))
+            styleClasses.Add("tabs-rounded");
+
+        if (TabStyles.HasFlag(HiggsTabStyle.Small))
+            styleClasses.Add("tabs-small");
+
+        if (TabStyles.HasFlag(HiggsTabStyle.Large))
+            styleClasses.Add("tabs-large");
+
+        if (TabStyles.HasFlag(HiggsTabStyle.NoBorder))
+            styleClasses.Add("tabs-no-border");
+
+        if (TabStyles.HasFlag(HiggsTabStyle.Default) && styleClasses.Count == 0)
+            styleClasses.Add("tabs-default");
+
+        return $"{baseClass} {string.Join(" ", styleClasses)}";
+    }
+
+    private string GetTabCss(HiggsTabItem tab)
+    {
+        // 🧩 Style when "NoBorder" mode is active
+        if (TabStyles.HasFlag(HiggsTabStyle.NoBorder))
+        {
+            return tab.IsActive
+                ? "color-red-dark border-tab border-red-dark no-click"
+                : "float-left color-dark";
+        }
+
+        // 🧩 Normal mode (rounded/small/large)
+        return tab.IsActive
+            ? $"{HighlightClass} no-click"
+            : "";
+    }
+}

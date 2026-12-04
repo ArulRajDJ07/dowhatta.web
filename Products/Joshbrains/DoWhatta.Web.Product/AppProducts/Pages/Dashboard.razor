@@ -1,0 +1,27 @@
+﻿@page "/"
+
+<HiggsCoverFeature CoverFeatureType="CoverFeatureType.HomeLanding" Title="Create Your Own"  Description="An End-to-End Zero-code Workflow Platform for all your business needs and hassle-free way to streamline your workflows"
+                   AppTag="dowhatta.api | Zero Code Platform"
+                   OnGetStartedClick="@(args => OnClick("Primary button"))">
+
+</HiggsCoverFeature>
+
+
+
+
+@code {
+
+    bool busy;
+
+    void OnClick(string buttonName)
+    {
+        PageRoute.NavigateTo("/theappstars", true);
+    }
+
+    async Task OnBusyClick()
+    {
+        busy = true;
+        await Task.Delay(2000);
+        busy = false;
+    }
+}

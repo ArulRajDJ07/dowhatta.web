@@ -1,0 +1,14 @@
+﻿@typeparam TItem
+
+@if (Items != null)
+{
+    foreach (var item in Items)
+    {
+        @ChildContent(item)
+    }
+}
+
+@code {
+    [Parameter] public IEnumerable<TItem>? Items { get; set; }
+    [Parameter] public RenderFragment<TItem> ChildContent { get; set; }
+}

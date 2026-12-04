@@ -1,0 +1,20 @@
+﻿@inherits LayoutComponentBase
+@using Higgs.Blazor.Theme
+@inject ThemeService iThemeservice
+
+<HiggsTheme />
+<HiggsPage>
+    <HiggsHeader>      
+    </HiggsHeader>
+    <HiggsBody>
+        @Body
+        <HiggsFooter Type="FooterType.FooterWithLink" />
+    </HiggsBody>
+</HiggsPage>
+
+
+
+@code
+{
+    
+}

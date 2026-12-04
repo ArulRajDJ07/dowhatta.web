@@ -1,0 +1,94 @@
+.page {
+    margin: 0;
+    padding: 0;
+}
+
+.landing-image {
+    position: relative;
+    overflow: hidden;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    min-height: 100vh;
+}
+
+.col-lg-8.position-relative.h-100 {
+    position: relative;
+    overflow: hidden;
+    background-size: cover !important;
+    background-position: center center !important;
+    background-repeat: no-repeat !important;
+    min-height: 100vh;
+    background-attachment: scroll;
+}
+
+/* Ensure the overlay covers the entire image area */
+.position-absolute.top-0.start-0.w-100.h-100 {
+    z-index: 1;
+    background: rgba(15, 23, 42, 0.75) !important;
+}
+
+/* Responsive adjustments */
+@media (max-width: 991.98px) {
+    .landing-image,
+    .col-lg-8.position-relative.h-100 {
+        display: none;
+    }
+}
+
+@media (min-width: 992px) {
+    .landing-image,
+    .col-lg-8.position-relative.h-100 {
+        display: block;
+    }
+}
+
+/* Tablet landscape - adjust image to show key parts */
+@media (min-width: 992px) and (max-width: 1199.98px) {
+    .col-lg-8.position-relative.h-100 {
+        background-size: cover !important;
+        background-position: center center !important;
+    }
+}
+
+/* Desktop - optimal viewing */
+@media (min-width: 1200px) {
+    .col-lg-8.position-relative.h-100 {
+        background-size: cover !important;
+        background-position: center center !important;
+    }
+}
+
+/* Large desktop - show more of the image */
+@media (min-width: 1400px) {
+    .col-lg-8.position-relative.h-100 {
+        background-size: cover !important;
+        background-position: center center !important;
+    }
+}
+
+/* Extra large desktop - contain the full image */
+@media (min-width: 1600px) {
+    .col-lg-8.position-relative.h-100 {
+        background-size: cover !important;
+        background-position: center center !important;
+    }
+}
+
+/* Left panel styling */
+.col-lg-4.col-md-6.col-12 {
+    background: var(--bs-white, #ffffff);
+    overflow-y: auto;
+    padding: 2rem 1rem;
+}
+
+/* Dark theme support for left panel */
+::deep .dark-theme .col-lg-4.col-md-6.col-12 {
+    background: var(--higgs-dark-bg-primary, #111827);
+}
+
+/* Ensure proper height on all viewports */
+.vh-100 {
+    min-height: 100vh;
+    height: 100vh;
+}

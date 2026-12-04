@@ -1,0 +1,13 @@
+﻿@inherits HiggsComponentWithChildren
+
+@if (Visible)
+{
+    <div  @attributes="Attributes" class="@GetCssClass()" >
+        @ChildContent
+    </div>
+}
+
+
+@code {
+
+}

@@ -1,0 +1,199 @@
+﻿@inherits LayoutComponentBase
+
+@inject IJSRuntime JSRuntime
+@inject NavigationManager PageRoute
+@inject ThemeService iThemeService
+@inject LayoutManagerService LayoutManager
+@implements IDisposable
+
+@using DoWhatta.Platform.Entities
+@using Higgs.Blazor.Theme
+@using Higgs.Blazor.Foundation.Services
+@using DoWhatta.Platform.DTO.Features.ProductNavigations.Models
+@using Microsoft.AspNetCore.Components.Web
+@using Microsoft.AspNetCore.Components.Routing
+@using DoWhatta.Web.Products.Studio.Components.Shared
+@using DoWhatta.Web.Products.Studio.Components
+@using Higgs.Blazor.Components.Feedback
+@using DoWhatta.Web.Products.Studio.Core.Services
+
+<HiggsTheme />
+
+<StudioMainPage IsToogled="@IsToogle">
+
+    <!-- ================= HEADER ================= -->
+    <appheader>
+        <HiggsHeader Type="HeaderType.Studio"
+                     EnableSearch="true"
+                     ToggleSidebar="true"
+                     OnToogleSideBar="@OnToogleSideBarClick"
+                     OnRefresh="@OnRefreshClick"
+                     Logo="">
+
+            <appmenus>
+                <HiggsMenu>
+                    <Items>
+
+                        <HiggsMenuItem Icon="@FontAwesome.Globe" Path="theappstars" />
+
+                        <HiggsMenuItem Icon="@(IsDarkTheme? FontAwesome.Thunder: FontAwesome.Theme)"
+                                       Type="@MenuType.ToogleMenu"
+                                       OnToogleClick="@OnToogleThemeClick" />
+
+                        <HiggsMenuItem Icon="@FontAwesome.Shopping_cart"
+                                       Type="@MenuType.ContextMenu"
+                                       ShowToastCount="true"
+                                       Count="7">
+
+                            <HiggsListMenu Title="Messages"
+                                           Counter="Mark All Read"
+                                           Description="You have unread messages">
+                                @for (int i = 0; i < 5; i++)
+                                {
+                                    <HiggsListMenuItem Title="Teri Dactyl"
+                                                       Description="I'm sorry but I'm not sure how to help you..."
+                                                       Time="DateTime.Now" />
+                                }
+                            </HiggsListMenu>
+                        </HiggsMenuItem>
+
+                        <HiggsMenuItem Icon="@FontAwesome.Notification_Light"
+                                       ShowToastCount="true"
+                                       ToastType="@ToastType.NewNotifcation" />
+
+                        <HiggsMenuItem Icon="@FontAwesome.Setting" />
+
+                        <HiggsMenuItem Type="@MenuType.ProfileMenu"
+                                       Icon="@FontAwesome.User_Circle_Light">
+
+                            <HiggsListMenu Title="Teri Dactyl" Description="Premium Member">
+                                <HiggsListMenuItem Title="Profile" />
+                                <HiggsListMenuItem Title="Inbox" />
+                                <HiggsListMenuItem Title="Settings" />
+                                <HiggsListMenuItem Title="Sign Out" />
+                            </HiggsListMenu>
+
+                        </HiggsMenuItem>
+
+                    </Items>
+                </HiggsMenu>
+            </appmenus>
+
+        </HiggsHeader>
+    </appheader>
+
+    <!-- ================= SIDEBAR ================= -->
+    <appsidebar>
+        <StudioSidebarContent IsToogled="@IsToogle"
+                              OnRefresh="@OnRefreshClick" />
+    </appsidebar>
+
+    <!-- ================= TITLE ================= -->
+    <apptitle>
+        <StudioBreadcrumb Title="@LayoutManager.BreadcrumbTitle"
+                          ActionButtons="@LayoutManager.BreadcrumbActions" />
+    </apptitle>
+
+    <!-- ================= BODY ================= -->
+    <appbody>
+        @if (LayoutManager.IsLoading)
+        {
+            <HiggsLoader Type="HiggsLoaderType.Section"
+                         Size="HiggsLoaderSize.Large"
+                         Message="@LayoutManager.LoadingMessage"
+                         ShowProgress="true"
+                         Progress="@LayoutManager.LoadingProgress">
+                <CustomContent>
+                    @if (LayoutManager.CustomLoadingContent != null)
+                    {
+                        @LayoutManager.CustomLoadingContent
+                    }
+                </CustomContent>
+            </HiggsLoader>
+        }
+        else
+        {
+            <CascadingValue Value="this">
+                @Body
+            </CascadingValue>
+        }
+    </appbody>
+
+</StudioMainPage>
+
+<!-- PWA Install Prompt -->
+<DoWhatta.Web.Studio.Components.PwaInstallPrompt />
+
+@code {
+
+    #region State
+
+    private bool IsDarkTheme { get; set; }
+    private bool IsToogle { get; set; }
+
+    #endregion
+
+    #region Lifecycle
+
+    protected override void OnInitialized()
+    {
+        LayoutManager.OnStateChanged += StateHasChanged;
+        iThemeService.OnChange += HandleThemeChanged;
+
+        IsDarkTheme = iThemeService.IsDarkTheme;
+    }
+
+    public void Dispose()
+    {
+        LayoutManager.OnStateChanged -= StateHasChanged;
+        iThemeService.OnChange -= HandleThemeChanged;
+    }
+
+    private void HandleThemeChanged()
+    {
+        IsDarkTheme = iThemeService.IsDarkTheme;
+        StateHasChanged();
+    }
+
+    #endregion
+
+    #region Header Actions
+
+    private async Task OnToogleSideBarClick(bool toggle)
+    {
+        IsToogle = toggle;
+
+        if (toggle)
+        {
+            await JSRuntime.InvokeVoidAsync("HiggsTheme.SetClass", "app");
+            await JSRuntime.InvokeVoidAsync("HiggsTheme.SetClass", "sidebar-mini");
+            await JSRuntime.InvokeVoidAsync("HiggsTheme.SetClass", "sidenav-toggled");
+        }
+        else
+        {
+            await JSRuntime.InvokeVoidAsync("HiggsTheme.RemoveClass", "app");
+            await JSRuntime.InvokeVoidAsync("HiggsTheme.RemoveClass", "sidebar-mini");
+            await JSRuntime.InvokeVoidAsync("HiggsTheme.RemoveClass", "sidenav-toggled");
+        }
+    }
+
+    private async Task OnToogleThemeClick(bool toggle)
+    {
+        IsDarkTheme = toggle;
+        
+        iThemeService.SetDarkTheme(toggle);
+
+        if (toggle)
+            await JSRuntime.InvokeVoidAsync("HiggsTheme.SetClass", "dark-theme");
+        else
+            await JSRuntime.InvokeVoidAsync("HiggsTheme.RemoveClass", "dark-theme");
+    }
+
+    private Task OnRefreshClick(MouseEventArgs args)
+    {
+        PageRoute.NavigateTo("/theappstars", true);
+        return Task.CompletedTask;
+    }
+
+    #endregion
+}

@@ -1,0 +1,104 @@
+﻿@using Microsoft.AspNetCore.Components
+
+<div id="@MenuId"
+     class="menu @MenuDirectionClass @CssClass @(Visible ? "menu-active" : "")"
+     data-menu-width="@Width"
+     style="@( $"display:block;width:{Width}px;")">
+  
+    @if (MenuType == HiggsSlideMenuType.WithHeader
+    && (!string.IsNullOrWhiteSpace(HeaderTitle) || !string.IsNullOrWhiteSpace(HeaderSubtitle)))
+    {
+        <div class="card card-style bg-18 my-3" data-card-height="130" style="height: 130px;">
+            <div class="card-bottom m-3">
+                <h1 class="mb-n1 color-white">@HeaderTitle</h1>
+                <p class="color-white mb-0 opacity-50">@HeaderSubtitle</p>
+            </div>
+            <div class="card-top m-2">
+                <a href="#" class="icon icon-xxs gradient-red rounded-sm float-end close-menu" @onclick="Close">
+                    <i class="fa fa-times color-white"></i>
+                </a>
+            </div>
+            <div class="card-overlay bg-gradient"></div>
+            <div class="card-overlay bg-black opacity-10"></div>
+        </div>
+        <div class="divider divider-margins mb-0"></div>
+    }
+
+
+    @if (MenuType == HiggsSlideMenuType.CustomHeader && CustomHeader is not null)
+    {
+        <div class="ps-3 pe-3 pt-2 mb-3">
+            @CustomHeader
+        </div>
+
+        <div class="divider mb-2"></div>
+    }
+
+
+    @if (MenuType == HiggsSlideMenuType.ActionPanel && SideMenuAction is not null)
+    {
+        <div class="ps-3 pe-3 pt-2 mb-3">
+            @SideMenuAction
+        </div>
+
+        <div class="divider mb-2"></div>
+    }
+
+    <CascadingValue Value="this">
+        @ChildContent
+    </CascadingValue>
+</div>
+
+<div class="menu-hider @(Visible ? "menu-active" : "")"
+     @onclick="Close">
+</div>
+
+
+@code {
+
+
+    // Core Parameters
+    [Parameter] public string MenuId { get; set; } = "menu-higgs";
+    [Parameter] public EventCallback<bool> VisibleChanged { get; set; }
+    [Parameter] public string CssClass { get; set; } = "bg-white shadow-xl";
+    [Parameter] public int Width { get; set; } = 310;
+
+    // Menu Type
+    [Parameter] public HiggsSlideMenuType MenuType { get; set; } = HiggsSlideMenuType.Default;
+
+    // Position
+    [Parameter] public Position Position { get; set; } = Position.Left;
+    private string MenuDirectionClass =>
+        Position == Position.Left
+            ? "menu-box-left"
+            : "menu-box-right";
+
+    // Header settings (used only in WithHeader)
+    [Parameter] public string HeaderTitle { get; set; } = "";
+    [Parameter] public string HeaderSubtitle { get; set; } = "";
+    [Parameter] public string HeaderImage { get; set; } = "images/avatars/5s.png";
+
+    // Custom header slot (only for CustomHeader)
+    [Parameter] public RenderFragment? CustomHeader { get; set; }
+
+    // Optional action buttons
+    [Parameter] public RenderFragment? SideMenuAction { get; set; }
+
+
+    // Methods shared with children
+    public async Task RequestClose() => await Close();
+
+    public async Task Close()
+    {
+        Visible = false;
+        if (VisibleChanged.HasDelegate)
+            await VisibleChanged.InvokeAsync(false);
+    }
+
+    public async Task Open()
+    {
+        Visible = true;
+        if (VisibleChanged.HasDelegate)
+            await VisibleChanged.InvokeAsync(true);
+    }
+}

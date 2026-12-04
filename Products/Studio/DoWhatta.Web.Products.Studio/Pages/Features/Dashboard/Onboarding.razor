@@ -1,0 +1,220 @@
+﻿@page "/home-5"
+@rendermode Higgs.Blazor.Foundation.Extension.RenderModeService.ConfiguredRenderMode
+@using System.ComponentModel.DataAnnotations
+@using Microsoft.AspNetCore.Components.Forms
+@inject NavigationManager NavigationManager
+
+<div class="studio-onboard higgs-theme-studio">
+    <aside class="studio-onboard-hero" role="img" aria-label="Onboarding visual">
+        <div class="hero-top-left-badge">in</div>
+
+        <div class="hero-overlay">
+            <blockquote class="hero-quote">
+                <p>“We are designing for a global user base... [With InVision] we can get feedback not just from drivers we see in San Francisco but from all around the world.”</p>
+                <footer>
+                    <span class="hero-by">MOLLY NIX</span>
+                    <span class="hero-company">UBER</span>
+                </footer>
+            </blockquote>
+
+            <div class="hero-pagination">
+                <span class="dot active"></span>
+                <span class="dot"></span>
+            </div>
+        </div>
+    </aside>
+
+    <main class="studio-onboard-panel">
+        <div class="studio-onboard-panel-inner">
+            <div class="studio-top-actions">
+                <a class="text-muted small" href="/account/signin">Already have an account?</a>
+                <button class="btn btn-outline-primary btn-sm" @onclick='() => NavigationManager.NavigateTo("/account/signin")'>Sign in</button>
+            </div>
+
+            <section class="studio-onboard-content" aria-labelledby="onboard-title">
+                <h1 id="onboard-title">Get started absolutely free.</h1>
+                <p class="text-muted small">Free forever. No credit card needed.</p>
+
+                <div class="onboard-form-wrap">
+                    <EditForm Model="Model" OnValidSubmit="HandleValidSubmit">
+                        <DataAnnotationsValidator />
+                        <ValidationSummary />
+
+                        <div class="mb-3">
+                            <label class="form-label small fw-semibold">Work Email Address</label>
+                            <InputText class="form-control form-control-lg" @bind-Value="Model.Email" />
+                            <div class="form-text text-danger" aria-live="polite">@ValidationMessage</div>
+                        </div>
+
+                        <div class="d-flex" style="gap:12px;">
+                            <button class="btn btn-primary btn-lg" type="submit">Get Started</button>
+                            <button class="btn btn-outline-secondary btn-lg" type="button" @onclick="ContinueAsGuest">Continue as Guest</button>
+                        </div>
+                    </EditForm>
+                </div>
+
+                <div class="terms small text-muted mt-3">
+                    By continuing, you agree to the terms of service and privacy policy.
+                </div>
+            </section>
+        </div>
+    </main>
+</div>
+
+<!-- Minimal layout helper only. Visual styling and colors come from the shared Higgs.Blazor.Theme assets at:
+     /_content/Higgs.Blazor.Theme/appthemes/studio
+-->
+<style>
+    .studio-onboard {
+        display: flex;
+        min-height: 100vh;
+        background: var(--bs-body-bg, #fff);
+        flex-wrap: nowrap;
+    }
+
+    /* Hero uses the theme-provided image from the template package */
+    .studio-onboard-hero {
+        flex: 0 0 420px;
+        background-image: url('/_content/Higgs.Blazor.Theme/appthemes/studio/images/onboard-hero.jpg');
+        background-size: cover;
+        background-position: center;
+        position: relative;
+        color: #fff;
+        overflow: hidden;
+    }
+
+    /* small top-left badge similar to theme */
+    .hero-top-left-badge {
+        position: absolute;
+        left: 18px;
+        top: 18px;
+        width: 34px;
+        height: 34px;
+        background: rgba(255,255,255,0.9);
+        color: #222;
+        border-radius: 6px;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 18px rgba(0,0,0,0.2);
+        font-size: 14px;
+    }
+
+    .hero-overlay {
+        position: absolute;
+        left: 0;
+        bottom: 0;
+        right: 0;
+        padding: 28px;
+        background: linear-gradient(180deg, rgba(0,0,0,0) 0%, rgba(0,0,0,0.55) 55%, rgba(0,0,0,0.7) 100%);
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        gap: 18px;
+    }
+
+    .hero-quote {
+        margin: 0;
+        color: rgba(255,255,255,0.95);
+        font-size: 13px;
+        line-height: 1.4;
+        max-width: 260px;
+    }
+
+        .hero-quote footer {
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 11px;
+            opacity: 0.95;
+            color: #fff;
+        }
+
+    .hero-by {
+        font-weight: 700;
+    }
+
+    .hero-company {
+        opacity: 0.85;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+    }
+
+    .hero-pagination {
+        display: flex;
+        gap: 8px;
+        align-items: center;
+    }
+
+        .hero-pagination .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.35);
+        }
+
+            .hero-pagination .dot.active {
+                background: rgba(255,255,255,0.95);
+            }
+
+    .studio-onboard-panel {
+        flex: 1 1 auto;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 48px;
+        min-width: 0; /* prevent overflow when narrow */
+    }
+
+    .studio-onboard-panel-inner {
+        width: 640px;
+        max-width: calc(100% - 48px);
+    }
+
+    .studio-top-actions {
+        display: flex;
+        justify-content: flex-end;
+        gap: 12px;
+        align-items: center;
+        margin-bottom: 18px;
+    }
+
+    .studio-onboard-content {
+        text-align: left;
+        padding-top: 28px;
+    }
+
+    /* narrower form area centered like the reference */
+    .onboard-form-wrap {
+        margin-top: 18px;
+        max-width: 520px;
+        width: 100%;
+    }
+
+</style>
+
+@code {
+    private OnboardModel Model { get; } = new();
+
+    private string? ValidationMessage { get; set; }
+
+    private void ContinueAsGuest()
+    {
+        NavigationManager.NavigateTo("/studio/dashboard");
+    }
+
+    private void HandleValidSubmit()
+    {
+        ValidationMessage = null;
+        NavigationManager.NavigateTo("/studio/onboarding/step1");
+    }
+
+    private sealed class OnboardModel
+    {
+        [Required(ErrorMessage = "Email is required.")]
+        [EmailAddress(ErrorMessage = "Enter a valid email address.")]
+        public string? Email { get; set; }
+    }
+}

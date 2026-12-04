@@ -1,0 +1,22 @@
+﻿@using Microsoft.AspNetCore.Components
+
+@code {
+    
+    [CascadingParameter] public HiggsTabControl? Parent { get; set; }
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string Icon { get; set; } = string.Empty;
+    [Parameter] public string TargetId { get; set; } = string.Empty;
+    [Parameter] public bool IsActive { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        // Register with parent when available
+        if (Parent is not null)
+        {
+            if (string.IsNullOrEmpty(TargetId))
+                TargetId = $"tab-{Parent.Tabs.Count + 1}";
+
+            Parent.RegisterTab(this);
+        }
+    }
+}

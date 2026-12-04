@@ -1,0 +1,55 @@
+﻿@using System.Timers;
+
+<div class="pl-5 pt-3 content mb-3">
+    <h2 class=" mb-0 color-orange-dark">Express Billing Station</h2>
+    <div class="input-style has-icon input-style-1 input-required">
+        <i class="input-icon fa fa-search"></i>
+        <span class="color-highlight input-style-1-inactive">Search</span>
+        <em>(required)</em>
+        <input type="name"   @bind-value="SearchText" @bind-value:event="oninput"  @onkeyup="@OnKeyPress" placeholder="Search for Menu or dishes using Cinemas Cafe Code ">
+    </div>
+    <div class="pt-3" >
+        @Content
+    </div>
+</div>
+
+@code {
+
+    [Parameter] public RenderFragment Content { get; set; }
+    [Parameter] public EventCallback<string> OnSearch { get; set; }
+    public string SearchText { get; set; }
+    private System.Timers.Timer aTimer;
+
+
+    protected async override Task OnInitializedAsync()
+    {
+        aTimer = new System.Timers.Timer(1000);
+        aTimer.Elapsed += OnUserFinish;
+        aTimer.AutoReset = false;
+    }
+
+    private  void OnKeyPress(KeyboardEventArgs evt)
+    {
+        // remove previous one
+        aTimer.Stop();
+
+        // new timer
+        aTimer.Start();
+
+    }
+
+    private void OnUserFinish(Object source, ElapsedEventArgs e)
+    {
+        InvokeAsync(() =>
+        {
+            if (SearchText != null)
+            {
+                if(SearchText != string.Empty)
+                {
+                    OnSearch.InvokeAsync(SearchText);
+                    StateHasChanged();
+                }
+            }
+        });
+    }
+}

@@ -1,0 +1,13 @@
+<div class="row">
+    @if (Items is not null)
+    {
+        foreach (var item in Items)
+        {
+            <HiggsStatCard Title="@item.Title"
+                          Value="@item.Value"
+                          Delta="@item.Delta"
+                          IsPositive="@item.IsPositive"
+                          IconCss="@item.IconCss" />
+        }
+    }
+</div>

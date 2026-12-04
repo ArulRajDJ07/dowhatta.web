@@ -1,0 +1,172 @@
+﻿@using DoWhatta.Web.Products.StoreWings.Core.Interface;
+@using DoWhatta.Web.Products.StoreWings.Components;
+@using DoWhatta.Web.Products.StoreWings.Controls;
+@inject IDashBoard  IDashBoardService;
+
+<TabControl>
+    <TabItems>
+        <FilterControl DataSource="@FilterList" OnFilterSelection="@DoFilter"></FilterControl>
+    </TabItems>
+    <Content>
+        @if (ShowInventory)
+        {
+            <ListControl Name="Manager Inventory" Description=" Add / Edit Inventory for your restaurants"
+                         OnClickEvent="@DoAddNewInventory" HasData="true">
+                <Content>
+                    @if (RestaurantData != null)
+                    {
+                        @foreach (Inventory InVentory in RestaurantData.InventoryList)
+                        {
+                            <Item Name="@InVentory.Name" Description="@InVentory.Count.ToString()">
+                            </Item>
+
+                        }
+                    }
+                </Content>
+            </ListControl>
+
+        }
+
+        @if (ShowAddInventory)
+        {
+            <Page View="@View" AppState="@AppState" HasData="true">
+                <Content>
+                    <Fields DataSource="@View.Fields" AppState="@AppState" DataCollections="@View"></Fields>
+                    <ActionButton Name="CREATE NEW" Description="Are You sure Your Want to Save ?" OnClickEvent="@DoSaveNewUser">
+                    </ActionButton>
+                </Content>
+            </Page>
+
+
+        }
+
+        @if (ShowInventoryFormaula)
+        {
+            <ListControl Name="Manager Inventory Formula" Description=" Add / Edit Inventory for your restaurants"
+                         OnClickEvent="@DoAddNewInventoryFormula" HasData="true">
+                <Content>
+                    @if (RestaurantData != null)
+                    {
+                        @foreach (InventoryFormula InVentory in RestaurantData.InventoryFormulaList)
+                        {
+                            <Item Name="@InVentory.FormulaName" Description="@InVentory.Quanty.ToString()">
+                            </Item>
+
+                        }
+                    }
+                </Content>
+            </ListControl>
+
+        }
+
+        
+
+    </Content>
+</TabControl>
+
+
+@code {
+
+    [Parameter] public SystemState AppState { get; set; }
+    [Parameter] public RestaurantInfo RestaurantData { get; set; }
+    [Parameter] public List<UserInfo> UserList { get; set; }
+    [Parameter] public PageView View { get; set; }
+    [Parameter] public EventCallback<bool> CreateUser { get; set; }
+    [Parameter] public EventCallback<UserInfo> EditUserDetails { get; set; }
+    [Parameter] public EventCallback<PageView> SaveNewUser { get; set; }
+
+    public List<FilterData> FilterList { get; set; }
+    public bool ShowInventory { get; set; }
+    public bool ShowAddInventory { get; set; }
+    public bool ShowInventoryFormaula { get; set; }
+    public bool ShowAddInventoryFormaula { get; set; }
+    public AppPages Pages { get; set; }
+
+    protected async override Task OnInitializedAsync()
+    {
+        FilterList = await IDashBoardService.GetFilterList(AppView.Inventory);
+        switch (AppState.View)
+        {
+            case AppView.Inventory:
+                ShowInventory = true;
+                ShowAddInventory = false;
+                ShowInventoryFormaula = false;
+                ShowAddInventoryFormaula = false;
+                break;
+            case AppView.AddNewInventory:
+                ShowInventory = false;
+                ShowAddInventory = true;
+                ShowInventoryFormaula = false;
+                ShowAddInventoryFormaula = false;
+                break;
+
+        }
+    }
+
+
+    private async Task DoAddNewInventory(string data)
+    {
+        View = await IDashBoardService.GetAppPage(AppView.AddNewInventory);
+        if (View != null)
+        {
+            ShowInventory = false;
+            ShowAddInventory = true;
+            ShowInventoryFormaula = false;
+
+            AppState.View = AppView.AddNewInventory;
+            AppState.SetView(AppState.View);
+            this.StateHasChanged();
+        }
+    }
+
+    private async Task DoAddNewInventoryFormula(string data)
+    {
+        View = await IDashBoardService.GetAppPage(AppView.AddNewInventoryFormula);
+        if (View != null)
+        {
+            ShowInventory = false;
+            ShowInventoryFormaula = false;
+            ShowAddInventory = true;
+
+            AppState.View = AppView.AddNewInventoryFormula;
+            AppState.SetView(AppState.View);
+            this.StateHasChanged();
+        }
+    }
+
+    private void EditUser(UserInfo SelectedUser)
+    {
+        ShowInventory = false;
+        ShowAddInventory = true;
+        EditUserDetails.InvokeAsync(SelectedUser);
+    }
+
+    private async Task DoFilter(FilterData OnSelectedFilter)
+    {
+        switch(OnSelectedFilter.Name)
+        {
+            case "Inventory":
+                ShowInventory = true;
+                ShowInventoryFormaula = false;
+                break;
+            case "Inventory Formula":
+                ShowInventory = false;
+                ShowInventoryFormaula = true;
+                break;
+        }
+    }
+
+    private async Task DoSaveNewUser()
+    {
+        bool IsStatus = await IDashBoardService.SaveDetail(AppState, View);
+        if (IsStatus)
+        {
+            ShowInventory = true;
+            ShowAddInventory = false;
+            RestaurantData = await IDashBoardService.GetRestaurant(AppState.UserInfo.RestaurantID.ToString());
+            this.StateHasChanged();
+        }
+    }
+}
+
+

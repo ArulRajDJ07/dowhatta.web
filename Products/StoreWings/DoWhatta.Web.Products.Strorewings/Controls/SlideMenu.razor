@@ -1,0 +1,41 @@
+﻿<div id="menu-navigation" class="menu-box menu-ready global-transition-effect menu-active" data-menu-type="menu-box-left" data-menu-width="280"  data-menu-active="nav-welcome" data-menu-effect="menu-reveal" style="width: 260px;height: 150vh!important;transform: translateX(-100%);display: block;z-index: 999!important;position: absolute;">
+    <div class="menu-wrapper">
+        <div class="menu-header">
+            <span class="Slide-header">@AppState.UserInfo.UserName</span>
+            <i @onclick="@OnCloseEvent" class="pull-right fa fa-times color-red2-dark" style="position: absolute; right: 3%; top: 10px; font-size: 15px;"></i>
+            <em style="font-size: 16px;">@(((UserType)AppState.UserInfo.RoleId)) -  <span class="copyright-year">@AppState.RestaurantInfo.Name</span></em>
+        </div>
+
+        <p class="menu-divider bottom-30">STOREWINGS FEATURE FOR YOU </p>
+
+        @foreach (Feature Feature in AppState.FeatureList)
+        {
+            <div class="menu-update" @onclick="@((e=>DoFeatureSelection(Feature)))">
+                <i class="fa fa-star color-yellow1-dark"></i>
+                <strong>@Feature.Name</strong>
+                <em>@Feature.Description</em>
+            </div>
+        }
+
+        <div href="#" class="menu-update" @onclick="@((e=>DoFeatureSelection(new Feature { FeatureId =  8, Role =1, Name = "Sign-Out" , Description ="Logout from StoreWings.in" })))">
+            <i class="fa fa-star color-yellow1-dark"></i>
+            <strong>SIGN OUT</strong>
+            <em>Logout from StoreWings.in</em>
+        </div>
+
+        <p class="menu-divider">COPYRIGHT -STOREWINGS, 2021. ALL RIGHTS RESERVED</p>
+    </div>
+</div>
+
+
+
+@code {
+    [Parameter] public EventCallback OnCloseEvent { get; set; }
+    [Parameter] public SystemState AppState { get; set; }
+    [Parameter] public EventCallback<Feature> OnFeatureSelection { get; set; }
+
+    private void DoFeatureSelection(Feature SelectedMenu)
+    {
+        OnFeatureSelection.InvokeAsync(SelectedMenu);
+    }
+}

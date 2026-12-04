@@ -1,0 +1,189 @@
+﻿@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Forms
+@using System.IO
+@using Higgs.Blazor.Components
+
+<div class="@(RenderMode == FormBuilderRenderMode.Mobile ? "input-style input-style-1" : "mb-3") @(Field?.CssClass)">
+   
+    @if (RenderMode == FormBuilderRenderMode.Mobile)
+    {
+        <div class="d-flex">
+            <div class="align-self-center">
+                <h5 class="mb-0">@Field?.FieldName</h5>
+            </div>
+            @if (Field?.IsRequired == true)
+            {
+                <div class="align-self-center ms-auto">
+                    <h6 class="mb-0 opacity-30 font-13">(required)</h6>
+                </div>
+            }
+        </div>
+    }
+    else
+    {
+        <label class="form-label">
+            @Field?.FieldName
+            @if (Field?.IsRequired == true)
+            {
+                <span class="text-danger">*</span>
+            }
+        </label>
+    }
+   
+    @if (UploadType == HiggsFileUploadType.FileUpload)
+    {
+        <div class="@(RenderMode == FormBuilderRenderMode.Mobile ? "file-data text-center p-3 border rounded-s" : "border rounded p-3 text-center")" style="@Field?.Style">
+            <InputFile OnChange="HandleFileChanged"
+                       multiple="@AllowMultiple"
+                       accept="@AcceptedTypes"
+                       disabled="@(Field?.IsReadOnly ?? false)"
+                       class="file-input" />
+
+            <p class="@(RenderMode == FormBuilderRenderMode.Mobile ? "upload-file-text color-highlight fw-bold mt-2" : "text-primary fw-bold mt-2")">@ButtonText</p>
+            <p class="@(RenderMode == FormBuilderRenderMode.Mobile ? "upload-file-name text-muted" : "text-muted small")">@CurrentFileLabel</p>
+        </div>
+    }
+    else if (UploadType == HiggsFileUploadType.DropFileArea)
+    {
+        <div class="@(RenderMode == FormBuilderRenderMode.Mobile ? "mt-1" : "mt-2") dropzone-area @(IsDragging ? "drop-active" : "")"
+             @ondragenter="@OnDragEnter"
+             @ondragleave="@OnDragLeave"
+             @ondragover:preventDefault
+             @ondrop="@OnDrop">
+
+            <div class="drop-content">
+                <i class="fa fa-cloud-upload-alt fa-2x @(RenderMode == FormBuilderRenderMode.Mobile ? "color-highlight" : "text-primary") mb-2"></i>
+
+                <h6 class="fw-bold mt-2">@Field?.DisplayName</h6>
+                <small class="text-muted">(Drag & drop or click anywhere below)</small>
+            </div>
+
+            <div class="upload-overlay">
+                <InputFile OnChange="HandleFileChanged"
+                           multiple="@AllowMultiple"
+                           accept="@AcceptedTypes"
+                           class="file-hidden"
+                           disabled="@(Field?.IsReadOnly ?? false)" />
+            </div>
+        </div>
+
+        @if (FilePreviews.Any())
+        {
+            <div class="preview-grid mt-3">
+                @foreach (var p in FilePreviews)
+                {
+                    <div class="preview-thumb">
+
+                        @if (p.IsImage)
+                        {
+                            <img class="preview-image" src="@p.PreviewUrl" />
+                        }
+                        else
+                        {
+                            <i class="fa fa-file-alt fa-2x text-secondary"></i>
+                        }
+
+                        <div class="preview-caption">@p.FileName</div>
+
+                        <button type="button"
+                                class="remove-btn"
+                                @onclick="() => RemoveFile(p)">
+                            <i class="fa fa-times"></i>
+                        </button>
+                    </div>
+                }
+            </div>
+        }
+    }
+
+    @if (!string.IsNullOrWhiteSpace(ValidationMessage))
+    {
+        <small class="text-danger @(RenderMode == FormBuilderRenderMode.Web ? "d-block mt-1" : "")">@ValidationMessage</small>
+    }
+</div>
+
+@code {
+    [Parameter] public HiggsField? Field { get; set; }
+    [Parameter] public HiggsFileUploadType UploadType { get; set; } = HiggsFileUploadType.FileUpload;
+    [Parameter] public FormBuilderRenderMode RenderMode { get; set; } = FormBuilderRenderMode.Mobile;
+    [Parameter] public string ButtonText { get; set; } = "Choose File";
+    [Parameter] public string? AcceptedTypes { get; set; } = ".jpg,.png,.pdf";
+    [Parameter] public bool AllowMultiple { get; set; } = false;
+    [Parameter] public string? ValidationMessage { get; set; }
+    [Parameter] public EventCallback<IReadOnlyList<IBrowserFile>> OnFilesSelected { get; set; }
+
+    private IReadOnlyList<IBrowserFile> SelectedFiles = Array.Empty<IBrowserFile>();
+    private List<FilePreviewModel> FilePreviews = new();
+    private bool IsDragging = false;
+
+    private const long MaxFileSize = 5 * 1024 * 1024; // 5 MB
+
+    private string CurrentFileLabel =>
+        SelectedFiles.Any() ? string.Join(", ", SelectedFiles.Select(f => f.Name)) : "No file selected";
+
+    private async Task HandleFileChanged(InputFileChangeEventArgs e)
+    {
+        ValidationMessage = string.Empty;
+        SelectedFiles = e.GetMultipleFiles();
+
+        var validFiles = SelectedFiles.Where(f => f.Size <= MaxFileSize).ToList();
+        var oversizedFiles = SelectedFiles.Where(f => f.Size > MaxFileSize).ToList();
+
+        if (oversizedFiles.Any())
+        {
+            ValidationMessage = $"⚠️ Some files exceed the 5 MB limit: {string.Join(", ", oversizedFiles.Select(f => f.Name))}";
+        }
+
+        await LoadFilePreviews(validFiles);
+        await OnFilesSelected.InvokeAsync(validFiles);
+
+        if (Field != null)
+            Field.Value = string.Join(", ", validFiles.Select(f => f.Name));
+    }
+
+    private async Task LoadFilePreviews(IReadOnlyList<IBrowserFile> files)
+    {
+        FilePreviews.Clear();
+
+        foreach (var file in files)
+        {
+            var preview = new FilePreviewModel
+                {
+                    FileName = file.Name,
+                    FileSize = $"{file.Size / 1024.0:F1} KB",
+                    IsImage = file.ContentType.StartsWith("image/")
+                };
+
+            if (preview.IsImage)
+            {
+                using var stream = file.OpenReadStream(MaxFileSize);
+                using var ms = new MemoryStream();
+                await stream.CopyToAsync(ms);
+                preview.PreviewUrl = $"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
+            }
+
+            FilePreviews.Add(preview);
+        }
+    }
+
+    private void RemoveFile(FilePreviewModel preview)
+    {
+        FilePreviews.Remove(preview);
+        SelectedFiles = SelectedFiles.Where(f => f.Name != preview.FileName).ToList();
+
+        if (Field != null)
+            Field.Value = string.Join(", ", FilePreviews.Select(f => f.FileName));
+    }
+
+    private void OnDragEnter(DragEventArgs e) => IsDragging = true;
+    private void OnDragLeave(DragEventArgs e) => IsDragging = false;
+    private void OnDrop(DragEventArgs e) => IsDragging = false;
+
+    private class FilePreviewModel
+    {
+        public string FileName { get; set; } = string.Empty;
+        public string FileSize { get; set; } = string.Empty;
+        public bool IsImage { get; set; }
+        public string? PreviewUrl { get; set; }
+    }
+}

@@ -1,0 +1,24 @@
+<div class="@ColCss">
+    <div class="card">
+        <div class="card-body d-flex align-items-start justify-content-between">
+            <div>
+                <h6 class="mb-2">@Title</h6>
+                <h3 class="mb-1">@Value</h3>
+
+                @if (!string.IsNullOrWhiteSpace(Delta))
+                {
+                    <small class="@(IsPositive ? "text-success" : "text-danger")">
+                        @(IsPositive ? "↑" : "↓") @Delta
+                    </small>
+                }
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(IconCss))
+            {
+                <span class="avatar avatar-md bradius bg-light text-primary">
+                    <i class="@IconCss"></i>
+                </span>
+            }
+        </div>
+    </div>
+</div>

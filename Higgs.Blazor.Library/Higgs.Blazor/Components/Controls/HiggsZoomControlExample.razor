@@ -1,0 +1,241 @@
+@page "/higgs-zoom-control-example"
+@using Higgs.Blazor.Components.Controls
+@namespace Higgs.Blazor.Components.Controls
+
+<div class="example-container">
+    <h1>HiggsZoomControl Examples</h1>
+
+    <section class="example-section">
+        <h2>Basic Usage</h2>
+        <div class="demo-canvas">
+            <HiggsZoomControl ZoomLevel="@basicZoomLevel"
+                              OnZoomChanged="@((z) => basicZoomLevel = z)" />
+
+            <div class="demo-content" style="transform: scale(@basicZoomLevel); transform-origin: center top;">
+                <div class="sample-box">
+                    <h3>Zoomable Content</h3>
+                    <p>Current Zoom: @($"{(int)(basicZoomLevel * 100)}%")</p>
+                    <p>This content scales with the zoom level.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="example-section">
+        <h2>With Minimap Toggle</h2>
+        <div class="demo-canvas">
+            <HiggsZoomControl ZoomLevel="@minimapZoomLevel"
+                              ShowMinimapToggle="true"
+                              OnZoomChanged="@((z) => minimapZoomLevel = z)"
+                              OnMinimapToggle="ToggleMinimap" />
+
+            <div class="demo-content" style="transform: scale(@minimapZoomLevel); transform-origin: center top;">
+                <div class="sample-box">
+                    <h3>Content with Minimap</h3>
+                    <p>Current Zoom: @($"{(int)(minimapZoomLevel * 100)}%")</p>
+                    <p>Minimap Visible: @showMinimap</p>
+                </div>
+            </div>
+
+            @if (showMinimap)
+            {
+                <div class="minimap-demo">
+                    <div class="minimap-header">
+                        <span>Overview Map</span>
+                    </div>
+                    <div class="minimap-content">
+                        <div class="minimap-viewport"></div>
+                    </div>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="example-section">
+        <h2>Custom Configuration</h2>
+        <div class="demo-canvas">
+            <HiggsZoomControl @ref="customZoomControl"
+                              ZoomLevel="@customZoomLevel"
+                              MinZoom="0.1"
+                              MaxZoom="3.0"
+                              ZoomStep="0.25"
+                              ZoomToFitLevel="0.5"
+                              OnZoomChanged="@((z) => customZoomLevel = z)" />
+
+            <div class="demo-content" style="transform: scale(@customZoomLevel); transform-origin: center top;">
+                <div class="sample-box">
+                    <h3>Custom Zoom Range</h3>
+                    <p>Min: 10%, Max: 300%, Step: 25%</p>
+                    <p>Current: @($"{(int)(customZoomLevel * 100)}%")</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls-panel">
+            <h4>Programmatic Control</h4>
+            <button @onclick="() => customZoomControl?.SetZoomLevel(0.25)">25%</button>
+            <button @onclick="() => customZoomControl?.SetZoomLevel(0.5)">50%</button>
+            <button @onclick="() => customZoomControl?.SetZoomLevel(1.0)">100%</button>
+            <button @onclick="() => customZoomControl?.SetZoomLevel(1.5)">150%</button>
+            <button @onclick="() => customZoomControl?.SetZoomLevel(2.0)">200%</button>
+        </div>
+    </section>
+
+    <section class="example-section">
+        <h2>Custom Positioning</h2>
+        <div class="demo-canvas">
+            <HiggsZoomControl ZoomLevel="@positionZoomLevel"
+                              OnZoomChanged="@((z) => positionZoomLevel = z)"
+                              style="top: 10px; left: 10px;" />
+
+            <div class="demo-content" style="transform: scale(@positionZoomLevel); transform-origin: center top;">
+                <div class="sample-box">
+                    <h3>Custom Positioned Controls</h3>
+                    <p>Zoom controls are on the left side</p>
+                    <p>Current Zoom: @($"{(int)(positionZoomLevel * 100)}%")</p>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+@code {
+    private double basicZoomLevel = 1.0;
+    private double minimapZoomLevel = 1.0;
+    private double customZoomLevel = 1.0;
+    private double positionZoomLevel = 1.0;
+    private bool showMinimap = false;
+    private HiggsZoomControl? customZoomControl;
+
+    private void ToggleMinimap()
+    {
+        showMinimap = !showMinimap;
+    }
+}
+
+<style>
+    .example-container {
+        padding: 20px;
+        max-width: 1200px;
+        margin: 0 auto;
+    }
+
+    .example-section {
+        margin-bottom: 40px;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 20px;
+        background: #ffffff;
+    }
+
+    .example-section h2 {
+        margin-top: 0;
+        color: #1f2937;
+        font-size: 24px;
+        margin-bottom: 20px;
+    }
+
+    .demo-canvas {
+        position: relative;
+        min-height: 400px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .demo-content {
+        padding: 40px;
+        transition: transform 0.2s ease;
+    }
+
+    .sample-box {
+        background: white;
+        border: 2px solid #3b82f6;
+        border-radius: 8px;
+        padding: 20px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        max-width: 400px;
+        margin: 0 auto;
+    }
+
+    .sample-box h3 {
+        margin-top: 0;
+        color: #3b82f6;
+    }
+
+    .sample-box p {
+        margin: 8px 0;
+        color: #6b7280;
+    }
+
+    .minimap-demo {
+        position: absolute;
+        bottom: 20px;
+        right: 20px;
+        width: 200px;
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .minimap-header {
+        padding: 8px 12px;
+        background: #f9fafb;
+        border-bottom: 1px solid #e5e7eb;
+        font-weight: 600;
+        font-size: 12px;
+        color: #1f2937;
+    }
+
+    .minimap-content {
+        padding: 12px;
+        height: 150px;
+        background: #f9fafb;
+    }
+
+    .minimap-viewport {
+        width: 100%;
+        height: 100%;
+        border: 2px dashed #3b82f6;
+        background: rgba(59, 130, 246, 0.1);
+    }
+
+    .controls-panel {
+        margin-top: 20px;
+        padding: 16px;
+        background: #f9fafb;
+        border-radius: 6px;
+    }
+
+    .controls-panel h4 {
+        margin-top: 0;
+        margin-bottom: 12px;
+        color: #1f2937;
+        font-size: 16px;
+    }
+
+    .controls-panel button {
+        margin-right: 8px;
+        margin-bottom: 8px;
+        padding: 8px 16px;
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        cursor: pointer;
+        color: #6b7280;
+        font-size: 14px;
+        transition: all 0.2s ease;
+    }
+
+    .controls-panel button:hover {
+        background: #3b82f6;
+        color: white;
+        border-color: #3b82f6;
+    }
+
+    .controls-panel button:active {
+        transform: scale(0.95);
+    }
+</style>

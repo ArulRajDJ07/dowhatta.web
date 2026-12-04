@@ -1,0 +1,105 @@
+﻿@using System.Globalization
+
+@if (RenderMode == FormBuilderRenderMode.Mobile)
+{
+    <div class="input-style input-style-1 @(Field?.IsRequired == true ? "input-required" : "") @(CssClass)">
+        <label class="color-highlight">@Field?.DisplayName</label>
+
+        @if (Field?.IsRequired == true)
+        {
+            <em>(required)</em>
+        }
+
+        <div class="input-with-icon">
+            <input type="@InputType"
+                   class="form-control @(Field?.CssClass)"
+                   id="@Field?.EntityFieldName"
+                   placeholder="@Field?.Placeholder"
+                   value="@BrowserValue"
+                   @onchange="OnDateChanged"
+                   readonly="@(Field?.IsReadOnly ?? false)"
+                   style="@Field?.Style"
+                   @attributes="AdditionalAttributes" />
+        </div>
+
+        @if (!string.IsNullOrEmpty(ValidationMessage))
+        {
+            <small class="text-danger">@ValidationMessage</small>
+        }
+    </div>
+}
+else
+{
+    <div class="mb-3">
+        <label for="@Field?.EntityFieldName" class="form-label">@Field?.DisplayName</label>
+
+        <input type="@InputType"
+               class="form-control @(Field?.CssClass)"
+               id="@Field?.EntityFieldName"
+               placeholder="@Field?.Placeholder"
+               value="@BrowserValue"
+               @onchange="OnDateChanged"
+               readonly="@(Field?.IsReadOnly ?? false)"
+               style="@Field?.Style"
+               @attributes="AdditionalAttributes" />
+
+        @if (!string.IsNullOrEmpty(ValidationMessage))
+        {
+            <small class="text-danger d-block mt-1">@ValidationMessage</small>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public HiggsField? Field { get; set; }
+    [Parameter] public HiggsFieldType FieldType { get; set; } = HiggsFieldType.Date;
+    [Parameter] public FormBuilderRenderMode RenderMode { get; set; } = FormBuilderRenderMode.Mobile;
+    [Parameter] public string? CssClass { get; set; }
+    [Parameter] public string? ValidationMessage { get; set; }
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public string? DateFormat { get; set; }
+    [Parameter] public string DateTimeCulture { get; set; } = "en-US";
+    
+    public Dictionary<string, object>? AdditionalAttributes { get; set; }
+
+    private string InputType =>
+        (Field?.FieldType ?? FieldType) == HiggsFieldType.DateTime ? "datetime-local" : "date";
+
+    private string DefaultInputFormat =>
+        (Field?.FieldType ?? FieldType) == HiggsFieldType.DateTime
+            ? "yyyy-MM-ddTHH:mm"
+            : "yyyy-MM-dd";
+
+    private string EffectiveDisplayFormat =>
+        !string.IsNullOrWhiteSpace(DateFormat)
+            ? DateFormat!
+            : (Field?.FieldType ?? FieldType) == HiggsFieldType.DateTime
+                ? "yyyy-MM-dd HH:mm"
+                : "yyyy-MM-dd";
+
+    private string? BrowserValue
+    {
+        get
+        {
+            if (DateTime.TryParse(Value, out var parsed))
+                return parsed.ToString(DefaultInputFormat, CultureInfo.InvariantCulture);
+            return null;
+        }
+    }
+
+    private async Task OnDateChanged(ChangeEventArgs e)
+    {
+        if (DateTime.TryParse(e.Value?.ToString(), out var parsed))
+        {
+            var cultureInfo = new CultureInfo(DateTimeCulture);
+            Value = parsed.ToString(EffectiveDisplayFormat, cultureInfo);
+        }
+        else
+        {
+            Value = string.Empty;
+        }
+
+        await ValueChanged.InvokeAsync(Value);
+    }
+}

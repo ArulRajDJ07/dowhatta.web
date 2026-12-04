@@ -1,0 +1,702 @@
+@page "/booking-details"
+@page "/booking-details/{ApartmentId:int}"
+@page "/booking-details/{ApartmentId:int}/{EventId:int}"
+@layout KonnectINMaster
+@using Higgs.Blazor
+@using Higgs.Blazor.Components.Platform.Basic
+@using Higgs.Blazor.Components.Platform.Mobile
+@using Higgs.Blazor.Components.Platform.Mobile.Layout
+@using DoWhatta.Web.Products.KonnetIN.Core.Feature.Apartments
+@inject NavigationManager NavigationManager
+@inject HiggsAppStateService AppStateService
+@inject IApartmentService ApartmentService
+@implements IDisposable
+
+<div class="booking-details-page">
+
+    <!-- Header -->
+    <div class="page-header">
+        <button class="back-btn" @onclick="GoBack">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+                <path d="M15 18L9 12L15 6" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </button>
+        <h1 class="header-title">Booking Details</h1>
+        <div class="header-spacer"></div>
+    </div>
+
+    <!-- Location Image -->
+    <div class="location-hero">
+        <div class="hero-image" style="background-image: url('@SelectedApartment?.ImageUrl')"></div>
+    </div>
+
+    <!-- Location Details -->
+    <div class="location-details">
+        <h2 class="location-name">@SelectedApartment?.ApartmentName</h2>
+        <p class="location-meta">@SelectedApartment?.TotalHouseholds Households • @SelectedApartment?.Area</p>
+        <p class="location-address">@SelectedApartment?.Address, @SelectedApartment?.City - @SelectedApartment?.Pincode</p>
+        @if (!string.IsNullOrEmpty(SelectedApartment?.ContactPerson))
+        {
+            <p class="location-contact">Contact: @SelectedApartment.ContactPerson (@SelectedApartment.ContactNumber)</p>
+        }
+    </div>
+
+    <!-- Selected Event -->
+    <div class="section">
+        <h3 class="section-title">Selected Event</h3>
+        <div class="event-card">
+            <div class="event-image" style="background-image: url('@SelectedEvent?.ImageUrl')"></div>
+            <div class="event-info">
+                <h4 class="event-name">@SelectedEvent?.Name</h4>
+                <p class="event-type">@SelectedEvent?.Type</p>
+                <p class="event-price">₹@SelectedEvent?.Price.ToString("N0")</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Date & Time Selection -->
+    <div class="section">
+        <h3 class="section-title">Select Date & Time</h3>
+
+        <!-- Date Selection -->
+        <div class="date-selector">
+            @foreach (var date in AvailableDates)
+            {
+                <button class="date-chip @(SelectedDate == date ? "date-selected" : "")" 
+                        @onclick="@(() => SelectDate(date))">
+                    <span class="date-day">@date.Day</span>
+                    <span class="date-month">@date.ToString("MMM")</span>
+                </button>
+            }
+        </div>
+
+        <!-- Time Selection -->
+        <div class="time-selector">
+            @foreach (var time in AvailableTimeSlots)
+            {
+                <button class="time-chip @(SelectedTime == time ? "time-selected" : "")" 
+                        @onclick="@(() => SelectTime(time))">
+                    @time
+                </button>
+            }
+        </div>
+    </div>
+
+    <!-- Campaign Notes -->
+    <div class="section">
+        <h3 class="section-title">Campaign Notes</h3>
+        <textarea class="notes-input" 
+                  rows="4" 
+                  placeholder="Add any special instructions..."
+                  @bind="CampaignNotes"></textarea>
+    </div>
+
+    <!-- Total Amount -->
+    <div class="total-section">
+        <div class="total-row">
+            <span class="total-label">Event Price</span>
+            <span class="total-price">₹@SelectedEvent?.Price.ToString("N0")</span>
+        </div>
+        @if (SelectedApartment?.IsBookingAdvanceRequired == true)
+        {
+            <div class="total-row advance-row">
+                <span class="total-label">Advance Required (30%)</span>
+                <span class="advance-amount">₹@((SelectedEvent?.Price * 0.3m ?? 0).ToString("N0"))</span>
+            </div>
+        }
+        <div class="total-row final-total">
+            <span class="total-label">Total Amount</span>
+            <span class="total-amount">₹@CalculateTotalAmount().ToString("N0")</span>
+        </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+        @if (!string.IsNullOrEmpty(ValidationMessage))
+        {
+            <div class="validation-message">@ValidationMessage</div>
+        }
+        <button class="btn-confirm" @onclick="ConfirmBooking" disabled="@IsLoading">
+            @if (IsLoading)
+            {
+                <span>Loading...</span>
+            }
+            else
+            {
+                <span>Confirm Booking</span>
+            }
+        </button>
+        <button class="btn-cancel" @onclick="CancelBooking">
+            Cancel
+        </button>
+    </div>
+
+</div>
+
+<style>
+    .booking-details-page {
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        background-color: #F2F2F7;
+        min-height: 100vh;
+        padding-bottom: 40px;
+        max-width: 100%;
+        overflow-x: hidden;
+    }
+
+    /* Header */
+    .page-header {
+        position: sticky;
+        top: 0;
+        background: white;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        border-bottom: 1px solid #E5E5EA;
+        z-index: 100;
+    }
+
+    .back-btn {
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: none;
+        border: none;
+        cursor: pointer;
+        border-radius: 10px;
+        transition: background 0.2s;
+    }
+
+    .back-btn:hover {
+        background: #F2F2F7;
+    }
+
+    .header-title {
+        font-size: 18px;
+        font-weight: 700;
+        color: #1A1A1A;
+        margin: 0;
+        flex: 1;
+        text-align: center;
+    }
+
+    .header-spacer {
+        width: 40px;
+    }
+
+    /* Location Hero */
+    .location-hero {
+        width: 100%;
+        height: 200px;
+        overflow: hidden;
+    }
+
+    .hero-image {
+        width: 100%;
+        height: 100%;
+        background-size: cover;
+        background-position: center;
+        background-color: #E5E5EA;
+    }
+
+    /* Location Details */
+    .location-details {
+        background: white;
+        padding: 16px;
+        border-bottom: 1px solid #E5E5EA;
+    }
+
+    .location-name {
+        font-size: 20px;
+        font-weight: 700;
+        color: #1A1A1A;
+        margin: 0 0 4px 0;
+    }
+
+    .location-meta {
+        font-size: 14px;
+        color: #3A3A3C;
+        margin: 0 0 4px 0;
+    }
+
+    .location-address {
+        font-size: 13px;
+        color: #8E8E93;
+        margin: 0 0 6px 0;
+    }
+
+    .location-contact {
+        font-size: 13px;
+        color: #3A3A3C;
+        margin: 0;
+        font-weight: 500;
+    }
+
+    /* Section */
+    .section {
+        background: white;
+        padding: 16px;
+        margin-top: 12px;
+    }
+
+    .section-title {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1A1A1A;
+        margin: 0 0 12px 0;
+    }
+
+    /* Event Card */
+    .event-card {
+        display: flex;
+        gap: 12px;
+        padding: 12px;
+        background: #F9F9F9;
+        border-radius: 12px;
+        border: 1px solid #E5E5EA;
+    }
+
+    .event-image {
+        width: 80px;
+        height: 80px;
+        border-radius: 10px;
+        background-size: cover;
+        background-position: center;
+        background-color: #E5E5EA;
+        flex-shrink: 0;
+    }
+
+    .event-info {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+
+    .event-name {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1A1A1A;
+        margin: 0 0 4px 0;
+    }
+
+    .event-type {
+        font-size: 13px;
+        color: #3A3A3C;
+        margin: 0 0 6px 0;
+    }
+
+    .event-price {
+        font-size: 15px;
+        font-weight: 700;
+        color: #E63946;
+        margin: 0;
+    }
+
+    /* Date Selector */
+    .date-selector {
+        display: flex;
+        gap: 8px;
+        margin-bottom: 12px;
+        overflow-x: auto;
+        padding-bottom: 4px;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    .date-selector::-webkit-scrollbar {
+        display: none;
+    }
+
+    .date-chip {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 12px 16px;
+        border-radius: 12px;
+        border: 1.5px solid #E5E5EA;
+        background: white;
+        cursor: pointer;
+        transition: all 0.2s;
+        flex-shrink: 0;
+        min-width: 70px;
+    }
+
+    .date-chip:hover {
+        border-color: #8E8E93;
+    }
+
+    .date-chip.date-selected {
+        background: linear-gradient(135deg, #E63946 0%, #FF6B6B 100%);
+        border-color: #E63946;
+        color: white;
+    }
+
+    .date-day {
+        font-size: 18px;
+        font-weight: 700;
+        line-height: 1;
+        margin-bottom: 4px;
+    }
+
+    .date-month {
+        font-size: 12px;
+        font-weight: 600;
+    }
+
+    /* Time Selector */
+    .time-selector {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .time-chip {
+        padding: 10px 20px;
+        border-radius: 12px;
+        border: 1.5px solid #E5E5EA;
+        background: white;
+        font-size: 14px;
+        font-weight: 600;
+        color: #1A1A1A;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .time-chip:hover {
+        border-color: #8E8E93;
+        background: #F9F9F9;
+    }
+
+    .time-chip.time-selected {
+        background: #1A1A1A;
+        border-color: #1A1A1A;
+        color: white;
+    }
+
+    /* Campaign Notes */
+    .notes-input {
+        width: 100%;
+        padding: 14px;
+        border: 1.5px solid #E5E5EA;
+        border-radius: 12px;
+        font-size: 15px;
+        font-family: inherit;
+        background: #F9F9F9;
+        resize: vertical;
+        transition: all 0.2s;
+    }
+
+    .notes-input:focus {
+        outline: none;
+        border-color: #E63946;
+        background: white;
+    }
+
+    .notes-input::placeholder {
+        color: #AEAEB2;
+    }
+
+    /* Total Section */
+    .total-section {
+        background: white;
+        padding: 20px 16px;
+        margin-top: 12px;
+        border-top: 2px solid #F2F2F7;
+    }
+
+    .total-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 12px;
+    }
+
+    .total-row:last-child {
+        margin-bottom: 0;
+    }
+
+    .advance-row {
+        padding-bottom: 12px;
+        border-bottom: 1px dashed #E5E5EA;
+    }
+
+    .final-total {
+        padding-top: 12px;
+        border-top: 2px solid #E5E5EA;
+    }
+
+    .total-label {
+        font-size: 15px;
+        font-weight: 600;
+        color: #3A3A3C;
+    }
+
+    .final-total .total-label {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1A1A1A;
+    }
+
+    .total-price {
+        font-size: 16px;
+        font-weight: 700;
+        color: #1A1A1A;
+    }
+
+    .advance-amount {
+        font-size: 15px;
+        font-weight: 700;
+        color: #FF9500;
+    }
+
+    .total-amount {
+        font-size: 24px;
+        font-weight: 800;
+        color: #E63946;
+    }
+
+    /* Action Buttons */
+    .action-buttons {
+        padding: 16px;
+        display: flex;
+        flex-direction: column;
+        gap: 12px;
+    }
+
+    .validation-message {
+        padding: 12px;
+        background: #FFEBEE;
+        color: #C62828;
+        border-radius: 10px;
+        font-size: 14px;
+        font-weight: 500;
+        text-align: center;
+    }
+
+    .btn-confirm {
+        width: 100%;
+        padding: 16px;
+        background: linear-gradient(135deg, #E63946 0%, #FF6B6B 100%);
+        color: white;
+        border: none;
+        border-radius: 14px;
+        font-size: 16px;
+        font-weight: 700;
+        cursor: pointer;
+        transition: all 0.2s;
+        box-shadow: 0 4px 12px rgba(230, 57, 70, 0.3);
+    }
+
+    .btn-confirm:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 6px 16px rgba(230, 57, 70, 0.4);
+    }
+
+    .btn-confirm:active:not(:disabled) {
+        transform: translateY(0);
+    }
+
+    .btn-confirm:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .btn-cancel {
+        width: 100%;
+        padding: 16px;
+        background: #F2F2F7;
+        color: #1A1A1A;
+        border: none;
+        border-radius: 14px;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: all 0.2s;
+    }
+
+    .btn-cancel:hover {
+        background: #E5E5EA;
+    }
+
+    /* Responsive */
+    @@media (min-width: 768px) {
+        .booking-details-page {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+    }
+</style>
+
+@code {
+    [Parameter]
+    public int ApartmentId { get; set; } = 1;
+
+    [Parameter]
+    public int EventId { get; set; } = 1;
+
+    private string CampaignNotes = "";
+    private DateTime SelectedDate;
+    private string SelectedTime = "";
+    private string ValidationMessage = "";
+    private bool IsLoading = true;
+
+    // ── Data ──────────────────────────────────────────────────────────
+
+    private Apartment? SelectedApartment;
+    private ApartmentEvent? SelectedEvent;
+    private List<DateTime> AvailableDates = new();
+    private List<string> AvailableTimeSlots = new();
+
+    // ── Lifecycle ─────────────────────────────────────────────────────
+
+    protected override async Task OnInitializedAsync()
+    {
+        AppStateService.SetCustomTitle("Booking Details");
+        IsLoading = true;
+
+        try
+        {
+            // Load apartment and event data
+            SelectedApartment = await ApartmentService.GetApartmentByIdAsync(ApartmentId);
+            SelectedEvent = await ApartmentService.GetEventByIdAsync(EventId);
+
+            // Generate next booking window days based on apartment settings
+            var today = DateTime.Today;
+            var bookingWindow = SelectedApartment?.BookingWindowDays ?? 30;
+            for (int i = 0; i < Math.Min(bookingWindow, 30); i++) // Show max 30 days
+            {
+                AvailableDates.Add(today.AddDays(i));
+            }
+
+            // Set default selections
+            SelectedDate = AvailableDates.Count > 1 ? AvailableDates[1] : AvailableDates[0];
+
+            // Load available time slots for the apartment
+            AvailableTimeSlots = await ApartmentService.GetAvailableTimeSlotsAsync(ApartmentId, SelectedDate);
+            SelectedTime = AvailableTimeSlots.FirstOrDefault() ?? "10:00 AM";
+        }
+        catch (Exception ex)
+        {
+            ValidationMessage = "Error loading booking details. Please try again.";
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+        finally
+        {
+            IsLoading = false;
+        }
+    }
+
+    public void Dispose()
+    {
+        AppStateService.ClearCustomTitle();
+    }
+
+    // ── Actions ───────────────────────────────────────────────────────
+
+    private void GoBack()
+    {
+        NavigationManager.NavigateTo("/booking");
+    }
+
+    private async Task SelectDate(DateTime date)
+    {
+        SelectedDate = date;
+
+        // Reload available time slots for the new date
+        AvailableTimeSlots = await ApartmentService.GetAvailableTimeSlotsAsync(ApartmentId, date);
+
+        // Reset time selection if current time is not available
+        if (!AvailableTimeSlots.Contains(SelectedTime))
+        {
+            SelectedTime = AvailableTimeSlots.FirstOrDefault() ?? "";
+        }
+
+        StateHasChanged();
+    }
+
+    private void SelectTime(string time)
+    {
+        SelectedTime = time;
+    }
+
+    private decimal CalculateTotalAmount()
+    {
+        var eventPrice = SelectedEvent?.Price ?? 0;
+        var bookingCharges = SelectedApartment?.BookingCharges ?? 0;
+
+        // Total = Event Price + Any additional booking charges if applicable
+        return eventPrice;
+    }
+
+    private async Task ConfirmBooking()
+    {
+        ValidationMessage = "";
+
+        // Validate selections
+        if (SelectedApartment == null || SelectedEvent == null)
+        {
+            ValidationMessage = "Invalid apartment or event selection.";
+            return;
+        }
+
+        if (SelectedDate == default)
+        {
+            ValidationMessage = "Please select a booking date.";
+            return;
+        }
+
+        if (string.IsNullOrEmpty(SelectedTime))
+        {
+            ValidationMessage = "Please select a time slot.";
+            return;
+        }
+
+        // Validate booking availability
+        var isValid = await ApartmentService.ValidateBookingAsync(ApartmentId, SelectedDate, SelectedTime);
+        if (!isValid)
+        {
+            ValidationMessage = "Selected time slot is not available. Please choose another.";
+            return;
+        }
+
+        // Create booking request
+        var bookingRequest = new BookingRequest
+        {
+            ApartmentId = ApartmentId,
+            EventId = EventId,
+            BookingDate = SelectedDate,
+            BookingTime = SelectedTime,
+            CampaignNotes = CampaignNotes,
+            TotalAmount = CalculateTotalAmount(),
+            IsAdvancePaymentRequired = SelectedApartment.IsBookingAdvanceRequired,
+            AdvanceAmount = SelectedApartment.IsBookingAdvanceRequired 
+                ? CalculateTotalAmount() * 0.3m 
+                : 0,
+            Status = "Pending",
+            CreatedAt = DateTime.Now,
+            ModifiedAt = DateTime.Now
+        };
+
+        try
+        {
+            // Save booking
+            var result = await ApartmentService.CreateBookingAsync(bookingRequest);
+
+            // Navigate to confirmation page
+            NavigationManager.NavigateTo($"/booking-confirmation/{result.Id}");
+        }
+        catch (Exception ex)
+        {
+            ValidationMessage = "Error creating booking. Please try again.";
+            Console.WriteLine($"Error: {ex.Message}");
+        }
+    }
+
+    private void CancelBooking()
+    {
+        NavigationManager.NavigateTo("/booking");
+    }
+}

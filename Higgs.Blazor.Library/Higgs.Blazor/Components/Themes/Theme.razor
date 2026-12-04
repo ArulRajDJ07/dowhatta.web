@@ -1,0 +1,121 @@
+
+@inject NavigationManager NavigationManager
+
+
+@*<link href="_content/Radzen.Blazor/css/@(ThemeService.CurrentTheme).css" rel="stylesheet" />
+<link href="@ThemeService.BaseThemepath/css/@(ThemeService.CurrentTheme).css" rel="stylesheet" type="text/css" media="all" />*@
+
+@*<link href="_content/Radzen.Blazor/css/@(ThemeService.CurrentTheme).css" rel="stylesheet" />
+<link href="@ThemeService.BaseThemepath/css/@(ThemeService.CurrentTheme).css" rel="stylesheet" type="text/css" media="all" />
+
+
+<link href="@ThemeService.BaseThemepath/css/@(ThemeService.CurrentTheme)" rel="stylesheet" type="text/css" media="all" />*@
+
+
+<HeadContent>
+    <link rel="stylesheet" href="css/bootstrap/bootstrap.min.css" />
+    <link rel="stylesheet" href="css/app.css" />
+    <link rel="icon" type="image/png" href="favicon.png" />
+    <link href="DoWhatta.Web.styles.css" rel="stylesheet" />
+
+@if (ThisProduct == Product.Joshbrains)
+{
+        <link href="@BaseThemepath/appthemes/products/portal/css/bootstrap.css" rel="stylesheet" type="text/css" media="all" />
+        <link href="@BaseThemepath/appthemes/products/portal/css/stack-interface.css" rel="stylesheet" type="text/css" media="all" />
+        <link href="@BaseThemepath/appthemes/products/portal/css/socicon.css" rel="stylesheet" type="text/css" media="all" />
+        <link href="@BaseThemepath/appthemes/products/portal/css/lightbox.min.css" rel="stylesheet" type="text/css" media="all" />
+        <link href="@BaseThemepath/appthemes/products/portal/css/flickity.css" rel="stylesheet" type="text/css" media="all" />
+        <link href="@BaseThemepath/appthemes/products/portal/css/iconsmind.css" rel="stylesheet" type="text/css" media="all" />
+        <link href="@BaseThemepath/appthemes/products/portal/css/jquery.steps.css" rel="stylesheet" type="text/css" media="all" />
+        <link href="@BaseThemepath/appthemes/products/portal/css/theme.css" rel="stylesheet" type="text/css" media="all" />
+
+        <link href="@BaseThemepath/appthemes/products/portal/css/font-rubiklato.css" rel="stylesheet" type="text/css" media="all" />
+        <link href="@BaseThemepath/appthemes/products/portal/assets/css/typedstyle.css" rel="stylesheet" />
+        <link href="~/appthemes/products/portal/assets/css/app.css" rel="stylesheet" />
+}
+
+
+@if (ThisProduct == Product.appstudio)
+{
+    <link rel="icon" href="@BaseThemepath/appstudio/assets/img/brand/favicon.png" type="image/x-icon" />
+    <link href="@BaseThemepath/appstudio/assets/css/icons.css" rel="stylesheet">
+    <link id="style" href="@BaseThemepath/appstudio/assets/plugins/bootstrap/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="@BaseThemepath/appstudio/assets/css/style.css" rel="stylesheet">
+    <link href="@BaseThemepath/appstudio/assets/css/style-dark.css" rel="stylesheet">
+    <link href="@BaseThemepath/appstudio/assets/css/style-transparent.css" rel="stylesheet">
+    <link href="@BaseThemepath/appstudio/assets/css/skin-modes.css" rel="stylesheet" />
+}
+
+<link href="@BaseThemepath/css/custom.css" rel="stylesheet" type="text/css" media="all" />
+
+<style>
+
+    :root {
+    --primary-bg-color: #4a90e2;
+    --primary-bg-hover: #4a90e2;
+    --primary-bg-border: #4a90e2;
+    --primary02: rgba(28, 213, 174, 0.2);
+    --primary05: rgba(28, 213, 174, 0.5);
+    --primary-transparentcolor: rgba(28, 213, 174, 0.2);
+    --transparentprimary-transparentcolor: rgba(255, 255, 255, 0.05);
+    --transparent-body: #38cab3;
+    --transparent-theme: rgba(0, 0, 0, 0.1);
+    --blue: $primary;
+    --indigo: $primary;
+    --purple: $purple;
+    --pink: $pink;
+    --red: $danger;
+    --orange: $orange;
+    --yellow: $warning;
+    --green: $success;
+    --teal: $teal;
+    --cyan: $info;
+    --white: $white;
+    --gray: $gray-600;
+    --gray-dark: $gray-800;
+    --secondary: $gray-600;
+    --success: $success;
+    --info: $info;
+    --warning: $warning;
+    --danger: $danger;
+    --light: $gray-100;
+    --dark: $gray-800;
+    --breakpoint-xs: 0;
+    --breakpoint-sm: 576px;
+    --breakpoint-md: 992px;
+    --breakpoint-lg: 992px;
+    --breakpoint-xl: 1200px;
+    --font-family-sans-serif: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans",
+    sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji";
+    --font-family-monospace: SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+    }
+</style>
+
+</HeadContent>
+@code {
+
+    [Parameter]
+    public  Product ThisProduct { get; set; }
+
+    // public static readonly Theme[] Themes = new[]
+    // {
+    //         new Theme { Text = "Default Theme", Value = "default"},
+    //         new Theme { Text = "Dark Theme", Value="dark" },
+    //         new Theme { Text = "Software Theme", Value = "software"},
+    //         new Theme { Text = "Humanistic Theme", Value = "humanistic" },
+    //         new Theme { Text = "Standard Theme", Value = "standard" }
+    //     };
+
+    public const string DefaultTheme = "standard";
+    public const string QueryParameter = "theme";
+    public string CurrentTheme { get; set; } = DefaultTheme;
+    public string BaseThemepath { get; set; } = "_content/Higgs.Blazor";
+    public Product Product { get; set; } = Product.Joshbrains;
+
+    public AppTheme AppTheme { get; set; } = AppTheme.Light;
+    
+    protected override void OnInitialized()
+    {
+        
+    }
+}

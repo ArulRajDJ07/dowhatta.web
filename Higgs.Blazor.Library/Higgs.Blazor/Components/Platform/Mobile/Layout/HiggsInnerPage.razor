@@ -1,0 +1,49 @@
+﻿@using Higgs.Blazor.Components.Platform.Basic
+
+
+
+
+
+<div class="page-content header-clear-medium">
+    
+    @if (InnerBanner != null)
+    {
+        @InnerBanner
+    }
+
+    @if (Conent != null)
+    {
+        @Conent
+
+    }
+
+    @if (Body != null)
+    {
+        @Body
+    }
+
+</div>
+
+
+@code {
+
+    [Parameter]
+    public RenderFragment Conent { get; set; }
+
+    [Parameter]
+    public RenderFragment InnerBanner { get; set; }
+
+    [Parameter]
+    public RenderFragment Body { get; set; }
+
+    [Parameter]
+    public RenderFragment Footer { get; set; }
+
+    [Parameter]
+    public ApplicationState State { get; set; }
+
+    [Parameter]
+    public HiggsControlData PageData { get; set; }
+
+
+}

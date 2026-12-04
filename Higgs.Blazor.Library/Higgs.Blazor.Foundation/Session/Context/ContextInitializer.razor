@@ -1,0 +1,8 @@
+@using Higgs.Blazor.Foundation.Session.Context
+@inject IDoWhattaContextService ContextService
+@code {
+    protected override async Task OnInitializedAsync()
+    {
+        await ContextService.InitializeAsync();
+    }
+}

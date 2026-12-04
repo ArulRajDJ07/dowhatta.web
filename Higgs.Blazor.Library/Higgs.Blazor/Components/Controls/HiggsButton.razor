@@ -1,0 +1,38 @@
+﻿@inherits HiggsComponentWithChildren
+
+
+@if (Visible)
+{
+    <span @ref="@Element" style="@Style" disabled="@IsDisabled"
+            type="@Enum.GetName(typeof(ButtonType), ButtonType).ToLower()" @attributes="Attributes" class="@GetComponentCssClass()" id="@GetId()"
+      @onclick="@OnButtonClick">
+        @if (ChildContent != null)
+        {
+            @ChildContent
+        }
+        else
+        {
+            @if (this.ButtonStyle == ButtonStyle.Icon)
+            {
+                @if (!string.IsNullOrEmpty(Text))
+                {
+                    <span class="btn__text"> 
+                        <i class="@Icon"></i> @Text
+                    </span>
+
+                }                
+            }
+            else
+            {
+                <span class="btn__text"> @Text</span>
+            }
+
+               
+        }
+    </span>
+}
+
+
+@code {
+
+}

@@ -1,0 +1,145 @@
+﻿@using System.Text.Json
+
+@if (RenderMode == FormBuilderRenderMode.Mobile)
+{
+    <div class="input-style input-style-1 @(Field?.IsRequired == true ? "input-required" : "")">
+        <p class="font-600 mb-0">
+            @Field?.Placeholder
+            @if (Field?.IsRequired == true)
+            {
+                <em class="text-danger">*</em>
+            }
+        </p>
+        <div class="d-flex flex-wrap gap-3 mt-1">
+            @foreach (var opt in OptionList)
+            {
+                if (QuestionType == HiggsQuestionType.ButtonChoice)
+                {
+                    <button type="button"
+                            class="btn btn-sm @(IsSelected(opt.Value) ? "btn-primary" : "btn-outline-primary")"
+                            @onclick="() => SelectValueAsync(opt.Value)">
+                        @opt.Text
+                    </button>
+                }
+                else if (QuestionType == HiggsQuestionType.Radio)
+                {
+                    <label class="d-flex align-items-center gap-1">
+                        <input type="radio"
+                               name="@Field?.EntityFieldName"
+                               value="@opt.Value"
+                               checked="@IsSelected(opt.Value)"
+                               @onchange="() => SelectValueAsync(opt.Value)" />
+                        <span>@opt.Text</span>
+                    </label>
+                }
+                else if (QuestionType == HiggsQuestionType.Checkbox)
+                {
+                    <label class="d-flex align-items-center gap-1">
+                        <input type="checkbox"
+                               checked="@IsSelected(opt.Value)"
+                               @onchange="() => SelectValueAsync(IsSelected(opt.Value) ? null : opt.Value)" />
+                        <span>@opt.Text</span>
+                    </label>
+                }
+            }
+        </div>
+        @if (Field?.IsRequired == true && string.IsNullOrEmpty(Value))
+        {
+            <em>(required)</em>
+        }
+    </div>
+}
+else
+{
+    <div class="mb-3">
+        <label class="form-label">
+            @Field?.Placeholder
+            @if (Field?.IsRequired == true)
+            {
+                <span class="text-danger">*</span>
+            }
+        </label>
+        <div class="d-flex flex-wrap gap-2">
+            @foreach (var opt in OptionList)
+            {
+                if (QuestionType == HiggsQuestionType.ButtonChoice)
+                {
+                    <button type="button"
+                            class="btn @(IsSelected(opt.Value) ? "btn-primary" : "btn-outline-secondary")"
+                            @onclick="() => SelectValueAsync(opt.Value)">
+                        @opt.Text
+                    </button>
+                }
+                else if (QuestionType == HiggsQuestionType.Radio)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="radio"
+                               name="@Field?.EntityFieldName"
+                               id="@($"{Field?.EntityFieldName}_{opt.Value}")"
+                               value="@opt.Value"
+                               checked="@IsSelected(opt.Value)"
+                               @onchange="() => SelectValueAsync(opt.Value)" />
+                        <label class="form-check-label" for="@($"{Field?.EntityFieldName}_{opt.Value}")">
+                            @opt.Text
+                        </label>
+                    </div>
+                }
+                else if (QuestionType == HiggsQuestionType.Checkbox)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input"
+                               type="checkbox"
+                               id="@($"{Field?.EntityFieldName}_{opt.Value}")"
+                               checked="@IsSelected(opt.Value)"
+                               @onchange="() => SelectValueAsync(IsSelected(opt.Value) ? null : opt.Value)" />
+                        <label class="form-check-label" for="@($"{Field?.EntityFieldName}_{opt.Value}")">
+                            @opt.Text
+                        </label>
+                    </div>
+                }
+            }
+        </div>
+        @if (Field?.IsRequired == true && string.IsNullOrEmpty(Value))
+        {
+            <small class="text-danger d-block mt-1">This field is required</small>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public HiggsField? Field { get; set; }
+    [Parameter] public HiggsQuestionType QuestionType { get; set; } = HiggsQuestionType.ButtonChoice;
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public FormBuilderRenderMode RenderMode { get; set; } = FormBuilderRenderMode.Mobile;
+
+    private List<HiggsQuestionOption> OptionList => ParseOptions();
+
+    private async Task SelectValueAsync(string? newValue)
+    {
+        Value = newValue;
+        if (Field is not null)
+            Field.Value = Value;
+
+        await ValueChanged.InvokeAsync(Value);
+    }
+
+    private bool IsSelected(string val) => Value == val;
+
+    private List<HiggsQuestionOption> ParseOptions()
+    {
+        if (!string.IsNullOrWhiteSpace(Field?.OptionsJson))
+        {
+            try
+            {
+                return JsonSerializer.Deserialize<List<HiggsQuestionOption>>(Field.OptionsJson!) ?? new();
+            }
+            catch
+            {
+                // ignore malformed JSON
+            }
+        }
+        return new List<HiggsQuestionOption>();
+    }
+}

@@ -1,0 +1,126 @@
+@inherits LayoutComponentBase
+@using Higgs.Blazor
+@using Higgs.Blazor.Theme
+@using Higgs.Blazor.Components.Platform.Basic
+@using Higgs.Blazor.Components.Platform.Mobile.Layout
+@inject HiggsAppStateService AppStateService
+
+<HiggsTheme />
+
+<HiggsMasterPage Type="@HiggsMainPageType.Custom">
+
+    <!-- HEADER -->
+    <Header>
+        <HiggsPageHeader Title="@_pageTitle"
+                         IsDashboardPage="@IsDashboardPage"
+                         OnMenuClick="ToggleSidebar"
+                         OnGoBack="GoBack"
+                         OnSetLocation="SetLocation" />
+    </Header>
+
+    <!-- SIDEBAR -->
+    <NavMenu>
+        @if (AppStateService.IsSidebarVisible)
+        {
+            <HiggsSideMenu HeaderTitle="StudioMobile"
+                           HeaderSubtitle="The Best Mobile Template"
+                           Visible="true">
+                <HiggsSideMenuList TItem="string">
+                    <Items>
+                        <HiggsSideMenuItem Name="Dashboard" Icon="@FontAwesomeIcons.Laptop" OnMenuItemClick="@(() => NavigateTo("/dashboard"))" />
+                        <HiggsSideMenuItem Name="Builder" Icon="@FontAwesomeIcons.PuzzlePiece" OnMenuItemClick="@(() => NavigateTo("/builder"))" />
+                        <HiggsSideMenuItem Name="Workflow" Icon="@FontAwesomeIcons.ClipboardCheck" OnMenuItemClick="@(() => NavigateTo("/workflow"))" />
+                        <HiggsSideMenuItem Name="Settings" Icon="@FontAwesomeIcons.Cogs" OnMenuItemClick="@(() => NavigateTo("/settings"))" />
+                    </Items>
+                </HiggsSideMenuList>
+            </HiggsSideMenu>
+        }
+    </NavMenu>
+
+    <!-- BODY -->
+    <Body>
+        @Body
+    </Body>
+
+    <!-- FOOTER -->
+    <Footer>
+        <HiggsFooterMenuItem Name="Dashboard" Icon="@FontAwesomeIcons.Laptop" OnFooterClick="@(() => NavigateTo("/dashboard"))" />
+        <HiggsFooterMenuItem Name="Builder" Icon="@FontAwesomeIcons.PuzzlePiece" OnFooterClick="@(() => NavigateTo("/builder"))" />
+        <HiggsFooterMenuItem Name="Workflow" Icon="@FontAwesomeIcons.ClipboardCheck" OnFooterClick="@(() => NavigateTo("/workflow"))" />
+        <HiggsFooterMenuItem Name="Settings" Icon="@FontAwesomeIcons.Cogs" OnFooterClick="@(() => NavigateTo("/settings"))" />
+    </Footer>
+</HiggsMasterPage>
+
+@code {
+    #region Fields
+    private string _pageTitle = "Home";
+    #endregion
+
+    #region Computed Properties
+
+    private bool IsDashboardPage =>
+        AppStateService.CurrentPage.Equals("/", StringComparison.OrdinalIgnoreCase) ||
+        AppStateService.CurrentPage.Contains("dashboard", StringComparison.OrdinalIgnoreCase) ||
+        AppStateService.CurrentPage.Contains("home", StringComparison.OrdinalIgnoreCase);
+
+    #endregion
+
+    #region Lifecycle
+
+    protected override void OnInitialized()
+    {
+        // Initialize from current state
+        _pageTitle = !string.IsNullOrEmpty(AppStateService.PageTitle)
+            ? AppStateService.PageTitle
+            : "Home";
+
+        // Subscribe to service events
+        AppStateService.OnPageChanged += HandlePageChanged;
+        AppStateService.OnSidebarChanged += HandleSidebarChanged;
+        AppStateService.OnTitleChanged += HandleTitleChanged;
+    }
+
+    public void Dispose()
+    {
+        AppStateService.OnPageChanged -= HandlePageChanged;
+        AppStateService.OnSidebarChanged -= HandleSidebarChanged;
+        AppStateService.OnTitleChanged -= HandleTitleChanged;
+    }
+
+    #endregion
+
+    #region Event Handlers
+
+    private void HandleTitleChanged(string newTitle)
+    {
+        _pageTitle = newTitle;
+        this.InvokeAsync(StateHasChanged);
+    }
+
+    private void HandleSidebarChanged(bool visible)
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void HandlePageChanged(string newPage)
+    {
+       
+        InvokeAsync(StateHasChanged);
+    }
+
+    #endregion
+
+    #region Header & Navigation Actions
+
+    private void ToggleSidebar() => AppStateService.ToggleSidebar();
+    private void GoBack() => AppStateService.GoBack();
+    private void SetLocation() => Console.WriteLine("?? Set Location Triggered");
+
+    private void NavigateTo(string path)
+    {
+        AppStateService.HideSidebar();
+        //AppStateService.NavigateTo(path);
+    }
+
+    #endregion
+}
