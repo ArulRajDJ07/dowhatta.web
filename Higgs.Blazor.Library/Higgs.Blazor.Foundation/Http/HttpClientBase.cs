@@ -78,12 +78,16 @@ public abstract class HttpClientBase(
 
             var httpResponse = await policy.ExecuteAsync(async c =>
             {
-                await SetContextHeaders();
+                var token = await GetContextToken();
                 var httpRequest = new HttpRequestMessage
                 {
                     Method = httpMethod,
                     RequestUri = new Uri(apiUrl, UriKind.Absolute)
                 };
+                // Set the token on this request only. Changing HttpClient.DefaultRequestHeaders
+                // per call races when two requests run at the same time.
+                httpRequest.Headers.Authorization =
+                    new AuthenticationHeaderValue(HttpSettings.AuthenticationHeaderSchema, token);
                 if (!string.IsNullOrWhiteSpace(data))
                     httpRequest.Content = new StringContent(data, Encoding.UTF8, "application/json");
 
@@ -128,7 +132,7 @@ public abstract class HttpClientBase(
         return Task.CompletedTask;
     }
 
-    private async Task SetContextHeaders()
+    private async Task<string> GetContextToken()
     {
         // Ensure context is initialized from storage if not already done
         await appContextService.InitializeAsync();
@@ -150,8 +154,7 @@ public abstract class HttpClientBase(
             throw new UnauthorizedAccessException("User context is not available. Please log in.");
         }
 
-        HttpClient.DefaultRequestHeaders.Authorization =
-            new AuthenticationHeaderValue(HttpSettings.AuthenticationHeaderSchema, context.Token);
+        return context.Token;
     }
 
     private async Task RefreshTokenSession()
