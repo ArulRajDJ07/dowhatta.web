@@ -62,7 +62,8 @@ else
     [Parameter] public bool IsReadOnly { get; set; }
     [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
-    private string Id => Field?.EntityFieldName ?? Guid.NewGuid().ToString("N");
+    private readonly string _fallbackId = Guid.NewGuid().ToString("N");
+    private string Id => Field?.EntityFieldName ?? _fallbackId;
     private string? ValidationMessage { get; set; }
 
     private async void OnInputChanged(ChangeEventArgs e)

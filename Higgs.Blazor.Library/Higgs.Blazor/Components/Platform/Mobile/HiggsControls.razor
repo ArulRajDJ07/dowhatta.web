@@ -149,7 +149,6 @@
                         @if (HiggsTemplate != null)
                         {
                             @HiggsTemplate((Child, HiggsControlType.HiggsFormView))
-                            ;
                         }
                     </FormTemplate>
                 </HiggsForm>
@@ -161,6 +160,7 @@
                    Title="@Builder.Parent.Title"
                    Type="@HiggsControlType.HiggsFormView"
                    OnActionClick="@OnActionHandler"
+                   OnSave="@OnFormSave"
                    Description="@Builder.Parent.Description">
             <HeaderTemplate Context="feature">
                 <HiggsIF Condition="HiggsAccordionHeader!=null">
@@ -177,7 +177,7 @@
 			<FormTemplate Context="Child">
                     @if (HiggsTemplate != null)
                     {
-                        @HiggsTemplate((Child,HiggsControlType.HiggsFormView));
+                        @HiggsTemplate((Child, HiggsControlType.HiggsFormView))
 			    	}
             </FormTemplate>
          </HiggsForm>
