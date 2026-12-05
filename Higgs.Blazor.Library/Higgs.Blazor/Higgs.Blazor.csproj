@@ -62,7 +62,6 @@
   </Target>
 
   <ItemGroup>
-    <EmbeddedResource Include="wwwroot\**\*" />
     <Compile Remove="Components\Themes\**" />
     <Compile Remove="Prompt\**" />
     <Content Remove="Components\Themes\**" />
@@ -72,7 +71,6 @@
     <None Remove="Components\Themes\**" />
     <None Remove="Prompt\**" />
     <Content Remove="wwwroot\css\components\zoom-control.css" />
-    <Content Remove="wwwroot\js\higgs-map.js" />
     <Content Update="**\*.cshtml" Pack="false" />
   </ItemGroup>
 
