@@ -15,6 +15,8 @@
     <PackageProjectUrl>https://www.joshbrains.com</PackageProjectUrl>
     <Title>theappstars Higgs Components for Blazor</Title>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Serve wwwroot at _content/Higgs.Blazor/ (the path components use), not _content/{PackageId}/. -->
+    <StaticWebAssetBasePath>_content/Higgs.Blazor</StaticWebAssetBasePath>
   </PropertyGroup>
 
   <ItemGroup>
