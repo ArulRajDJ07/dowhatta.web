@@ -156,8 +156,9 @@
     private string GetButtonClass() => ProductType == Product.Konnect ? "btn-konnect" : "btn-default";
     private string GetOTPBoxClass(int index) => !string.IsNullOrEmpty(otpDigits[index]) ? "filled" : "";
 
-    public void Dispose()
+    public override void Dispose()
     {
         timer?.Dispose();
+        base.Dispose();
     }
 }

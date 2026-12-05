@@ -75,6 +75,8 @@ namespace Higgs.Blazor.Foundation.Extension
                 services.AddScoped<IStorageProvider, BlazorServerSessionStorageProvider>();
             }
 
+            // IHttpClientFactory for TokenService (avoids creating a new HttpClient per call).
+            services.AddHttpClient();
             services.AddScoped<BrowserStorage>();
             services.AddScoped<IBrowserService, BrowserService>();
             services.AddSingleton<IApiRetryPolicy, ApiRetryPolicy>();

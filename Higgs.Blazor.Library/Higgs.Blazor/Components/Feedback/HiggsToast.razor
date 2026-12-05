@@ -142,8 +142,9 @@
         await Close();
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         _autoCloseTimer?.Dispose();
+        base.Dispose();
     }
 }

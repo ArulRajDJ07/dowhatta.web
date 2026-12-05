@@ -15,6 +15,8 @@
     <PackageProjectUrl>https://www.joshbrains.com</PackageProjectUrl>
     <Title>theappstars Higgs Components for Blazor</Title>
     <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <!-- Serve wwwroot at _content/Higgs.Blazor/ (the path components use), not _content/{PackageId}/. -->
+    <StaticWebAssetBasePath>_content/Higgs.Blazor</StaticWebAssetBasePath>
   </PropertyGroup>
 
   <ItemGroup>
@@ -22,12 +24,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <PackageReference Include="EntityFramework" Version="6.5.1" />
     <PackageReference Include="LibSassBuilder" Version="2.1.0" />
     <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="8.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="8.0.0" />
-    <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
-    <PackageReference Include="Microsoft.Identity.Client" Version="4.72.1" />
+    <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="8.0.34" />
     <PackageReference Include="System.Linq.Dynamic.Core" Version="1.6.0.2" />
   </ItemGroup>
 
@@ -62,7 +61,6 @@
   </Target>
 
   <ItemGroup>
-    <EmbeddedResource Include="wwwroot\**\*" />
     <Compile Remove="Components\Themes\**" />
     <Compile Remove="Prompt\**" />
     <Content Remove="Components\Themes\**" />
@@ -72,7 +70,6 @@
     <None Remove="Components\Themes\**" />
     <None Remove="Prompt\**" />
     <Content Remove="wwwroot\css\components\zoom-control.css" />
-    <Content Remove="wwwroot\js\higgs-map.js" />
     <Content Update="**\*.cshtml" Pack="false" />
   </ItemGroup>
 

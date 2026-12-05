@@ -69,7 +69,8 @@ else
     [Parameter] public bool HasIcon { get; set; } = false;
     [Parameter] public string IconCss { get; set; } = "fa fa-user";
 
-    private string Id => $"txt_{Field?.PageFieldId}_{Guid.NewGuid():N}";
+    // Generated once per component instance so the label and input ids match across renders.
+    private readonly string Id = $"txt_{Guid.NewGuid():N}";
     private string CurrentValue => Field?.Value ?? string.Empty;
     private string DisplayName => Field?.FieldName ?? FieldType.ToString();
     private string Placeholder => Field?.Placeholder ?? DisplayName;
@@ -144,6 +145,9 @@ else
             HiggsFieldType.Time => "time",
             HiggsFieldType.Url => "url",
             HiggsFieldType.Color => "color",
+            HiggsFieldType.Month => "month",
+            HiggsFieldType.Week => "week",
+            HiggsFieldType.Search => "search",
             _ => "text"
         };
 
@@ -154,8 +158,12 @@ else
 
         try
         {
-            var rules = JsonSerializer.Deserialize<Dictionary<string, string>>(json);
-            if (rules == null) return attrs;
+            // Accept JSON booleans and numbers as well as strings, e.g. {"required": true, "maxLength": 50}.
+            var parsed = JsonSerializer.Deserialize<Dictionary<string, JsonElement>>(json);
+            if (parsed == null) return attrs;
+            var rules = parsed.ToDictionary(
+                r => r.Key,
+                r => r.Value.ValueKind == JsonValueKind.String ? r.Value.GetString() ?? string.Empty : r.Value.GetRawText());
 
             foreach (var rule in rules)
             {

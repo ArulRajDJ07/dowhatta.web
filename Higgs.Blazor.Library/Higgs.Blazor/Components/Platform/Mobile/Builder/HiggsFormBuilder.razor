@@ -51,6 +51,7 @@
             case HiggsFieldType.MaskedInput:
             case HiggsFieldType.HtmlEditor:
             case HiggsFieldType.ToggleSwitch:
+            case HiggsFieldType.Boolean:
 
                 @switch (Field.FieldType)
                 {
@@ -59,7 +60,20 @@
                     case HiggsFieldType.Password:
                     case HiggsFieldType.PhoneNumber:
                     case HiggsFieldType.SSN:
+                    case HiggsFieldType.Number:
+                    case HiggsFieldType.Time:
+                    case HiggsFieldType.Month:
+                    case HiggsFieldType.Week:
+                    case HiggsFieldType.Url:
+                    case HiggsFieldType.Telephone:
+                    case HiggsFieldType.Search:
+                    case HiggsFieldType.Color:
                         <HiggsTexBox Field="@Field" FieldType="@Field.FieldType" RenderMode="@RenderMode"></HiggsTexBox>
+                        break;
+
+                    case HiggsFieldType.Label:
+                        <HiggsLabel Text="@(string.IsNullOrEmpty(Field.Value) ? Field.FieldName : Field.Value)"
+                                    class="@Field.CssClass" />
                         break;
 
                     case HiggsFieldType.TextArea:
