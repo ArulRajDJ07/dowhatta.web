@@ -14,15 +14,9 @@
   </ItemGroup>
 
   <ItemGroup>
-    <Reference Include="Higgs.Blazor">
-      <HintPath>..\..\..\Resource\Higgs.Blazor.dll</HintPath>
-    </Reference>
-    <Reference Include="Higgs.Blazor.Foundation">
-      <HintPath>..\..\..\Resource\Higgs.Blazor.Foundation.dll</HintPath>
-    </Reference>
-    <Reference Include="Higgs.Blazor.Theme">
-      <HintPath>..\..\..\Resource\Higgs.Blazor.Theme.dll</HintPath>
-    </Reference>
+    <ProjectReference Include="..\..\..\Higgs.Blazor.Library\Higgs.Blazor\Higgs.Blazor.csproj" />
+    <ProjectReference Include="..\..\..\Higgs.Blazor.Library\Higgs.Blazor.Foundation\Higgs.Blazor.Foundation.csproj" />
+    <ProjectReference Include="..\..\..\Higgs.Blazor.Library\Higgs.Blazor.Theme\Higgs.Blazor.Theme.csproj" />
   </ItemGroup>
 
 </Project>
