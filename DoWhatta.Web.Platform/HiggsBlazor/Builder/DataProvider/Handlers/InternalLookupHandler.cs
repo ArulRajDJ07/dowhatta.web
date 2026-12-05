@@ -2,17 +2,31 @@
 using System.Text.Json;
 using Higgs.Blazor.Builder;
 using Higgs.Blazor.Common;
-using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace DoWhatta.Web.Platform.HiggsBlazor.Builder.DataProvider
 {
+    /// <summary>
+    /// Handles "Internal" data lookups by calling a method on a registered service.
+    /// Only services and methods registered with AddHiggsLookupProvider can be called;
+    /// lookup metadata can never name an arbitrary type or create instances.
+    /// </summary>
     public class InternalLookupHandler : IHiggsDataLookupHandler
     {
-        private readonly IServiceScopeFactory _scopeFactory;
+        private readonly IServiceProvider _serviceProvider;
+        private readonly ILookupProviderRegistry _registry;
+        private readonly ILogger<InternalLookupHandler> _logger;
 
-        public InternalLookupHandler(IServiceScopeFactory scopeFactory)
+        public InternalLookupHandler(
+            IServiceProvider serviceProvider,
+            ILookupProviderRegistry registry,
+            ILogger<InternalLookupHandler> logger)
         {
-            _scopeFactory = scopeFactory;
+            // This handler is scoped, so this provider is the caller's own scope
+            // (in Blazor Server, the user's circuit), not a fresh detached scope.
+            _serviceProvider = serviceProvider;
+            _registry = registry;
+            _logger = logger;
         }
 
         public bool CanHandle(DataLookupDefinition lookup)
@@ -24,38 +38,26 @@ namespace DoWhatta.Web.Platform.HiggsBlazor.Builder.DataProvider
             DataLookupDefinition lookup,
             string? search = null)
         {
-            if (field == null)
+            if (field == null || lookup == null)
                 return Enumerable.Empty<HiggsDataTemplate>();
+
+            if (!_registry.TryResolve(lookup.ServiceType, lookup.MethodName, out var serviceType, out var method)
+                || serviceType == null || method == null)
+            {
+                _logger.LogWarning(
+                    "Internal lookup refused for field {FieldName}: {ServiceType}.{MethodName} is not a registered lookup provider method.",
+                    field.FieldName, lookup.ServiceType, lookup.MethodName);
+                return Enumerable.Empty<HiggsDataTemplate>();
+            }
 
             try
             {
-                var serviceType = ResolveType(lookup.ServiceType);
-                if (serviceType == null)
-                {
-                    Console.WriteLine($"[InternalLookup] Could not resolve service type {lookup.ServiceType}");
-                    return Enumerable.Empty<HiggsDataTemplate>();
-                }
-
-                using var scope = _scopeFactory.CreateScope();
-                var provider = scope.ServiceProvider;
-
-                var service =
-                    ResolveServiceInstance(provider, serviceType)
-                    ?? CreateInstance(provider, serviceType);
-
+                var service = _serviceProvider.GetService(serviceType);
                 if (service == null)
                 {
-                    Console.WriteLine($"[InternalLookup] Unable to create service {serviceType.FullName}");
-                    return Enumerable.Empty<HiggsDataTemplate>();
-                }
-
-                var method = service.GetType().GetMethod(
-                    lookup.MethodName!,
-                    BindingFlags.Instance | BindingFlags.Public | BindingFlags.IgnoreCase);
-
-                if (method == null)
-                {
-                    Console.WriteLine($"[InternalLookup] Method not found: {lookup.MethodName}");
+                    _logger.LogWarning(
+                        "Internal lookup provider {ServiceType} is allowed but not registered in DI.",
+                        serviceType.FullName);
                     return Enumerable.Empty<HiggsDataTemplate>();
                 }
 
@@ -72,94 +74,10 @@ namespace DoWhatta.Web.Platform.HiggsBlazor.Builder.DataProvider
             }
             catch (Exception ex)
             {
-                Console.WriteLine($"[InternalLookup Error] {ex}");
+                _logger.LogError(ex,
+                    "Internal lookup {ServiceType}.{MethodName} failed for field {FieldName}.",
+                    serviceType.FullName, method.Name, field.FieldName);
                 return Enumerable.Empty<HiggsDataTemplate>();
-            }
-        }
-
-        // -----------------------------------------------------------------
-        // 🔍 Type Resolution
-        // -----------------------------------------------------------------
-        private static Type? ResolveType(string? fullName)
-        {
-            if (string.IsNullOrWhiteSpace(fullName))
-                return null;
-
-            var typeName = fullName.Split(',')[0].Trim();
-
-            return AppDomain.CurrentDomain.GetAssemblies()
-                .SelectMany(SafeGetTypes)
-                .FirstOrDefault(t =>
-                    t.FullName?.Equals(typeName, StringComparison.OrdinalIgnoreCase) == true ||
-                    t.Name.Equals(typeName.Split('.').Last(), StringComparison.OrdinalIgnoreCase));
-        }
-
-        private static IEnumerable<Type> SafeGetTypes(Assembly asm)
-        {
-            try { return asm.GetTypes(); }
-            catch { return Array.Empty<Type>(); }
-        }
-
-        // -----------------------------------------------------------------
-        // 🔧 Resolve Service via DI
-        // -----------------------------------------------------------------
-        private static object? ResolveServiceInstance(IServiceProvider provider, Type serviceType)
-        {
-            try
-            {
-                var svc = provider.GetService(serviceType);
-                if (svc != null)
-                    return svc;
-
-                return provider.GetServices<object>()
-                    .FirstOrDefault(s =>
-                        s.GetType().GetInterfaces().Any(i =>
-                            i == serviceType ||
-                            i.FullName == serviceType.FullName ||
-                            i.Name == serviceType.Name));
-            }
-            catch
-            {
-                return null;
-            }
-        }
-
-        // -----------------------------------------------------------------
-        // 🏗 Create Instance (fallback)
-        // -----------------------------------------------------------------
-        private static object? CreateInstance(IServiceProvider provider, Type serviceType)
-        {
-            try
-            {
-                if (serviceType.IsInterface)
-                {
-                    var implType = AppDomain.CurrentDomain.GetAssemblies()
-                        .SelectMany(SafeGetTypes)
-                        .FirstOrDefault(t =>
-                            serviceType.IsAssignableFrom(t) &&
-                            !t.IsInterface &&
-                            !t.IsAbstract);
-
-                    if (implType != null)
-                        serviceType = implType;
-                }
-
-                var ctor = serviceType.GetConstructors()
-                    .OrderByDescending(c => c.GetParameters().Length)
-                    .FirstOrDefault();
-
-                if (ctor == null)
-                    return Activator.CreateInstance(serviceType);
-
-                var args = ctor.GetParameters()
-                    .Select(p => provider.GetService(p.ParameterType) ?? GetDefault(p.ParameterType))
-                    .ToArray();
-
-                return Activator.CreateInstance(serviceType, args);
-            }
-            catch
-            {
-                return null;
             }
         }
 

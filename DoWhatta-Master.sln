@@ -53,6 +53,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DoWhatta.Web.Products.Studi
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DoWhatta.Web.Studio", "DoWhatta.Web.Studio\DoWhatta.Web.Studio.csproj", "{0279FA1A-8F83-D078-4FF3-6353C6E067E4}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DoWhatta.Web.Platform.Tests", "Tests\DoWhatta.Web.Platform.Tests\DoWhatta.Web.Platform.Tests.csproj", "{D4857C41-8F46-4F09-9D44-E14F59403786}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -119,11 +123,16 @@ Global
 		{0279FA1A-8F83-D078-4FF3-6353C6E067E4}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{0279FA1A-8F83-D078-4FF3-6353C6E067E4}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{0279FA1A-8F83-D078-4FF3-6353C6E067E4}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D4857C41-8F46-4F09-9D44-E14F59403786}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D4857C41-8F46-4F09-9D44-E14F59403786}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D4857C41-8F46-4F09-9D44-E14F59403786}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D4857C41-8F46-4F09-9D44-E14F59403786}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
 	EndGlobalSection
 	GlobalSection(NestedProjects) = preSolution
+		{D4857C41-8F46-4F09-9D44-E14F59403786} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 		{622157B8-CC73-43A0-A597-0E78CE535E71} = {FAAC0B3C-E383-4416-BC29-C5E185AF983B}
 		{0C1261A7-E2BB-4D8D-BE4B-FE37A125BFC1} = {9C829DC4-3071-42C4-9ECF-3A3EB1CDE132}
 		{F376CF55-27CA-4CA4-8B15-DEB13DAC5BB8} = {9C829DC4-3071-42C4-9ECF-3A3EB1CDE132}
