@@ -238,10 +238,11 @@
         }
     }
 
-    public void Dispose()
+    public override void Dispose()
     {
         progressTimer?.Dispose();
         fullPageTimer?.Dispose();
+        base.Dispose();
     }
 }
 

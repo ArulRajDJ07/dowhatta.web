@@ -147,12 +147,13 @@
 
     #region Dispose / cleanup
 
-    public void Dispose()
+    public override void Dispose()
     {
         AppStateService.OnTitleChanged -= HandleTitleChanged;
         AppStateService.OnHeaderVisibilityChanged -= HandleHeaderVisibilityChanged;
         AppStateService.OnSidebarChanged -= HandleSidebarChanged;
         AppStateService.OnPageChanged -= HandlePageChanged;
+        base.Dispose();
     }
 
     #endregion
