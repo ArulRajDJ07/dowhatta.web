@@ -15,13 +15,9 @@
     <SupportedPlatform Include="browser" />
   </ItemGroup>
 
+  <!-- Components.Web was 6.0.9 (known vulnerability); Microsoft.Identity.Client was unused: removed 2026-12-12. -->
   <ItemGroup>
-    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="6.0.9" />
-    <PackageReference Include="Microsoft.Identity.Client" Version="4.68.0" />
-  </ItemGroup>
-
-  <ItemGroup>
-    <Sass Include="$(MSBuildProjectDirectory)/themes/*.scss" Exclude="$(MSBuildProjectDirectory)/themes/_*.scss" Condition="'$(TargetFramework)' == 'net6.0'" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="$(AspNetPackageVersion)" />
   </ItemGroup>
 
   <ItemGroup>
