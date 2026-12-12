@@ -19,6 +19,7 @@
                          NotificationCount="@_notificationCount"
                          LogoUrl="@iThemeService.url("images/pictures/Konnent_Logo.png")"
                          OnMenuClick="ToggleSidebar"
+                         ShowAccountButton="true"
                          OnGoBack="GoBack"
                          OnSetLocation="SetLocation"
                          OnNotificationClick="HandleNotificationClick" />
@@ -38,6 +39,7 @@
                         <HiggsSideMenuItem Name="My Apartments" Icon="fas fa-building" OnMenuItemClick="@(() => NavigateTo("/my-apartments"))" />
                         <HiggsSideMenuItem Name="Add Apartment" Icon="fas fa-plus-circle" OnMenuItemClick="@(() => NavigateTo("/add-apartment"))" />
                         <HiggsSideMenuItem Name="Profile" Icon="fas fa-user" OnMenuItemClick="@(() => NavigateTo("/profile"))" />
+                        <HiggsSideMenuItem Name="Sign out" Icon="fas fa-sign-out-alt" OnMenuItemClick="@(() => NavigateTo("/signout"))" />
                     </Items>
                 </HiggsSideMenuList>
             </HiggsSideMenu>

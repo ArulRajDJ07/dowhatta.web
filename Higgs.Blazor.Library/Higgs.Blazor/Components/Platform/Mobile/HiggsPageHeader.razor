@@ -12,12 +12,20 @@
                      alt="KONNET" 
                      class="konnet-logo-image" />
             </div>
-            <div class="header-icon notification-icon" title="Notifications" @onclick="() => OnNotificationClick.InvokeAsync()">
-                @if (NotificationCount > 0)
+            <div style="display:flex;align-items:center;gap:18px;">
+                <div class="header-icon notification-icon" title="Notifications" @onclick="() => OnNotificationClick.InvokeAsync()">
+                    @if (NotificationCount > 0)
+                    {
+                        <div class="notification-badge">@NotificationCount</div>
+                    }
+                    <i class="fas fa-bell"></i>
+                </div>
+                @if (ShowAccountButton)
                 {
-                    <div class="notification-badge">@NotificationCount</div>
+                    <div class="header-icon" title="Account" role="button" aria-label="Account menu" @onclick="() => OnMenuClick.InvokeAsync()">
+                        <i class="fas fa-user-circle"></i>
+                    </div>
                 }
-                <i class="fas fa-bell"></i>
             </div>
         </div>
     }
@@ -83,6 +91,8 @@
     [Parameter] public RenderFragment? HeaderAction { get; set; }
 
     [Parameter] public EventCallback OnMenuClick { get; set; }
+    /// <summary>Konnet dashboard header: show an account button (next to the bell) that raises OnMenuClick.</summary>
+    [Parameter] public bool ShowAccountButton { get; set; }
     [Parameter] public EventCallback OnGoBack { get; set; }
     [Parameter] public EventCallback OnSetLocation { get; set; }
     [Parameter] public EventCallback OnNotificationClick { get; set; }
