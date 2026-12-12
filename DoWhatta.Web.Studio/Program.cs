@@ -37,22 +37,10 @@ builder.Services.AddSingleton(productSettings ?? new ProductSettings());
 builder.Services.AddLicenseValidation(builder.Configuration);
 builder.Services.AddHostedService<DoWhatta.Web.Studio.Services.LicenseRecheckService>();
 
-// Configure ThemeService with ProductVariant from configuration
-var productVariant = builder.Configuration["ProductSettings:ProductVariant"];
-builder.Services.AddScoped<ThemeService>(sp =>
-{
-    var themeService = new ThemeService();
-    themeService.Product = productVariant switch
-    {
-        "Joshbrains" => Products.Joshbrains,
-        "Storewings" => Products.Storewings,
-        "KonnetIn" => Products.KonnetIn,
-        "Studio" => Products.appstudio,
-        "StudioMobile" => Products.KonnetIn,
-        _ => Products.Joshbrains
-    };
-    return themeService;
-});
+// Product module (pages assembly, default layout, Higgs theme) from the product code
+var productModule = DoWhatta.Web.Studio.Modules.ProductModuleRegistry.Resolve(productSettings?.ProductVariant);
+builder.Services.AddSingleton(productModule);
+builder.Services.AddScoped<ThemeService>(sp => new ThemeService { Product = productModule.Theme });
 
 builder.Services.AddScoped<IStudio, StudioServices>();
 builder.Services.AddScoped<LayoutManagerService>();
@@ -102,29 +90,8 @@ app.UseStaticFiles();
 var razorComponentsBuilder = app.MapRazorComponents<App>()
     .AddInteractiveServerRenderMode();
 
-// Add product-specific assembly based on configuration
-switch (productVariant)
-{
-    case "Joshbrains":
-        razorComponentsBuilder.AddAdditionalAssemblies(
-            typeof(DoWhatta.Web.Product.Layout.ProductMainLayout).Assembly);
-        break;
-    case "Storewings":
-        razorComponentsBuilder.AddAdditionalAssemblies(
-            typeof(DoWhatta.Web.Products.StoreWings.Layout.StorewingsMainLayout).Assembly);
-        break;
-    case "KonnetIn":
-        razorComponentsBuilder.AddAdditionalAssemblies(
-            typeof(DoWhatta.Web.Products.KonnetIN.Layout.KonnetINMainLayout).Assembly);
-        break;
-    case "Studio":
-        razorComponentsBuilder.AddAdditionalAssemblies(
-            typeof(DoWhatta.Web.Products.Studio.Layout.StudioLayout).Assembly);
-        break;
-    case "StudioMobile":
-        razorComponentsBuilder.AddAdditionalAssemblies(
-            typeof(DoWhatta.Web.Products.StudioMobile.Layout.StudioMobileMainLayout).Assembly);
-        break;
-}
+// Add the product module's page assembly (see ProductModuleRegistry)
+if (productModule.AdditionalAssemblies.Count > 0)
+    razorComponentsBuilder.AddAdditionalAssemblies(productModule.AdditionalAssemblies.ToArray());
 
 app.Run();

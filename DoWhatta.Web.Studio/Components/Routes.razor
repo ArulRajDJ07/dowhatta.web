@@ -1,6 +1,6 @@
 ﻿@using System.Reflection
-@inject IConfiguration Configuration
 @using Higgs.Blazor.Theme
+@inject DoWhatta.Web.Studio.Modules.ProductModule ProductModule
 @inject ThemeService iThemeservice
 @inject NavigationManager Navigation
 @inject IJSRuntime JSRuntime
@@ -32,37 +32,10 @@
 
     protected override void OnInitialized()
     {
-        var productVariant = Configuration["ProductSettings:ProductVariant"];
-
-        switch (productVariant)
-        {
-            case "Joshbrains":
-                ConfigureProduct<ProductMainLayout>(Products.Joshbrains);
-                break;
-            case "Storewings":
-                ConfigureProduct<StorewingsMainLayout>(Products.Storewings);
-                break;
-            case "KonnetIn":
-                ConfigureProduct<KonnetINMainLayout>(Products.KonnetIn);
-                break;
-            case "Studio":
-                ConfigureProduct<StudioLayout>(Products.appstudio);
-                break;
-            case "StudioMobile":
-                ConfigureProduct<StudioMobileMainLayout>(Products.KonnetIn);
-                break;
-            default:
-                productConfig.DefaultLayout = typeof(Layout.MainLayout);
-                iThemeservice.Product = Products.Joshbrains;
-                break;
-        }
-    }
-
-    private void ConfigureProduct<TLayout>(Products product) where TLayout : class
-    {
-        productConfig.Assemblies.Add(typeof(TLayout).Assembly);
-        productConfig.DefaultLayout = typeof(TLayout);
-        iThemeservice.Product = product;
+        // The product module (layout, page assembly, theme) comes from ProductModuleRegistry.
+        productConfig.Assemblies.AddRange(ProductModule.AdditionalAssemblies);
+        productConfig.DefaultLayout = ProductModule.DefaultLayout;
+        iThemeservice.Product = ProductModule.Theme;
     }
 
     private async Task OnNavigateAsync(NavigationContext context)
