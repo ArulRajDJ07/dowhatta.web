@@ -1,14 +1,9 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Net.Http;
-using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Threading.Tasks;
-using DoWhatta.Web.Platform.Service.Product;
-using Higgs.Blazor.Foundation.Session.Context;
-using Microsoft.Extensions.Configuration;
-using Microsoft.Extensions.Logging;
+using DoWhatta.Web.Platform.Service.ProductApi;
 
 namespace DoWhatta.Web.Products.KonnetIN.Core.Runtime
 {
@@ -31,33 +26,23 @@ namespace DoWhatta.Web.Products.KonnetIN.Core.Runtime
     /// </summary>
     public class RuntimeService : IRuntimeService
     {
-        private static readonly HttpClient Http = new() { Timeout = TimeSpan.FromSeconds(30) };
-        private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
-
-        private readonly IDoWhattaContextService _appContext;
-        private readonly IProductContext _product;
-        private readonly ILogger<RuntimeService> _logger;
-        private readonly string? _baseUrl;
+        private readonly IProductApiClient _api;
 
         private readonly Dictionary<string, RuntimeContext> _contexts = new(StringComparer.OrdinalIgnoreCase);
         private RuntimeSnapshot? _snapshot;
 
-        public RuntimeService(IDoWhattaContextService appContext, IProductContext product, IConfiguration config, ILogger<RuntimeService> logger)
+        public RuntimeService(IProductApiClient api)
         {
-            _appContext = appContext;
-            _product = product;
-            _logger = logger;
-            var url = config["DoWhattaRuntime:ProductApiBaseUrl"];
-            _baseUrl = string.IsNullOrWhiteSpace(url) ? null : url.TrimEnd('/') + "/";
+            _api = api;
         }
 
-        public bool IsConfigured => _baseUrl != null;
+        public bool IsConfigured => _api.IsConfigured;
 
         public async Task<RuntimeContext?> GetContextAsync(string platform, bool refresh = false)
         {
             if (!refresh && _contexts.TryGetValue(platform, out var cached)) return cached;
             var ctx = await GetAsync<RuntimeContext>(
-                $"api/product/runtime/context?organizationId={_product.OrganizationId}&productId={_product.ProductId}&platform={Uri.EscapeDataString(platform)}");
+                _api.WithProduct($"api/product/runtime/context?platform={Uri.EscapeDataString(platform)}"));
             if (ctx != null) _contexts[platform] = ctx;
             return ctx;
         }
@@ -65,8 +50,7 @@ namespace DoWhatta.Web.Products.KonnetIN.Core.Runtime
         public async Task<RuntimeSnapshot?> GetSnapshotAsync(bool refresh = false)
         {
             if (!refresh && _snapshot != null) return _snapshot;
-            _snapshot = await GetAsync<RuntimeSnapshot>(
-                $"api/product/runtime/snapshot/active?organizationId={_product.OrganizationId}&productId={_product.ProductId}") ?? _snapshot;
+            _snapshot = await GetAsync<RuntimeSnapshot>(_api.WithProduct("api/product/runtime/snapshot/active")) ?? _snapshot;
             return _snapshot;
         }
 
@@ -104,11 +88,7 @@ namespace DoWhatta.Web.Products.KonnetIN.Core.Runtime
         public async Task<JsonElement?> GetDataAsync(string apiPath)
         {
             if (string.IsNullOrWhiteSpace(apiPath) || apiPath.Contains("://")) return null; // only Product API paths
-            var path = apiPath.TrimStart('/');
-            var sep = path.Contains('?') ? "&" : "?";
-            if (!path.Contains("organizationId=", StringComparison.OrdinalIgnoreCase))
-                path += $"{sep}organizationId={_product.OrganizationId}&productId={_product.ProductId}";
-            var doc = await GetAsync<JsonDocument>(path);
+            using var doc = await GetAsync<JsonDocument>(_api.WithProduct(apiPath.TrimStart('/')));
             return doc?.RootElement.Clone();
         }
 
@@ -125,34 +105,8 @@ namespace DoWhatta.Web.Products.KonnetIN.Core.Runtime
             => item.ParentId == null ? item.DisplayOrder
                : ctx.NavigationModel.Items.FirstOrDefault(p => p.Id == item.ParentId)?.DisplayOrder ?? int.MaxValue;
 
+        // The shared client logs failures and never throws; the runtime treats any failure as "not available".
         private async Task<T?> GetAsync<T>(string path) where T : class
-        {
-            if (_baseUrl == null) return null;
-            if (!_product.IsAvailable)
-            {
-                _logger.LogWarning("Runtime call {Path} skipped: no licensed organization/product ({Source}).", path, _product.Source);
-                return null;
-            }
-            var token = _appContext.Current?.Token;
-            if (string.IsNullOrWhiteSpace(token)) return null;
-            try
-            {
-                using var request = new HttpRequestMessage(HttpMethod.Get, _baseUrl + path);
-                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                using var response = await Http.SendAsync(request);
-                if (!response.IsSuccessStatusCode)
-                {
-                    _logger.LogWarning("Runtime call {Path} returned {Status}", path, (int)response.StatusCode);
-                    return null;
-                }
-                var body = await response.Content.ReadAsStringAsync();
-                return JsonSerializer.Deserialize<T>(body, Json);
-            }
-            catch (Exception ex)
-            {
-                _logger.LogWarning(ex, "Runtime call {Path} failed", path);
-                return null;
-            }
-        }
+            => (await _api.GetAsync<T>(path)).Value;
     }
 }
