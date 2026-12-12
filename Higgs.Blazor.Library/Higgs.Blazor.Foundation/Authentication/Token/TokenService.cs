@@ -11,32 +11,22 @@ using AppContext = Higgs.Blazor.Foundation.Session.Context.DoWhattaContext;
 
 namespace Higgs.Blazor.Foundation.Authentication.Token;
 
-public class TokenService(BrowserStorage browserService) : ITokenService
+public class TokenService(
+    BrowserStorage browserService,
+    Session.Context.IDoWhattaContextService appContext,
+    ISessionTokenRefresher refresher) : ITokenService
 {
+    /// <summary>
+    /// Refreshes the signed-in user's token through the shared refresher (one refresh at a time, since each
+    /// refresh token works once) and returns the new pair; null when the user has to sign in again.
+    /// </summary>
     public async Task<TokenModel?> GetRefreshToken()
     {
-        var context = await browserService.Get<AppContext>(AppSetting.AppContext);
-        var client = new HttpClient();
-        if (string.IsNullOrWhiteSpace(context.TenantApiUrl)) throw new UnauthorizedAccessException("Invalid");
-        var tokenDto = new TokenDTO
-        {
-            Token = context.Token,
-            RefreshToken = context.RefreshToken
-        };
-        var postData = JsonConvert.SerializeObject(tokenDto, HttpSettings.Json);
-
-        var content = string.IsNullOrWhiteSpace(postData)
-            ? new StringContent(postData)
-            : new StringContent(postData, Encoding.UTF8, HttpSettings.MediaType);
-
-        var apiUrl = context.TenantApiUrl + Schema.RefreshToken;
-
-        var response = await client.PostAsync(apiUrl, content);
-
-        if (!response.IsSuccessStatusCode) return null;
-        var data = await response.Content.ReadAsStringAsync()!;
-        var result = JsonConvert.DeserializeObject<TokenDTO>(data);
-        return result?.ToModel();
+        await appContext.InitializeAsync();
+        var current = appContext.Current?.Token;
+        if (!await refresher.RefreshAsync(current)) return null;
+        var context = appContext.Current;
+        return context == null ? null : new TokenModel { Token = context.Token, RefreshToken = context.RefreshToken };
     }
 
     private static readonly HttpClient SignInHttp = new() { Timeout = TimeSpan.FromSeconds(60) };

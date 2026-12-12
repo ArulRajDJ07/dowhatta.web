@@ -64,6 +64,11 @@ namespace Higgs.Blazor.Foundation.Extension
             var enableInteractiveServer = configuration?.GetValue<bool>("RenderMode:EnableInteractiveServer") ?? false;
             services.AddScoped<IRenderModeService>(sp => new RenderModeService(enableInteractiveServer));
 
+            // "SessionStorage" settings: RememberDays (Server), RefreshMarginSeconds (all)
+            var sessionOptions = new SessionStorageOptions();
+            configuration?.GetSection("SessionStorage").Bind(sessionOptions);
+            services.AddSingleton(sessionOptions);
+
             // Register appropriate storage provider based on hosting type
             if (isWebAssembly)
             {
@@ -75,9 +80,6 @@ namespace Higgs.Blazor.Foundation.Extension
                 // For Blazor Web/Server: the sign-in is kept across tabs and browser restarts (encrypted
                 // localStorage, expires after SessionStorage:RememberDays without use; 0 = per tab as before).
                 // Other keys stay in sessionStorage.
-                var sessionOptions = new SessionStorageOptions();
-                configuration?.GetSection("SessionStorage").Bind(sessionOptions);
-                services.AddSingleton(sessionOptions);
                 services.AddDataProtection();
                 services.TryAddScoped<Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage.ProtectedLocalStorage>();
                 services.AddScoped<IStorageProvider, DurableSessionStorageProvider>();
@@ -89,6 +91,7 @@ namespace Higgs.Blazor.Foundation.Extension
             services.AddScoped<IDoWhattaContextService, DoWhattaContextService>();
             services.AddScoped<IUserAgentService, UserAgentService>();
             services.AddScoped<IHttpServiceClient, HttpServiceClient>();
+            services.AddScoped<ISessionTokenRefresher, SessionTokenRefresher>();
             services.AddScoped<ITokenService, TokenService>();
             services.AddScoped<Higgs.Blazor.Foundation.Authentication.SignIn.ISignInService, Higgs.Blazor.Foundation.Authentication.SignIn.SignInService>();
 

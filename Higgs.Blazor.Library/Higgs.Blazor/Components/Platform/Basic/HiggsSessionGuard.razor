@@ -1,0 +1,37 @@
+@using Higgs.Blazor.Foundation.Authentication.Token
+@using Higgs.Blazor.Foundation.Constants
+@using Higgs.Blazor.Foundation.Session.Context
+@using Higgs.Blazor.Foundation.Session.Storage
+@implements IDisposable
+@inject ISessionTokenRefresher Refresher
+@inject IDoWhattaContextService AppContext
+@inject BrowserStorage Storage
+@inject NavigationManager Navigation
+
+@*
+    Put once in the app's Routes (inside the interactive render mode). When the session can't be refreshed
+    (refresh token expired or revoked), it forgets the stored sign-in and opens the sign-in page.
+*@
+
+@code {
+    /// <summary>Where to send the user to sign in again.</summary>
+    [Parameter] public string SignInRoute { get; set; } = "/";
+
+    protected override void OnInitialized() => Refresher.SessionExpired += OnSessionExpiredAsync;
+
+    private async Task OnSessionExpiredAsync()
+    {
+        AppContext.ClearContext();
+        try { await Storage.Delete(AppSetting.AppContext); }
+        catch (Exception) { /* circuit gone or prerendering: nothing to clear in the browser from here */ }
+
+        await InvokeAsync(() =>
+        {
+            var here = "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?')[0];
+            if (!string.Equals(here.TrimEnd('/'), SignInRoute.TrimEnd('/'), StringComparison.OrdinalIgnoreCase))
+                Navigation.NavigateTo(SignInRoute);
+        });
+    }
+
+    public void Dispose() => Refresher.SessionExpired -= OnSessionExpiredAsync;
+}

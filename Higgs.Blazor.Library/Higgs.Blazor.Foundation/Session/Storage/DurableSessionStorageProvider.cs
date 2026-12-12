@@ -156,5 +156,8 @@ namespace Higgs.Blazor.Foundation.Session.Storage
         /// tab closes.
         /// </summary>
         public int RememberDays { get; set; } = 7;
+
+        /// <summary>Refresh the access token this many seconds before it expires (default 60).</summary>
+        public int RefreshMarginSeconds { get; set; } = 60;
     }
 }
