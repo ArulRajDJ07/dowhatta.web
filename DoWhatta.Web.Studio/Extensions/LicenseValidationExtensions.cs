@@ -5,23 +5,18 @@ using Microsoft.Extensions.DependencyInjection;
 namespace DoWhatta.Web.Studio.Extensions;
 
 /// <summary>
-/// License validation extensions for WebApplication startup.
-/// Wraps the platform-level IServiceProvider extension for ASP.NET Core Web applications.
+/// License validation for WebApplication start-up.
+/// Wraps the platform-level IServiceProvider extension.
 /// </summary>
 public static class LicenseValidationExtensions
 {
     /// <summary>
-    /// Validates the license and reads application configuration at application startup.
-    /// Ensures OrganizationId and ProductId have a valid license before the application runs.
+    /// Validates the configured license key before the app starts serving requests.
     /// </summary>
-    /// <param name="app">The WebApplication instance</param>
-    /// <returns>A task representing the asynchronous operation</returns>
-    /// <exception cref="InvalidOperationException">Thrown when license validation fails</exception>
+    /// <exception cref="InvalidOperationException">The license key was rejected or could not be checked.</exception>
     public static async Task ValidateLicenseAsync(this WebApplication app)
     {
         using var scope = app.Services.CreateScope();
-
-        // Call the platform-level extension method
-        await scope.ServiceProvider.ValidateLicenseAsync();
+        await scope.ServiceProvider.ValidateLicenseAsync(app.Lifetime.ApplicationStopping);
     }
 }

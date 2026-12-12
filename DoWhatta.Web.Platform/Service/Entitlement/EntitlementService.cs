@@ -368,29 +368,6 @@ namespace DoWhatta.Web.Platform.Service.Entitlement
             return await _doWhattaClient.PostDataAsync<PageSectionResponse>(_doWhattaAPISetting.BaseUrl + url, payloadJson);
         }
 
-        public async Task<LicenseValidationResponse> CheckLicenseAsync(int organizationId, int productId)
-        {
-            try
-            {
-                var url = string.Format(DoWhattaEndpoints.Platform.Product.CheckLicense, organizationId, productId);
-                var response = await _doWhattaClient.GetAllAsync<LicenseValidationResponse>(_doWhattaAPISetting.BaseUrl + url);
-
-                return response?.Data ?? new LicenseValidationResponse
-                {
-                    IsValid = false,
-                    ErrorMessage = "Invalid response from license check endpoint"
-                };
-            }
-            catch (Exception ex)
-            {
-                return new LicenseValidationResponse
-                {
-                    IsValid = false,
-                    ErrorMessage = $"License check error: {ex.Message}"
-                };
-            }
-        }
-
         public async Task<ProductResponse> GetProductByIdAsync(int organizationId, int productId)
         {
             var url = string.Format(DoWhattaEndpoints.Platform.Product.GetProductInfo, organizationId, productId);

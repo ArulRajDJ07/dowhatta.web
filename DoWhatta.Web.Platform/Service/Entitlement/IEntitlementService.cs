@@ -41,7 +41,7 @@ namespace DoWhatta.Web.Platform.Service.Entitlement
         Task<ResponseBase<FeaturePageResponse>> UpdatePageWorkflow(int pageId, string workflowJson);
         Task<ResponseBase<PageSectionResponse>> UpdateSectionWorkflow(int sectionId, string workflowJson);
 
-        Task<LicenseValidationResponse> CheckLicenseAsync(int organizationId, int productId);
+        // License checks moved to ILicenseClient (anonymous call, runs before sign-in).
         Task<ProductResponse> GetProductByIdAsync(int organizationId, int productId);
     }
 }
