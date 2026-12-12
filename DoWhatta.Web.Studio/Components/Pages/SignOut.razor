@@ -1,0 +1,27 @@
+@page "/signout"
+@using Higgs.Blazor.Foundation.Authentication.SignIn
+@inject ISignOutService SignOutService
+@inject NavigationManager Navigation
+
+@*
+    One sign-out for every product: link a menu item to "/signout".
+    Clears the session (server revoke, context, browser storage, caches), then reloads at the sign-in page
+    so no per-user state survives in the circuit.
+*@
+
+<PageTitle>Signing out</PageTitle>
+
+<div style="display:flex;align-items:center;justify-content:center;height:60vh;gap:10px;color:#555;font-size:15px;">
+    <span class="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+    <span>Signing out...</span>
+</div>
+
+@code {
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Browser storage is only reachable once the page is interactive.
+        if (!firstRender) return;
+        await SignOutService.SignOutAsync();
+        Navigation.NavigateTo("/", forceLoad: true);
+    }
+}

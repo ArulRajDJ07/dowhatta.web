@@ -94,6 +94,7 @@ namespace Higgs.Blazor.Foundation.Extension
             services.AddScoped<ISessionTokenRefresher, SessionTokenRefresher>();
             services.AddScoped<ITokenService, TokenService>();
             services.AddScoped<Higgs.Blazor.Foundation.Authentication.SignIn.ISignInService, Higgs.Blazor.Foundation.Authentication.SignIn.SignInService>();
+            services.AddScoped<Higgs.Blazor.Foundation.Authentication.SignIn.ISignOutService, Higgs.Blazor.Foundation.Authentication.SignIn.SignOutService>();
 
             // Set static properties for use in @rendermode directive
             RenderModeService.SetWebAssemblyMode(isWebAssembly);
