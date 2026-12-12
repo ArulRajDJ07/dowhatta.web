@@ -7,6 +7,7 @@ using Higgs.Blazor.Foundation.Session.Context;
 using Higgs.Blazor.Foundation.Session.Storage;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 
 namespace Higgs.Blazor.Foundation.Extension
 {
@@ -71,8 +72,15 @@ namespace Higgs.Blazor.Foundation.Extension
             }
             else
             {
-                // For Blazor Web/Server, use ProtectedSessionStorage (survives page refresh)
-                services.AddScoped<IStorageProvider, BlazorServerSessionStorageProvider>();
+                // For Blazor Web/Server: the sign-in is kept across tabs and browser restarts (encrypted
+                // localStorage, expires after SessionStorage:RememberDays without use; 0 = per tab as before).
+                // Other keys stay in sessionStorage.
+                var sessionOptions = new SessionStorageOptions();
+                configuration?.GetSection("SessionStorage").Bind(sessionOptions);
+                services.AddSingleton(sessionOptions);
+                services.AddDataProtection();
+                services.TryAddScoped<Microsoft.AspNetCore.Components.Server.ProtectedBrowserStorage.ProtectedLocalStorage>();
+                services.AddScoped<IStorageProvider, DurableSessionStorageProvider>();
             }
 
             services.AddScoped<BrowserStorage>();
