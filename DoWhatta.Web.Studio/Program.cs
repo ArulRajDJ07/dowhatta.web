@@ -33,6 +33,9 @@ builder.Services.AddScoped<HiggsAppStateService>();
 var productSettings = builder.Configuration.GetSection("ProductSettings").Get<ProductSettings>();
 builder.Services.AddSingleton(productSettings ?? new ProductSettings());
 
+// License key (LicenseManagement:LicenseKey) -> organization and product, checked at start-up below
+builder.Services.AddLicenseValidation(builder.Configuration);
+
 // Configure ThemeService with ProductVariant from configuration
 var productVariant = builder.Configuration["ProductSettings:ProductVariant"];
 builder.Services.AddScoped<ThemeService>(sp =>
@@ -63,7 +66,8 @@ var app = builder.Build();
 // ============================================
 // Phase 1: License Validation on Startup
 // ============================================
-//await app.ValidateLicenseAsync();
+// No key configured: warns and keeps ProductSettings ids. Key configured but rejected: the app stops here.
+await app.ValidateLicenseAsync();
 
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
