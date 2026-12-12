@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1024" height="1024" viewBox="0 0 1024 1024" version="1.1" xmlns="http://www.w3.org/2000/svg">
+	<defs>
+		<linearGradient id="bgGradient" x1="10%" y1="0%" x2="90%" y2="100%">
+			<stop offset="0%" style="stop-color:#E30B15;stop-opacity:1" />
+			<stop offset="45%" style="stop-color:#F0330E;stop-opacity:1" />
+			<stop offset="100%" style="stop-color:#FFB300;stop-opacity:1" />
+		</linearGradient>
+		<linearGradient id="sheen" x1="0%" y1="0%" x2="100%" y2="100%">
+			<stop offset="0%" style="stop-color:#FFFFFF;stop-opacity:0.12" />
+			<stop offset="55%" style="stop-color:#FFFFFF;stop-opacity:0" />
+			<stop offset="100%" style="stop-color:#FFFFFF;stop-opacity:0.10" />
+		</linearGradient>
+	</defs>
+
+	<!-- Rounded square background -->
+	<rect x="112" y="112" width="800" height="800" rx="200" ry="200" fill="url(#bgGradient)" />
+	<rect x="112" y="112" width="800" height="800" rx="200" ry="200" fill="url(#sheen)" />
+
+	<!-- Three white wing stripes forming a downward triangle -->
+	<g fill="#FFFFFF" transform="rotate(-12 512 512)">
+		<!-- Top stripe - longest -->
+		<path d="M 300 355 L 735 300 A 26 26 0 0 1 735 352 L 320 407 A 26 26 0 0 1 300 355 Z" />
+		<!-- Middle stripe -->
+		<path d="M 375 470 L 660 425 A 24 24 0 0 1 660 473 L 393 520 A 24 24 0 0 1 375 470 Z" />
+		<!-- Bottom stripe - shortest -->
+		<path d="M 455 585 L 585 555 A 22 22 0 0 1 585 599 L 473 632 A 22 22 0 0 1 455 585 Z" />
+	</g>
+</svg>

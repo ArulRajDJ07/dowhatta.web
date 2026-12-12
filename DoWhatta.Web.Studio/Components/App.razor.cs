@@ -12,6 +12,10 @@ namespace DoWhatta.Web.Studio.Components
         [Inject]
         private IDoWhattaContextService ContextService { get; set; } = default!;
 
+        /// <summary>Running product (theme colour and icon for the page head).</summary>
+        [Inject]
+        private DoWhatta.Web.Studio.Modules.ProductModule ProductModule { get; set; } = default!;
+
         public string PageTitle => ProductSettings?.Title ?? "AppStars Platform";
         public string PageDescription => ProductSettings?.Description ?? "Appstar | Zero-Code Platform - Experience the simplicity of no-code with the power of low-code to embark on an enterprise-wide digital transformation journey.";
 
