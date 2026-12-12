@@ -3,6 +3,7 @@ using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
 using DoWhatta.Web.Platform.Service.Product;
+using Higgs.Blazor.Foundation.Authentication.Token;
 using Higgs.Blazor.Foundation.Session.Context;
 using Microsoft.Extensions.Logging;
 
@@ -59,9 +60,6 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
 
         /// <summary>Adds organizationId and productId to a path's query when it doesn't have them.</summary>
         string WithProduct(string path);
-
-        /// <summary>Raised once per call that the API answers with 401 (the token expired or was revoked).</summary>
-        event Func<Task>? Unauthorized;
     }
 
     /// <summary>
@@ -80,17 +78,18 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
         private readonly IHttpClientFactory _factory;
         private readonly IDoWhattaContextService _appContext;
         private readonly IProductContext _product;
+        private readonly ISessionTokenRefresher _refresher;
         private readonly ILogger<ProductApiClient> _logger;
 
-        public ProductApiClient(IHttpClientFactory factory, IDoWhattaContextService appContext, IProductContext product, ILogger<ProductApiClient> logger)
+        public ProductApiClient(IHttpClientFactory factory, IDoWhattaContextService appContext, IProductContext product,
+            ISessionTokenRefresher refresher, ILogger<ProductApiClient> logger)
         {
             _factory = factory;
             _appContext = appContext;
             _product = product;
+            _refresher = refresher;
             _logger = logger;
         }
-
-        public event Func<Task>? Unauthorized;
 
         public bool IsConfigured => _factory.CreateClient(HttpClientName).BaseAddress != null;
 
@@ -126,13 +125,23 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
 
             try
             {
-                using var request = new HttpRequestMessage(method, path.TrimStart('/'));
-                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
-                request.Headers.Add("X-Organization-Id", _product.OrganizationId.ToString());
-                request.Headers.Add("X-Product-Id", _product.ProductId.ToString());
-                if (body != null) request.Content = JsonContent.Create(body, options: Json);
+                // Refresh a little before the token expires, so the call doesn't fail first.
+                if (_refresher.IsExpiringSoon(token, _refresher.RefreshMargin) && await _refresher.RefreshAsync(token, rejected: false, cancellationToken))
+                    token = _appContext.Current?.Token ?? token;
 
-                using var response = await http.SendAsync(request, cancellationToken);
+                var response = await SendOnceAsync(http, method, path, body, token, cancellationToken);
+                if (response.StatusCode == HttpStatusCode.Unauthorized)
+                {
+                    // The token expired or was revoked mid-session: refresh once and repeat the same call,
+                    // so what the user was doing isn't lost. A failed refresh raises SessionExpired.
+                    if (await _refresher.RefreshAsync(token, rejected: true, cancellationToken) && _appContext.Current?.Token is { Length: > 0 } fresh)
+                    {
+                        response.Dispose();
+                        response = await SendOnceAsync(http, method, path, body, fresh, cancellationToken);
+                    }
+                }
+
+                using var _ = response;
                 var code = (int)response.StatusCode;
                 if (response.IsSuccessStatusCode)
                 {
@@ -147,7 +156,6 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
                 switch (response.StatusCode)
                 {
                     case HttpStatusCode.Unauthorized:
-                        if (Unauthorized != null) await Unauthorized.Invoke();
                         return new(ProductApiStatus.Unauthorized, default, code, problem);
                     case HttpStatusCode.Forbidden:
                         return new(ProductApiStatus.Forbidden, default, code, problem);
@@ -172,6 +180,16 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
                 _logger.LogWarning(ex, "Product API {Method} {Path} sent a body that isn't the expected JSON", method, path);
                 return new(ProductApiStatus.Failed);
             }
+        }
+
+        private Task<HttpResponseMessage> SendOnceAsync(HttpClient http, HttpMethod method, string path, object? body, string token, CancellationToken ct)
+        {
+            var request = new HttpRequestMessage(method, path.TrimStart('/'));
+            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            request.Headers.Add("X-Organization-Id", _product.OrganizationId.ToString());
+            request.Headers.Add("X-Product-Id", _product.ProductId.ToString());
+            if (body != null) request.Content = JsonContent.Create(body, options: Json);
+            return http.SendAsync(request, ct);
         }
 
         private static async Task<ApiProblem?> ReadProblemAsync(HttpResponseMessage response, CancellationToken ct)

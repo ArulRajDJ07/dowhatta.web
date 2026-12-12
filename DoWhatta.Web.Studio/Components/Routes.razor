@@ -6,6 +6,9 @@
 @inject IJSRuntime JSRuntime
 @rendermode Higgs.Blazor.Foundation.Extension.RenderModeService.ConfiguredRenderMode
 
+@* Sends the user back to sign in when their session can't be refreshed (every product) *@
+<Higgs.Blazor.Components.Platform.Basic.HiggsSessionGuard />
+
 <Router AppAssembly="typeof(Program).Assembly" AdditionalAssemblies="@productConfig.Assemblies" OnNavigateAsync="OnNavigateAsync">
     <Navigating>
         <div class="d-flex justify-content-center align-items-center" style="height: 100vh;">
