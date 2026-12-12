@@ -23,5 +23,11 @@ namespace DoWhatta.Web.Platform.Service.Settings
         /// Platform API base address ending in "api/platform/". Leave empty to use DoWhattaAPISetting:BaseUrl.
         /// </summary>
         public string? ApiBaseUrl { get; set; }
+
+        /// <summary>Hours between re-checks while the license is valid. Default 24.</summary>
+        public double RecheckHours { get; set; } = 24;
+
+        /// <summary>Minutes between retries while the API can't be reached. Default 5.</summary>
+        public double RetryMinutes { get; set; } = 5;
     }
 }

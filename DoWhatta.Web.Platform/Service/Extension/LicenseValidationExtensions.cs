@@ -8,7 +8,7 @@ using Microsoft.Extensions.Logging;
 namespace DoWhatta.Web.Platform.Service.Extension;
 
 /// <summary>
-/// License start-up check. Works from any host type (Web, Console, Worker, MAUI).
+/// License check. Works from any host type (Web, Console, Worker, MAUI).
 /// </summary>
 public static class LicenseValidationExtensions
 {
@@ -25,23 +25,32 @@ public static class LicenseValidationExtensions
     }
 
     /// <summary>
-    /// Validates the configured license key against the Platform API. On success the organization and product
-    /// from the key replace the ids in ProductSettings and are kept in LicenseContext.
-    /// No key configured: logs a warning and keeps the ProductSettings ids (development fallback).
-    /// Key configured but invalid, or the API can't be reached: throws, so the app doesn't start unlicensed.
+    /// Checks the configured license key against the Platform API and records the outcome in LicenseContext.
+    /// It never throws: the host decides what a blocked license means (the web app shows a license page).
+    /// <list type="bullet">
+    /// <item>Valid: the organization and product from the key replace the ids in ProductSettings.</item>
+    /// <item>No key configured: warns and keeps the ProductSettings ids (development fallback).</item>
+    /// <item>Rejected key: status Invalid (blocked).</item>
+    /// <item>API unreachable: keeps an earlier Valid result if there is one; otherwise status Unreachable (blocked).</item>
+    /// </list>
     /// </summary>
-    /// <exception cref="InvalidOperationException">The license key was rejected or could not be checked.</exception>
-    public static async Task ValidateLicenseAsync(this IServiceProvider serviceProvider, CancellationToken cancellationToken = default)
+    public static async Task<LicenseStatus> ValidateLicenseAsync(this IServiceProvider serviceProvider, CancellationToken cancellationToken = default)
     {
         var logger = serviceProvider.GetRequiredService<ILoggerFactory>().CreateLogger("LicenseValidation");
         var licenseSettings = serviceProvider.GetRequiredService<LicenseSettings>();
         var productSettings = serviceProvider.GetRequiredService<ProductSettings>();
         var licenseContext = serviceProvider.GetRequiredService<LicenseContext>();
 
+        licenseContext.LastCheckedUtc = DateTime.UtcNow;
+
         if (!licenseSettings.ValidateOnStartup)
         {
             logger.LogWarning("License validation is turned off (LicenseManagement:ValidateOnStartup = false).");
-            return;
+            licenseContext.Status = LicenseStatus.Disabled;
+            licenseContext.OrganizationId = productSettings.OrganizationId;
+            licenseContext.ProductId = productSettings.ProductId;
+            licenseContext.Message = "License validation is turned off.";
+            return licenseContext.Status;
         }
 
         if (string.IsNullOrWhiteSpace(licenseSettings.LicenseKey))
@@ -49,10 +58,11 @@ public static class LicenseValidationExtensions
             logger.LogWarning(
                 "No license key configured (LicenseManagement:LicenseKey). Using ProductSettings OrganizationId {OrganizationId} and ProductId {ProductId} without a license check.",
                 productSettings.OrganizationId, productSettings.ProductId);
+            licenseContext.Status = LicenseStatus.NotConfigured;
             licenseContext.OrganizationId = productSettings.OrganizationId;
             licenseContext.ProductId = productSettings.ProductId;
             licenseContext.Message = "No license key configured.";
-            return;
+            return licenseContext.Status;
         }
 
         logger.LogInformation("Validating license key...");
@@ -63,16 +73,27 @@ public static class LicenseValidationExtensions
             var client = serviceProvider.GetRequiredService<ILicenseClient>();
             result = await client.ValidateAsync(licenseSettings.LicenseKey, cancellationToken);
         }
-        catch (Exception ex)
+        catch (Exception ex) when (ex is not OperationCanceledException || !cancellationToken.IsCancellationRequested)
         {
-            logger.LogError(ex, "Could not reach the license endpoint.");
-            throw new InvalidOperationException("License validation failed: the Platform API could not be reached. See logs for details.", ex);
+            return Unreachable(licenseContext, logger, ex, "The Platform API could not be reached.");
+        }
+
+        // A non-success HTTP answer comes back as IsValid = false with no ids: treat it as "couldn't check",
+        // not as a rejected key, so a short API outage doesn't lock out a licensed app.
+        if (!result.IsValid && result.OrganizationId is null && result.ProductId is null && result.LicenseKey is null
+            && result.ValidationMessage.StartsWith("License endpoint", StringComparison.Ordinal))
+        {
+            return Unreachable(licenseContext, logger, null, result.ValidationMessage);
         }
 
         if (!result.IsValid || result.OrganizationId is null || result.ProductId is null)
         {
             logger.LogError("License key rejected: {Message}", result.ValidationMessage);
-            throw new InvalidOperationException($"License validation failed: {result.ValidationMessage}");
+            licenseContext.Status = LicenseStatus.Invalid;
+            licenseContext.Message = string.IsNullOrWhiteSpace(result.ValidationMessage)
+                ? "The license key was rejected."
+                : result.ValidationMessage;
+            return licenseContext.Status;
         }
 
         if ((productSettings.OrganizationId != 0 && productSettings.OrganizationId != result.OrganizationId)
@@ -86,7 +107,7 @@ public static class LicenseValidationExtensions
         productSettings.OrganizationId = result.OrganizationId.Value;
         productSettings.ProductId = result.ProductId.Value;
 
-        licenseContext.IsValidated = true;
+        licenseContext.Status = LicenseStatus.Valid;
         licenseContext.OrganizationId = result.OrganizationId.Value;
         licenseContext.ProductId = result.ProductId.Value;
         licenseContext.PermissionLevel = result.PermissionLevel;
@@ -97,5 +118,21 @@ public static class LicenseValidationExtensions
         logger.LogInformation(
             "License valid: OrganizationId {OrganizationId}, ProductId {ProductId}, permission level {PermissionLevel}.",
             result.OrganizationId, result.ProductId, result.PermissionLevel);
+        return licenseContext.Status;
+    }
+
+    private static LicenseStatus Unreachable(LicenseContext licenseContext, ILogger logger, Exception? ex, string message)
+    {
+        if (licenseContext.Status == LicenseStatus.Valid)
+        {
+            logger.LogWarning(ex, "License re-check could not reach the API ({Message}); keeping the result from {ValidatedAt:u}.",
+                message, licenseContext.ValidatedAtUtc);
+            return licenseContext.Status;
+        }
+
+        logger.LogError(ex, "License check could not reach the API: {Message}", message);
+        licenseContext.Status = LicenseStatus.Unreachable;
+        licenseContext.Message = message;
+        return licenseContext.Status;
     }
 }
