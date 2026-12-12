@@ -56,6 +56,7 @@ builder.Services.AddScoped<INavigationCacheService, NavigationCacheService>();
 
 // Register KonnectIN services
 builder.Services.AddScoped<IApartmentService, ApartmentService>();
+builder.Services.AddScoped<DoWhatta.Web.Products.KonnetIN.Core.Runtime.IRuntimeService, DoWhatta.Web.Products.KonnetIN.Core.Runtime.RuntimeService>();
 
 var app = builder.Build();
 
