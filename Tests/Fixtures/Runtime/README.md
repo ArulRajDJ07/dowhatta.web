@@ -8,7 +8,7 @@ http://localhost:5016), local database. Test users all use the local test passwo
 
 | File | Endpoint | User (phone) | Roles | Landing route |
 |---|---|---|---|---|
-| `context.admin.mobile.json` | `runtime/context?platform=Mobile` | Admin (9994716098) | Admin | `onboarding/role` (the Admin landing is a Portal page) |
+| `context.admin.mobile.json` | `runtime/context?platform=Mobile` | the local Admin user | Admin | `onboarding/role` (the Admin landing is a Portal page) |
 | `context.admin.portal.json` | `runtime/context?platform=Portal` | Admin | Admin | `admin/dashboard` |
 | `context.field-partner.mobile.json` | `runtime/context?platform=Mobile` | FieldPartner (9990000001) | FieldPartner | `home/field-partner` |
 | `context.apartment-partner.mobile.json` | `runtime/context?platform=Mobile` | ApartmentPartner (9990000002) | ApartmentPartner | `home/apartment-partner` |
