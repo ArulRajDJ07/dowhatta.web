@@ -46,6 +46,9 @@ builder.Services.AddScoped<IStudio, StudioServices>();
 builder.Services.AddScoped<LayoutManagerService>();
 builder.Services.AddScoped<INavigationCacheService, NavigationCacheService>();
 
+// One Product API client for every product: token, org/product, correlation id, ProblemDetails errors
+DoWhatta.Web.Platform.Service.ProductApi.ProductApiExtensions.AddProductApiClient(builder.Services, builder.Configuration);
+
 // Register KonnectIN services
 builder.Services.AddScoped<IApartmentService, ApartmentService>();
 builder.Services.AddScoped<DoWhatta.Web.Products.KonnetIN.Core.Runtime.IRuntimeService, DoWhatta.Web.Products.KonnetIN.Core.Runtime.RuntimeService>();
