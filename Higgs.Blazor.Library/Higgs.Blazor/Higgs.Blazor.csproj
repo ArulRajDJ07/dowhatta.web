@@ -2,7 +2,6 @@
 
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
-    <RazorLangVersion>8.0</RazorLangVersion>
     <OutputType>Library</OutputType>
     <IsPackable>true</IsPackable>
     <PackageId>theappstars.Higgs</PackageId>
@@ -21,45 +20,25 @@
     <SupportedPlatform Include="browser" />
   </ItemGroup>
 
+  <!--
+    2026-12-12: EntityFramework 6 and Microsoft.Identity.Client removed (unused in a UI library).
+    LibSassBuilder and its Sass/MoveCss targets removed: they only ran for net6.0, so never ran on net10.0.
+    System.Linq.Dynamic.Core and Microsoft.CSharp stay: used by Common, DropDownBase, DataBoundFormComponent, PagedDataBoundComponent.
+  -->
   <ItemGroup>
-    <PackageReference Include="EntityFramework" Version="6.5.1" />
-    <PackageReference Include="LibSassBuilder" Version="2.1.0" />
-    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="8.0.0" />
-    <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="8.0.0" />
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" Version="$(AspNetPackageVersion)" />
+    <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="$(AspNetPackageVersion)" />
     <PackageReference Include="Microsoft.CSharp" Version="4.7.0" />
-    <PackageReference Include="Microsoft.Identity.Client" Version="4.72.1" />
     <PackageReference Include="System.Linq.Dynamic.Core" Version="1.6.0.2" />
   </ItemGroup>
 
   <ItemGroup>
     <ProjectReference Include="..\Higgs.Blazor.Foundation\Higgs.Blazor.Foundation.csproj" />
   </ItemGroup>
-  
+
   <PropertyGroup>
-    <LibSassOutputStyle>expanded</LibSassOutputStyle>
-    <EnableDefaultSassItems>false</EnableDefaultSassItems>
     <GeneratePackageOnBuild>False</GeneratePackageOnBuild>
   </PropertyGroup>
-
-  <ItemGroup>
-    <Sass Include="$(MSBuildProjectDirectory)/themes/*.scss" Exclude="$(MSBuildProjectDirectory)/themes/_*.scss" Condition="'$(TargetFramework)' == 'net6.0'" />
-  </ItemGroup>
-
-  <Target Name="Sass" BeforeTargets="BeforeBuild" Condition="'$(TargetFramework)' == 'net6.0'">
-    <PropertyGroup>
-      <_SassFileList>@(Sass->'"%(FullPath)"', ' ')</_SassFileList>
-      <LibSassBuilderArgs>files $(_SassFileList) --outputstyle $(LibSassOutputStyle) --level $(LibSassOutputLevel)</LibSassBuilderArgs>
-    </PropertyGroup>
-    <Message Text="$(LibSassBuilderArgs)" Importance="$(LibSassMessageLevel)" />
-    <Message Text="Converted SassFile list to argument" Importance="$(LibSassMessageLevel)" />
-  </Target>
-
-  <Target Name="MoveCss" AfterTargets="AfterCompile" Condition="'$(TargetFramework)' == 'net6.0'">
-    <ItemGroup>
-      <CssFile Include="$(MSBuildProjectDirectory)/themes/*.css" />
-    </ItemGroup>
-    <Move SourceFiles="@(CssFile)" DestinationFolder="$(MSBuildProjectDirectory)/wwwroot/css/" />
-  </Target>
 
   <ItemGroup>
     <EmbeddedResource Include="wwwroot\**\*" />

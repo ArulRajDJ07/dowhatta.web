@@ -13,6 +13,7 @@ using Higgs.Blazor.Foundation.Model;
 using Higgs.Blazor.Foundation.Extension;
 using Higgs.Blazor.Foundation.Authentication.Token;
 using Higgs.Blazor.Models;
+using DoWhatta.Web.Products.KonnetIN.Models;
 
 namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
 {
@@ -275,7 +276,6 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
             SetAppServiceSettings();
             AppState = new ApplicationState();
             AppState.UserProfile = new UserProfile();
-            AppState.UserProfile.FieldPartnerData = new FieldPartnerRegistrationData();
 
             // Load GetStarted slides from API
             GetStartedSlides = await LoadGetStartedSlidesFromAPI();
@@ -439,7 +439,6 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
 
             CurrentRegistrationStage = stage;
             FieldPartnerData = data;
-            AppState.UserProfile.FieldPartnerData = data;
 
             // Update documents based on vehicle selection if moving to document upload
             if (stage == IdentityStage.DocumentUpload)
@@ -456,7 +455,6 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
             {
                 // Save registration data
                 FieldPartnerData = data;
-                AppState.UserProfile.FieldPartnerData = data;
                 AppState.UserProfile.PhoneNumber = data.MobileNumber;
 
                 // TODO: Call API to complete registration

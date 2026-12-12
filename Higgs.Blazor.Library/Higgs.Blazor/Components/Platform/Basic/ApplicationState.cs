@@ -147,9 +147,6 @@ namespace Higgs.Blazor.Components.Platform.Basic
         public string PhoneNumber { get; set; }
         public int UserStatus { get; set; }
         public PartnerRole SelectedRole { get; set; } = PartnerRole.None;
-
-        // Field Partner Registration Data
-        public Higgs.Blazor.Models.FieldPartnerRegistrationData FieldPartnerData { get; set; }
     }
 
     public class UserRole

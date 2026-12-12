@@ -42,9 +42,7 @@ namespace C365Connector.Web.Service.AdminService.Client
                     "product/{0}/org";
                 public static string GetAllProducts => "product/getall";
                 public static string UpdateProduct => "product/{0}";
-                public static string CheckLicense =>
-                    //"product/license/check?organizationId={0}&productId={1}";
-              "product/{0}/feature/{1}";
+                // License validation: see LicenseClient ("licensemanagement/validate?key={0}", anonymous).
                 public static string GetProductInfo =>
                     "product/{1}?organizationId={0}";
             }
