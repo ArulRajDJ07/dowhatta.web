@@ -13,8 +13,16 @@ public sealed record ProductModule(
     string ShortName,
     Type DefaultLayout,
     ThemeProduct Theme,
-    bool HasOwnAssembly = true)
+    bool HasOwnAssembly = true,
+    string ThemeColor = ProductModule.DefaultThemeColor,
+    string BackgroundColor = "#ffffff",
+    string IconPath = ProductModule.DefaultIconPath,
+    string IconType = "image/png",
+    string IconSizes = "192x192 512x512")
 {
+    public const string DefaultThemeColor = "#667eea";
+    public const string DefaultIconPath = "_content/Higgs.Blazor.Theme/img/theappstars-favicon.png";
+
     /// <summary>Assemblies the router and endpoint mapping must scan for this product's pages.</summary>
     public IReadOnlyList<Assembly> AdditionalAssemblies =>
         HasOwnAssembly ? new[] { DefaultLayout.Assembly } : Array.Empty<Assembly>();
@@ -42,7 +50,9 @@ public static class ProductModuleRegistry
         new("Storewings", "StoreWings", "StoreWings",
             typeof(DoWhatta.Web.Products.StoreWings.Layout.StorewingsMainLayout), ThemeProduct.Storewings),
         new("KonnetIn", "KonnetIN", "KonnetIN",
-            typeof(DoWhatta.Web.Products.KonnetIN.Layout.KonnetINMainLayout), ThemeProduct.KonnetIn),
+            typeof(DoWhatta.Web.Products.KonnetIN.Layout.KonnetINMainLayout), ThemeProduct.KonnetIn,
+            ThemeColor: "#C8102E", BackgroundColor: "#FFF5F7",
+            IconPath: "_content/DoWhatta.Web.Products.KonnetIN/img/konnet-app-icon.svg", IconType: "image/svg+xml", IconSizes: "any"),
         new("Studio", "DoWhatta Studio", "Studio",
             typeof(DoWhatta.Web.Products.Studio.Layout.StudioLayout), ThemeProduct.appstudio),
         new("StudioMobile", "DoWhatta Studio Mobile", "Studio",

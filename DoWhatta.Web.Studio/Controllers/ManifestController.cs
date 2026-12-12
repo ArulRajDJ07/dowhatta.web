@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.Mvc;
 using DoWhatta.Web.Platform.Service.Settings;
+using DoWhatta.Web.Studio.Modules;
 
 namespace DoWhatta.Web.Studio.Controllers;
 
@@ -7,83 +8,19 @@ namespace DoWhatta.Web.Studio.Controllers;
 public class ManifestController : ControllerBase
 {
     private readonly ProductSettings _productSettings;
+    private readonly ProductModule _productModule;
 
-    public ManifestController(ProductSettings productSettings)
+    public ManifestController(ProductSettings productSettings, ProductModule productModule)
     {
         _productSettings = productSettings;
+        _productModule = productModule;
     }
 
+    // DynamicManifestMiddleware answers /manifest.json first; this endpoint returns the same manifest.
     [HttpGet]
     [Route("/manifest.json")]
     [Produces("application/json")]
-    public IActionResult GetManifest()
-    {
-        var productName = _productSettings.ProductVariant switch
-        {
-            "Joshbrains" => "JoshBrains",
-            "Storewings" => "StoreWings",
-            "KonnetIn" => "KonnetIN",
-            "Studio" => "DoWhatta Studio",
-            "StudioMobile" => "DoWhatta Studio Mobile",
-            _ => "AppStars Platform"
-        };
-
-        var shortName = _productSettings.ProductVariant switch
-        {
-            "Joshbrains" => "JoshBrains",
-            "Storewings" => "StoreWings",
-            "KonnetIn" => "KonnetIN",
-            "Studio" => "Studio",
-            "StudioMobile" => "Studio",
-            _ => "AppStars"
-        };
-
-        var description = !string.IsNullOrEmpty(_productSettings.Description)
-            ? _productSettings.Description
-            : $"{productName} - AppStars Platform";
-
-        var manifest = new
-        {
-            name = productName,
-            short_name = shortName,
-            description = description,
-            start_url = "/",
-            scope = "/",
-            display = "standalone",
-            background_color = "#ffffff",
-            theme_color = "#667eea",
-            orientation = "any",
-            icons = new[]
-            {
-                new
-                {
-                    src = "_content/Higgs.Blazor.Theme/img/theappstars-favicon.png",
-                    type = "image/png",
-                    sizes = "192x192"
-                },
-                new
-                {
-                    src = "_content/Higgs.Blazor.Theme/img/theappstars-favicon.png",
-                    type = "image/png",
-                    sizes = "512x512"
-                }
-            },
-            categories = new[] { "productivity", "business" },
-            screenshots = Array.Empty<object>(),
-            shortcuts = new[]
-            {
-                new
-                {
-                    name = "Home",
-                    url = "/",
-                    description = "Go to home page"
-                }
-            },
-            prefer_related_applications = false
-        };
-
-        return Ok(manifest);
-    }
+    public IActionResult GetManifest() => Ok(ProductManifest.Build(_productModule, _productSettings));
 
     [HttpGet]
     [Route("/api/pwa/config")]
@@ -94,8 +31,11 @@ public class ManifestController : ControllerBase
         return Ok(new
         {
             productVariant = _productSettings.ProductVariant,
+            productModule = string.IsNullOrEmpty(_productModule.Code) ? "(default)" : _productModule.Code,
             title = _productSettings.Title,
             description = _productSettings.Description,
+            themeColor = _productModule.ThemeColor,
+            icon = _productModule.IconPath,
             manifestUrl = "/manifest.json",
             message = "This is what the PWA will use"
         });

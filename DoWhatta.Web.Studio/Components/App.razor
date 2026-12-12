@@ -11,7 +11,7 @@
     <title>@PageTitle</title>
 
     <meta name="msapplication-TileColor" content="#da532c" />
-    <meta name="theme-color" content="#667eea" />
+    <meta name="theme-color" content="@ProductModule.ThemeColor" />
     <meta property="og:url" content="http://www.joshbrains.com" />
     <meta name="description" content="@PageDescription" />
     <meta name="usecasevalue" content="branding" />
@@ -21,8 +21,8 @@
     <meta name="country" content="in" />
     <meta name="exit_popup_enabled" content="" />
     <link href="manifest.json" rel="manifest" />
-    <link rel="apple-touch-icon" href="_content/Higgs.Blazor.Theme/img/theappstars-favicon.png" />
-    <link rel="icon" type="image/png" href="_content/Higgs.Blazor.Theme/img/theappstars-favicon.png" />
+    <link rel="apple-touch-icon" href="@ProductModule.IconPath" />
+    <link rel="icon" type="@ProductModule.IconType" href="@ProductModule.IconPath" />
     <link rel="icon" type="image/x-icon" href="favicon.ico" />
 
     <!-- Preconnect to API endpoints for faster connection -->
