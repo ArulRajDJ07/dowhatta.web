@@ -1,0 +1,12 @@
+<Project>
+  <!--
+    One place for the ASP.NET Core package version used by every library in this solution.
+    .NET 10 is the LTS line; stay on 10.0.x and move to the newest patch when security fixes ship
+    (10.0.11 had known high-severity advisories for WebUtilities and Extensions.Validation).
+    Install the matching ASP.NET Core runtime on dev machines and servers too, so the shared
+    framework carries the same fixes.
+  -->
+  <PropertyGroup>
+    <AspNetPackageVersion>10.0.16</AspNetPackageVersion>
+  </PropertyGroup>
+</Project>
