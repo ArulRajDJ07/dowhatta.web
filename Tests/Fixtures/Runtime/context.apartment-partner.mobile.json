@@ -1,0 +1,143 @@
+{
+    "organizationContext":  {
+                                "organizationId":  1,
+                                "name":  null
+                            },
+    "productContext":  {
+                           "productId":  1,
+                           "name":  "Konnet",
+                           "code":  "KONNET",
+                           "shortCode":  "KNT"
+                       },
+    "userContext":  {
+                        "userId":  "3",
+                        "displayName":  null,
+                        "roleKeys":  [
+                                         "3",
+                                         "ApartmentPartner"
+                                     ]
+                    },
+    "featureSet":  {
+                       "enabledFeatureKeys":  [
+                                                  "partner-home",
+                                                  "onboarding",
+                                                  "availability"
+                                              ]
+                   },
+    "permissionModel":  {
+                            "permissions":  [
+                                                "runtime.access",
+                                                "feature.availability.view",
+                                                "page.availability.view",
+                                                "page.availability.edit",
+                                                "page.availability/bookings.view",
+                                                "page.availability/bookings.edit",
+                                                "page.home/apartment-partner.view",
+                                                "feature.partner-home.view",
+                                                "feature.onboarding.view",
+                                                "page.onboarding/role.view",
+                                                "page.onboarding/role.edit",
+                                                "page.onboarding/mobile.view",
+                                                "page.onboarding/mobile.edit",
+                                                "page.onboarding/otp.view",
+                                                "page.onboarding/otp.edit",
+                                                "page.onboarding/profile.view",
+                                                "page.onboarding/profile.edit",
+                                                "page.onboarding/documents.view",
+                                                "page.onboarding/documents.edit"
+                                            ]
+                        },
+    "navigationModel":  {
+                            "items":  [
+                                          {
+                                              "id":  19,
+                                              "parentId":  9,
+                                              "type":  "Menu",
+                                              "platform":  "Mobile",
+                                              "name":  "Home",
+                                              "icon":  "home",
+                                              "route":  "home/apartment-partner",
+                                              "featureKey":  "partner-home",
+                                              "pageKey":  "home/apartment-partner",
+                                              "displayOrder":  0,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  10,
+                                              "parentId":  9,
+                                              "type":  "Menu",
+                                              "platform":  "Mobile",
+                                              "name":  "Listings",
+                                              "icon":  null,
+                                              "route":  "availability",
+                                              "featureKey":  "availability",
+                                              "pageKey":  "availability",
+                                              "displayOrder":  1,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  5,
+                                              "parentId":  null,
+                                              "type":  "Category",
+                                              "platform":  "Mobile",
+                                              "name":  "Field Partner",
+                                              "icon":  "bike",
+                                              "route":  null,
+                                              "featureKey":  null,
+                                              "pageKey":  null,
+                                              "displayOrder":  2,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  11,
+                                              "parentId":  9,
+                                              "type":  "Menu",
+                                              "platform":  "Mobile",
+                                              "name":  "Bookings",
+                                              "icon":  null,
+                                              "route":  "availability/bookings",
+                                              "featureKey":  "availability",
+                                              "pageKey":  "availability/bookings",
+                                              "displayOrder":  2,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  9,
+                                              "parentId":  null,
+                                              "type":  "Category",
+                                              "platform":  "Mobile",
+                                              "name":  "Apartment Partner",
+                                              "icon":  "building",
+                                              "route":  null,
+                                              "featureKey":  null,
+                                              "pageKey":  null,
+                                              "displayOrder":  3,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  12,
+                                              "parentId":  null,
+                                              "type":  "Category",
+                                              "platform":  "Mobile",
+                                              "name":  "Brand Partner",
+                                              "icon":  "megaphone",
+                                              "route":  null,
+                                              "featureKey":  null,
+                                              "pageKey":  null,
+                                              "displayOrder":  4,
+                                              "isVisible":  true
+                                          }
+                                      ]
+                        },
+    "applicationState":  {
+                             "landingRoute":  "home/apartment-partner"
+                         },
+    "routingPolicy":  {
+                          "mutationAllowed":  false,
+                          "authorizationMode":  "SnapshotOnly",
+                          "navigationMode":  "Declared",
+                          "featureActivation":  "Explicit"
+                      },
+    "snapshotId":  "7",
+    "snapshotVersion":  "6"
+}

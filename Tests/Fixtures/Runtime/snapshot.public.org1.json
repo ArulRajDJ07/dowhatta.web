@@ -1,0 +1,375 @@
+{
+    "snapshotId":  "7",
+    "version":  "6",
+    "publishedAtUtc":  "2026-12-12T17:50:52.6068248Z",
+    "organizationId":  1,
+    "productId":  1,
+    "productName":  "Konnet",
+    "productCode":  "KONNET",
+    "productShortCode":  "KNT",
+    "isActive":  true,
+    "isImmutable":  true,
+    "routingPolicy":  {
+                          "mutationAllowed":  false,
+                          "authorizationMode":  "SnapshotOnly",
+                          "navigationMode":  "Declared",
+                          "featureActivation":  "Explicit"
+                      },
+    "features":  [
+                     {
+                         "featureId":  3,
+                         "key":  "onboarding",
+                         "name":  "Onboarding \u0026 Login",
+                         "isEnabled":  true,
+                         "allowedRoles":  [
+
+                                          ],
+                         "pages":  [
+                                       {
+                                           "pageId":  4,
+                                           "key":  "onboarding/role",
+                                           "name":  "Onboarding Options",
+                                           "route":  "onboarding/role",
+                                           "allowedRoles":  [
+
+                                                            ],
+                                           "sections":  [
+                                                            {
+                                                                "sectionId":  10,
+                                                                "name":  "Choose role",
+                                                                "entityName":  "UserDetail",
+                                                                "description":  null,
+                                                                "displayOrder":  1,
+                                                                "isVisible":  true,
+                                                                "layoutTemplate":  null,
+                                                                "saveConfigJson":  null,
+                                                                "workflowJson":  null,
+                                                                "fields":  [
+                                                                               {
+                                                                                   "fieldId":  42,
+                                                                                   "name":  "I am a",
+                                                                                   "entityFieldName":  "RoleKey",
+                                                                                   "fieldType":  "RadioButton",
+                                                                                   "placeholder":  null,
+                                                                                   "tooltip":  null,
+                                                                                   "value":  null,
+                                                                                   "displayOrder":  1,
+                                                                                   "row":  1,
+                                                                                   "width":  12,
+                                                                                   "isRequired":  true,
+                                                                                   "isVisible":  true,
+                                                                                   "isReadOnly":  false,
+                                                                                   "isActive":  true,
+                                                                                   "cssClass":  null,
+                                                                                   "style":  null,
+                                                                                   "optionsJson":  "[{\"value\":\"FieldPartner\",\"text\":\"Field Partner\"},{\"value\":\"ApartmentPartner\",\"text\":\"Apartment Partner\"},{\"value\":\"BrandPartner\",\"text\":\"Brand Partner\"}]",
+                                                                                   "validationRulesJson":  null,
+                                                                                   "renderConditionExpression":  null,
+                                                                                   "options":  [
+                                                                                                   {
+                                                                                                       "value":  "FieldPartner",
+                                                                                                       "text":  "Field Partner"
+                                                                                                   },
+                                                                                                   {
+                                                                                                       "value":  "ApartmentPartner",
+                                                                                                       "text":  "Apartment Partner"
+                                                                                                   },
+                                                                                                   {
+                                                                                                       "value":  "BrandPartner",
+                                                                                                       "text":  "Brand Partner"
+                                                                                                   }
+                                                                                               ]
+                                                                               }
+                                                                           ]
+                                                            }
+                                                        ]
+                                       },
+                                       {
+                                           "pageId":  5,
+                                           "key":  "onboarding/mobile",
+                                           "name":  "Enter Mobile",
+                                           "route":  "onboarding/mobile",
+                                           "allowedRoles":  [
+
+                                                            ],
+                                           "sections":  [
+                                                            {
+                                                                "sectionId":  11,
+                                                                "name":  "Login",
+                                                                "entityName":  "UserDetail",
+                                                                "description":  null,
+                                                                "displayOrder":  1,
+                                                                "isVisible":  true,
+                                                                "layoutTemplate":  null,
+                                                                "saveConfigJson":  null,
+                                                                "workflowJson":  null,
+                                                                "fields":  [
+                                                                               {
+                                                                                   "fieldId":  43,
+                                                                                   "name":  "Phone number",
+                                                                                   "entityFieldName":  "PhoneNumber",
+                                                                                   "fieldType":  "Telephone",
+                                                                                   "placeholder":  null,
+                                                                                   "tooltip":  null,
+                                                                                   "value":  null,
+                                                                                   "displayOrder":  1,
+                                                                                   "row":  1,
+                                                                                   "width":  12,
+                                                                                   "isRequired":  true,
+                                                                                   "isVisible":  true,
+                                                                                   "isReadOnly":  false,
+                                                                                   "isActive":  true,
+                                                                                   "cssClass":  null,
+                                                                                   "style":  null,
+                                                                                   "optionsJson":  null,
+                                                                                   "validationRulesJson":  null,
+                                                                                   "renderConditionExpression":  null
+                                                                               }
+                                                                           ]
+                                                            }
+                                                        ]
+                                       },
+                                       {
+                                           "pageId":  6,
+                                           "key":  "onboarding/otp",
+                                           "name":  "OTP Verification",
+                                           "route":  "onboarding/otp",
+                                           "allowedRoles":  [
+
+                                                            ],
+                                           "sections":  [
+                                                            {
+                                                                "sectionId":  12,
+                                                                "name":  "Verify",
+                                                                "entityName":  "UserDetail",
+                                                                "description":  null,
+                                                                "displayOrder":  1,
+                                                                "isVisible":  true,
+                                                                "layoutTemplate":  null,
+                                                                "saveConfigJson":  null,
+                                                                "workflowJson":  null,
+                                                                "fields":  [
+                                                                               {
+                                                                                   "fieldId":  44,
+                                                                                   "name":  "OTP",
+                                                                                   "entityFieldName":  "Code",
+                                                                                   "fieldType":  "MaskedInput",
+                                                                                   "placeholder":  null,
+                                                                                   "tooltip":  null,
+                                                                                   "value":  null,
+                                                                                   "displayOrder":  1,
+                                                                                   "row":  1,
+                                                                                   "width":  12,
+                                                                                   "isRequired":  true,
+                                                                                   "isVisible":  true,
+                                                                                   "isReadOnly":  false,
+                                                                                   "isActive":  true,
+                                                                                   "cssClass":  null,
+                                                                                   "style":  null,
+                                                                                   "optionsJson":  null,
+                                                                                   "validationRulesJson":  null,
+                                                                                   "renderConditionExpression":  null
+                                                                               }
+                                                                           ]
+                                                            }
+                                                        ]
+                                       },
+                                       {
+                                           "pageId":  7,
+                                           "key":  "onboarding/profile",
+                                           "name":  "Partner Profile",
+                                           "route":  "onboarding/profile",
+                                           "allowedRoles":  [
+
+                                                            ],
+                                           "sections":  [
+                                                            {
+                                                                "sectionId":  13,
+                                                                "name":  "Vehicle",
+                                                                "entityName":  "FieldPartner",
+                                                                "description":  null,
+                                                                "displayOrder":  1,
+                                                                "isVisible":  true,
+                                                                "layoutTemplate":  null,
+                                                                "saveConfigJson":  null,
+                                                                "workflowJson":  null,
+                                                                "fields":  [
+                                                                               {
+                                                                                   "fieldId":  45,
+                                                                                   "name":  "Select vehicle",
+                                                                                   "entityFieldName":  "VehicleType",
+                                                                                   "fieldType":  "RadioButton",
+                                                                                   "placeholder":  null,
+                                                                                   "tooltip":  null,
+                                                                                   "value":  null,
+                                                                                   "displayOrder":  1,
+                                                                                   "row":  1,
+                                                                                   "width":  12,
+                                                                                   "isRequired":  true,
+                                                                                   "isVisible":  true,
+                                                                                   "isReadOnly":  false,
+                                                                                   "isActive":  true,
+                                                                                   "cssClass":  null,
+                                                                                   "style":  null,
+                                                                                   "optionsJson":  "[\"Bike\", \"Electric Bike\", \"No Vehicle\"]",
+                                                                                   "validationRulesJson":  null,
+                                                                                   "renderConditionExpression":  null,
+                                                                                   "options":  [
+                                                                                                   {
+                                                                                                       "value":  "Bike",
+                                                                                                       "text":  "Bike"
+                                                                                                   },
+                                                                                                   {
+                                                                                                       "value":  "Electric Bike",
+                                                                                                       "text":  "Electric Bike"
+                                                                                                   },
+                                                                                                   {
+                                                                                                       "value":  "No Vehicle",
+                                                                                                       "text":  "No Vehicle"
+                                                                                                   }
+                                                                                               ]
+                                                                               }
+                                                                           ]
+                                                            },
+                                                            {
+                                                                "sectionId":  14,
+                                                                "name":  "City",
+                                                                "entityName":  "FieldPartner",
+                                                                "description":  null,
+                                                                "displayOrder":  2,
+                                                                "isVisible":  true,
+                                                                "layoutTemplate":  null,
+                                                                "saveConfigJson":  null,
+                                                                "workflowJson":  null,
+                                                                "fields":  [
+                                                                               {
+                                                                                   "fieldId":  46,
+                                                                                   "name":  "Select city",
+                                                                                   "entityFieldName":  "City",
+                                                                                   "fieldType":  "RadioButton",
+                                                                                   "placeholder":  null,
+                                                                                   "tooltip":  null,
+                                                                                   "value":  null,
+                                                                                   "displayOrder":  1,
+                                                                                   "row":  1,
+                                                                                   "width":  12,
+                                                                                   "isRequired":  true,
+                                                                                   "isVisible":  true,
+                                                                                   "isReadOnly":  false,
+                                                                                   "isActive":  true,
+                                                                                   "cssClass":  null,
+                                                                                   "style":  null,
+                                                                                   "optionsJson":  "[\"Madurai\", \"Mumbai\", \"Indore\"]",
+                                                                                   "validationRulesJson":  null,
+                                                                                   "renderConditionExpression":  null,
+                                                                                   "options":  [
+                                                                                                   {
+                                                                                                       "value":  "Madurai",
+                                                                                                       "text":  "Madurai"
+                                                                                                   },
+                                                                                                   {
+                                                                                                       "value":  "Mumbai",
+                                                                                                       "text":  "Mumbai"
+                                                                                                   },
+                                                                                                   {
+                                                                                                       "value":  "Indore",
+                                                                                                       "text":  "Indore"
+                                                                                                   }
+                                                                                               ]
+                                                                               }
+                                                                           ]
+                                                            }
+                                                        ]
+                                       },
+                                       {
+                                           "pageId":  8,
+                                           "key":  "onboarding/documents",
+                                           "name":  "Documents Upload",
+                                           "route":  "onboarding/documents",
+                                           "allowedRoles":  [
+
+                                                            ],
+                                           "sections":  [
+                                                            {
+                                                                "sectionId":  15,
+                                                                "name":  "Documents",
+                                                                "entityName":  "FieldPartner",
+                                                                "description":  null,
+                                                                "displayOrder":  1,
+                                                                "isVisible":  true,
+                                                                "layoutTemplate":  null,
+                                                                "saveConfigJson":  null,
+                                                                "workflowJson":  null,
+                                                                "fields":  [
+                                                                               {
+                                                                                   "fieldId":  47,
+                                                                                   "name":  "Driving licence",
+                                                                                   "entityFieldName":  "DrivingLicense",
+                                                                                   "fieldType":  "FileUpload",
+                                                                                   "placeholder":  null,
+                                                                                   "tooltip":  null,
+                                                                                   "value":  "",
+                                                                                   "displayOrder":  1,
+                                                                                   "row":  1,
+                                                                                   "width":  12,
+                                                                                   "isRequired":  false,
+                                                                                   "isVisible":  true,
+                                                                                   "isReadOnly":  false,
+                                                                                   "isActive":  true,
+                                                                                   "cssClass":  null,
+                                                                                   "style":  null,
+                                                                                   "optionsJson":  null,
+                                                                                   "validationRulesJson":  null,
+                                                                                   "renderConditionExpression":  null
+                                                                               }
+                                                                           ]
+                                                            }
+                                                        ]
+                                       }
+                                   ]
+                     }
+                 ],
+    "navigation":  {
+                       "items":  [
+
+                                 ]
+                   },
+    "roles":  [
+                  {
+                      "roleKey":  "Admin",
+                      "name":  "Admin",
+                      "permissions":  [
+
+                                      ],
+                      "landingRoute":  "admin/dashboard"
+                  },
+                  {
+                      "roleKey":  "FieldPartner",
+                      "name":  "Field Partner",
+                      "permissions":  [
+
+                                      ],
+                      "landingRoute":  "home/field-partner"
+                  },
+                  {
+                      "roleKey":  "ApartmentPartner",
+                      "name":  "Apartment Partner",
+                      "permissions":  [
+
+                                      ],
+                      "landingRoute":  "home/apartment-partner"
+                  },
+                  {
+                      "roleKey":  "BrandPartner",
+                      "name":  "Brand Partner",
+                      "permissions":  [
+
+                                      ],
+                      "landingRoute":  "brand/dashboard"
+                  }
+              ],
+    "entities":  [
+
+                 ],
+    "landingRoute":  "onboarding/role"
+}

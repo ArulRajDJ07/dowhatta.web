@@ -1,0 +1,162 @@
+{
+    "organizationContext":  {
+                                "organizationId":  1,
+                                "name":  null
+                            },
+    "productContext":  {
+                           "productId":  1,
+                           "name":  "Konnet",
+                           "code":  "KONNET",
+                           "shortCode":  "KNT"
+                       },
+    "userContext":  {
+                        "userId":  "2",
+                        "displayName":  null,
+                        "roleKeys":  [
+                                         "2",
+                                         "FieldPartner"
+                                     ]
+                    },
+    "featureSet":  {
+                       "enabledFeatureKeys":  [
+                                                  "partner-home",
+                                                  "onboarding",
+                                                  "partner-tasks",
+                                                  "apartment-management",
+                                                  "apartment-listings"
+                                              ]
+                   },
+    "permissionModel":  {
+                            "permissions":  [
+                                                "runtime.access",
+                                                "feature.apartment-management.view",
+                                                "page.apartments/add.view",
+                                                "page.apartments/add.edit",
+                                                "page.tasks.view",
+                                                "page.tasks.edit",
+                                                "feature.apartment-listings.view",
+                                                "page.apartments.view",
+                                                "page.apartments.edit",
+                                                "page.home/field-partner.view",
+                                                "feature.partner-home.view",
+                                                "feature.onboarding.view",
+                                                "page.onboarding/role.view",
+                                                "page.onboarding/role.edit",
+                                                "page.onboarding/mobile.view",
+                                                "page.onboarding/mobile.edit",
+                                                "page.onboarding/otp.view",
+                                                "page.onboarding/otp.edit",
+                                                "page.onboarding/profile.view",
+                                                "page.onboarding/profile.edit",
+                                                "page.onboarding/documents.view",
+                                                "page.onboarding/documents.edit",
+                                                "feature.partner-tasks.view"
+                                            ]
+                        },
+    "navigationModel":  {
+                            "items":  [
+                                          {
+                                              "id":  20,
+                                              "parentId":  5,
+                                              "type":  "Menu",
+                                              "platform":  "Mobile",
+                                              "name":  "Home",
+                                              "icon":  "home",
+                                              "route":  "home/field-partner",
+                                              "featureKey":  "partner-home",
+                                              "pageKey":  "home/field-partner",
+                                              "displayOrder":  0,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  6,
+                                              "parentId":  5,
+                                              "type":  "Menu",
+                                              "platform":  "Mobile",
+                                              "name":  "Tasks",
+                                              "icon":  null,
+                                              "route":  "tasks",
+                                              "featureKey":  "partner-tasks",
+                                              "pageKey":  "tasks",
+                                              "displayOrder":  1,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  5,
+                                              "parentId":  null,
+                                              "type":  "Category",
+                                              "platform":  "Mobile",
+                                              "name":  "Field Partner",
+                                              "icon":  "bike",
+                                              "route":  null,
+                                              "featureKey":  null,
+                                              "pageKey":  null,
+                                              "displayOrder":  2,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  7,
+                                              "parentId":  5,
+                                              "type":  "Menu",
+                                              "platform":  "Mobile",
+                                              "name":  "My Apartments",
+                                              "icon":  null,
+                                              "route":  "apartments",
+                                              "featureKey":  "apartment-listings",
+                                              "pageKey":  "apartments",
+                                              "displayOrder":  2,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  8,
+                                              "parentId":  5,
+                                              "type":  "Menu",
+                                              "platform":  "Mobile",
+                                              "name":  "Add Apartment",
+                                              "icon":  null,
+                                              "route":  "apartments/add",
+                                              "featureKey":  "apartment-management",
+                                              "pageKey":  "apartments/add",
+                                              "displayOrder":  3,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  9,
+                                              "parentId":  null,
+                                              "type":  "Category",
+                                              "platform":  "Mobile",
+                                              "name":  "Apartment Partner",
+                                              "icon":  "building",
+                                              "route":  null,
+                                              "featureKey":  null,
+                                              "pageKey":  null,
+                                              "displayOrder":  3,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  12,
+                                              "parentId":  null,
+                                              "type":  "Category",
+                                              "platform":  "Mobile",
+                                              "name":  "Brand Partner",
+                                              "icon":  "megaphone",
+                                              "route":  null,
+                                              "featureKey":  null,
+                                              "pageKey":  null,
+                                              "displayOrder":  4,
+                                              "isVisible":  true
+                                          }
+                                      ]
+                        },
+    "applicationState":  {
+                             "landingRoute":  "home/field-partner"
+                         },
+    "routingPolicy":  {
+                          "mutationAllowed":  false,
+                          "authorizationMode":  "SnapshotOnly",
+                          "navigationMode":  "Declared",
+                          "featureActivation":  "Explicit"
+                      },
+    "snapshotId":  "7",
+    "snapshotVersion":  "6"
+}

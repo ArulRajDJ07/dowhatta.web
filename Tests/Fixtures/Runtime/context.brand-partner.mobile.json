@@ -1,0 +1,163 @@
+{
+    "organizationContext":  {
+                                "organizationId":  1,
+                                "name":  null
+                            },
+    "productContext":  {
+                           "productId":  1,
+                           "name":  "Konnet",
+                           "code":  "KONNET",
+                           "shortCode":  "KNT"
+                       },
+    "userContext":  {
+                        "userId":  "4",
+                        "displayName":  null,
+                        "roleKeys":  [
+                                         "4",
+                                         "BrandPartner"
+                                     ]
+                    },
+    "featureSet":  {
+                       "enabledFeatureKeys":  [
+                                                  "onboarding",
+                                                  "brand-partner",
+                                                  "brand-promotion"
+                                              ]
+                   },
+    "permissionModel":  {
+                            "permissions":  [
+                                                "runtime.access",
+                                                "feature.brand-partner.view",
+                                                "page.brand/register.view",
+                                                "page.brand/register.edit",
+                                                "page.brand/dashboard.view",
+                                                "page.brand/dashboard.edit",
+                                                "feature.brand-promotion.view",
+                                                "page.promote.view",
+                                                "page.promote.edit",
+                                                "page.promote/book.view",
+                                                "page.promote/book.edit",
+                                                "page.promote/post.view",
+                                                "page.promote/post.edit",
+                                                "page.promote/requests.view",
+                                                "page.promote/requests.edit",
+                                                "feature.onboarding.view",
+                                                "page.onboarding/role.view",
+                                                "page.onboarding/role.edit",
+                                                "page.onboarding/mobile.view",
+                                                "page.onboarding/mobile.edit",
+                                                "page.onboarding/otp.view",
+                                                "page.onboarding/otp.edit",
+                                                "page.onboarding/profile.view",
+                                                "page.onboarding/profile.edit",
+                                                "page.onboarding/documents.view",
+                                                "page.onboarding/documents.edit"
+                                            ]
+                        },
+    "navigationModel":  {
+                            "items":  [
+                                          {
+                                              "id":  13,
+                                              "parentId":  12,
+                                              "type":  "Menu",
+                                              "platform":  "Mobile",
+                                              "name":  "Dashboard",
+                                              "icon":  null,
+                                              "route":  "brand/dashboard",
+                                              "featureKey":  "brand-partner",
+                                              "pageKey":  "brand/dashboard",
+                                              "displayOrder":  1,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  5,
+                                              "parentId":  null,
+                                              "type":  "Category",
+                                              "platform":  "Mobile",
+                                              "name":  "Field Partner",
+                                              "icon":  "bike",
+                                              "route":  null,
+                                              "featureKey":  null,
+                                              "pageKey":  null,
+                                              "displayOrder":  2,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  14,
+                                              "parentId":  12,
+                                              "type":  "Menu",
+                                              "platform":  "Mobile",
+                                              "name":  "Promote",
+                                              "icon":  null,
+                                              "route":  "promote",
+                                              "featureKey":  "brand-promotion",
+                                              "pageKey":  "promote",
+                                              "displayOrder":  2,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  9,
+                                              "parentId":  null,
+                                              "type":  "Category",
+                                              "platform":  "Mobile",
+                                              "name":  "Apartment Partner",
+                                              "icon":  "building",
+                                              "route":  null,
+                                              "featureKey":  null,
+                                              "pageKey":  null,
+                                              "displayOrder":  3,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  15,
+                                              "parentId":  12,
+                                              "type":  "Menu",
+                                              "platform":  "Mobile",
+                                              "name":  "Create Post",
+                                              "icon":  null,
+                                              "route":  "promote/post",
+                                              "featureKey":  "brand-promotion",
+                                              "pageKey":  "promote/post",
+                                              "displayOrder":  3,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  12,
+                                              "parentId":  null,
+                                              "type":  "Category",
+                                              "platform":  "Mobile",
+                                              "name":  "Brand Partner",
+                                              "icon":  "megaphone",
+                                              "route":  null,
+                                              "featureKey":  null,
+                                              "pageKey":  null,
+                                              "displayOrder":  4,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  16,
+                                              "parentId":  12,
+                                              "type":  "Menu",
+                                              "platform":  "Mobile",
+                                              "name":  "Requests",
+                                              "icon":  null,
+                                              "route":  "promote/requests",
+                                              "featureKey":  "brand-promotion",
+                                              "pageKey":  "promote/requests",
+                                              "displayOrder":  4,
+                                              "isVisible":  true
+                                          }
+                                      ]
+                        },
+    "applicationState":  {
+                             "landingRoute":  "brand/dashboard"
+                         },
+    "routingPolicy":  {
+                          "mutationAllowed":  false,
+                          "authorizationMode":  "SnapshotOnly",
+                          "navigationMode":  "Declared",
+                          "featureActivation":  "Explicit"
+                      },
+    "snapshotId":  "7",
+    "snapshotVersion":  "6"
+}

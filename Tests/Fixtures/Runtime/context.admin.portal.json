@@ -1,0 +1,147 @@
+{
+    "organizationContext":  {
+                                "organizationId":  1,
+                                "name":  null
+                            },
+    "productContext":  {
+                           "productId":  1,
+                           "name":  "Konnet",
+                           "code":  "KONNET",
+                           "shortCode":  "KNT"
+                       },
+    "userContext":  {
+                        "userId":  "1",
+                        "displayName":  null,
+                        "roleKeys":  [
+                                         "1",
+                                         "Admin"
+                                     ]
+                    },
+    "featureSet":  {
+                       "enabledFeatureKeys":  [
+                                                  "onboarding",
+                                                  "admin-dashboard",
+                                                  "field-partners",
+                                                  "partner-tasks",
+                                                  "apartment-management",
+                                                  "apartment-listings",
+                                                  "availability",
+                                                  "brand-partner",
+                                                  "brand-promotion"
+                                              ]
+                   },
+    "permissionModel":  {
+                            "permissions":  [
+                                                "runtime.access",
+                                                "feature.apartment-management.view",
+                                                "page.apartments/add.view",
+                                                "page.apartments/add.edit",
+                                                "feature.field-partners.view",
+                                                "page.field-partners.view",
+                                                "page.field-partners.edit",
+                                                "page.field-partners/add.view",
+                                                "page.field-partners/add.edit",
+                                                "feature.admin-dashboard.view",
+                                                "page.admin/dashboard.view",
+                                                "page.admin/dashboard.edit",
+                                                "page.admin/approvals.view",
+                                                "page.admin/approvals.edit",
+                                                "feature.partner-tasks.view",
+                                                "page.tasks.view",
+                                                "page.tasks.edit",
+                                                "page.tasks/add.view",
+                                                "page.tasks/add.edit",
+                                                "feature.apartment-listings.view",
+                                                "page.apartments.view",
+                                                "feature.availability.view",
+                                                "page.availability.view",
+                                                "page.availability/bookings.view",
+                                                "feature.brand-partner.view",
+                                                "page.brand/register.view",
+                                                "page.brand/dashboard.view",
+                                                "feature.brand-promotion.view",
+                                                "page.promote.view",
+                                                "page.promote/book.view",
+                                                "page.promote/post.view",
+                                                "page.promote/requests.view",
+                                                "feature.onboarding.view",
+                                                "page.onboarding/role.view",
+                                                "page.onboarding/role.edit",
+                                                "page.onboarding/mobile.view",
+                                                "page.onboarding/mobile.edit",
+                                                "page.onboarding/otp.view",
+                                                "page.onboarding/otp.edit",
+                                                "page.onboarding/profile.view",
+                                                "page.onboarding/profile.edit",
+                                                "page.onboarding/documents.view",
+                                                "page.onboarding/documents.edit"
+                                            ]
+                        },
+    "navigationModel":  {
+                            "items":  [
+                                          {
+                                              "id":  1,
+                                              "parentId":  null,
+                                              "type":  "Category",
+                                              "platform":  "Portal",
+                                              "name":  "Admin",
+                                              "icon":  "shield",
+                                              "route":  null,
+                                              "featureKey":  null,
+                                              "pageKey":  null,
+                                              "displayOrder":  1,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  2,
+                                              "parentId":  1,
+                                              "type":  "Menu",
+                                              "platform":  "Portal",
+                                              "name":  "Dashboard",
+                                              "icon":  null,
+                                              "route":  "admin/dashboard",
+                                              "featureKey":  "admin-dashboard",
+                                              "pageKey":  "admin/dashboard",
+                                              "displayOrder":  1,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  3,
+                                              "parentId":  1,
+                                              "type":  "Menu",
+                                              "platform":  "Portal",
+                                              "name":  "Approvals",
+                                              "icon":  null,
+                                              "route":  "admin/approvals",
+                                              "featureKey":  "admin-dashboard",
+                                              "pageKey":  "admin/approvals",
+                                              "displayOrder":  2,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  4,
+                                              "parentId":  1,
+                                              "type":  "Menu",
+                                              "platform":  "Portal",
+                                              "name":  "Field Partners",
+                                              "icon":  null,
+                                              "route":  "field-partners",
+                                              "featureKey":  "field-partners",
+                                              "pageKey":  "field-partners",
+                                              "displayOrder":  3,
+                                              "isVisible":  true
+                                          }
+                                      ]
+                        },
+    "applicationState":  {
+                             "landingRoute":  "admin/dashboard"
+                         },
+    "routingPolicy":  {
+                          "mutationAllowed":  false,
+                          "authorizationMode":  "SnapshotOnly",
+                          "navigationMode":  "Declared",
+                          "featureActivation":  "Explicit"
+                      },
+    "snapshotId":  "7",
+    "snapshotVersion":  "6"
+}
