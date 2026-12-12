@@ -18,8 +18,12 @@ public sealed record ProductModule(
     string BackgroundColor = "#ffffff",
     string IconPath = ProductModule.DefaultIconPath,
     string IconType = "image/png",
-    string IconSizes = "192x192 512x512")
+    string IconSizes = "192x192 512x512",
+    Type? AppLayout = null)
 {
+    /// <summary>Layout around metadata-driven pages (/app/...): the product's app chrome (header, menu).</summary>
+    public Type RuntimeLayout => AppLayout ?? DefaultLayout;
+
     public const string DefaultThemeColor = "#667eea";
     public const string DefaultIconPath = "_content/Higgs.Blazor.Theme/img/theappstars-favicon.png";
 
@@ -52,11 +56,13 @@ public static class ProductModuleRegistry
         new("KonnetIn", "KonnetIN", "KonnetIN",
             typeof(DoWhatta.Web.Products.KonnetIN.Layout.KonnetINMainLayout), ThemeProduct.KonnetIn,
             ThemeColor: "#C8102E", BackgroundColor: "#FFF5F7",
-            IconPath: "_content/DoWhatta.Web.Products.KonnetIN/img/konnet-app-icon.svg", IconType: "image/svg+xml", IconSizes: "any"),
+            IconPath: "_content/DoWhatta.Web.Products.KonnetIN/img/konnet-app-icon.svg", IconType: "image/svg+xml", IconSizes: "any",
+            AppLayout: typeof(DoWhatta.Web.Products.KonnetIN.Layout.KonnectINMaster)),
         new("Studio", "DoWhatta Studio", "Studio",
             typeof(DoWhatta.Web.Products.Studio.Layout.StudioLayout), ThemeProduct.appstudio),
         new("StudioMobile", "DoWhatta Studio Mobile", "Studio",
-            typeof(DoWhatta.Web.Products.StudioMobile.Layout.StudioMobileMainLayout), ThemeProduct.KonnetIn),
+            typeof(DoWhatta.Web.Products.StudioMobile.Layout.StudioMobileMainLayout), ThemeProduct.KonnetIn,
+            AppLayout: typeof(DoWhatta.Web.Products.StudioMobile.Layout.StudioMobileMaster)),
         // Apartments, Bewell and FieldNote are still empty Razor templates (no layout or pages yet) and the host
         // doesn't reference them. When one gets a layout: reference its project here and add one entry.
     };

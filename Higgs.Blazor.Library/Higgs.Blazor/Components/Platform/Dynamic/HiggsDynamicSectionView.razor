@@ -1,0 +1,124 @@
+@namespace Higgs.Blazor.Components.Platform.Dynamic
+@using Higgs.Blazor.Components.Platform.Builder
+
+@* One section of a metadata-driven page: an editable form (HiggsFormBuilder), one record's values, or a list. *@
+<section class="hdp-card">
+    @if (!string.IsNullOrWhiteSpace(Section.Title))
+    {
+        <h2 class="hdp-card-title">@Section.Title</h2>
+    }
+    @if (!string.IsNullOrWhiteSpace(Section.Description))
+    {
+        <p class="hdp-card-desc">@Section.Description</p>
+    }
+
+    @switch (Section.Kind)
+    {
+        case HiggsDynamicSectionKind.Form:
+            @foreach (var row in Section.Fields.Where(f => f.IsVisible).GroupBy(f => f.Row ?? 0).OrderBy(g => g.Key))
+            {
+                <div class="hdp-row">
+                    @foreach (var field in row.OrderBy(f => f.DisplayOrder ?? 0))
+                    {
+                        <div class="hdp-col" style="grid-column: span @Span(field.Width)">
+                            <HiggsFormBuilder TField="HiggsField"
+                                              FormBuilderType="HiggsFormBuilderType.Form"
+                                              Field="@field"
+                                              RenderMode="@RenderMode" />
+                        </div>
+                    }
+                </div>
+            }
+            break;
+
+        case HiggsDynamicSectionKind.Details:
+            @RenderValues(Section.Values)
+            break;
+
+        case HiggsDynamicSectionKind.List:
+            @if (Section.Rows.Count == 0)
+            {
+                <div class="hdp-empty">
+                    @(Section.EmptyText ?? "Nothing here yet")
+                    @if (Section.Columns.Count > 0)
+                    {
+                        <small>@string.Join(" · ", Section.Columns)</small>
+                    }
+                </div>
+            }
+            else
+            {
+                @foreach (var item in Section.Rows)
+                {
+                    <div class="hdp-item">@RenderValues(item)</div>
+                }
+            }
+            break;
+    }
+</section>
+
+@code {
+    [Parameter, EditorRequired] public HiggsDynamicSection Section { get; set; } = default!;
+    [Parameter] public FormBuilderRenderMode RenderMode { get; set; } = FormBuilderRenderMode.Mobile;
+    /// <summary>Called for Button values instead of following the link (optional).</summary>
+    [Parameter] public EventCallback<HiggsDisplayValue> OnButtonClick { get; set; }
+
+    private static int Span(int? width) => Math.Clamp(width is null or <= 0 ? 12 : width.Value, 1, 12);
+
+    private RenderFragment RenderValues(IEnumerable<HiggsDisplayValue> values) => __builder =>
+    {
+        foreach (var row in values.GroupBy(v => v.Row).OrderBy(g => g.Key))
+        {
+            <div class="hdp-row">
+                @foreach (var v in row)
+                {
+                    <div class="hdp-col" style="grid-column: span @Span(v.Width)">@RenderValue(v)</div>
+                }
+            </div>
+        }
+    };
+
+    private RenderFragment RenderValue(HiggsDisplayValue v) => __builder =>
+    {
+        switch (v.FieldType)
+        {
+            case HiggsFieldType.Button:
+            case HiggsFieldType.Link:
+                if (OnButtonClick.HasDelegate)
+                {
+                    <button type="button" class="hdp-btn-outline" @onclick="@(() => OnButtonClick.InvokeAsync(v))">@v.Label</button>
+                }
+                else
+                {
+                    <a class="hdp-btn-outline" href="@(v.Href ?? "#")">@v.Label</a>
+                }
+                break;
+            case HiggsFieldType.ProgressBar:
+                var pct = Math.Clamp(v.Percent ?? 0, 0, 100);
+                <div class="hdp-label">@v.Label · @pct.ToString("0")%</div>
+                <div class="hdp-bar"><div style="width:@(pct.ToString("0", System.Globalization.CultureInfo.InvariantCulture))%"></div></div>
+                break;
+            case HiggsFieldType.ToggleSwitch:
+            case HiggsFieldType.Boolean:
+                <div class="hdp-label">@v.Label</div>
+                <span class="hdp-pill @(v.Text == "On" ? "on" : "")">@(v.Text ?? "—")</span>
+                break;
+            case HiggsFieldType.Map:
+                <div class="hdp-label">@v.Label</div>
+                <div class="hdp-map">@(v.Text ?? "Map")</div>
+                break;
+            default:
+                if (v.IsNumber)
+                {
+                    <div class="hdp-stat">@v.Text</div>
+                    <div class="hdp-label">@v.Label</div>
+                }
+                else
+                {
+                    <div class="hdp-label">@v.Label</div>
+                    <div class="hdp-value">@(v.Text ?? "—")</div>
+                }
+                break;
+        }
+    };
+}

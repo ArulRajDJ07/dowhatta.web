@@ -1,0 +1,86 @@
+@namespace Higgs.Blazor.Components.Platform.Dynamic
+@implements IDisposable
+@inject Higgs.Blazor.Services.HiggsNavigationState NavState
+
+@*
+    Role-based bottom menu from HiggsNavigationState. Up to MaxItems links show in the bar; with more, the last
+    slot opens a sheet with every group. Renders nothing until a menu is loaded.
+*@
+@if (NavState.HasMenu)
+{
+    var links = NavState.Groups.SelectMany(g => g.Links).ToList();
+    var overflow = links.Count > MaxItems;
+    var inBar = overflow ? links.Take(MaxItems - 1).ToList() : links;
+
+    <nav class="hdn-bar" aria-label="Main menu">
+        @foreach (var link in inBar)
+        {
+            <a class="hdn-item @(link.IsActive ? "active" : "")" href="@link.Href" @onclick="CloseSheet">
+                <i class="@link.Icon"></i>
+                <span>@link.Name</span>
+            </a>
+        }
+        @if (overflow)
+        {
+            <button type="button" class="hdn-item @(_sheetOpen ? "active" : "")" @onclick="ToggleSheet">
+                <i class="fas fa-bars"></i>
+                <span>More</span>
+            </button>
+        }
+    </nav>
+
+    @if (_sheetOpen)
+    {
+        <div class="hdn-backdrop" @onclick="CloseSheet"></div>
+        <div class="hdn-sheet" role="dialog" aria-label="All menus">
+            @foreach (var group in NavState.Groups)
+            {
+                <div class="hdn-group">
+                    @if (!string.IsNullOrWhiteSpace(group.Title))
+                    {
+                        <div class="hdn-group-title">
+                            @if (!string.IsNullOrWhiteSpace(group.Icon)) { <i class="@group.Icon"></i> }
+                            @group.Title
+                        </div>
+                    }
+                    @foreach (var link in group.Links)
+                    {
+                        <a class="hdn-sheet-link @(link.IsActive ? "active" : "")" href="@link.Href" @onclick="CloseSheet">
+                            <i class="@link.Icon"></i> @link.Name
+                        </a>
+                    }
+                </div>
+            }
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public int MaxItems { get; set; } = 5;
+
+    private bool _sheetOpen;
+
+    protected override void OnInitialized() => NavState.Changed += OnChanged;
+
+    private void OnChanged() => InvokeAsync(StateHasChanged);
+    private void ToggleSheet() => _sheetOpen = !_sheetOpen;
+    private void CloseSheet() => _sheetOpen = false;
+
+    public void Dispose() => NavState.Changed -= OnChanged;
+}
+
+<style>
+    .hdn-bar { --hdn-accent: var(--higgs-accent, #E63946); position: fixed; left: 0; right: 0; bottom: 0; z-index: 1000; display: flex; justify-content: space-around; align-items: stretch; background: #fff; border-top: 1px solid #E5E5EA; padding: 4px 0 max(4px, env(safe-area-inset-bottom)); }
+    #footer-menu .hdn-bar .hdn-item, .hdn-bar .hdn-item { float: none; width: auto; flex: 1; max-width: 110px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 6px 4px; border: none; background: none; color: #8E8E93; font-size: 11px; font-weight: 500; text-decoration: none; cursor: pointer; }
+    #footer-menu .hdn-bar .hdn-item i, .hdn-bar .hdn-item i { font-size: 19px; padding: 0; line-height: 1; }
+    #footer-menu .hdn-bar .hdn-item span, .hdn-bar .hdn-item span { margin: 0; font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+    .hdn-bar .hdn-item.active { color: var(--hdn-accent); font-weight: 600; }
+    .hdn-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,.25); z-index: 1001; }
+    .hdn-sheet { --hdn-accent: var(--higgs-accent, #E63946); position: fixed; left: 0; right: 0; bottom: 0; z-index: 1002; max-height: 70vh; overflow-y: auto; background: #fff; border-radius: 16px 16px 0 0; padding: 14px 16px max(16px, env(safe-area-inset-bottom)); box-shadow: 0 -4px 18px rgba(0,0,0,.12); }
+    .hdn-group { margin-bottom: 10px; }
+    .hdn-group-title { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #8E8E93; margin: 4px 0 6px; }
+    .hdn-group-title i { margin-right: 6px; }
+    .hdn-sheet-link { display: flex; align-items: center; gap: 10px; padding: 10px 6px; color: #1A1A1A; text-decoration: none; font-size: 15px; border-radius: 8px; }
+    .hdn-sheet-link i { width: 20px; text-align: center; color: #8E8E93; }
+    .hdn-sheet-link.active, .hdn-sheet-link.active i { color: var(--hdn-accent); font-weight: 600; }
+</style>

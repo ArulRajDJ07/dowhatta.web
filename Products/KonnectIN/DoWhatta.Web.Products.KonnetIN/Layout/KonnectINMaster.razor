@@ -6,6 +6,10 @@
 @inject HiggsAppStateService AppStateService
 @inject NavigationManager Navigation
 @inject ThemeService ThemeService
+@inject Higgs.Blazor.Services.HiggsNavigationState NavState
+@inject DoWhatta.Web.Platform.Service.Runtime.IRuntimePageComposer Composer
+@using Higgs.Blazor.Components.Platform.Dynamic
+@implements IDisposable
 
 <HiggsTheme />
 
@@ -31,13 +35,13 @@
             <HiggsSideMenu HeaderTitle="KONNET"
                            HeaderSubtitle="Field Partner Network"
                            Visible="true">
+                @* The signed-in user's menu from the published snapshot (role-based). *@
                 <HiggsSideMenuList TItem="string">
                     <Items>
-                        <HiggsSideMenuItem Name="Dashboard" Icon="fas fa-home" OnMenuItemClick="@(() => NavigateTo("/home"))" />
-                        <HiggsSideMenuItem Name="My Tasks" Icon="fas fa-tasks" OnMenuItemClick="@(() => NavigateTo("/my-tasks"))" />
-                        <HiggsSideMenuItem Name="My Apartments" Icon="fas fa-building" OnMenuItemClick="@(() => NavigateTo("/my-apartments"))" />
-                        <HiggsSideMenuItem Name="Add Apartment" Icon="fas fa-plus-circle" OnMenuItemClick="@(() => NavigateTo("/add-apartment"))" />
-                        <HiggsSideMenuItem Name="Profile" Icon="fas fa-user" OnMenuItemClick="@(() => NavigateTo("/profile"))" />
+                        @foreach (var link in NavState.Groups.SelectMany(g => g.Links))
+                        {
+                            <HiggsSideMenuItem Name="@link.Name" Icon="@link.Icon" OnMenuItemClick="@(() => NavigateTo(link.Href))" />
+                        }
                     </Items>
                 </HiggsSideMenuList>
             </HiggsSideMenu>
@@ -51,10 +55,8 @@
 
     <!-- FOOTER -->
     <Footer>
-        <HiggsFooterMenuItem Name="Dashboard" Icon="@FontAwesomeIcons.Laptop" OnFooterClick="@(() => NavigateTo("/dashboard"))" />
-        <HiggsFooterMenuItem Name="Builder" Icon="@FontAwesomeIcons.PuzzlePiece" OnFooterClick="@(() => NavigateTo("/builder"))" />
-        <HiggsFooterMenuItem Name="Workflow" Icon="@FontAwesomeIcons.ClipboardCheck" OnFooterClick="@(() => NavigateTo("/workflow"))" />
-        <HiggsFooterMenuItem Name="Settings" Icon="@FontAwesomeIcons.Cogs" OnFooterClick="@(() => NavigateTo("/settings"))" />
+        @* Role-based bottom menu from the published snapshot (was a fixed Studio menu). *@
+        <HiggsDynamicNav />
 
     </Footer>
 </HiggsMasterPage>
@@ -87,6 +89,14 @@
         AppStateService.OnPageChanged += HandlePageChanged;
         AppStateService.OnSidebarChanged += HandleSidebarChanged;
         AppStateService.OnTitleChanged += HandleTitleChanged;
+        NavState.Changed += HandleMenuChanged;
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Pages outside /app/... don't load the runtime; fetch the user's menu once for them.
+        if (firstRender)
+            await Composer.EnsureMenuAsync("Mobile");
     }
 
     public void Dispose()
@@ -94,7 +104,10 @@
         AppStateService.OnPageChanged -= HandlePageChanged;
         AppStateService.OnSidebarChanged -= HandleSidebarChanged;
         AppStateService.OnTitleChanged -= HandleTitleChanged;
+        NavState.Changed -= HandleMenuChanged;
     }
+
+    private void HandleMenuChanged() => InvokeAsync(StateHasChanged);
 
     #endregion
 

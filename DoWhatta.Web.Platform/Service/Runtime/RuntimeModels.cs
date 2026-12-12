@@ -1,6 +1,6 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 
-namespace DoWhatta.Web.Products.KonnetIN.Core.Runtime
+namespace DoWhatta.Web.Platform.Service.Runtime
 {
     // Shapes returned by the Product API runtime endpoints:
     //   GET api/product/runtime/context?organizationId&productId&platform

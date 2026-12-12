@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Net.Http;
@@ -10,7 +10,7 @@ using Higgs.Blazor.Foundation.Session.Context;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
 
-namespace DoWhatta.Web.Products.KonnetIN.Core.Runtime
+namespace DoWhatta.Web.Platform.Service.Runtime
 {
     public interface IRuntimeService
     {

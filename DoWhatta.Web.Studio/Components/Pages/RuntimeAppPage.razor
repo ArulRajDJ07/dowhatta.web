@@ -1,0 +1,66 @@
+@page "/app/{*Route}"
+@layout DoWhatta.Web.Studio.Components.Layout.RuntimeHostLayout
+@using DoWhatta.Web.Platform.Service.Runtime
+@using Higgs.Blazor.Common
+@using Higgs.Blazor.Components.Platform.Dynamic
+@using Higgs.Blazor.Components.Platform.Basic
+@inject IRuntimePageComposer Composer
+@inject HiggsAppStateService AppStateService
+@inject NavigationManager Nav
+
+@*
+    Any product's metadata-driven page: the route (or, with none, the signed-in user's landing page) is looked up in
+    the published snapshot and drawn with Higgs components. The menu comes from the user's roles.
+    /app/{route}?platform=Portal uses the Portal menus and landing page instead of Mobile.
+*@
+<HiggsDynamicPage Model="@_model"
+                  IsLoading="@_loading"
+                  Notice="@_notice"
+                  OnSave="Save">
+    <ErrorAction>
+        <button class="hdp-btn" @onclick="@(() => Nav.NavigateTo("/", forceLoad: true))">Back to sign in</button>
+    </ErrorAction>
+</HiggsDynamicPage>
+
+@code {
+    [Parameter] public string? Route { get; set; }
+    [SupplyParameterFromQuery(Name = "platform")] public string? PlatformQuery { get; set; }
+
+    private string Platform => string.Equals(PlatformQuery, "Portal", StringComparison.OrdinalIgnoreCase) ? "Portal" : "Mobile";
+
+    private HiggsDynamicPageModel? _model;
+    private bool _loading = true;
+    private string? _notice;
+    private string? _loadedKey;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        // Loaded after the circuit connects: the sign-in lives in browser storage, which prerendering can't read.
+        var key = $"{Platform}:{Route}";
+        if (key == _loadedKey) return;
+        _loadedKey = key;
+        _loading = true;
+        _notice = null;
+        if (!firstRender) StateHasChanged();
+
+        var result = await Composer.ComposeAsync(Route, Platform);
+        _model = result.Page;
+        _loading = false;
+        if (!string.IsNullOrWhiteSpace(_model.Title)) AppStateService.SetCustomTitle(_model.Title);
+        StateHasChanged();
+    }
+
+    private void Save(HiggsDynamicPageModel model)
+    {
+        var missing = model.Sections
+            .Where(s => s.Kind == HiggsDynamicSectionKind.Form)
+            .SelectMany(s => s.Fields)
+            .Where(f => f.IsRequired && !f.IsReadOnly && f.FieldType is not (HiggsFieldType.ToggleSwitch or HiggsFieldType.Boolean))
+            .Where(f => string.IsNullOrWhiteSpace(f.Value))
+            .Select(f => f.DisplayName)
+            .ToList();
+        _notice = missing.Count > 0
+            ? "Please fill in: " + string.Join(", ", missing)
+            : "Looks good. Saving isn't connected to the API yet.";
+    }
+}

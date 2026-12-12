@@ -1,4 +1,4 @@
-using DoWhatta.Web.Studio.Components;
+﻿using DoWhatta.Web.Studio.Components;
 using DoWhatta.Web.Platform.Service.Extension;
 using DoWhatta.Web.Platform.HiggsBlazor.Builder.Extenstions;
 using DoWhatta.Web.Platform.Service.Settings;
@@ -48,7 +48,10 @@ builder.Services.AddScoped<INavigationCacheService, NavigationCacheService>();
 
 // Register KonnectIN services
 builder.Services.AddScoped<IApartmentService, ApartmentService>();
-builder.Services.AddScoped<DoWhatta.Web.Products.KonnetIN.Core.Runtime.IRuntimeService, DoWhatta.Web.Products.KonnetIN.Core.Runtime.RuntimeService>();
+builder.Services.AddScoped<DoWhatta.Web.Platform.Service.Runtime.IRuntimeService, DoWhatta.Web.Platform.Service.Runtime.RuntimeService>();
+// Metadata-driven pages and the role-based menu (any product): /app/{route} -> snapshot -> Higgs components
+builder.Services.AddScoped<Higgs.Blazor.Services.HiggsNavigationState>();
+builder.Services.AddScoped<DoWhatta.Web.Platform.Service.Runtime.IRuntimePageComposer, DoWhatta.Web.Platform.Service.Runtime.RuntimePageComposer>();
 
 var app = builder.Build();
 

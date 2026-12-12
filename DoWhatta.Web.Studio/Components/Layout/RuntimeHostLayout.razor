@@ -1,0 +1,7 @@
+@inherits LayoutComponentBase
+@inject DoWhatta.Web.Studio.Modules.ProductModule ProductModule
+
+@* Wraps metadata-driven pages in the running product's app layout (ProductModule.RuntimeLayout). *@
+<LayoutView Layout="@ProductModule.RuntimeLayout">
+    @Body
+</LayoutView>

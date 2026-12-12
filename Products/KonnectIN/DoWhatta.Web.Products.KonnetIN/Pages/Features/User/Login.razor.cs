@@ -19,7 +19,7 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
 {
     public partial class Login : HiggsPageActionBase<UserResponse>
     {
-        [Inject] protected DoWhatta.Web.Products.KonnetIN.Core.Runtime.IRuntimeService Runtime { get; set; } = default!;
+        [Inject] protected DoWhatta.Web.Platform.Service.Runtime.IRuntimeService Runtime { get; set; } = default!;
 
         #region Properties
         protected bool IsGetStarted { get; set; }
