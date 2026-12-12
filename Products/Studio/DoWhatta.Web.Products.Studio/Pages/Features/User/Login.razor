@@ -38,5 +38,7 @@
                        RenderMode="IdentityRenderMode.Web"
                        AuthType="@IdentityAuthMethod.Basic"
                        OnFormActionEvents="@OnActionHandler"
-                       Stage="@IdentityStage.Password" />
+                       Stage="@IdentityStage.Password"
+                       ErrorMessage="@SignInError"
+                       IsBusy="@IsSigningIn" />
 }

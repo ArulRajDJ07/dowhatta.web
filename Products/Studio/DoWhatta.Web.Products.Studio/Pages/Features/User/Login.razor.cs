@@ -122,38 +122,39 @@ namespace DoWhatta.Web.Products.Studio.Pages.Features.User
             await InvokeAsync(StateHasChanged);
         }
 
+        [Microsoft.AspNetCore.Components.Inject] protected Higgs.Blazor.Foundation.Authentication.SignIn.ISignInService SignIn { get; set; } = default!;
+
+        /// <summary>True while the sign-in request runs.</summary>
+        protected bool IsSigningIn { get; set; }
+        /// <summary>Why the last sign-in failed, shown under the password field.</summary>
+        protected string? SignInError { get; set; }
+
+        /// <summary>Shared sign-in flow with "Signing in..." and a message on failure.</summary>
         private async Task SignInClickedHandler(ApplicationState state)
         {
-
+            if (IsSigningIn) return;
+            IsSigningIn = true;
+            SignInError = null;
+            await InvokeAsync(StateHasChanged);
             try
             {
-                if (string.IsNullOrEmpty(AppState.UserProfile.PhoneNumber)
-                    || string.IsNullOrEmpty(AppState.UserProfile.Password)) return;
-                var acquireToken = new AcquireTokenDTO { PhoneNumber = AppState.UserProfile.PhoneNumber, Password = AppState.UserProfile.Password };
-                var token = await TokenService.GetToken(Tenant, acquireToken);
-                if (token == null)
+                var result = await SignIn.SignInAsync(Tenant, state.UserProfile.PhoneNumber, state.UserProfile.Password);
+                if (!result.Succeeded)
                 {
-                    if (AppContextService.Current.RenderFromBuiltInConsole == true)
-                        PageNavigator.NavigateTo("/Error");
-                    else
-                        return;
+                    SignInError = result.Message;
+                    return;
                 }
-
-                // Save user info first - this sets both AppContextService.Current AND browser storage
-                var userData = new UserModel
-                {
-                    Email = AppState.UserProfile.PhoneNumber,
-                    Tenant = Tenant
-                };
-                await BrowserService.SaveUserInfo(token, AppState.UserProfile.PhoneNumber, userData);
-
                 // Navigate without forceLoad to preserve in-memory context
                 PageNavigator.NavigateTo("/home", forceLoad: false);
-
             }
-            catch (Exception ex)
+            catch (Exception)
             {
-
+                SignInError = "Something went wrong while signing in. Please try again.";
+            }
+            finally
+            {
+                IsSigningIn = false;
+                await InvokeAsync(StateHasChanged);
             }
         }
     }

@@ -1,4 +1,4 @@
-using System;
+﻿using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Text;
@@ -17,6 +17,14 @@ namespace DoWhatta.Web.Products.StudioMobile.Pages.Features.User
 {
     public partial class Login : HiggsPageActionBase<UserResponse>
     {
+        [Inject] protected Higgs.Blazor.Foundation.Authentication.SignIn.ISignInService SignIn { get; set; } = default!;
+        [Inject] protected Microsoft.Extensions.Logging.ILogger<Login> Logger { get; set; } = default!;
+
+        /// <summary>True while the sign-in request runs.</summary>
+        protected bool IsSigningIn { get; set; }
+        /// <summary>Why the last sign-in failed, shown under the password field.</summary>
+        protected string? SignInError { get; set; }
+
         #region Properties
         protected bool IsGetStarted { get; set; }
         protected bool IsRegister { get; set; }
@@ -93,36 +101,6 @@ namespace DoWhatta.Web.Products.StudioMobile.Pages.Features.User
             await base.OnAfterRenderAsync(firstRender);
         }
 
-        protected async override Task OnParametersSetAsync()
-        {
-            var clientsecret = PageNavigator.GetQueryParameter("ClientID");
-            var email = PageNavigator.GetQueryParameter("email");
-            var module = PageNavigator.GetQueryParameter("module");
-
-            if (!string.IsNullOrEmpty(clientsecret))
-            {
-                if (clientsecret == "dd7d793c-25f0-466b-ab00-813778c1a6a6")
-                {
-                    if (string.IsNullOrWhiteSpace(email))
-                    {
-                        base.PageNavigator.NavigateTo("/Error");
-                    }
-                    else
-                    {
-                        //EmailId = email; //"admin@c365connector.com";
-                        //Password = "Welcome@123";
-                        //IsShowLogin = false;
-                        //AppContextService.Current.RenderFromBuiltInConsole = true;
-                        //await BuiltInConsoleService.Render(new BuiltInCredential
-                        //{ ClientID = EmailId, ClientSecret = Password });
-                        //SetAppSettings();
-                        //SignInClickedHandler(module);
-                    }
-                }
-
-            }
-            await base.OnParametersSetAsync();
-        }
 
 
         private async Task OnActionHandler((IdentityStage, ApplicationState) args)
@@ -141,11 +119,12 @@ namespace DoWhatta.Web.Products.StudioMobile.Pages.Features.User
                 case IdentityStage.Login:
                     IsLogin = false;
                     IsPassword = true;
+                    SignInError = null;
                     break;
 
                 case IdentityStage.Password:
                     IsPassword = true;
-                    SignInClickedHandler(AppState);
+                    await SignInAsync();
                     break;
 
                 case IdentityStage.Register:
@@ -169,35 +148,32 @@ namespace DoWhatta.Web.Products.StudioMobile.Pages.Features.User
             await InvokeAsync(StateHasChanged);
         }
 
-        private async void SignInClickedHandler(ApplicationState AppState)
+        /// <summary>Shared sign-in flow with "Signing in..." and a message on failure.</summary>
+        private async Task SignInAsync()
         {
+            if (IsSigningIn) return;
+            IsSigningIn = true;
+            SignInError = null;
+            await InvokeAsync(StateHasChanged);
             try
             {
-                if (string.IsNullOrEmpty(AppState.UserProfile.PhoneNumber)
-                    || string.IsNullOrEmpty(AppState.UserProfile.Password)) return;
-                var acquireToken = new AcquireTokenDTO { PhoneNumber = AppState.UserProfile.PhoneNumber, Password = AppState.UserProfile.Password };
-                var token = await TokenService.GetToken(Tenant, acquireToken);
-                if (token == null)
+                var result = await SignIn.SignInAsync(Tenant, AppState.UserProfile.PhoneNumber, AppState.UserProfile.Password);
+                if (!result.Succeeded)
                 {
-                    if (AppContextService.Current.RenderFromBuiltInConsole == true)
-                        PageNavigator.NavigateTo("/Error");
-                    else
-                        return;
+                    SignInError = result.Message;
+                    return;
                 }
-                AppContextService.Current.Token = token.Token;
-                AppContextService.Current.RefreshToken = token.RefreshToken;
-                var userData = new UserModel
-                {
-                    Email = AppState.UserProfile.PhoneNumber,
-                    Tenant = Tenant
-                };
-                await BrowserService.SaveUserInfo(token, AppState.UserProfile.PhoneNumber, userData);
                 PageNavigator.NavigateTo("/home");
-
             }
             catch (Exception ex)
             {
-
+                Microsoft.Extensions.Logging.LoggerExtensions.LogError(Logger, ex, "Sign-in failed");
+                SignInError = "Something went wrong while signing in. Please try again.";
+            }
+            finally
+            {
+                IsSigningIn = false;
+                await InvokeAsync(StateHasChanged);
             }
         }
     }
