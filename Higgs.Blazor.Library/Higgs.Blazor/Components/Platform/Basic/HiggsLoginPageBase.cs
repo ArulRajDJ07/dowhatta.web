@@ -21,7 +21,13 @@ namespace Higgs.Blazor.Components.Platform.Basic
         [Inject] protected ITokenService TokenService { get; set; } = default!;
         [Inject] protected IBrowserService BrowserService { get; set; } = default!;
         [Inject] protected IDoWhattaContextService AppContextService { get; set; } = default!;
+        [Inject] protected Higgs.Blazor.Foundation.Authentication.SignIn.ISignInService SignIn { get; set; } = default!;
         #endregion
+
+        /// <summary>True while the sign-in request runs (pass to HiggsIdentityForm IsBusy).</summary>
+        protected bool IsSigningIn { get; set; }
+        /// <summary>Why the last sign-in failed (pass to HiggsIdentityForm ErrorMessage).</summary>
+        protected string? SignInError { get; set; }
 
         #region Properties
         protected bool IsGetStarted { get; set; }
@@ -170,58 +176,47 @@ namespace Higgs.Blazor.Components.Platform.Basic
         /// </summary>
         protected async Task SignInClickedHandler(ApplicationState state)
         {
+            if (IsSigningIn) return;
+            IsSigningIn = true;
+            SignInError = null;
+            await InvokeAsync(StateHasChanged);
             try
             {
-                if (string.IsNullOrEmpty(state.UserProfile.PhoneNumber)
-                    || string.IsNullOrEmpty(state.UserProfile.Password))
-                    return;
-
                 // Allow product-specific pre-sign-in logic
                 if (!await OnBeforeSignIn(state))
                     return;
 
-                var acquireToken = new AcquireTokenDTO
+                // Shared flow: requests the token and saves the session (context + browser storage)
+                var result = await SignIn.SignInAsync(Tenant, state.UserProfile.PhoneNumber, state.UserProfile.Password);
+                if (!result.Succeeded || result.Token == null)
                 {
-                    PhoneNumber = state.UserProfile.PhoneNumber,
-                    Password = state.UserProfile.Password
-                };
-
-                var token = await TokenService.GetToken(Tenant, acquireToken);
-                if (token == null)
-                {
-                    if (AppContextService.Current.RenderFromBuiltInConsole == true)
-                        PageNavigator.NavigateTo(GetErrorRoute());
-                    else
-                        return;
+                    SignInError = result.Message;
+                    return;
                 }
 
-                // Save user info first - this sets both AppContextService.Current AND browser storage
-                var userData = new UserModel
-                {
-                    Email = state.UserProfile.PhoneNumber,
-                    Tenant = Tenant
-                };
-                await BrowserService.SaveUserInfo(token, state.UserProfile.PhoneNumber, userData);
-
                 // Allow product-specific post-sign-in logic
-                await OnAfterSignIn(token, state);
+                await OnAfterSignIn(result.Token, state);
 
                 // Navigate without forceLoad to preserve in-memory context
                 PageNavigator.NavigateTo(GetPostLoginRoute(), forceLoad: false);
             }
             catch (Exception ex)
             {
-                // Log exception if needed - product implementations can override for custom error handling
+                SignInError = "Something went wrong while signing in. Please try again.";
                 await HandleSignInError(ex, state);
+            }
+            finally
+            {
+                IsSigningIn = false;
+                await InvokeAsync(StateHasChanged);
             }
         }
 
         /// <summary>
-        /// Handles errors during sign-in. Override for custom error handling.
+        /// Handles unexpected errors during sign-in (SignInError is already set). Override to log or customise.
         /// </summary>
         protected virtual Task HandleSignInError(Exception ex, ApplicationState state)
         {
-            // Default: silent failure, can be overridden to show error messages
             return Task.CompletedTask;
         }
         #endregion

@@ -34,5 +34,7 @@
                        Image="@iThemeService.backgroundImage("images/pictures/Gt10.jpg")"
                        AuthType="@IdentityAuthMethod.Basic"
                        OnFormActionEvents="@OnActionHandler"
-                       Stage="@IdentityStage.Password" />
+                       Stage="@IdentityStage.Password"
+                       ErrorMessage="@SignInError"
+                       IsBusy="@IsSigningIn" />
 }

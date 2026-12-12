@@ -1,4 +1,4 @@
-﻿@using Higgs.Blazor.Components.Platform.Basic
+@using Higgs.Blazor.Components.Platform.Basic
 @using Higgs.Blazor.Components.Platform.Identity
 @using Microsoft.AspNetCore.Components
 @using Microsoft.AspNetCore.Components.Web
@@ -67,12 +67,14 @@
                     <input type="password"
                            class="form-control"
                            @bind="@AppState.UserProfile.Password"
-                           placeholder="Enter your password" />
+                           placeholder="Enter your password"
+                           disabled="@IsBusy" />
+                    @PasswordStatus
                 </InputField>
 
                 <Action>
-                    <HiggsButton Click="@PasswordVerification"
-                                 Text="Login"
+                    <HiggsButton Click="@PasswordVerification" IsBusy="@IsBusy"
+                                 Text="@(IsBusy ? BusyText : "Login")"
                                  Class="btn btn-primary w-100"
                                  ButtonType="ButtonType.Submit" />
                 </Action>
@@ -228,16 +230,18 @@ else
                                         <i class="fa fa-lock input-icon"></i>
                                         <input type="password"
                                                @bind="@AppState.UserProfile.Password"
-                                               placeholder="Enter your password" />
+                                               placeholder="Enter your password"
+                                       disabled="@IsBusy" />
                                         <button type="button" class="toggle-password">
                                             <i class="fa fa-eye-slash"></i>
                                         </button>
                                     </div>
+                                    @PasswordStatus
                                 </InputField>
 
                                 <Action>
-                                    <HiggsButton Click="@PasswordVerification"
-                                                 Text="@ActionName"
+                                    <HiggsButton Click="@PasswordVerification" IsBusy="@IsBusy"
+                                                 Text="@(IsBusy ? BusyText : ActionName)"
                                                  Class="konnect-button"
                                                  ButtonType="ButtonType.Submit" />
                                 </Action>
@@ -346,12 +350,14 @@ else
                             <InputField>
                                 <input type="password"
                                        @bind="@AppState.UserProfile.Password"
-                                       placeholder="Enter your password" />
+                                       placeholder="Enter your password"
+                                       disabled="@IsBusy" />
+                                @PasswordStatus
                             </InputField>
 
                             <Action>
-                                <HiggsButton Click="@PasswordVerification"
-                                             Text="@ActionName"
+                                <HiggsButton Click="@PasswordVerification" IsBusy="@IsBusy"
+                                             Text="@(IsBusy ? BusyText : ActionName)"
                                              Class="back-button button button-full button-s button-round-small bg-highlight top-30 bottom-30"
                                              ButtonType="ButtonType.Submit" />
                             </Action>
@@ -408,6 +414,23 @@ else
     [Parameter] public string FormName { get; set; }
     [Parameter] public string FormDescription { get; set; }
 
+    /// <summary>Message shown under the password field, e.g. "That mobile number and password don't match".</summary>
+    [Parameter] public string? ErrorMessage { get; set; }
+    /// <summary>True while signing in: the password field and button are disabled and the button says BusyText.</summary>
+    [Parameter] public bool IsBusy { get; set; }
+    [Parameter] public string BusyText { get; set; } = "Signing in...";
+
+    private RenderFragment PasswordStatus => __builder =>
+    {
+        if (!string.IsNullOrWhiteSpace(ErrorMessage))
+        {
+            <div class="higgs-identity-error" role="alert"
+                 style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#FDECEC;color:#B42318;font-size:13px;line-height:1.35;">
+                <i class="fas fa-exclamation-circle" style="margin-right:6px;"></i>@ErrorMessage
+            </div>
+        }
+    };
+
     [Parameter] public EventCallback<(IdentityStage, ApplicationState)> OnLogin { get; set; }
     [Parameter] public EventCallback<(IdentityStage, ApplicationState)> OnRegister { get; set; }
     [Parameter] public EventCallback<(IdentityStage, ApplicationState)> OnUserNameVerification { get; set; }
@@ -429,7 +452,7 @@ else
         => OnUserNameVerification.InvokeAsync((identityStage, AppState));
 
     private Task PasswordVerification(MouseEventArgs e)
-        => OnPasswordVerification.InvokeAsync((identityStage, AppState));
+        => IsBusy ? Task.CompletedTask : OnPasswordVerification.InvokeAsync((identityStage, AppState));
 
     private Task OTPVerification(MouseEventArgs e)
         => OnOTPVerification.InvokeAsync((identityStage, AppState));

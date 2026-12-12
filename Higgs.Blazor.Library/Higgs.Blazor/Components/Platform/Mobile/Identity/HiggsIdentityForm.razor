@@ -73,6 +73,8 @@
                              BackgroundImage="@Image"
                              FormName="@FormName"
                              FormDescription="@FormDescription"
+                             ErrorMessage="@ErrorMessage"
+                             IsBusy="@IsBusy"
                              OnLogin="@((args) => OnActionHandler(args.Item1, args.Item2))"
                              OnPasswordVerification="@((args) => OnActionHandler(args.Item1, args.Item2))"
                              OnOTPVerification="@((args) => OnActionHandler(args.Item1, args.Item2))"
@@ -126,6 +128,10 @@
     [Parameter] public bool ShowRoleSelectionBackButton { get; set; } = true;
     [Parameter] public EventCallback<(IdentityStage, ApplicationState, PartnerRole)> OnRoleSelectedAction { get; set; }
     [Parameter] public bool ShowBackButton { get; set; } = false;
+    /// <summary>Sign-in error to show under the password field.</summary>
+    [Parameter] public string? ErrorMessage { get; set; }
+    /// <summary>True while signing in (disables the password step).</summary>
+    [Parameter] public bool IsBusy { get; set; }
 
 
     private bool ShouldRenderIdentityMethod(IdentityStage stage)
