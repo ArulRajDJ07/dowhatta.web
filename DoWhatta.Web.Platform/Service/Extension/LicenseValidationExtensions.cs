@@ -20,6 +20,7 @@ public static class LicenseValidationExtensions
         var settings = configuration.GetSection(LicenseSettings.SectionName).Get<LicenseSettings>() ?? new LicenseSettings();
         services.AddSingleton(settings);
         services.AddSingleton<LicenseContext>();
+        services.AddSingleton<Product.IProductContext, Product.ProductContext>();
         services.AddHttpClient<ILicenseClient, LicenseClient>(client => client.Timeout = TimeSpan.FromSeconds(30));
         return services;
     }
@@ -28,8 +29,9 @@ public static class LicenseValidationExtensions
     /// Checks the configured license key against the Platform API and records the outcome in LicenseContext.
     /// It never throws: the host decides what a blocked license means (the web app shows a license page).
     /// <list type="bullet">
-    /// <item>Valid: the organization and product from the key replace the ids in ProductSettings.</item>
-    /// <item>No key configured: warns and keeps the ProductSettings ids (development fallback).</item>
+    /// <item>Valid: IProductContext uses the organization and product from the key (ProductSettings ids are ignored).</item>
+    /// <item>No key configured: warns and IProductContext falls back to the ProductSettings ids, unless
+    /// LicenseManagement:RequireKey is true, which makes it a license problem (status Invalid).</item>
     /// <item>Rejected key: status Invalid (blocked).</item>
     /// <item>API unreachable: keeps an earlier Valid result if there is one; otherwise status Unreachable (blocked).</item>
     /// </list>
@@ -50,6 +52,14 @@ public static class LicenseValidationExtensions
             licenseContext.OrganizationId = productSettings.OrganizationId;
             licenseContext.ProductId = productSettings.ProductId;
             licenseContext.Message = "License validation is turned off.";
+            return licenseContext.Status;
+        }
+
+        if (string.IsNullOrWhiteSpace(licenseSettings.LicenseKey) && licenseSettings.RequireKey)
+        {
+            logger.LogError("No license key configured and LicenseManagement:RequireKey is true.");
+            licenseContext.Status = LicenseStatus.Invalid;
+            licenseContext.Message = "No license key is configured for this app.";
             return licenseContext.Status;
         }
 
@@ -104,9 +114,7 @@ public static class LicenseValidationExtensions
                 productSettings.OrganizationId, productSettings.ProductId, result.OrganizationId, result.ProductId);
         }
 
-        productSettings.OrganizationId = result.OrganizationId.Value;
-        productSettings.ProductId = result.ProductId.Value;
-
+        // ProductSettings stays as configured; IProductContext reads the ids from LicenseContext.
         licenseContext.Status = LicenseStatus.Valid;
         licenseContext.OrganizationId = result.OrganizationId.Value;
         licenseContext.ProductId = result.ProductId.Value;

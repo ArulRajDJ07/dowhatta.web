@@ -23,7 +23,6 @@ public partial class WorkflowBuilderPage : ComponentBase, IDisposable
     private const string TriggerTabExisting = "existing";
     private const string DefaultActionMethod = "GET";
     private const string DefaultActionMode = "internal";
-    private const int DefaultOrganizationId = 1;
     private const int TaskDelayShort = 50;
     private const int TaskDelayMedium = 100;
     private const int TaskDelayLong = 300;
@@ -35,6 +34,7 @@ public partial class WorkflowBuilderPage : ComponentBase, IDisposable
     
     [Inject] private LayoutManagerService LayoutManager { get; set; } = default!;
     [Inject] private NavManager NavigationManager { get; set; } = default!;
+    [Inject] private DoWhatta.Web.Platform.Service.Product.IProductContext ProductContext { get; set; } = default!;
     
     #endregion
 
@@ -224,7 +224,7 @@ public partial class WorkflowBuilderPage : ComponentBase, IDisposable
         try
         {
             await Task.Delay(TaskDelayMedium);
-            var apiProducts = await LicenseService.GetAllProductbyOrganization(DefaultOrganizationId);
+            var apiProducts = await LicenseService.GetAllProductbyOrganization(ProductContext.OrganizationId > 0 ? ProductContext.OrganizationId : 1);
             await Task.Delay(TaskDelayMedium);
 
             if (apiProducts == null || !apiProducts.Any())

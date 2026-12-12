@@ -5,7 +5,7 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Threading.Tasks;
-using DoWhatta.Web.Platform.Service.Settings;
+using DoWhatta.Web.Platform.Service.Product;
 using Higgs.Blazor.Foundation.Session.Context;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.Logging;
@@ -35,14 +35,14 @@ namespace DoWhatta.Web.Products.KonnetIN.Core.Runtime
         private static readonly JsonSerializerOptions Json = new() { PropertyNameCaseInsensitive = true };
 
         private readonly IDoWhattaContextService _appContext;
-        private readonly ProductSettings _product;
+        private readonly IProductContext _product;
         private readonly ILogger<RuntimeService> _logger;
         private readonly string? _baseUrl;
 
         private readonly Dictionary<string, RuntimeContext> _contexts = new(StringComparer.OrdinalIgnoreCase);
         private RuntimeSnapshot? _snapshot;
 
-        public RuntimeService(IDoWhattaContextService appContext, ProductSettings product, IConfiguration config, ILogger<RuntimeService> logger)
+        public RuntimeService(IDoWhattaContextService appContext, IProductContext product, IConfiguration config, ILogger<RuntimeService> logger)
         {
             _appContext = appContext;
             _product = product;
@@ -128,6 +128,11 @@ namespace DoWhatta.Web.Products.KonnetIN.Core.Runtime
         private async Task<T?> GetAsync<T>(string path) where T : class
         {
             if (_baseUrl == null) return null;
+            if (!_product.IsAvailable)
+            {
+                _logger.LogWarning("Runtime call {Path} skipped: no licensed organization/product ({Source}).", path, _product.Source);
+                return null;
+            }
             var token = _appContext.Current?.Token;
             if (string.IsNullOrWhiteSpace(token)) return null;
             try
