@@ -1,0 +1,492 @@
+@page "/app/{*Route}"
+@layout KonnectINMaster
+@using System.Text.Json
+@using DoWhatta.Web.Products.KonnetIN.Core.Runtime
+@inject IRuntimeService Runtime
+@inject HiggsAppStateService AppStateService
+@inject NavigationManager Nav
+
+<div class="rt-page">
+    @if (_loading)
+    {
+        <div class="rt-state">Loading…</div>
+    }
+    else if (_error != null)
+    {
+        <div class="rt-state rt-error">
+            <p>@_error</p>
+            <button class="rt-btn" @onclick="@(() => Nav.NavigateTo("/"))">Back to login</button>
+        </div>
+    }
+    else if (_match != null)
+    {
+        @if (_menuGroups.Count > 0)
+        {
+            <nav class="rt-menu">
+                @foreach (var group in _menuGroups)
+                {
+                    <div class="rt-menu-group">
+                        @if (!string.IsNullOrWhiteSpace(group.Title))
+                        {
+                            <span class="rt-menu-title">@group.Title</span>
+                        }
+                        <div class="rt-menu-items">
+                            @foreach (var item in group.Items)
+                            {
+                                var route = RuntimeService.Normalize(item.Route);
+                                <a class="rt-chip @(IsCurrent(route) ? "active" : "")" href="@($"app/{route}{(Platform == "Portal" ? "?platform=Portal" : "")}")">@item.Name</a>
+                            }
+                        </div>
+                    </div>
+                }
+            </nav>
+        }
+
+        <header class="rt-header">
+            <h1>@_match.Page.Name</h1>
+            <span class="rt-sub">@_match.Feature.Name · snapshot v@(_snapshotVersion)</span>
+        </header>
+
+        @if (!_allowed)
+        {
+            <div class="rt-state rt-error">Your role can't open this page.</div>
+        }
+        else
+        {
+            @foreach (var section in Sections())
+            {
+                var fields = Fields(section);
+                <section class="rt-card">
+                    <h2>@section.Name</h2>
+                    @if (!string.IsNullOrWhiteSpace(section.Description))
+                    {
+                        <p class="rt-desc">@section.Description</p>
+                    }
+
+                    @if (_data.TryGetValue(section.SectionId, out var bound) && bound.IsList)
+                    {
+                        @if (bound.Items.Count == 0)
+                        {
+                            <div class="rt-empty">No @(section.EntityName ?? "records") yet<br /><small>@string.Join(" · ", fields.Select(f => f.Name))</small></div>
+                        }
+                        @foreach (var item in bound.Items)
+                        {
+                            <div class="rt-row rt-item">
+                                @foreach (var f in fields)
+                                {
+                                    <div class="rt-col" style="grid-column: span @Span(f)">@RenderBound(f, item)</div>
+                                }
+                            </div>
+                        }
+                    }
+                    else if (bound != null)
+                    {
+                        @foreach (var row in fields.GroupBy(f => f.Row).OrderBy(g => g.Key))
+                        {
+                            <div class="rt-row">
+                                @foreach (var f in row.OrderBy(x => x.DisplayOrder))
+                                {
+                                    <div class="rt-col" style="grid-column: span @Span(f)">@RenderBound(f, bound.Object)</div>
+                                }
+                            </div>
+                        }
+                    }
+                    else if (IsListSection(fields))
+                    {
+                        <div class="rt-table-wrap">
+                            <table class="rt-table">
+                                <thead><tr>@foreach (var f in fields) { <th>@f.Name</th> }</tr></thead>
+                                <tbody><tr><td colspan="@fields.Count" class="rt-empty">No @(section.EntityName ?? "records") yet</td></tr></tbody>
+                            </table>
+                        </div>
+                    }
+                    else
+                    {
+                        @foreach (var row in fields.GroupBy(f => f.Row).OrderBy(g => g.Key))
+                        {
+                            <div class="rt-row">
+                                @foreach (var f in row.OrderBy(x => x.DisplayOrder))
+                                {
+                                    <div class="rt-col" style="grid-column: span @Span(f)">
+                                        @if (IsBoundOnlyType(f.FieldType)) { @RenderBound(f, null) } else { @RenderField(f) }
+                                    </div>
+                                }
+                            </div>
+                        }
+                    }
+                </section>
+            }
+
+            @if (HasEditableFields())
+            {
+                <div class="rt-actions">
+                    @if (_notice != null)
+                    {
+                        <p class="rt-notice">@_notice</p>
+                    }
+                    <button class="rt-btn" @onclick="Submit">Save</button>
+                </div>
+            }
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public string? Route { get; set; }
+
+    private bool _loading = true;
+    private string? _error;
+    private string? _notice;
+    private bool _allowed = true;
+    private string? _snapshotVersion;
+    private RuntimePageMatch? _match;
+    private RuntimeContext? _context;
+    private List<MenuGroup> _menuGroups = new();
+    private readonly Dictionary<string, string?> _values = new();
+    private readonly Dictionary<string, HashSet<string>> _multi = new();
+
+    // Channel whose menus/landing to use: Mobile (default) or Portal, e.g. /app/admin/dashboard?platform=Portal
+    [SupplyParameterFromQuery(Name = "platform")] public string? PlatformQuery { get; set; }
+    private string Platform => string.Equals(PlatformQuery, "Portal", StringComparison.OrdinalIgnoreCase) ? "Portal" : "Mobile";
+
+    private record MenuGroup(string? Title, List<RuntimeNavItem> Items);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _loading = true;
+        _error = _notice = null;
+        _values.Clear();
+        _multi.Clear();
+
+        if (!Runtime.IsConfigured)
+        {
+            _error = "The runtime API address isn't configured (DoWhattaRuntime:ProductApiBaseUrl).";
+            _loading = false;
+            return;
+        }
+
+        _context = await Runtime.GetContextAsync(Platform);
+        var snapshot = await Runtime.GetSnapshotAsync();
+        if (_context == null || snapshot == null)
+        {
+            _error = "Couldn't load the app from the runtime API. Please sign in again.";
+            _loading = false;
+            return;
+        }
+        _snapshotVersion = snapshot.Version ?? _context.SnapshotVersion;
+
+        var route = RuntimeService.Normalize(Route) ?? await Runtime.GetLandingRouteAsync(Platform);
+        _match = route == null ? null : await Runtime.FindPageAsync(route);
+        if (_match == null)
+        {
+            _error = $"Page '{route}' isn't in the published snapshot (v{_snapshotVersion}).";
+            _loading = false;
+            return;
+        }
+
+        var roles = _context.UserContext?.RoleKeys ?? new();
+        var pageRoles = _match.Page.AllowedRoles ?? new();
+        _allowed = pageRoles.Count == 0 || roles.Any(r => pageRoles.Contains(r, StringComparer.OrdinalIgnoreCase));
+
+        BuildMenu();
+        if (_allowed) await LoadSectionDataAsync();
+        AppStateService.SetCustomTitle(_match.Page.Name ?? "Konnet");
+        _loading = false;
+    }
+
+    private void BuildMenu()
+    {
+        var items = (_context?.NavigationModel?.Items ?? new()).Where(i => i.IsVisible).ToList();
+        _menuGroups = items
+            .Where(i => string.Equals(i.Type, "Category", StringComparison.OrdinalIgnoreCase))
+            .OrderBy(c => c.DisplayOrder)
+            .Select(c => new MenuGroup(c.Name, items.Where(i => i.ParentId == c.Id && !string.IsNullOrWhiteSpace(i.Route)).OrderBy(i => i.DisplayOrder).ToList()))
+            .Where(g => g.Items.Count > 0)
+            .ToList();
+
+        var loose = items.Where(i => !string.IsNullOrWhiteSpace(i.Route) && (i.ParentId == null || items.All(p => p.Id != i.ParentId)))
+                         .OrderBy(i => i.DisplayOrder).ToList();
+        if (loose.Count > 0) _menuGroups.Insert(0, new MenuGroup(null, loose));
+    }
+
+    private bool IsCurrent(string? route)
+        => route != null && string.Equals(route, RuntimeService.Normalize(_match?.Page.Route), StringComparison.OrdinalIgnoreCase);
+
+    private IEnumerable<RuntimeSection> Sections()
+        => (_match?.Page.Sections ?? new()).Where(s => s.IsVisible).OrderBy(s => s.DisplayOrder);
+
+    private static List<RuntimeField> Fields(RuntimeSection s)
+        => (s.Fields ?? new()).Where(f => f.IsVisible && f.IsActive).OrderBy(f => f.Row).ThenBy(f => f.DisplayOrder).ToList();
+
+    // A section whose fields are all read-only inputs (no Label/Map widgets) describes columns of a list.
+    private static bool IsListSection(List<RuntimeField> fields)
+        => fields.Count > 0 && fields.All(f => f.IsReadOnly && !IsDisplayType(f.FieldType));
+
+    private static readonly HashSet<string> DisplayTypes = new(StringComparer.OrdinalIgnoreCase) { "Label", "Map", "ProgressBar", "Button" };
+    private static bool IsDisplayType(string? type) => type != null && DisplayTypes.Contains(type);
+    private static bool IsBoundOnlyType(string? type) => IsDisplayType(type);
+    private static int Span(RuntimeField f) => Math.Clamp(f.Width <= 0 ? 12 : f.Width, 1, 12);
+
+    // ---- OnLoad data binding (section workflowJson: events.OnLoad[] callApi with resultPath / bindAs) ----
+
+    private sealed class SectionData
+    {
+        public bool IsList { get; init; }
+        public JsonElement? Object { get; init; }
+        public List<JsonElement> Items { get; init; } = new();
+    }
+
+    private readonly Dictionary<int, SectionData> _data = new();
+
+    private async Task LoadSectionDataAsync()
+    {
+        _data.Clear();
+        var responses = new Dictionary<string, JsonElement?>(StringComparer.OrdinalIgnoreCase);
+        foreach (var section in Sections())
+        {
+            var call = OnLoadCall(section.WorkflowJson);
+            if (call == null) continue;
+            if (!responses.TryGetValue(call.Value.Url, out var body))
+                responses[call.Value.Url] = body = await Runtime.GetDataAsync(call.Value.Url);
+
+            JsonElement? node = body;
+            if (node.HasValue && !string.IsNullOrWhiteSpace(call.Value.ResultPath))
+                node = Lookup(node.Value, call.Value.ResultPath);
+
+            var isList = string.Equals(call.Value.BindAs, "list", StringComparison.OrdinalIgnoreCase);
+            _data[section.SectionId] = new SectionData
+            {
+                IsList = isList,
+                Object = !isList && node is { ValueKind: JsonValueKind.Object } ? node : null,
+                Items = isList && node is { ValueKind: JsonValueKind.Array } ? node.Value.EnumerateArray().ToList() : new()
+            };
+        }
+    }
+
+    private static (string Url, string? ResultPath, string? BindAs)? OnLoadCall(string? workflowJson)
+    {
+        if (string.IsNullOrWhiteSpace(workflowJson)) return null;
+        try
+        {
+            using var doc = JsonDocument.Parse(workflowJson);
+            if (!doc.RootElement.TryGetProperty("events", out var events) || !events.TryGetProperty("OnLoad", out var onLoad) || onLoad.ValueKind != JsonValueKind.Array) return null;
+            foreach (var step in onLoad.EnumerateArray())
+            {
+                if (Str(step, "action") is not "callApi") continue;
+                var method = Str(step, "httpMethod") ?? "GET";
+                var url = Str(step, "url");
+                if (url == null || !method.Equals("GET", StringComparison.OrdinalIgnoreCase)) continue;
+                return (url, Str(step, "resultPath"), Str(step, "bindAs"));
+            }
+        }
+        catch (JsonException) { }
+        return null;
+    }
+
+    private static string? Str(JsonElement e, string name)
+        => e.ValueKind == JsonValueKind.Object && e.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+
+    // Case-insensitive property lookup; dotted paths allowed ("a.b").
+    private static JsonElement? Lookup(JsonElement e, string path)
+    {
+        JsonElement? cur = e;
+        foreach (var part in path.Split('.', StringSplitOptions.RemoveEmptyEntries))
+        {
+            if (cur is not { ValueKind: JsonValueKind.Object }) return null;
+            JsonElement? next = null;
+            foreach (var p in cur.Value.EnumerateObject())
+                if (string.Equals(p.Name, part, StringComparison.OrdinalIgnoreCase)) { next = p.Value; break; }
+            cur = next;
+        }
+        return cur;
+    }
+
+    private static string? BoundText(RuntimeField f, JsonElement? source)
+    {
+        if (source == null || f.EntityFieldName == null) return null;
+        var v = Lookup(source.Value, f.EntityFieldName);
+        if (v == null || v.Value.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined) return null;
+        var type = f.FieldType ?? "";
+        var e = v.Value;
+        if (type.Equals("Currency", StringComparison.OrdinalIgnoreCase) && e.TryGetDecimal(out var amount)) return "₹" + amount.ToString("N0");
+        if (type.Equals("ToggleSwitch", StringComparison.OrdinalIgnoreCase)) return e.ValueKind == JsonValueKind.True ? "On" : "Off";
+        if (type.Equals("Date", StringComparison.OrdinalIgnoreCase) && e.ValueKind == JsonValueKind.String && DateTime.TryParse(e.GetString(), out var d)) return d.ToString("dd MMM yyyy");
+        return e.ValueKind == JsonValueKind.String ? e.GetString() : e.ToString();
+    }
+
+    private RenderFragment RenderBound(RuntimeField f, JsonElement? source) => __builder =>
+    {
+        var type = (f.FieldType ?? "").ToLowerInvariant();
+        var text = BoundText(f, source);
+        switch (type)
+        {
+            case "button":
+                var target = RuntimeService.Normalize(f.Value);
+                <a class="rt-btn rt-btn-outline" href="@(target == null ? "#" : $"app/{target}")">@f.Name</a>
+                break;
+            case "progressbar":
+                var pct = Math.Clamp(double.TryParse(text, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var p) ? p : 0, 0, 100);
+                <div class="rt-label">@f.Name · @pct.ToString("0")%</div>
+                <div class="rt-bar"><div style="width:@(pct.ToString("0", System.Globalization.CultureInfo.InvariantCulture))%"></div></div>
+                break;
+            case "map":
+                <div class="rt-label">@f.Name</div>
+                <div class="rt-map">Map: @f.EntityFieldName</div>
+                break;
+            case "label" when text != null && double.TryParse(text, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out _):
+                <div class="rt-stat">@text</div>
+                <div class="rt-label">@f.Name</div>
+                break;
+            default:
+                <div class="rt-label">@f.Name</div>
+                <div class="rt-value">@(text ?? "—")</div>
+                break;
+        }
+    };
+
+    private bool HasEditableFields()
+        => Sections().SelectMany(Fields).Any(f => !f.IsReadOnly && !IsDisplayType(f.FieldType));
+
+    private static string Key(RuntimeField f) => f.EntityFieldName ?? f.FieldId.ToString();
+
+    private static List<string> Options(RuntimeField f)
+    {
+        if (string.IsNullOrWhiteSpace(f.OptionsJson)) return new();
+        try { return JsonSerializer.Deserialize<List<string>>(f.OptionsJson) ?? new(); }
+        catch { return new(); }
+    }
+
+    private string? Get(RuntimeField f) => _values.TryGetValue(Key(f), out var v) ? v : f.Value;
+    private void Set(RuntimeField f, object? v) { _values[Key(f)] = v?.ToString(); _notice = null; }
+
+    private bool IsChecked(RuntimeField f, string option) => _multi.TryGetValue(Key(f), out var set) && set.Contains(option);
+    private void Toggle(RuntimeField f, string option)
+    {
+        if (!_multi.TryGetValue(Key(f), out var set)) _multi[Key(f)] = set = new();
+        if (!set.Remove(option)) set.Add(option);
+        _values[Key(f)] = string.Join(",", set);
+        _notice = null;
+    }
+
+    private void Submit()
+    {
+        var missing = Sections().SelectMany(Fields)
+            .Where(f => f.IsRequired && !f.IsReadOnly && !IsDisplayType(f.FieldType) && !string.Equals(f.FieldType, "ToggleSwitch", StringComparison.OrdinalIgnoreCase))
+            .Where(f => string.IsNullOrWhiteSpace(Get(f)))
+            .Select(f => f.Name).ToList();
+        _notice = missing.Count > 0
+            ? "Please fill in: " + string.Join(", ", missing)
+            : "Looks good. Saving isn't connected to the API yet.";
+    }
+
+    private RenderFragment RenderField(RuntimeField f) => __builder =>
+    {
+        var type = (f.FieldType ?? "TextBox").ToLowerInvariant();
+        var id = $"f{f.FieldId}";
+        var options = Options(f);
+
+        <label class="rt-label" for="@id">@f.Name@(f.IsRequired ? " *" : "")</label>
+        switch (type)
+        {
+            case "label":
+                <div class="rt-stat">—</div>
+                break;
+            case "map":
+                <div class="rt-map">Map: @f.EntityFieldName</div>
+                break;
+            case "textarea":
+                <textarea id="@id" class="rt-input" rows="3" placeholder="@f.Placeholder" readonly="@f.IsReadOnly" value="@Get(f)" @onchange="@(e => Set(f, e.Value))"></textarea>
+                break;
+            case "radiobutton":
+                <div class="rt-options">
+                    @if (options.Count == 0) { <span class="rt-hint">No options defined</span> }
+                    @foreach (var o in options)
+                    {
+                        <label class="rt-option @(Get(f) == o ? "selected" : "")">
+                            <input type="radio" name="@id" checked="@(Get(f) == o)" disabled="@f.IsReadOnly" @onchange="@(() => Set(f, o))" /> @o
+                        </label>
+                    }
+                </div>
+                break;
+            case "dropdown":
+                <select id="@id" class="rt-input" disabled="@f.IsReadOnly" @onchange="@(e => Set(f, e.Value))">
+                    <option value="">@(options.Count == 0 ? "No options defined" : "Select…")</option>
+                    @foreach (var o in options) { <option value="@o" selected="@(Get(f) == o)">@o</option> }
+                </select>
+                break;
+            case "multiselect":
+                <div class="rt-options">
+                    @if (options.Count == 0) { <span class="rt-hint">No options defined</span> }
+                    @foreach (var o in options)
+                    {
+                        <label class="rt-option @(IsChecked(f, o) ? "selected" : "")">
+                            <input type="checkbox" checked="@IsChecked(f, o)" disabled="@f.IsReadOnly" @onchange="@(() => Toggle(f, o))" /> @o
+                        </label>
+                    }
+                </div>
+                break;
+            case "toggleswitch":
+            case "checkbox":
+                <label class="rt-toggle">
+                    <input id="@id" type="checkbox" checked="@(Get(f) == "True")" disabled="@f.IsReadOnly" @onchange="@(e => Set(f, e.Value))" />
+                    <span>@(Get(f) == "True" ? "On" : "Off")</span>
+                </label>
+                break;
+            case "fileupload":
+                <input id="@id" type="file" class="rt-input" disabled="@f.IsReadOnly" />
+                break;
+            default:
+                var inputType = type switch
+                {
+                    "telephone" => "tel",
+                    "email" => "email",
+                    "number" or "currency" => "number",
+                    "date" => "date",
+                    "time" => "time",
+                    _ => "text"
+                };
+                <input id="@id" type="@inputType" class="rt-input" placeholder="@f.Placeholder" readonly="@f.IsReadOnly" value="@Get(f)" @onchange="@(e => Set(f, e.Value))" />
+                break;
+        }
+    };
+}
+
+<style>
+    .rt-page { padding: 64px 12px 80px; background: #F2F2F7; min-height: 100vh; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+    .rt-state { padding: 32px 16px; text-align: center; color: #6b6b70; }
+    .rt-error { color: #b42318; }
+    .rt-menu { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+    .rt-menu-title { display: block; font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #8E8E93; margin: 0 2px 4px; }
+    .rt-menu-items { display: flex; gap: 6px; overflow-x: auto; }
+    .rt-chip { white-space: nowrap; padding: 6px 12px; border-radius: 16px; background: #fff; color: #1A1A1A; font-size: 13px; text-decoration: none; border: 1px solid #e5e5ea; }
+    .rt-chip.active { background: #E63946; color: #fff; border-color: #E63946; }
+    .rt-header h1 { font-size: 22px; font-weight: 700; margin: 4px 2px 0; color: #1A1A1A; }
+    .rt-sub { font-size: 12px; color: #8E8E93; margin-left: 2px; }
+    .rt-card { background: #fff; border-radius: 12px; padding: 14px; margin-top: 12px; box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+    .rt-card h2 { font-size: 15px; font-weight: 600; margin: 0 0 10px; color: #1A1A1A; }
+    .rt-desc { font-size: 12px; color: #6b6b70; margin: -4px 0 10px; }
+    .rt-row { display: grid; grid-template-columns: repeat(12, 1fr); gap: 10px; margin-bottom: 10px; }
+    .rt-col { min-width: 0; }
+    .rt-label { display: block; font-size: 12px; font-weight: 600; color: #3a3a3c; margin-bottom: 4px; }
+    .rt-input { width: 100%; box-sizing: border-box; padding: 9px 10px; border: 1px solid #d1d1d6; border-radius: 8px; font-size: 14px; background: #fff; }
+    .rt-options { display: flex; flex-direction: column; gap: 6px; }
+    .rt-option { display: flex; align-items: center; gap: 8px; padding: 10px 12px; border: 1px solid #e5e5ea; border-radius: 10px; font-size: 14px; cursor: pointer; }
+    .rt-option.selected { border-color: #E63946; background: #FFF1F2; }
+    .rt-toggle { display: flex; align-items: center; gap: 8px; font-size: 14px; }
+    .rt-hint { font-size: 12px; color: #b0b0b5; font-style: italic; }
+    .rt-stat { font-size: 26px; font-weight: 700; color: #1A1A1A; }
+    .rt-map { height: 140px; border-radius: 10px; background: repeating-linear-gradient(45deg, #eef1f5, #eef1f5 10px, #e4e8ee 10px, #e4e8ee 20px); display: flex; align-items: center; justify-content: center; color: #6b6b70; font-size: 13px; }
+    .rt-table-wrap { overflow-x: auto; }
+    .rt-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .rt-table th { text-align: left; padding: 8px 6px; border-bottom: 1px solid #e5e5ea; color: #6b6b70; font-weight: 600; white-space: nowrap; }
+    .rt-empty { padding: 18px 6px; text-align: center; color: #8E8E93; }
+    .rt-actions { margin-top: 14px; }
+    .rt-btn { width: 100%; padding: 12px; border: none; border-radius: 10px; background: #E63946; color: #fff; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .rt-item { border-top: 1px solid #f0f0f3; padding-top: 8px; }
+    .rt-value { font-size: 14px; color: #1A1A1A; }
+    .rt-bar { height: 8px; border-radius: 4px; background: #f0f0f3; overflow: hidden; }
+    .rt-bar div { height: 100%; background: #E63946; }
+    .rt-btn-outline { display: block; text-align: center; text-decoration: none; background: #fff; color: #E63946; border: 1px solid #E63946; padding: 9px; font-size: 13px; }
+    .rt-empty small { font-size: 11px; color: #b0b0b5; }
+    .rt-notice { font-size: 13px; color: #3a3a3c; background: #fff; border-radius: 8px; padding: 8px 10px; margin: 0 0 8px; }
+</style>

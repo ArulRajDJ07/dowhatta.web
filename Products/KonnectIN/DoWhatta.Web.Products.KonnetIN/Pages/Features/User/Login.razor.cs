@@ -18,6 +18,8 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
 {
     public partial class Login : HiggsPageActionBase<UserResponse>
     {
+        [Inject] protected DoWhatta.Web.Products.KonnetIN.Core.Runtime.IRuntimeService Runtime { get; set; } = default!;
+
         #region Properties
         protected bool IsGetStarted { get; set; }
         protected bool IsRegister { get; set; }
@@ -505,8 +507,12 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
                 };
                 await BrowserService.SaveUserInfo(token, AppState.UserProfile.PhoneNumber, userData);
 
-                // Navigate without forceLoad to preserve in-memory context
-                PageNavigator.NavigateTo("/home", forceLoad: false);
+                // Land on the page the published snapshot names (runtime context landingRoute);
+                // fall back to the static home when the runtime API can't be reached.
+                // Navigate without forceLoad to preserve in-memory context.
+                Runtime.Clear();
+                var landing = await Runtime.GetLandingRouteAsync("Mobile");
+                PageNavigator.NavigateTo(landing != null ? $"/app/{landing}" : "/home", forceLoad: false);
 
             }
             catch (Exception ex)
