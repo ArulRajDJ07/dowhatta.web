@@ -29,5 +29,12 @@ namespace DoWhatta.Web.Platform.Service.Settings
 
         /// <summary>Minutes between retries while the API can't be reached. Default 5.</summary>
         public double RetryMinutes { get; set; } = 5;
+
+        /// <summary>
+        /// When true, running without a key is treated as a license problem instead of falling back to the
+        /// ProductSettings ids. Default false so existing deployments keep working; turn it on outside
+        /// development once every environment has its key.
+        /// </summary>
+        public bool RequireKey { get; set; }
     }
 }
