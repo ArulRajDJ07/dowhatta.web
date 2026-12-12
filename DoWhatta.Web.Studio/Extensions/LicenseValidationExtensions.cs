@@ -1,4 +1,5 @@
 using DoWhatta.Web.Platform.Service.Extension;
+using DoWhatta.Web.Platform.Service.Models;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -11,12 +12,13 @@ namespace DoWhatta.Web.Studio.Extensions;
 public static class LicenseValidationExtensions
 {
     /// <summary>
-    /// Validates the configured license key before the app starts serving requests.
+    /// Checks the configured license key before the app starts serving requests. It never throws:
+    /// a blocked license is shown by <see cref="Middleware.LicenseGateMiddleware"/> as a license problem page,
+    /// and <see cref="Services.LicenseRecheckService"/> keeps checking in the background.
     /// </summary>
-    /// <exception cref="InvalidOperationException">The license key was rejected or could not be checked.</exception>
-    public static async Task ValidateLicenseAsync(this WebApplication app)
+    public static async Task<LicenseStatus> ValidateLicenseAsync(this WebApplication app)
     {
         using var scope = app.Services.CreateScope();
-        await scope.ServiceProvider.ValidateLicenseAsync(app.Lifetime.ApplicationStopping);
+        return await scope.ServiceProvider.ValidateLicenseAsync(app.Lifetime.ApplicationStopping);
     }
 }

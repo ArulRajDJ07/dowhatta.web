@@ -35,6 +35,7 @@ builder.Services.AddSingleton(productSettings ?? new ProductSettings());
 
 // License key (LicenseManagement:LicenseKey) -> organization and product, checked at start-up below
 builder.Services.AddLicenseValidation(builder.Configuration);
+builder.Services.AddHostedService<DoWhatta.Web.Studio.Services.LicenseRecheckService>();
 
 // Configure ThemeService with ProductVariant from configuration
 var productVariant = builder.Configuration["ProductSettings:ProductVariant"];
@@ -66,7 +67,8 @@ var app = builder.Build();
 // ============================================
 // Phase 1: License Validation on Startup
 // ============================================
-// No key configured: warns and keeps ProductSettings ids. Key configured but rejected: the app stops here.
+// No key configured: warns and keeps ProductSettings ids. Key rejected or never confirmed: the app still starts,
+// but LicenseGateMiddleware (below) answers every request with a License problem page until a re-check passes.
 await app.ValidateLicenseAsync();
 
 // Configure the HTTP request pipeline.
@@ -78,6 +80,9 @@ if (!app.Environment.IsDevelopment())
 }
 app.UseStatusCodePagesWithReExecute("/not-found", createScopeForStatusCodePages: true);
 app.UseHttpsRedirection();
+
+// License problem page while the license is blocked (before anything else serves the app)
+app.UseMiddleware<LicenseGateMiddleware>();
 
 // Use dynamic manifest middleware BEFORE static files
 app.UseMiddleware<DynamicManifestMiddleware>();
