@@ -1,0 +1,93 @@
+{
+    "organizationContext":  {
+                                "organizationId":  1,
+                                "name":  null
+                            },
+    "productContext":  {
+                           "productId":  1,
+                           "name":  "Konnet",
+                           "code":  "KONNET",
+                           "shortCode":  "KNT"
+                       },
+    "userContext":  {
+                        "userId":  "5",
+                        "displayName":  null,
+                        "roleKeys":  [
+                                         "0"
+                                     ]
+                    },
+    "featureSet":  {
+                       "enabledFeatureKeys":  [
+                                                  "onboarding"
+                                              ]
+                   },
+    "permissionModel":  {
+                            "permissions":  [
+                                                "feature.onboarding.view",
+                                                "page.onboarding/role.view",
+                                                "page.onboarding/role.edit",
+                                                "page.onboarding/mobile.view",
+                                                "page.onboarding/mobile.edit",
+                                                "page.onboarding/otp.view",
+                                                "page.onboarding/otp.edit",
+                                                "page.onboarding/profile.view",
+                                                "page.onboarding/profile.edit",
+                                                "page.onboarding/documents.view",
+                                                "page.onboarding/documents.edit"
+                                            ]
+                        },
+    "navigationModel":  {
+                            "items":  [
+                                          {
+                                              "id":  5,
+                                              "parentId":  null,
+                                              "type":  "Category",
+                                              "platform":  "Mobile",
+                                              "name":  "Field Partner",
+                                              "icon":  "bike",
+                                              "route":  null,
+                                              "featureKey":  null,
+                                              "pageKey":  null,
+                                              "displayOrder":  2,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  9,
+                                              "parentId":  null,
+                                              "type":  "Category",
+                                              "platform":  "Mobile",
+                                              "name":  "Apartment Partner",
+                                              "icon":  "building",
+                                              "route":  null,
+                                              "featureKey":  null,
+                                              "pageKey":  null,
+                                              "displayOrder":  3,
+                                              "isVisible":  true
+                                          },
+                                          {
+                                              "id":  12,
+                                              "parentId":  null,
+                                              "type":  "Category",
+                                              "platform":  "Mobile",
+                                              "name":  "Brand Partner",
+                                              "icon":  "megaphone",
+                                              "route":  null,
+                                              "featureKey":  null,
+                                              "pageKey":  null,
+                                              "displayOrder":  4,
+                                              "isVisible":  true
+                                          }
+                                      ]
+                        },
+    "applicationState":  {
+                             "landingRoute":  "onboarding/role"
+                         },
+    "routingPolicy":  {
+                          "mutationAllowed":  false,
+                          "authorizationMode":  "SnapshotOnly",
+                          "navigationMode":  "Declared",
+                          "featureActivation":  "Explicit"
+                      },
+    "snapshotId":  "7",
+    "snapshotVersion":  "6"
+}
