@@ -1,0 +1,29 @@
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+
+namespace DoWhatta.Web.Platform.Service.ProductApi
+{
+    public static class ProductApiExtensions
+    {
+        /// <summary>
+        /// Registers the shared Product API client (IProductApiClient) for every product.
+        /// Base address: DoWhattaRuntime:ProductApiBaseUrl. Timeout: DoWhattaRuntime:ProductApiTimeoutSeconds (default 30).
+        /// </summary>
+        public static IServiceCollection AddProductApiClient(this IServiceCollection services, IConfiguration configuration)
+        {
+            var baseUrl = configuration["DoWhattaRuntime:ProductApiBaseUrl"];
+            var timeout = int.TryParse(configuration["DoWhattaRuntime:ProductApiTimeoutSeconds"], out var s) && s > 0 ? s : 30;
+
+            services.AddTransient<CorrelationIdHandler>();
+            services.AddHttpClient(ProductApiClient.HttpClientName, client =>
+                {
+                    if (!string.IsNullOrWhiteSpace(baseUrl))
+                        client.BaseAddress = new Uri(baseUrl.TrimEnd('/') + "/");
+                    client.Timeout = TimeSpan.FromSeconds(timeout);
+                })
+                .AddHttpMessageHandler<CorrelationIdHandler>();
+            services.AddScoped<IProductApiClient, ProductApiClient>();
+            return services;
+        }
+    }
+}

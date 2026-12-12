@@ -1,0 +1,207 @@
+using System.Net;
+using System.Net.Http.Headers;
+using System.Net.Http.Json;
+using System.Text.Json;
+using DoWhatta.Web.Platform.Service.Product;
+using Higgs.Blazor.Foundation.Session.Context;
+using Microsoft.Extensions.Logging;
+
+namespace DoWhatta.Web.Platform.Service.ProductApi
+{
+    public enum ProductApiStatus
+    {
+        Ok,
+        /// <summary>DoWhattaRuntime:ProductApiBaseUrl isn't set.</summary>
+        NotConfigured,
+        /// <summary>No licensed organization/product to call for.</summary>
+        NoProduct,
+        /// <summary>Nobody is signed in, or the token was rejected (401).</summary>
+        Unauthorized,
+        /// <summary>Signed in, but not allowed (403).</summary>
+        Forbidden,
+        NotFound,
+        /// <summary>The API answered with another error (400, 409, 500, ...). See Problem.</summary>
+        Failed,
+        /// <summary>The API couldn't be reached or timed out.</summary>
+        Unreachable
+    }
+
+    /// <summary>The "title"/"detail" of an RFC 7807 ProblemDetails body, when the API sent one.</summary>
+    public sealed record ApiProblem(string? Title, string? Detail, int? Status);
+
+    public sealed record ProductApiResult<T>(ProductApiStatus Status, T? Value = default, int? StatusCode = null, ApiProblem? Problem = null)
+    {
+        public bool Succeeded => Status == ProductApiStatus.Ok;
+
+        /// <summary>A short message for the user; null on success.</summary>
+        public string? Message => Status switch
+        {
+            ProductApiStatus.Ok => null,
+            ProductApiStatus.Unauthorized => "Your session has ended. Please sign in again.",
+            ProductApiStatus.Forbidden => "You don't have access to this.",
+            ProductApiStatus.NotFound => "That wasn't found.",
+            ProductApiStatus.Unreachable => "We couldn't reach the server. Check your connection and try again.",
+            ProductApiStatus.NotConfigured => "The app's API address isn't configured.",
+            ProductApiStatus.NoProduct => "No licensed product is set up for this app.",
+            _ => Problem?.Detail ?? Problem?.Title ?? "Something went wrong. Please try again."
+        };
+    }
+
+    public interface IProductApiClient
+    {
+        bool IsConfigured { get; }
+
+        /// <summary>GET a Product API path (relative, e.g. "api/product/runtime/context?..."). Never throws.</summary>
+        Task<ProductApiResult<T>> GetAsync<T>(string path, CancellationToken cancellationToken = default);
+
+        /// <summary>POST/PUT/DELETE with a JSON body. Never throws.</summary>
+        Task<ProductApiResult<TResponse>> SendAsync<TResponse>(HttpMethod method, string path, object? body = null, CancellationToken cancellationToken = default);
+
+        /// <summary>Adds organizationId and productId to a path's query when it doesn't have them.</summary>
+        string WithProduct(string path);
+
+        /// <summary>Raised once per call that the API answers with 401 (the token expired or was revoked).</summary>
+        event Func<Task>? Unauthorized;
+    }
+
+    /// <summary>
+    /// The one client for the Product API. Every call carries the signed-in user's token, the organization and
+    /// product (X-Organization-Id / X-Product-Id headers; organizationId/productId in the query via WithProduct),
+    /// and a correlation id (CorrelationIdHandler); errors come back as a ProductApiResult with the API's
+    /// ProblemDetails instead of exceptions or silent nulls.
+    /// Scoped (one per circuit), because the token lives in the circuit's context: an IHttpClientFactory
+    /// DelegatingHandler runs in its own DI scope and can't see it, so the per-user headers are set here.
+    /// </summary>
+    public class ProductApiClient : IProductApiClient
+    {
+        public const string HttpClientName = "ProductApi";
+        private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+        private readonly IHttpClientFactory _factory;
+        private readonly IDoWhattaContextService _appContext;
+        private readonly IProductContext _product;
+        private readonly ILogger<ProductApiClient> _logger;
+
+        public ProductApiClient(IHttpClientFactory factory, IDoWhattaContextService appContext, IProductContext product, ILogger<ProductApiClient> logger)
+        {
+            _factory = factory;
+            _appContext = appContext;
+            _product = product;
+            _logger = logger;
+        }
+
+        public event Func<Task>? Unauthorized;
+
+        public bool IsConfigured => _factory.CreateClient(HttpClientName).BaseAddress != null;
+
+        public string WithProduct(string path)
+        {
+            if (path.Contains("organizationId=", StringComparison.OrdinalIgnoreCase)) return path;
+            var sep = path.Contains('?') ? "&" : "?";
+            return $"{path}{sep}organizationId={_product.OrganizationId}&productId={_product.ProductId}";
+        }
+
+        public Task<ProductApiResult<T>> GetAsync<T>(string path, CancellationToken cancellationToken = default)
+            => SendAsync<T>(HttpMethod.Get, path, null, cancellationToken);
+
+        public async Task<ProductApiResult<TResponse>> SendAsync<TResponse>(HttpMethod method, string path, object? body = null, CancellationToken cancellationToken = default)
+        {
+            var http = _factory.CreateClient(HttpClientName);
+            if (http.BaseAddress == null) return new(ProductApiStatus.NotConfigured);
+            if (!_product.IsAvailable)
+            {
+                _logger.LogWarning("Product API call {Path} skipped: no licensed organization/product ({Source}).", path, _product.Source);
+                return new(ProductApiStatus.NoProduct);
+            }
+
+            var token = _appContext.Current?.Token;
+            if (string.IsNullOrWhiteSpace(token))
+            {
+                // A new circuit (page reload, new tab) hasn't read the stored sign-in yet.
+                try { await _appContext.InitializeAsync(); }
+                catch (InvalidOperationException) { /* prerendering: browser storage isn't reachable yet */ }
+                token = _appContext.Current?.Token;
+            }
+            if (string.IsNullOrWhiteSpace(token)) return new(ProductApiStatus.Unauthorized);
+
+            try
+            {
+                using var request = new HttpRequestMessage(method, path.TrimStart('/'));
+                request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+                request.Headers.Add("X-Organization-Id", _product.OrganizationId.ToString());
+                request.Headers.Add("X-Product-Id", _product.ProductId.ToString());
+                if (body != null) request.Content = JsonContent.Create(body, options: Json);
+
+                using var response = await http.SendAsync(request, cancellationToken);
+                var code = (int)response.StatusCode;
+                if (response.IsSuccessStatusCode)
+                {
+                    if (response.StatusCode == HttpStatusCode.NoContent || response.Content.Headers.ContentLength == 0)
+                        return new(ProductApiStatus.Ok, default, code);
+                    var value = await response.Content.ReadFromJsonAsync<TResponse>(Json, cancellationToken);
+                    return new(ProductApiStatus.Ok, value, code);
+                }
+
+                var problem = await ReadProblemAsync(response, cancellationToken);
+                _logger.LogWarning("Product API {Method} {Path} returned {Status}: {Title}", method, path, code, problem?.Title);
+                switch (response.StatusCode)
+                {
+                    case HttpStatusCode.Unauthorized:
+                        if (Unauthorized != null) await Unauthorized.Invoke();
+                        return new(ProductApiStatus.Unauthorized, default, code, problem);
+                    case HttpStatusCode.Forbidden:
+                        return new(ProductApiStatus.Forbidden, default, code, problem);
+                    case HttpStatusCode.NotFound:
+                        return new(ProductApiStatus.NotFound, default, code, problem);
+                    default:
+                        return new(ProductApiStatus.Failed, default, code, problem);
+                }
+            }
+            catch (HttpRequestException ex)
+            {
+                _logger.LogWarning(ex, "Product API {Method} {Path} unreachable", method, path);
+                return new(ProductApiStatus.Unreachable);
+            }
+            catch (TaskCanceledException ex) when (!cancellationToken.IsCancellationRequested)
+            {
+                _logger.LogWarning(ex, "Product API {Method} {Path} timed out", method, path);
+                return new(ProductApiStatus.Unreachable);
+            }
+            catch (JsonException ex)
+            {
+                _logger.LogWarning(ex, "Product API {Method} {Path} sent a body that isn't the expected JSON", method, path);
+                return new(ProductApiStatus.Failed);
+            }
+        }
+
+        private static async Task<ApiProblem?> ReadProblemAsync(HttpResponseMessage response, CancellationToken ct)
+        {
+            try
+            {
+                var text = await response.Content.ReadAsStringAsync(ct);
+                if (string.IsNullOrWhiteSpace(text)) return null;
+                using var doc = JsonDocument.Parse(text);
+                if (doc.RootElement.ValueKind != JsonValueKind.Object) return new ApiProblem(text.Length > 200 ? text[..200] : text, null, (int)response.StatusCode);
+                string? Str(string name) => doc.RootElement.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+                return new ApiProblem(Str("title") ?? Str("message"), Str("detail"), (int)response.StatusCode);
+            }
+            catch (JsonException)
+            {
+                return null;
+            }
+        }
+    }
+
+    /// <summary>Adds an X-Correlation-Id to every Product API request (stateless, so safe as a DelegatingHandler).</summary>
+    public class CorrelationIdHandler : DelegatingHandler
+    {
+        public const string Header = "X-Correlation-Id";
+
+        protected override Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancellationToken)
+        {
+            if (!request.Headers.Contains(Header))
+                request.Headers.Add(Header, System.Diagnostics.Activity.Current?.TraceId.ToString() ?? Guid.NewGuid().ToString("N"));
+            return base.SendAsync(request, cancellationToken);
+        }
+    }
+}
