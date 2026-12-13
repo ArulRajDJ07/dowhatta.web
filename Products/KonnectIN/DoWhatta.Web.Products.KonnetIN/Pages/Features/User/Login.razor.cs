@@ -480,11 +480,14 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
                 }
 
                 // Land where the published metadata says (context landing, role landing, first menu page);
-                // "No access" when the user has no page; the static home when the runtime API can't be reached.
+                // "No access" when the user has no page; the shared problem screen when the metadata can't load.
                 // Navigate without forceLoad to preserve in-memory context.
                 Runtime.Clear();
                 var view = await RuntimeSession.EnsureLoadedAsync("Mobile");
-                var target = view == null ? "/home" : view.LandingRoute is { } landing ? $"/app/{landing}" : "/no-access";
+                var target = view != null
+                    ? view.LandingRoute is { } landing ? $"/app/{landing}" : "/no-access"
+                    : DoWhatta.Web.Platform.Service.Runtime.RuntimeFailure.PathFor(
+                        RuntimeSession.ErrorOf("Mobile")?.Kind ?? DoWhatta.Web.Platform.Service.Runtime.RuntimeFailureKind.ServerError, "/app");
                 PageNavigator.NavigateTo(target, forceLoad: false);
             }
             catch (Exception ex)

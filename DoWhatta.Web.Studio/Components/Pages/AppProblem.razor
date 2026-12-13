@@ -1,0 +1,40 @@
+@page "/app-problem/{Kind}"
+@using DoWhatta.Web.Platform.Service.Runtime
+@inject NavigationManager Navigation
+
+@*
+    One screen per runtime load failure, for every product (see RuntimeFailure): not published yet, not set up,
+    can't reach the server, server error. Signed-out users go to sign in, and users with no page to /no-access.
+*@
+
+<PageTitle>@_title</PageTitle>
+
+<div style="max-width:420px;margin:12vh auto 0;padding:0 20px;text-align:center;font-family:inherit;">
+    <h1 style="font-size:20px;font-weight:600;margin:0 0 8px;">@_title</h1>
+    <p style="color:#555;font-size:15px;margin:0 0 24px;">@_message</p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        @if (_canRetry)
+        {
+            <button type="button" class="btn btn-primary" @onclick="TryAgain">Try again</button>
+        }
+        <a class="btn btn-outline-secondary" href="signout">Sign out</a>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string? Kind { get; set; }
+    [SupplyParameterFromQuery(Name = "returnUrl")] public string? ReturnUrl { get; set; }
+
+    private string _title = "";
+    private string _message = "";
+    private bool _canRetry;
+
+    protected override void OnParametersSet()
+    {
+        var kind = RuntimeFailure.Parse(Kind) ?? RuntimeFailureKind.ServerError;
+        (_title, _message, _canRetry) = RuntimeFailure.Describe(kind);
+    }
+
+    // A fresh load starts a new runtime session and loads again.
+    private void TryAgain() => Navigation.NavigateTo(RuntimeFailure.LocalOnly(ReturnUrl), forceLoad: true);
+}
