@@ -2,7 +2,10 @@
 @inherits ComponentBase
 
 <div class="@FooterContainerClass">
-    @ChildContent
+    @* Items find their menu through this cascade, so OnItemSelected fires when one is clicked. *@
+    <CascadingValue Value="this" IsFixed="true">
+        @ChildContent
+    </CascadingValue>
 </div>
 
 @code {
@@ -31,4 +34,9 @@
         right: 0;
         z-index: 999;
     }
+
+    /* Inside the master page's #footer-menu the theme floats every div at 25% width: not for this bar or its items. */
+    #footer-menu .konnect-footer { width: auto; float: none; }
+    #footer-menu .konnect-footer > div { width: auto; float: none; flex: 1 1 0; min-width: 0; padding: 4px 2px; }
+    #footer-menu .konnect-footer > div span { display: block; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 </style>
