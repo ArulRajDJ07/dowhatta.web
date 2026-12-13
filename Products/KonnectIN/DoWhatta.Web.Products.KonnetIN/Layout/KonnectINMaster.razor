@@ -160,9 +160,7 @@
 
     private static string Href(RuntimeMenuItem item) => "/app/" + item.Route;
 
-    // Placeholder until icon names are mapped to Font Awesome classes (4.4).
-    private static string IconOf(RuntimeMenuItem item)
-        => item.Icon is { } i && i.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? i : "fas fa-circle";
+    private static string IconOf(RuntimeMenuItem item) => item.IconClass;
 
     private bool IsCurrent(RuntimeMenuItem item)
     {

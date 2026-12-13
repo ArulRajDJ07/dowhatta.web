@@ -5,12 +5,19 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     /// <summary>One menu entry: a page the user may open, and any sub-entries under it.</summary>
     public sealed record RuntimeMenuItem(long Id, string Name, string? Icon, string? Route, string? PageKey, IReadOnlyList<RuntimeMenuItem> Children)
     {
+        /// <summary>The Font Awesome class to show (<see cref="RuntimeIcons.Resolve"/>).</summary>
+        public string IconClass => RuntimeIcons.Resolve(Icon, Route, Name);
+
         /// <summary>This entry and every entry below it, depth first.</summary>
         public IEnumerable<RuntimeMenuItem> SelfAndDescendants() => new[] { this }.Concat(Children.SelectMany(c => c.SelfAndDescendants()));
     }
 
     /// <summary>A menu category with its entries. Title is null for entries that belong to no category.</summary>
-    public sealed record RuntimeMenuGroup(long? Id, string? Title, string? Icon, IReadOnlyList<RuntimeMenuItem> Items);
+    public sealed record RuntimeMenuGroup(long? Id, string? Title, string? Icon, IReadOnlyList<RuntimeMenuItem> Items)
+    {
+        /// <summary>The Font Awesome class to show (<see cref="RuntimeIcons.Resolve"/>).</summary>
+        public string IconClass => RuntimeIcons.Resolve(Icon, null, Title);
+    }
 
     /// <summary>The menu a user sees on one platform, built from metadata by <see cref="RuntimeMenuBuilder"/>.</summary>
     public sealed record RuntimeMenu(string Platform, IReadOnlyList<RuntimeMenuGroup> Groups)
