@@ -25,14 +25,13 @@
     <ProjectReference Include="..\Products\Studio\DoWhatta.Web.Products.StudioMobile\DoWhatta.Web.Products.StudioMobile.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Reference Include="DoWhatta.Platform.DTO">
-      <HintPath>..\Resource\DoWhatta.Platform.DTO.dll</HintPath>
-    </Reference>
-  </ItemGroup>
 
   <ItemGroup>
     <Folder Include="Models\Validation\" />
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Runtime models from dowhatta.api (packages\ local feed, see nuget.config) -->
+    <PackageReference Include="DoWhatta.Platform.DTO" Version="1.0.0-v5.20261213" />
+  </ItemGroup>
 </Project>

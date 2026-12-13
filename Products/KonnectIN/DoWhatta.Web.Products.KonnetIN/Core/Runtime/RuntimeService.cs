@@ -3,15 +3,23 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
+using DoWhatta.Platform.DTO.Runtime.Models;
 using DoWhatta.Web.Platform.Service.ProductApi;
 
 namespace DoWhatta.Web.Products.KonnetIN.Core.Runtime
 {
+    // Runtime shapes come from the API's own DTOs (DoWhatta.Platform.DTO package):
+    //   GET api/product/runtime/context?organizationId&productId&platform -> ApplicationRuntimeContextDto
+    //   GET api/product/runtime/snapshot/active?organizationId&productId  -> ApplicationContextSnapshotDto
+
+    /// <summary>A page resolved from the snapshot together with the feature it belongs to.</summary>
+    public record RuntimePageMatch(FeatureDto Feature, PageDto Page);
+
     public interface IRuntimeService
     {
         bool IsConfigured { get; }
-        Task<RuntimeContext?> GetContextAsync(string platform, bool refresh = false);
-        Task<RuntimeSnapshot?> GetSnapshotAsync(bool refresh = false);
+        Task<ApplicationRuntimeContextDto?> GetContextAsync(string platform, bool refresh = false);
+        Task<ApplicationContextSnapshotDto?> GetSnapshotAsync(bool refresh = false);
         /// <summary>Route to open after login, without a leading slash; null when the runtime can't be reached.</summary>
         Task<string?> GetLandingRouteAsync(string platform);
         Task<RuntimePageMatch?> FindPageAsync(string route);
@@ -28,8 +36,8 @@ namespace DoWhatta.Web.Products.KonnetIN.Core.Runtime
     {
         private readonly IProductApiClient _api;
 
-        private readonly Dictionary<string, RuntimeContext> _contexts = new(StringComparer.OrdinalIgnoreCase);
-        private RuntimeSnapshot? _snapshot;
+        private readonly Dictionary<string, ApplicationRuntimeContextDto> _contexts = new(StringComparer.OrdinalIgnoreCase);
+        private ApplicationContextSnapshotDto? _snapshot;
 
         public RuntimeService(IProductApiClient api)
         {
@@ -38,19 +46,19 @@ namespace DoWhatta.Web.Products.KonnetIN.Core.Runtime
 
         public bool IsConfigured => _api.IsConfigured;
 
-        public async Task<RuntimeContext?> GetContextAsync(string platform, bool refresh = false)
+        public async Task<ApplicationRuntimeContextDto?> GetContextAsync(string platform, bool refresh = false)
         {
             if (!refresh && _contexts.TryGetValue(platform, out var cached)) return cached;
-            var ctx = await GetAsync<RuntimeContext>(
+            var ctx = await GetAsync<ApplicationRuntimeContextDto>(
                 _api.WithProduct($"api/product/runtime/context?platform={Uri.EscapeDataString(platform)}"));
             if (ctx != null) _contexts[platform] = ctx;
             return ctx;
         }
 
-        public async Task<RuntimeSnapshot?> GetSnapshotAsync(bool refresh = false)
+        public async Task<ApplicationContextSnapshotDto?> GetSnapshotAsync(bool refresh = false)
         {
             if (!refresh && _snapshot != null) return _snapshot;
-            _snapshot = await GetAsync<RuntimeSnapshot>(_api.WithProduct("api/product/runtime/snapshot/active")) ?? _snapshot;
+            _snapshot = await GetAsync<ApplicationContextSnapshotDto>(_api.WithProduct("api/product/runtime/snapshot/active")) ?? _snapshot;
             return _snapshot;
         }
 
@@ -101,7 +109,7 @@ namespace DoWhatta.Web.Products.KonnetIN.Core.Runtime
         public static string? Normalize(string? route)
             => string.IsNullOrWhiteSpace(route) ? null : route.Trim().Trim('/');
 
-        private static int ParentOrder(RuntimeContext ctx, RuntimeNavItem item)
+        private static int ParentOrder(ApplicationRuntimeContextDto ctx, NavigationItemDto item)
             => item.ParentId == null ? item.DisplayOrder
                : ctx.NavigationModel.Items.FirstOrDefault(p => p.Id == item.ParentId)?.DisplayOrder ?? int.MaxValue;
 

@@ -31,12 +31,11 @@
     <Reference Include="DoWhatta.Platform">
       <HintPath>..\..\..\Resource\DoWhatta.Platform.dll</HintPath>
     </Reference>
-    <Reference Include="DoWhatta.Platform.DTO">
-      <HintPath>..\..\..\Resource\DoWhatta.Platform.DTO.dll</HintPath>
-    </Reference>
-    <Reference Include="DoWhatta.Platform.Entities">
-      <HintPath>..\..\..\Resource\DoWhatta.Platform.Entities.dll</HintPath>
-    </Reference>
   </ItemGroup>
 
+  <ItemGroup>
+    <!-- Runtime models from dowhatta.api (packages\ local feed, see nuget.config) -->
+    <PackageReference Include="DoWhatta.Platform.DTO" Version="1.0.0-v5.20261213" />
+    <PackageReference Include="DoWhatta.Platform.Entities" Version="1.0.0-v5.20261213" />
+  </ItemGroup>
 </Project>
