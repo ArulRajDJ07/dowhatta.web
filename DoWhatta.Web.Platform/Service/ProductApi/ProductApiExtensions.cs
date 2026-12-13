@@ -23,6 +23,8 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
                 })
                 .AddHttpMessageHandler<CorrelationIdHandler>();
             services.AddScoped<IProductApiClient, ProductApiClient>();
+            // One runtime session (context + snapshot, loaded once per sign-in) per circuit, for every product.
+            services.AddScoped<Runtime.IRuntimeSession, Runtime.RuntimeSession>();
             return services;
         }
     }

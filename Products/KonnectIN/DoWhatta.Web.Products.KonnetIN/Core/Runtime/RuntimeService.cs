@@ -5,6 +5,7 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using DoWhatta.Platform.DTO.Runtime.Models;
 using DoWhatta.Web.Platform.Service.ProductApi;
+using DoWhatta.Web.Platform.Service.Runtime;
 
 namespace DoWhatta.Web.Products.KonnetIN.Core.Runtime
 {
@@ -29,92 +30,58 @@ namespace DoWhatta.Web.Products.KonnetIN.Core.Runtime
     }
 
     /// <summary>
-    /// Reads the published runtime context and snapshot from the Product API with the signed-in user's token.
-    /// Scoped: one cache per circuit / signed-in user.
+    /// Konnet's view of the runtime metadata. Context and snapshot come from the shared <see cref="IRuntimeSession"/>,
+    /// which loads them once per sign-in; this service only adapts it for Konnet's pages.
     /// </summary>
     public class RuntimeService : IRuntimeService
     {
+        private const string DefaultPlatform = "Mobile";
         private readonly IProductApiClient _api;
+        private readonly IRuntimeSession _session;
+        private string _lastPlatform = DefaultPlatform;
 
-        private readonly Dictionary<string, ApplicationRuntimeContextDto> _contexts = new(StringComparer.OrdinalIgnoreCase);
-        private ApplicationContextSnapshotDto? _snapshot;
-
-        public RuntimeService(IProductApiClient api)
+        public RuntimeService(IProductApiClient api, IRuntimeSession session)
         {
             _api = api;
+            _session = session;
         }
 
         public bool IsConfigured => _api.IsConfigured;
 
         public async Task<ApplicationRuntimeContextDto?> GetContextAsync(string platform, bool refresh = false)
-        {
-            if (!refresh && _contexts.TryGetValue(platform, out var cached)) return cached;
-            var ctx = await GetAsync<ApplicationRuntimeContextDto>(
-                _api.WithProduct($"api/product/runtime/context?platform={Uri.EscapeDataString(platform)}"));
-            if (ctx != null) _contexts[platform] = ctx;
-            return ctx;
-        }
+            => (await LoadAsync(platform, refresh))?.Context;
 
         public async Task<ApplicationContextSnapshotDto?> GetSnapshotAsync(bool refresh = false)
-        {
-            if (!refresh && _snapshot != null) return _snapshot;
-            _snapshot = await GetAsync<ApplicationContextSnapshotDto>(_api.WithProduct("api/product/runtime/snapshot/active")) ?? _snapshot;
-            return _snapshot;
-        }
+            => (await LoadAsync(_lastPlatform, refresh))?.Snapshot;
 
         public async Task<string?> GetLandingRouteAsync(string platform)
         {
-            var ctx = await GetContextAsync(platform, refresh: true);
-            if (ctx == null) return null;
-
-            var landing = Normalize(ctx.ApplicationState?.LandingRoute);
-            if (landing != null && await FindPageAsync(landing) != null) return landing;
-
-            // Landing page missing from the snapshot: fall back to the first menu the user can open.
-            var firstMenu = ctx.NavigationModel.Items
-                .Where(i => i.IsVisible && !string.IsNullOrWhiteSpace(i.Route))
-                .OrderBy(i => ParentOrder(ctx, i)).ThenBy(i => i.DisplayOrder)
-                .Select(i => Normalize(i.Route))
-                .FirstOrDefault();
-            return firstMenu ?? landing;
+            var view = await LoadAsync(platform, false);
+            return view == null ? null : view.LandingRoute ?? RuntimeRoutes.Normalize(view.Context.ApplicationState?.LandingRoute);
         }
 
         public async Task<RuntimePageMatch?> FindPageAsync(string route)
         {
-            var key = Normalize(route);
-            if (key == null) return null;
-            var snapshot = await GetSnapshotAsync();
-            if (snapshot == null) return null;
-            foreach (var feature in snapshot.Features)
-                foreach (var page in feature.Pages)
-                    if (string.Equals(Normalize(page.Route), key, StringComparison.OrdinalIgnoreCase) ||
-                        string.Equals(Normalize(page.Key), key, StringComparison.OrdinalIgnoreCase))
-                        return new RuntimePageMatch(feature, page);
-            return null;
+            var match = (await LoadAsync(_lastPlatform, false))?.FindPage(route);
+            return match == null ? null : new RuntimePageMatch(match.Feature, match.Page);
         }
 
         public async Task<JsonElement?> GetDataAsync(string apiPath)
         {
             if (string.IsNullOrWhiteSpace(apiPath) || apiPath.Contains("://")) return null; // only Product API paths
-            using var doc = await GetAsync<JsonDocument>(_api.WithProduct(apiPath.TrimStart('/')));
+            using var doc = (await _api.GetAsync<JsonDocument>(_api.WithProduct(apiPath.TrimStart('/')))).Value;
             return doc?.RootElement.Clone();
         }
 
-        public void Clear()
+        public void Clear() => _session.Reset();
+
+        public static string? Normalize(string? route) => RuntimeRoutes.Normalize(route);
+
+        private async Task<RuntimeView?> LoadAsync(string platform, bool refresh)
         {
-            _contexts.Clear();
-            _snapshot = null;
+            _lastPlatform = string.IsNullOrWhiteSpace(platform) ? DefaultPlatform : platform;
+            if (refresh) _session.Reset();
+            return await _session.EnsureLoadedAsync(_lastPlatform);
         }
-
-        public static string? Normalize(string? route)
-            => string.IsNullOrWhiteSpace(route) ? null : route.Trim().Trim('/');
-
-        private static int ParentOrder(ApplicationRuntimeContextDto ctx, NavigationItemDto item)
-            => item.ParentId == null ? item.DisplayOrder
-               : ctx.NavigationModel.Items.FirstOrDefault(p => p.Id == item.ParentId)?.DisplayOrder ?? int.MaxValue;
-
-        // The shared client logs failures and never throws; the runtime treats any failure as "not available".
-        private async Task<T?> GetAsync<T>(string path) where T : class
-            => (await _api.GetAsync<T>(path)).Value;
     }
 }
