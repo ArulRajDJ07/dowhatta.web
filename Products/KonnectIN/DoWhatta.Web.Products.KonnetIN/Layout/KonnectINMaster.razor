@@ -9,6 +9,7 @@
 @inject DoWhatta.Web.Platform.Service.Runtime.IRuntimeSession RuntimeSession
 @inject DoWhatta.Web.Platform.Service.Product.IProductContext ProductContext
 @implements IDisposable
+@using DoWhatta.Web.Platform.Service.Runtime
 
 <HiggsTheme />
 
@@ -28,7 +29,7 @@
                          OnNotificationClick="HandleNotificationClick" />
     </Header>
 
-    <!-- SIDEBAR: who is signed in and the product, from the runtime session. Its menu items come from metadata (4.3). -->
+    <!-- SIDEBAR: who is signed in and the product, then the menu entries that don't fit in the footer, by category. -->
     <NavMenu>
         @if (AppStateService.IsSidebarVisible)
         {
@@ -36,7 +37,17 @@
                            HeaderTitle="@(string.IsNullOrEmpty(_userName) ? _productName : _userName)"
                            HeaderSubtitle="@(string.IsNullOrEmpty(_userName) ? "" : _productName)"
                            Visible="true">
-                <HiggsSideMenuList TItem="string">
+                @foreach (var group in _sideGroups)
+                {
+                    <HiggsSideMenuList TItem="RuntimeMenuItem" Title="@(group.Title ?? "Menu")" DataSource="@group.Items"
+                                       OnClick="@(item => NavigateTo(Href(item)))">
+                        <ItemTemplate Context="item">
+                            <i class="font-14 @IconOf(item) me-2 @(IsCurrent(item) ? "color-highlight" : "")"></i>
+                            <span class="@(IsCurrent(item) ? "font-700 color-highlight" : "")">@item.Name</span>
+                        </ItemTemplate>
+                    </HiggsSideMenuList>
+                }
+                <HiggsSideMenuList TItem="string" Title="Account">
                     <Items>
                         <HiggsSideMenuItem Name="Sign out" Icon="fas fa-sign-out-alt" OnMenuItemClick="@(() => NavigateTo("/signout"))" />
                     </Items>
@@ -50,7 +61,22 @@
         @Body
     </Body>
 
-    @* No footer until the metadata menu (4.3) fills it: the old one linked partners to Studio screens. *@
+    <!-- FOOTER: the user's first menu entries; "More" opens the side menu for the rest. -->
+    <Footer>
+        @if (_footer.Count > 0)
+        {
+            <HiggsFooterMenu ProductType="Product.Konnect" OnItemSelected="OnFooterSelected">
+                @foreach (var item in _footer)
+                {
+                    <HiggsFooterMenuItem Name="@item.Name" Icon="@IconOf(item)" Navigate="@Href(item)" IsActive="@IsCurrent(item)" />
+                }
+                @if (_sideGroups.Count > 0)
+                {
+                    <HiggsFooterMenuItem Name="More" Icon="fas fa-bars" Navigate="@MoreKey" IsActive="@AppStateService.IsSidebarVisible" />
+                }
+            </HiggsFooterMenu>
+        }
+    </Footer>
 </HiggsMasterPage>
 
 @code {
@@ -93,6 +119,7 @@
         AppStateService.OnSidebarChanged += HandleSidebarChanged;
         AppStateService.OnTitleChanged += HandleTitleChanged;
         RuntimeSession.Changed += HandleSessionChanged;
+        Navigation.LocationChanged += OnLocationChanged; // highlight the current entry
     }
 
     public void Dispose()
@@ -101,15 +128,56 @@
         AppStateService.OnSidebarChanged -= HandleSidebarChanged;
         AppStateService.OnTitleChanged -= HandleTitleChanged;
         RuntimeSession.Changed -= HandleSessionChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
     }
 
-    /// <summary>Product and user from the runtime session; the configured product name until it has loaded.</summary>
+    /// <summary>Product, user and menu from the runtime session; the configured product name until it has loaded.</summary>
     private void ReadSession()
     {
         var view = RuntimeSession.ViewOf(Platform);
         _productName = FirstText(view?.Context.ProductContext?.Name, view?.Snapshot.ProductName, ProductContext.ProductName);
         _userName = FirstText(view?.Context.UserContext?.DisplayName);
+        SplitMenu(view?.Menu ?? RuntimeMenu.Empty);
     }
+
+    // Footer: up to FooterSlots entries (one slot goes to "More" when there are others); side menu: the rest, by category.
+    private const int FooterSlots = 5;
+    private const string MoreKey = "#more";
+    private List<RuntimeMenuItem> _footer = new();
+    private List<RuntimeMenuGroup> _sideGroups = new();
+
+    private void SplitMenu(RuntimeMenu menu)
+    {
+        var links = menu.Links.ToList();
+        var inFooter = links.Count <= FooterSlots ? links.Count : FooterSlots - 1;
+        _footer = links.Take(inFooter).ToList();
+        var shown = _footer.Select(l => l.Id).ToHashSet();
+        _sideGroups = menu.Groups
+            .Select(g => g with { Items = g.Items.SelectMany(i => i.SelfAndDescendants()).Where(i => i.Route != null && !shown.Contains(i.Id)).ToList() })
+            .Where(g => g.Items.Count > 0)
+            .ToList();
+    }
+
+    private static string Href(RuntimeMenuItem item) => "/app/" + item.Route;
+
+    // Placeholder until icon names are mapped to Font Awesome classes (4.4).
+    private static string IconOf(RuntimeMenuItem item)
+        => item.Icon is { } i && i.StartsWith("fa", StringComparison.OrdinalIgnoreCase) ? i : "fas fa-circle";
+
+    private bool IsCurrent(RuntimeMenuItem item)
+    {
+        var path = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Trim('/');
+        return path.StartsWith("app/", StringComparison.OrdinalIgnoreCase) && RuntimeMenu.IsCurrent(item, path[4..]);
+    }
+
+    private void OnFooterSelected(HiggsFooterMenuItem item)
+    {
+        if (Equals(item.Navigate, MoreKey)) { AppStateService.ToggleSidebar(); return; }
+        if (item.Navigate is string href) NavigateTo(href);
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+        => InvokeAsync(StateHasChanged);
 
     private static string FirstText(params string?[] values) => values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "";
 
