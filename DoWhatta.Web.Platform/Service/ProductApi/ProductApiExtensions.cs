@@ -33,6 +33,8 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
             services.AddSingleton(new Runtime.RuntimeSessionOptions { CheckInterval = TimeSpan.FromSeconds(check) });
             // Published snapshots are immutable and the same for every user: one server-wide copy per org/product.
             services.AddSingleton<Runtime.IRuntimeSnapshotCache, Runtime.RuntimeSnapshotCache>();
+            // Hand-built pages each product has replaced with /app pages (DoWhattaRuntime:RetiredPages:<product>).
+            services.AddSingleton<Runtime.RetiredPages>();
             return services;
         }
     }
