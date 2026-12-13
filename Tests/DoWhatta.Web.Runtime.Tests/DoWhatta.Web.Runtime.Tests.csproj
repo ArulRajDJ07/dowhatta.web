@@ -16,6 +16,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <ProjectReference Include="..\..\DoWhatta.Web.Platform\DoWhatta.Web.Platform.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
     <!-- The saved API responses (Tests/Fixtures/Runtime) -->
     <None Include="..\Fixtures\Runtime\*.json" Link="Fixtures\%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
