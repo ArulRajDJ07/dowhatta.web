@@ -140,7 +140,15 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         event Action? Changed;
     }
 
-    public sealed record RuntimeLoadError(ProductApiStatus Status, string Message, int? StatusCode);
+    /// <summary>Why a runtime load failed. ProblemTitle/ProblemDetail are the API's error text, for logs and matching only.</summary>
+    public sealed record RuntimeLoadError(ProductApiStatus Status, string Message, int? StatusCode,
+        string? ProblemTitle = null, string? ProblemDetail = null)
+    {
+        public RuntimeFailureKind Kind => RuntimeFailure.Classify(this);
+
+        internal static RuntimeLoadError From<T>(ProductApiResult<T> result, string fallback)
+            => new(result.Status, result.Message ?? fallback, result.StatusCode, result.Problem?.Title, result.Problem?.Detail);
+    }
 
     /// <summary>
     /// One per circuit (scoped). The single source of runtime metadata for menus and pages: after sign-in it loads
@@ -254,9 +262,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             RuntimeView? view = null;
             RuntimeLoadError? error = null;
             if (!context.Succeeded || context.Value == null)
-                error = new RuntimeLoadError(context.Status, context.Message ?? "The app's settings couldn't be loaded.", context.StatusCode);
+                error = RuntimeLoadError.From(context, "The app's settings couldn't be loaded.");
             else if (!snapshot.Succeeded || snapshot.Value == null)
-                error = new RuntimeLoadError(snapshot.Status, snapshot.Message ?? "The app's pages couldn't be loaded.", snapshot.StatusCode);
+                error = RuntimeLoadError.From(snapshot, "The app's pages couldn't be loaded.");
             else
                 view = new RuntimeView(platform, context.Value, snapshot.Value);
 
@@ -274,8 +282,12 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                     string.Join(",", view.RoleKeys), view.LandingRoute ?? "-", view.LandingSource, watch.ElapsedMilliseconds);
             else if (error!.Status == ProductApiStatus.Unauthorized)
                 _logger.LogInformation("Runtime session for {Platform} not loaded: nobody is signed in.", platform);
+            else if (error.Kind == RuntimeFailureKind.NoAccess)
+                _logger.LogInformation("Runtime session for {Platform}: the user has no page here ({Status} {Code} {Problem}).",
+                    platform, error.Status, error.StatusCode, error.ProblemTitle);
             else
-                _logger.LogWarning("Runtime session for {Platform} failed: {Status} {Code} {Message}", platform, error!.Status, error.StatusCode, error.Message);
+                _logger.LogWarning("Runtime session for {Platform} failed ({Kind}): {Status} {Code} {Problem} {Detail}",
+                    platform, error.Kind, error.Status, error.StatusCode, error.ProblemTitle, error.ProblemDetail);
 
             Changed?.Invoke();
             return view;

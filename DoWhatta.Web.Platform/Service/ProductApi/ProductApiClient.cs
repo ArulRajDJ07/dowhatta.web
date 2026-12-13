@@ -28,7 +28,11 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
     }
 
     /// <summary>The "title"/"detail" of an RFC 7807 ProblemDetails body, when the API sent one.</summary>
-    public sealed record ApiProblem(string? Title, string? Detail, int? Status);
+    /// <summary>
+    /// The API's error. Structured: it came as ProblemDetails JSON (meant for clients); false for a plain-text body
+    /// such as an exception page, whose first line is kept for logs only.
+    /// </summary>
+    public sealed record ApiProblem(string? Title, string? Detail, int? Status, bool Structured = true);
 
     public sealed record ProductApiResult<T>(ProductApiStatus Status, T? Value = default, int? StatusCode = null, ApiProblem? Problem = null)
     {
@@ -44,6 +48,8 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
             ProductApiStatus.Unreachable => "We couldn't reach the server. Check your connection and try again.",
             ProductApiStatus.NotConfigured => "The app's API address isn't configured.",
             ProductApiStatus.NoProduct => "No licensed product is set up for this app.",
+            // Server faults and unstructured bodies (stack traces) are never shown to the user.
+            _ when StatusCode >= 500 || Problem is not { Structured: true } => "Something went wrong on our side. Please try again.",
             _ => Problem?.Detail ?? Problem?.Title ?? "Something went wrong. Please try again."
         };
     }
@@ -198,14 +204,29 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
             {
                 var text = await response.Content.ReadAsStringAsync(ct);
                 if (string.IsNullOrWhiteSpace(text)) return null;
-                using var doc = JsonDocument.Parse(text);
-                if (doc.RootElement.ValueKind != JsonValueKind.Object) return new ApiProblem(text.Length > 200 ? text[..200] : text, null, (int)response.StatusCode);
-                string? Str(string name) => doc.RootElement.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
-                return new ApiProblem(Str("title") ?? Str("message"), Str("detail"), (int)response.StatusCode);
+                try
+                {
+                    using var doc = JsonDocument.Parse(text);
+                    if (doc.RootElement.ValueKind != JsonValueKind.Object) return PlainText(text, response);
+                    string? Str(string name) => doc.RootElement.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
+                    return new ApiProblem(Str("title") ?? Str("message"), Str("detail"), (int)response.StatusCode);
+                }
+                catch (JsonException)
+                {
+                    // e.g. a plain-text exception page: keep its first line (exception type and message) for logs
+                    // and for recognising known failures; it is never shown to the user.
+                    return PlainText(text, response);
+                }
             }
-            catch (JsonException)
+            catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 return null;
+            }
+
+            static ApiProblem PlainText(string text, HttpResponseMessage response)
+            {
+                var first = text.Split('\n', 2)[0].Trim();
+                return new ApiProblem(first.Length > 300 ? first[..300] : first, null, (int)response.StatusCode, Structured: false);
             }
         }
     }

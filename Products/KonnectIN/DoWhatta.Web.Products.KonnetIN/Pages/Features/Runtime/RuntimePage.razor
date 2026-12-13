@@ -4,6 +4,8 @@
 @using DoWhatta.Web.Products.KonnetIN.Core.Runtime
 @using DoWhatta.Platform.DTO.Runtime.Models
 @inject IRuntimeService Runtime
+@inject DoWhatta.Web.Platform.Service.Runtime.IRuntimeSession RuntimeSession
+@using DoWhatta.Web.Platform.Service.Runtime
 @inject HiggsAppStateService AppStateService
 @inject NavigationManager Nav
 
@@ -170,8 +172,19 @@
         var snapshot = await Runtime.GetSnapshotAsync();
         if (_context == null || snapshot == null)
         {
-            _error = "Couldn't load the app from the runtime API. Please sign in again.";
-            _loading = false;
+            // Each failure has its own shared screen (sign in, no access, not published, offline, server error).
+            // While prerendering, the browser's stored sign-in can't be read yet, so every load looks signed out:
+            // stay on "Loading" and let the interactive render load for real.
+            if (!RendererInfo.IsInteractive) return;
+
+            var failure = RuntimeSession.ErrorOf(Platform);
+            if (failure == null)
+            {
+                _error = "Couldn't load the app. Please try again.";
+                _loading = false;
+                return;
+            }
+            Nav.NavigateTo(RuntimeFailure.PathFor(failure.Kind, Nav.ToBaseRelativePath(Nav.Uri) is var rel ? "/" + rel : null));
             return;
         }
         _snapshotVersion = snapshot.Version ?? _context.SnapshotVersion;
