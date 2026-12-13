@@ -177,6 +177,12 @@
         _snapshotVersion = snapshot.Version ?? _context.SnapshotVersion;
 
         var route = RuntimeService.Normalize(Route) ?? await Runtime.GetLandingRouteAsync(Platform);
+        if (route == null)
+        {
+            // Signed in, but the snapshot gives this user no page on this platform.
+            Nav.NavigateTo("/no-access");
+            return;
+        }
         _match = route == null ? null : await Runtime.FindPageAsync(route);
         if (_match == null)
         {

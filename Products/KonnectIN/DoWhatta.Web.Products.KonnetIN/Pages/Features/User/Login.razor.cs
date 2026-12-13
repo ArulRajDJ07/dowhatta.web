@@ -20,6 +20,7 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
     public partial class Login : HiggsPageActionBase<UserResponse>
     {
         [Inject] protected DoWhatta.Web.Products.KonnetIN.Core.Runtime.IRuntimeService Runtime { get; set; } = default!;
+        [Inject] protected DoWhatta.Web.Platform.Service.Runtime.IRuntimeSession RuntimeSession { get; set; } = default!;
         [Inject] protected Higgs.Blazor.Foundation.Authentication.SignIn.ISignInService SignIn { get; set; } = default!;
         [Inject] protected Microsoft.Extensions.Logging.ILogger<Login> Logger { get; set; } = default!;
 
@@ -478,12 +479,13 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
                     return;
                 }
 
-                // Land on the page the published snapshot names (runtime context landingRoute);
-                // fall back to the static home when the runtime API can't be reached.
+                // Land where the published metadata says (context landing, role landing, first menu page);
+                // "No access" when the user has no page; the static home when the runtime API can't be reached.
                 // Navigate without forceLoad to preserve in-memory context.
                 Runtime.Clear();
-                var landing = await Runtime.GetLandingRouteAsync("Mobile");
-                PageNavigator.NavigateTo(landing != null ? $"/app/{landing}" : "/home", forceLoad: false);
+                var view = await RuntimeSession.EnsureLoadedAsync("Mobile");
+                var target = view == null ? "/home" : view.LandingRoute is { } landing ? $"/app/{landing}" : "/no-access";
+                PageNavigator.NavigateTo(target, forceLoad: false);
             }
             catch (Exception ex)
             {

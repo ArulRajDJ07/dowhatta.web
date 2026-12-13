@@ -67,18 +67,47 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         }
 
         /// <summary>
-        /// Where the user starts: the context's landing route when the snapshot has that page; else the first menu
-        /// item with a page; else null (the user has no page on this platform).
+        /// True when the user may open the page: it names no roles (open to every signed-in user), or the user holds one.
         /// </summary>
-        public string? LandingRoute
+        public bool CanOpen(PageDto page)
+            => page.AllowedRoles.Count == 0 || page.AllowedRoles.Any(RoleKeys.Contains);
+
+        /// <summary>The page for a route when the snapshot has it and the user may open it; else null.</summary>
+        public RuntimePageRef? FindOpenPage(string? routeOrKey)
+            => FindPage(routeOrKey) is { } m && CanOpen(m.Page) ? m : null;
+
+        /// <summary>
+        /// Where the user starts, the first of these that the snapshot has and the user may open:
+        /// the context's landing route; the landing route of one of the user's roles (snapshot roles); the first item
+        /// of the user's menu. Null when there is none: the user has no page on this platform (show No access).
+        /// </summary>
+        public string? LandingRoute => LandingCandidates().FirstOrDefault(r => FindOpenPage(r) != null);
+
+        /// <summary>Why <see cref="LandingRoute"/> is what it is, for logs: "context", "role", "menu" or "none".</summary>
+        public string LandingSource
         {
             get
             {
-                var landing = RuntimeRoutes.Normalize(Context.ApplicationState?.LandingRoute);
-                if (landing != null && FindPage(landing) != null) return landing;
-                return Navigation.Select(i => RuntimeRoutes.Normalize(i.Route)).FirstOrDefault(r => r != null && FindPage(r) != null);
+                var landing = LandingRoute;
+                if (landing == null) return "none";
+                if (landing == RuntimeRoutes.Normalize(Context.ApplicationState?.LandingRoute)) return "context";
+                return RoleLandings().Contains(landing) ? "role" : "menu";
             }
         }
+
+        private IEnumerable<string> LandingCandidates()
+        {
+            if (RuntimeRoutes.Normalize(Context.ApplicationState?.LandingRoute) is { } landing) yield return landing;
+            foreach (var r in RoleLandings()) yield return r;
+            foreach (var item in Navigation)
+                if (RuntimeRoutes.Normalize(item.Route) is { } route) yield return route;
+        }
+
+        private IEnumerable<string> RoleLandings()
+            => Snapshot.Roles
+                .Where(r => RoleKeys.Contains(r.RoleKey))
+                .Select(r => RuntimeRoutes.Normalize(r.LandingRoute))
+                .OfType<string>();
     }
 
     public static class RuntimeRoutes
@@ -240,9 +269,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             }
 
             if (view != null)
-                _logger.LogInformation("Runtime session ready for {Platform}: snapshot {SnapshotId} ({Source}), {Pages} pages, {Menu} menu items, roles {Roles}, in {Ms} ms.",
+                _logger.LogInformation("Runtime session ready for {Platform}: snapshot {SnapshotId} ({Source}), {Pages} pages, {Menu} menu items, roles {Roles}, landing {Landing} ({LandingSource}), in {Ms} ms.",
                     platform, view.SnapshotId, fromCache ? "cached" : "fetched", view.Snapshot.Features.Sum(f => f.Pages.Count), view.Navigation.Count,
-                    string.Join(",", view.RoleKeys), watch.ElapsedMilliseconds);
+                    string.Join(",", view.RoleKeys), view.LandingRoute ?? "-", view.LandingSource, watch.ElapsedMilliseconds);
             else if (error!.Status == ProductApiStatus.Unauthorized)
                 _logger.LogInformation("Runtime session for {Platform} not loaded: nobody is signed in.", platform);
             else
