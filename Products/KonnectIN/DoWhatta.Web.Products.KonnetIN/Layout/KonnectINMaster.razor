@@ -6,6 +6,9 @@
 @inject HiggsAppStateService AppStateService
 @inject NavigationManager Navigation
 @inject ThemeService ThemeService
+@inject DoWhatta.Web.Platform.Service.Runtime.IRuntimeSession RuntimeSession
+@inject DoWhatta.Web.Platform.Service.Product.IProductContext ProductContext
+@implements IDisposable
 
 <HiggsTheme />
 
@@ -25,20 +28,16 @@
                          OnNotificationClick="HandleNotificationClick" />
     </Header>
 
-    <!-- SIDEBAR -->
+    <!-- SIDEBAR: who is signed in and the product, from the runtime session. Its menu items come from metadata (4.3). -->
     <NavMenu>
         @if (AppStateService.IsSidebarVisible)
         {
-            <HiggsSideMenu HeaderTitle="KONNET"
-                           HeaderSubtitle="Field Partner Network"
+            <HiggsSideMenu MenuType="HiggsSlideMenuType.WithHeader"
+                           HeaderTitle="@(string.IsNullOrEmpty(_userName) ? _productName : _userName)"
+                           HeaderSubtitle="@(string.IsNullOrEmpty(_userName) ? "" : _productName)"
                            Visible="true">
                 <HiggsSideMenuList TItem="string">
                     <Items>
-                        <HiggsSideMenuItem Name="Dashboard" Icon="fas fa-home" OnMenuItemClick="@(() => NavigateTo("/home"))" />
-                        <HiggsSideMenuItem Name="My Tasks" Icon="fas fa-tasks" OnMenuItemClick="@(() => NavigateTo("/my-tasks"))" />
-                        <HiggsSideMenuItem Name="My Apartments" Icon="fas fa-building" OnMenuItemClick="@(() => NavigateTo("/my-apartments"))" />
-                        <HiggsSideMenuItem Name="Add Apartment" Icon="fas fa-plus-circle" OnMenuItemClick="@(() => NavigateTo("/add-apartment"))" />
-                        <HiggsSideMenuItem Name="Profile" Icon="fas fa-user" OnMenuItemClick="@(() => NavigateTo("/profile"))" />
                         <HiggsSideMenuItem Name="Sign out" Icon="fas fa-sign-out-alt" OnMenuItemClick="@(() => NavigateTo("/signout"))" />
                     </Items>
                 </HiggsSideMenuList>
@@ -51,28 +50,33 @@
         @Body
     </Body>
 
-    <!-- FOOTER -->
-    <Footer>
-        <HiggsFooterMenuItem Name="Dashboard" Icon="@FontAwesomeIcons.Laptop" OnFooterClick="@(() => NavigateTo("/dashboard"))" />
-        <HiggsFooterMenuItem Name="Builder" Icon="@FontAwesomeIcons.PuzzlePiece" OnFooterClick="@(() => NavigateTo("/builder"))" />
-        <HiggsFooterMenuItem Name="Workflow" Icon="@FontAwesomeIcons.ClipboardCheck" OnFooterClick="@(() => NavigateTo("/workflow"))" />
-        <HiggsFooterMenuItem Name="Settings" Icon="@FontAwesomeIcons.Cogs" OnFooterClick="@(() => NavigateTo("/settings"))" />
-
-    </Footer>
+    @* No footer until the metadata menu (4.3) fills it: the old one linked partners to Studio screens. *@
 </HiggsMasterPage>
 
 @code {
     #region Fields
-    private string _pageTitle = "Home";
-    private int _notificationCount = 3; // This can be updated from a service
+    // The channel this layout serves (Konnet's partner app is the Mobile platform).
+    private const string Platform = "Mobile";
+
+    private string _pageTitle = "";
+    private string _productName = "";
+    private string _userName = "";
+    private int _notificationCount = 0; // set from a notifications service when there is one
     #endregion
 
     #region Computed Properties
 
-    private bool IsDashboardPage =>
-        AppStateService.CurrentPage.Equals("/", StringComparison.OrdinalIgnoreCase) ||
-        AppStateService.CurrentPage.Contains("dashboard", StringComparison.OrdinalIgnoreCase) ||
-        AppStateService.CurrentPage.Contains("home", StringComparison.OrdinalIgnoreCase);
+    // The user's start page (their landing route from the metadata) shows the dashboard header.
+    private bool IsDashboardPage
+    {
+        get
+        {
+            var path = "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Trim('/');
+            if (path == "/" || path == "/app") return true;
+            var landing = RuntimeSession.ViewOf(Platform)?.LandingRoute;
+            return landing != null && string.Equals(path, "/app/" + landing, StringComparison.OrdinalIgnoreCase);
+        }
+    }
 
     #endregion
 
@@ -80,15 +84,15 @@
 
     protected override void OnInitialized()
     {
-        // Initialize from current state
-        _pageTitle = !string.IsNullOrEmpty(AppStateService.PageTitle)
-            ? AppStateService.PageTitle
-            : "Home";
+        ReadSession();
+        // The page sets its own title (page name from the snapshot); until then show the product name.
+        _pageTitle = !string.IsNullOrEmpty(AppStateService.PageTitle) ? AppStateService.PageTitle : _productName;
 
         // Subscribe to service events
         AppStateService.OnPageChanged += HandlePageChanged;
         AppStateService.OnSidebarChanged += HandleSidebarChanged;
         AppStateService.OnTitleChanged += HandleTitleChanged;
+        RuntimeSession.Changed += HandleSessionChanged;
     }
 
     public void Dispose()
@@ -96,6 +100,24 @@
         AppStateService.OnPageChanged -= HandlePageChanged;
         AppStateService.OnSidebarChanged -= HandleSidebarChanged;
         AppStateService.OnTitleChanged -= HandleTitleChanged;
+        RuntimeSession.Changed -= HandleSessionChanged;
+    }
+
+    /// <summary>Product and user from the runtime session; the configured product name until it has loaded.</summary>
+    private void ReadSession()
+    {
+        var view = RuntimeSession.ViewOf(Platform);
+        _productName = FirstText(view?.Context.ProductContext?.Name, view?.Snapshot.ProductName, ProductContext.ProductName);
+        _userName = FirstText(view?.Context.UserContext?.DisplayName);
+    }
+
+    private static string FirstText(params string?[] values) => values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "";
+
+    private void HandleSessionChanged()
+    {
+        ReadSession();
+        if (string.IsNullOrEmpty(_pageTitle)) _pageTitle = _productName;
+        InvokeAsync(StateHasChanged);
     }
 
     #endregion

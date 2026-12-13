@@ -15,8 +15,9 @@
                 </a>
             }
         }
-        else if (DataSource == null)
+        else if (DataSource == null && Items == null)
         {
+            @* Only when there is nothing at all to show: custom Items alone are a full list. *@
             <a class="no-effect">
                 <i class="fa fa-info-circle"></i>
                 <span>No Data Available</span>
