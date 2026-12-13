@@ -187,6 +187,16 @@
             Nav.NavigateTo(RuntimeFailure.PathFor(failure.Kind, Nav.ToBaseRelativePath(Nav.Uri) is var rel ? "/" + rel : null));
             return;
         }
+
+        // A newly published snapshot (or changed roles) is picked up on page visits, at most every couple of minutes.
+        if (RendererInfo.IsInteractive && await RuntimeSession.CheckForUpdateAsync(Platform) is { } change)
+        {
+            _context = await Runtime.GetContextAsync(Platform);
+            snapshot = await Runtime.GetSnapshotAsync();
+            if (_context == null || snapshot == null) return;
+            if (change.SnapshotChanged)
+                _notice = $"The app was updated{(string.IsNullOrWhiteSpace(change.NewVersion) ? "" : $" to v{change.NewVersion}")}.";
+        }
         _snapshotVersion = snapshot.Version ?? _context.SnapshotVersion;
 
         var route = RuntimeService.Normalize(Route) ?? await Runtime.GetLandingRouteAsync(Platform);

@@ -72,8 +72,107 @@ public class RuntimeSessionTests
         public Task ExpireAsync() => SessionExpired?.Invoke() ?? Task.CompletedTask;
     }
 
-    private static RuntimeSession Session(FakeApi api, IRuntimeSnapshotCache cache, FakeSignOut? signOut = null, FakeRefresher? refresher = null)
-        => new(api, new FakeProduct(), cache, signOut ?? new FakeSignOut(), refresher ?? new FakeRefresher(), NullLogger<RuntimeSession>.Instance);
+    private sealed class FakeClock : TimeProvider
+    {
+        public DateTimeOffset Now = new(2026, 12, 13, 0, 0, 0, TimeSpan.Zero);
+        public override DateTimeOffset GetUtcNow() => Now;
+    }
+
+    private static RuntimeSession Session(FakeApi api, IRuntimeSnapshotCache cache, FakeSignOut? signOut = null, FakeRefresher? refresher = null, FakeClock? clock = null)
+        => new(api, new FakeProduct(), cache, signOut ?? new FakeSignOut(), refresher ?? new FakeRefresher(), NullLogger<RuntimeSession>.Instance,
+            new RuntimeSessionOptions { CheckInterval = TimeSpan.FromSeconds(120) }, clock ?? new FakeClock());
+
+    [Fact]
+    public async Task Update_check_waits_for_the_interval()
+    {
+        var api = new FakeApi();
+        var clock = new FakeClock();
+        var session = Session(api, new RuntimeSnapshotCache(), clock: clock);
+        await session.EnsureLoadedAsync("Mobile");
+        api.Calls.Clear();
+
+        clock.Now += TimeSpan.FromSeconds(60);
+        Assert.Null(await session.CheckForUpdateAsync("Mobile"));
+        Assert.Empty(api.Calls);
+
+        clock.Now += TimeSpan.FromSeconds(61);
+        Assert.Null(await session.CheckForUpdateAsync("Mobile")); // same snapshot, same roles: nothing changed
+        Assert.Equal(new[] { "context" }, api.Calls);
+    }
+
+    [Fact]
+    public async Task Update_check_picks_up_a_new_snapshot()
+    {
+        var api = new FakeApi();
+        var clock = new FakeClock();
+        var cache = new RuntimeSnapshotCache();
+        var session = Session(api, cache, clock: clock);
+        var before = await session.EnsureLoadedAsync("Mobile");
+        RuntimeSnapshotChange? raised = null;
+        session.SnapshotChanged += c => raised = c;
+
+        api.SnapshotIdOverride = "8";
+        clock.Now += TimeSpan.FromMinutes(3);
+        var change = await session.CheckForUpdateAsync("Mobile");
+
+        Assert.NotNull(change);
+        Assert.True(change!.SnapshotChanged);
+        Assert.Equal(before!.SnapshotId, change.OldSnapshotId);
+        Assert.Equal("8", change.NewSnapshotId);
+        Assert.Same(change, raised);
+        Assert.Equal("8", session.ViewOf("Mobile")!.SnapshotId);
+        Assert.Equal("8", cache.Get(1, 1)!.SnapshotId);
+    }
+
+    [Fact]
+    public async Task Update_check_uses_a_snapshot_another_user_already_loaded()
+    {
+        var cache = new RuntimeSnapshotCache();
+        var clock = new FakeClock();
+        var api = new FakeApi();
+        var session = Session(api, cache, clock: clock);
+        await session.EnsureLoadedAsync("Mobile");
+
+        await Session(new FakeApi { SnapshotIdOverride = "8" }, cache).EnsureLoadedAsync("Mobile"); // someone else, after a publish
+
+        api.SnapshotIdOverride = "8";
+        api.Calls.Clear();
+        clock.Now += TimeSpan.FromMinutes(3);
+        Assert.Equal("8", (await session.CheckForUpdateAsync("Mobile"))!.NewSnapshotId);
+        Assert.Equal(new[] { "context" }, api.Calls);
+    }
+
+    [Fact]
+    public async Task Update_check_picks_up_changed_roles_on_the_same_snapshot()
+    {
+        var api = new FakeApi { ContextFile = "context.no-role.mobile.json" };
+        var clock = new FakeClock();
+        var session = Session(api, new RuntimeSnapshotCache(), clock: clock);
+        await session.EnsureLoadedAsync("Mobile");
+
+        api.ContextFile = "context.field-partner.mobile.json"; // an admin gave the user a role
+        clock.Now += TimeSpan.FromMinutes(3);
+        var change = await session.CheckForUpdateAsync("Mobile");
+
+        Assert.NotNull(change);
+        Assert.False(change!.SnapshotChanged);
+        Assert.Equal("home/field-partner", session.ViewOf("Mobile")!.LandingRoute);
+    }
+
+    [Fact]
+    public async Task Failed_update_check_keeps_the_current_view()
+    {
+        var api = new FakeApi();
+        var clock = new FakeClock();
+        var session = Session(api, new RuntimeSnapshotCache(), clock: clock);
+        var before = await session.EnsureLoadedAsync("Mobile");
+
+        api.ContextStatus = ProductApiStatus.Unreachable;
+        clock.Now += TimeSpan.FromMinutes(3);
+        Assert.Null(await session.CheckForUpdateAsync("Mobile"));
+        Assert.Same(before, session.ViewOf("Mobile"));
+        Assert.Equal(RuntimeSessionStatus.Ready, session.StatusOf("Mobile"));
+    }
 
     [Fact]
     public async Task Loads_once_and_shares_concurrent_callers()
