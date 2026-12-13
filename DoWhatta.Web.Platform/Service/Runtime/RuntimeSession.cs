@@ -1,5 +1,6 @@
 ﻿using System.Diagnostics;
 using DoWhatta.Platform.DTO.Runtime.Models;
+using DoWhatta.Web.Platform.Service.Product;
 using DoWhatta.Web.Platform.Service.ProductApi;
 using Higgs.Blazor.Foundation.Authentication.SignIn;
 using Higgs.Blazor.Foundation.Authentication.Token;
@@ -129,9 +130,15 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         private readonly Dictionary<string, RuntimeLoadError> _errors = new(StringComparer.OrdinalIgnoreCase);
         private int _generation;
 
-        public RuntimeSession(IProductApiClient api, ISignOutService signOut, ISessionTokenRefresher refresher, ILogger<RuntimeSession> logger)
+        private readonly IProductContext _product;
+        private readonly IRuntimeSnapshotCache _cache;
+
+        public RuntimeSession(IProductApiClient api, IProductContext product, IRuntimeSnapshotCache cache,
+            ISignOutService signOut, ISessionTokenRefresher refresher, ILogger<RuntimeSession> logger)
         {
             _api = api;
+            _product = product;
+            _cache = cache;
             _signOut = signOut;
             _refresher = refresher;
             _logger = logger;
@@ -181,11 +188,39 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         private async Task<RuntimeView?> LoadAsync(string platform, int generation)
         {
             var watch = Stopwatch.StartNew();
+            var (org, product) = ((long)_product.OrganizationId, (long)_product.ProductId);
             var contextTask = _api.GetAsync<ApplicationRuntimeContextDto>(
                 _api.WithProduct($"api/product/runtime/context?platform={Uri.EscapeDataString(platform)}"));
-            var snapshotTask = _api.GetAsync<ApplicationContextSnapshotDto>(_api.WithProduct("api/product/runtime/snapshot/active"));
-            await Task.WhenAll(contextTask, snapshotTask);
-            var (context, snapshot) = (contextTask.Result, snapshotTask.Result);
+
+            // The context is the user's own (and proves the sign-in is still valid), so it is always fetched.
+            // The snapshot is shared and immutable: when one is cached, fetch it only if the context names a newer one;
+            // with nothing cached, fetch both in parallel.
+            Task<ProductApiResult<ApplicationContextSnapshotDto>>? snapshotTask = null;
+            if (_cache.Get(org, product) == null)
+                snapshotTask = FetchSnapshotAsync();
+            var context = await contextTask;
+
+            var fromCache = false;
+            ProductApiResult<ApplicationContextSnapshotDto> snapshot;
+            if (snapshotTask != null)
+                snapshot = await snapshotTask;
+            else if (context.Succeeded && _cache.Get(org, product, context.Value?.SnapshotId) is { } cached)
+            {
+                snapshot = new(ProductApiStatus.Ok, cached);
+                fromCache = true;
+            }
+            else if (context.Succeeded)
+                snapshot = await FetchSnapshotAsync();
+            else
+                snapshot = new(context.Status, null, context.StatusCode);
+
+            if (!fromCache && snapshot.Succeeded && snapshot.Value != null)
+            {
+                if (context.Succeeded && context.Value != null && !string.Equals(snapshot.Value.SnapshotId, context.Value.SnapshotId, StringComparison.OrdinalIgnoreCase))
+                    _logger.LogWarning("Runtime context names snapshot {ContextSnapshot} but the active snapshot is {ActiveSnapshot}.",
+                        context.Value.SnapshotId, snapshot.Value.SnapshotId);
+                _cache.Set(org, product, snapshot.Value);
+            }
 
             RuntimeView? view = null;
             RuntimeLoadError? error = null;
@@ -205,8 +240,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             }
 
             if (view != null)
-                _logger.LogInformation("Runtime session ready for {Platform}: snapshot {SnapshotId}, {Pages} pages, {Menu} menu items, roles {Roles}, in {Ms} ms.",
-                    platform, view.SnapshotId, view.Snapshot.Features.Sum(f => f.Pages.Count), view.Navigation.Count,
+                _logger.LogInformation("Runtime session ready for {Platform}: snapshot {SnapshotId} ({Source}), {Pages} pages, {Menu} menu items, roles {Roles}, in {Ms} ms.",
+                    platform, view.SnapshotId, fromCache ? "cached" : "fetched", view.Snapshot.Features.Sum(f => f.Pages.Count), view.Navigation.Count,
                     string.Join(",", view.RoleKeys), watch.ElapsedMilliseconds);
             else if (error!.Status == ProductApiStatus.Unauthorized)
                 _logger.LogInformation("Runtime session for {Platform} not loaded: nobody is signed in.", platform);
@@ -216,6 +251,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             Changed?.Invoke();
             return view;
         }
+
+        private Task<ProductApiResult<ApplicationContextSnapshotDto>> FetchSnapshotAsync()
+            => _api.GetAsync<ApplicationContextSnapshotDto>(_api.WithProduct("api/product/runtime/snapshot/active"));
 
         public void Reset()
         {

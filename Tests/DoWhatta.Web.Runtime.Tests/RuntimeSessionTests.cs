@@ -1,0 +1,162 @@
+using System.Text.Json;
+using DoWhatta.Platform.DTO.Runtime.Models;
+using DoWhatta.Web.Platform.Service.Product;
+using DoWhatta.Web.Platform.Service.ProductApi;
+using DoWhatta.Web.Platform.Service.Runtime;
+using Higgs.Blazor.Foundation.Authentication.SignIn;
+using Higgs.Blazor.Foundation.Authentication.Token;
+using Microsoft.Extensions.Logging.Abstractions;
+using Xunit;
+
+namespace DoWhatta.Web.Runtime.Tests;
+
+/// <summary>Loading once per circuit, sharing the snapshot across circuits, and failures, against a fake Product API.</summary>
+public class RuntimeSessionTests
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    private static string Fixture(string name) => File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name));
+
+    private sealed class FakeApi : IProductApiClient
+    {
+        public string ContextFile = "context.field-partner.mobile.json";
+        public string? SnapshotIdOverride;
+        public ProductApiStatus ContextStatus = ProductApiStatus.Ok;
+        public readonly List<string> Calls = new();
+
+        public bool IsConfigured => true;
+        public string WithProduct(string path) => path;
+
+        public async Task<ProductApiResult<T>> GetAsync<T>(string path, CancellationToken cancellationToken = default)
+        {
+            lock (Calls) Calls.Add(path.Contains("snapshot") ? "snapshot" : "context");
+            await Task.Delay(20, cancellationToken);
+            if (path.Contains("context"))
+            {
+                if (ContextStatus != ProductApiStatus.Ok) return new(ContextStatus);
+                var ctx = JsonSerializer.Deserialize<ApplicationRuntimeContextDto>(Fixture(ContextFile), Json)!;
+                if (SnapshotIdOverride != null) ctx.SnapshotId = SnapshotIdOverride;
+                return new(ProductApiStatus.Ok, (T)(object)ctx);
+            }
+            var snap = JsonSerializer.Deserialize<ApplicationContextSnapshotDto>(Fixture("snapshot.org1.json"), Json)!;
+            if (SnapshotIdOverride != null) snap.SnapshotId = SnapshotIdOverride;
+            return new(ProductApiStatus.Ok, (T)(object)snap);
+        }
+
+        public Task<ProductApiResult<TResponse>> SendAsync<TResponse>(HttpMethod method, string path, object? body = null, CancellationToken cancellationToken = default)
+            => throw new NotSupportedException();
+    }
+
+    private sealed class FakeProduct : IProductContext
+    {
+        public int OrganizationId => 1;
+        public int ProductId => 1;
+        public string ProductCode => "KonnetIn";
+        public string ProductName => "Konnet";
+        public ProductContextSource Source => ProductContextSource.Configuration;
+        public bool IsAvailable => true;
+    }
+
+    private sealed class FakeSignOut : ISignOutService
+    {
+        public event Func<Task>? SignedOut;
+        public async Task SignOutAsync(CancellationToken cancellationToken = default) { if (SignedOut != null) await SignedOut(); }
+    }
+
+    private sealed class FakeRefresher : ISessionTokenRefresher
+    {
+        public event Func<Task>? SessionExpired;
+        public Task<bool> RefreshAsync(string? failedToken, bool rejected = true, CancellationToken cancellationToken = default) => Task.FromResult(true);
+        public bool IsExpiringSoon(string? token, TimeSpan margin) => false;
+        public TimeSpan RefreshMargin => TimeSpan.FromSeconds(60);
+        public Task ExpireAsync() => SessionExpired?.Invoke() ?? Task.CompletedTask;
+    }
+
+    private static RuntimeSession Session(FakeApi api, IRuntimeSnapshotCache cache, FakeSignOut? signOut = null, FakeRefresher? refresher = null)
+        => new(api, new FakeProduct(), cache, signOut ?? new FakeSignOut(), refresher ?? new FakeRefresher(), NullLogger<RuntimeSession>.Instance);
+
+    [Fact]
+    public async Task Loads_once_and_shares_concurrent_callers()
+    {
+        var api = new FakeApi();
+        var session = Session(api, new RuntimeSnapshotCache());
+
+        var views = await Task.WhenAll(session.EnsureLoadedAsync("Mobile"), session.EnsureLoadedAsync("Mobile"), session.EnsureLoadedAsync("Mobile"));
+        await session.EnsureLoadedAsync("Mobile");
+
+        Assert.All(views, v => Assert.Same(views[0], v));
+        Assert.Equal(RuntimeSessionStatus.Ready, session.StatusOf("Mobile"));
+        Assert.Equal(new[] { "context", "snapshot" }, api.Calls.OrderBy(c => c));
+    }
+
+    [Fact]
+    public async Task New_circuit_reuses_the_cached_snapshot()
+    {
+        var cache = new RuntimeSnapshotCache();
+        await Session(new FakeApi(), cache).EnsureLoadedAsync("Mobile");
+
+        var api = new FakeApi(); // a page reload: new circuit, same server
+        var view = await Session(api, cache).EnsureLoadedAsync("Mobile");
+
+        Assert.NotNull(view);
+        Assert.Equal(new[] { "context" }, api.Calls);
+    }
+
+    [Fact]
+    public async Task New_snapshot_id_fetches_the_snapshot_again()
+    {
+        var cache = new RuntimeSnapshotCache();
+        await Session(new FakeApi(), cache).EnsureLoadedAsync("Mobile");
+
+        var api = new FakeApi { SnapshotIdOverride = "8" };
+        var view = await Session(api, cache).EnsureLoadedAsync("Mobile");
+
+        Assert.Equal("8", view!.Snapshot.SnapshotId);
+        Assert.Equal(new[] { "context", "snapshot" }, api.Calls);
+        Assert.Equal("8", cache.Get(1, 1)!.SnapshotId);
+    }
+
+    [Fact]
+    public async Task Failure_is_reported_and_retried_on_next_call()
+    {
+        var api = new FakeApi { ContextStatus = ProductApiStatus.Unauthorized };
+        var session = Session(api, new RuntimeSnapshotCache());
+
+        Assert.Null(await session.EnsureLoadedAsync("Mobile"));
+        Assert.Equal(RuntimeSessionStatus.Failed, session.StatusOf("Mobile"));
+        Assert.Equal(ProductApiStatus.Unauthorized, session.ErrorOf("Mobile")!.Status);
+
+        api.ContextStatus = ProductApiStatus.Ok;
+        Assert.NotNull(await session.EnsureLoadedAsync("Mobile"));
+        Assert.Null(session.ErrorOf("Mobile"));
+    }
+
+    [Fact]
+    public async Task Sign_out_and_session_expiry_clear_the_session()
+    {
+        var signOut = new FakeSignOut();
+        var refresher = new FakeRefresher();
+        var session = Session(new FakeApi(), new RuntimeSnapshotCache(), signOut, refresher);
+
+        await session.EnsureLoadedAsync("Mobile");
+        await signOut.SignOutAsync();
+        Assert.Equal(RuntimeSessionStatus.NotLoaded, session.StatusOf("Mobile"));
+
+        await session.EnsureLoadedAsync("Mobile");
+        await refresher.ExpireAsync();
+        Assert.Null(session.ViewOf("Mobile"));
+    }
+
+    [Fact]
+    public async Task Platforms_load_separately()
+    {
+        var api = new FakeApi();
+        var session = Session(api, new RuntimeSnapshotCache());
+        await session.EnsureLoadedAsync("Mobile");
+        api.ContextFile = "context.admin.portal.json";
+        var portal = await session.EnsureLoadedAsync("Portal");
+
+        Assert.Equal("admin/dashboard", portal!.LandingRoute);
+        Assert.Equal("home/field-partner", session.ViewOf("Mobile")!.LandingRoute);
+    }
+}
