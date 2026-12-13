@@ -136,8 +136,31 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         /// <summary>Forget everything (sign-in, sign-out, session end). The next EnsureLoadedAsync loads again.</summary>
         void Reset();
 
-        /// <summary>Raised when a platform's status changes (Loading, Ready, Failed, reset).</summary>
+        /// <summary>
+        /// Picks up a newly published snapshot (or changed roles) while the user is in the app. At most once per
+        /// <see cref="RuntimeSessionOptions.CheckInterval"/> it re-reads the user's context; when the context names
+        /// another snapshot, that snapshot is loaded (from the shared cache when another user already did) and the
+        /// view is replaced. Failures keep the current view. Returns the change, or null when nothing changed.
+        /// </summary>
+        Task<RuntimeSnapshotChange?> CheckForUpdateAsync(string platform, CancellationToken cancellationToken = default);
+
+        /// <summary>Raised when a platform's status changes (Loading, Ready, Failed, reset, updated).</summary>
         event Action? Changed;
+
+        /// <summary>Raised when a check replaced the view with another snapshot.</summary>
+        event Action<RuntimeSnapshotChange>? SnapshotChanged;
+    }
+
+    /// <summary>A view replaced by a check: the snapshot moved from one id/version to another.</summary>
+    public sealed record RuntimeSnapshotChange(string Platform, string? OldSnapshotId, string? OldVersion, string NewSnapshotId, string? NewVersion)
+    {
+        public bool SnapshotChanged => !string.Equals(OldSnapshotId, NewSnapshotId, StringComparison.OrdinalIgnoreCase);
+    }
+
+    public sealed class RuntimeSessionOptions
+    {
+        /// <summary>How often a page visit may re-check for a new snapshot (DoWhattaRuntime:SnapshotCheckSeconds, default 120; 0 turns it off).</summary>
+        public TimeSpan CheckInterval { get; set; } = TimeSpan.FromSeconds(120);
     }
 
     /// <summary>Why a runtime load failed. ProblemTitle/ProblemDetail are the API's error text, for logs and matching only.</summary>
@@ -169,13 +192,20 @@ namespace DoWhatta.Web.Platform.Service.Runtime
 
         private readonly IProductContext _product;
         private readonly IRuntimeSnapshotCache _cache;
+        private readonly RuntimeSessionOptions _options;
+        private readonly TimeProvider _time;
+        private readonly Dictionary<string, DateTimeOffset> _checkedAt = new(StringComparer.OrdinalIgnoreCase);
+        private readonly SemaphoreSlim _checkGate = new(1, 1);
 
         public RuntimeSession(IProductApiClient api, IProductContext product, IRuntimeSnapshotCache cache,
-            ISignOutService signOut, ISessionTokenRefresher refresher, ILogger<RuntimeSession> logger)
+            ISignOutService signOut, ISessionTokenRefresher refresher, ILogger<RuntimeSession> logger,
+            RuntimeSessionOptions? options = null, TimeProvider? time = null)
         {
             _api = api;
             _product = product;
             _cache = cache;
+            _options = options ?? new RuntimeSessionOptions();
+            _time = time ?? TimeProvider.System;
             _signOut = signOut;
             _refresher = refresher;
             _logger = logger;
@@ -184,6 +214,82 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         }
 
         public event Action? Changed;
+        public event Action<RuntimeSnapshotChange>? SnapshotChanged;
+
+        public async Task<RuntimeSnapshotChange?> CheckForUpdateAsync(string platform, CancellationToken cancellationToken = default)
+        {
+            if (_options.CheckInterval <= TimeSpan.Zero) return null;
+            RuntimeView? current;
+            int generation;
+            var now = _time.GetUtcNow();
+            lock (_lock)
+            {
+                if (!_views.TryGetValue(platform, out current)) return null; // nothing loaded: EnsureLoadedAsync does it
+                if (_checkedAt.TryGetValue(platform, out var at) && now - at < _options.CheckInterval) return null;
+                _checkedAt[platform] = now;
+                generation = _generation;
+            }
+
+            if (!await _checkGate.WaitAsync(0, cancellationToken)) return null; // a check is already running
+            try
+            {
+                var (org, product) = ((long)_product.OrganizationId, (long)_product.ProductId);
+                var context = await _api.GetAsync<ApplicationRuntimeContextDto>(
+                    _api.WithProduct($"api/product/runtime/context?platform={Uri.EscapeDataString(platform)}"), cancellationToken);
+                if (!context.Succeeded || context.Value == null)
+                {
+                    _logger.LogInformation("Runtime update check for {Platform} skipped: {Status}.", platform, context.Status);
+                    return null;
+                }
+
+                var snapshot = current.Snapshot;
+                if (!string.Equals(context.Value.SnapshotId, current.SnapshotId, StringComparison.OrdinalIgnoreCase))
+                {
+                    if (_cache.Get(org, product, context.Value.SnapshotId) is { } shared)
+                        snapshot = shared;
+                    else
+                    {
+                        var fetched = await _api.GetAsync<ApplicationContextSnapshotDto>(_api.WithProduct("api/product/runtime/snapshot/active"), cancellationToken);
+                        if (!fetched.Succeeded || fetched.Value == null)
+                        {
+                            _logger.LogWarning("Runtime update check for {Platform}: snapshot {SnapshotId} couldn't be loaded ({Status}); keeping {Current}.",
+                                platform, context.Value.SnapshotId, fetched.Status, current.SnapshotId);
+                            return null;
+                        }
+                        snapshot = fetched.Value;
+                        _cache.Set(org, product, snapshot);
+                    }
+                }
+                else if (SameUserView(current.Context, context.Value))
+                    return null;
+
+                var view = new RuntimeView(platform, context.Value, snapshot);
+                lock (_lock)
+                {
+                    if (generation != _generation) return null; // signed out meanwhile
+                    _views[platform] = view;
+                }
+
+                var change = new RuntimeSnapshotChange(platform, current.SnapshotId, current.Context.SnapshotVersion,
+                    view.SnapshotId, view.Context.SnapshotVersion ?? view.Snapshot.Version);
+                _logger.LogInformation("Runtime session for {Platform} updated: snapshot {Old} -> {New}, roles {Roles}, landing {Landing}.",
+                    platform, change.OldSnapshotId, change.NewSnapshotId, string.Join(",", view.RoleKeys), view.LandingRoute ?? "-");
+                Changed?.Invoke();
+                SnapshotChanged?.Invoke(change);
+                return change;
+            }
+            finally
+            {
+                _checkGate.Release();
+            }
+        }
+
+        // Same snapshot: the view only needs rebuilding when what the user may see changed (roles, menu, landing).
+        private static bool SameUserView(ApplicationRuntimeContextDto a, ApplicationRuntimeContextDto b)
+            => a.UserContext.RoleKeys.OrderBy(r => r).SequenceEqual(b.UserContext.RoleKeys.OrderBy(r => r), StringComparer.OrdinalIgnoreCase)
+               && a.NavigationModel.Items.Select(i => (i.Id, i.Route, i.IsVisible)).SequenceEqual(b.NavigationModel.Items.Select(i => (i.Id, i.Route, i.IsVisible)))
+               && string.Equals(a.ApplicationState?.LandingRoute, b.ApplicationState?.LandingRoute, StringComparison.OrdinalIgnoreCase)
+               && a.PermissionModel.Permissions.SetEquals(b.PermissionModel.Permissions);
 
         public RuntimeSessionStatus StatusOf(string platform)
         {
@@ -272,7 +378,11 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             {
                 if (generation != _generation) return null; // reset while loading: drop the result
                 _loads.Remove(platform);
-                if (view != null) _views[platform] = view;
+                if (view != null)
+                {
+                    _views[platform] = view;
+                    _checkedAt[platform] = _time.GetUtcNow(); // just read: the next update check waits a full interval
+                }
                 else _errors[platform] = error!;
             }
 
@@ -304,6 +414,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 _loads.Clear();
                 _views.Clear();
                 _errors.Clear();
+                _checkedAt.Clear();
             }
             Changed?.Invoke();
         }
