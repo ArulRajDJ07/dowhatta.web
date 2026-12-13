@@ -45,24 +45,67 @@ public class RuntimeViewTests
     }
 
     [Fact]
-    public void Landing_falls_back_to_first_menu_page_when_landing_page_is_missing()
+    public void Landing_comes_from_the_context_first()
+    {
+        Assert.Equal("context", View("context.field-partner.mobile.json").LandingSource);
+    }
+
+    [Fact]
+    public void Landing_falls_back_to_the_roles_landing_when_the_context_page_is_missing()
     {
         var context = Read<ApplicationRuntimeContextDto>("context.field-partner.mobile.json");
         context.ApplicationState.LandingRoute = "/not/in/snapshot";
         var view = new RuntimeView("Mobile", context, Read<ApplicationContextSnapshotDto>("snapshot.org1.json"));
 
-        Assert.NotNull(view.LandingRoute);
-        Assert.NotNull(view.FindPage(view.LandingRoute));
-        Assert.Equal(RuntimeRoutes.Normalize(view.Navigation.First(i => view.FindPage(i.Route) != null).Route), view.LandingRoute);
+        Assert.Equal("home/field-partner", view.LandingRoute);
+        Assert.Equal("role", view.LandingSource);
+    }
+
+    [Fact]
+    public void Landing_falls_back_to_the_first_menu_page_the_user_can_open()
+    {
+        var context = Read<ApplicationRuntimeContextDto>("context.field-partner.mobile.json");
+        var snapshot = Read<ApplicationContextSnapshotDto>("snapshot.org1.json");
+        context.ApplicationState.LandingRoute = "/";
+        snapshot.Roles.Clear();
+        var view = new RuntimeView("Mobile", context, snapshot);
+
+        var expected = view.Navigation.Select(i => RuntimeRoutes.Normalize(i.Route)).First(r => view.FindOpenPage(r) != null);
+        Assert.Equal(expected, view.LandingRoute);
+        Assert.Equal("menu", view.LandingSource);
+    }
+
+    [Fact]
+    public void Landing_skips_pages_the_user_may_not_open()
+    {
+        var context = Read<ApplicationRuntimeContextDto>("context.field-partner.mobile.json");
+        context.ApplicationState.LandingRoute = "admin/dashboard"; // Admin only
+        var view = new RuntimeView("Mobile", context, Read<ApplicationContextSnapshotDto>("snapshot.org1.json"));
+
+        Assert.NotNull(view.FindPage("admin/dashboard"));
+        Assert.Null(view.FindOpenPage("admin/dashboard"));
+        Assert.Equal("home/field-partner", view.LandingRoute);
     }
 
     [Fact]
     public void No_landing_when_user_has_no_page()
     {
         var context = Read<ApplicationRuntimeContextDto>("context.field-partner.mobile.json");
+        var snapshot = Read<ApplicationContextSnapshotDto>("snapshot.org1.json");
         context.ApplicationState.LandingRoute = "/";
         context.NavigationModel.Items.Clear();
-        Assert.Null(new RuntimeView("Mobile", context, Read<ApplicationContextSnapshotDto>("snapshot.org1.json")).LandingRoute);
+        snapshot.Roles.Clear();
+        var view = new RuntimeView("Mobile", context, snapshot);
+
+        Assert.Null(view.LandingRoute);
+        Assert.Equal("none", view.LandingSource);
+    }
+
+    [Fact]
+    public void User_with_no_role_lands_on_onboarding()
+    {
+        var view = View("context.no-role.mobile.json");
+        Assert.Equal("onboarding/role", view.LandingRoute);
     }
 
     [Fact]

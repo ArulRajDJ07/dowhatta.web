@@ -56,8 +56,9 @@ namespace DoWhatta.Web.Products.KonnetIN.Core.Runtime
 
         public async Task<string?> GetLandingRouteAsync(string platform)
         {
-            var view = await LoadAsync(platform, false);
-            return view == null ? null : view.LandingRoute ?? RuntimeRoutes.Normalize(view.Context.ApplicationState?.LandingRoute);
+            // Null both when the runtime can't be reached and when the user has no page: callers that need to tell
+            // these apart (No access) read IRuntimeSession directly.
+            return (await LoadAsync(platform, false))?.LandingRoute;
         }
 
         public async Task<RuntimePageMatch?> FindPageAsync(string route)

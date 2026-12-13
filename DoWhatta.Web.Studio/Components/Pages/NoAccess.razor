@@ -1,0 +1,27 @@
+@page "/no-access"
+@inject NavigationManager Navigation
+
+@*
+    One "no access" page for every product: shown when the user is signed in but the published snapshot gives
+    them no page they may open on this platform (no landing route, no role landing, no menu page).
+*@
+
+<PageTitle>No access</PageTitle>
+
+<div style="max-width:420px;margin:12vh auto 0;padding:0 20px;text-align:center;font-family:inherit;">
+    <div style="font-size:40px;line-height:1;margin-bottom:12px;" aria-hidden="true">&#128274;</div>
+    <h1 style="font-size:20px;font-weight:600;margin:0 0 8px;">You don't have access yet</h1>
+    <p style="color:#555;font-size:15px;margin:0 0 24px;">
+        Your account is signed in, but no page in this app is open to your role yet.
+        Ask your administrator to give you a role, then try again.
+    </p>
+    <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
+        <button type="button" class="btn btn-primary" @onclick="TryAgain">Try again</button>
+        <a class="btn btn-outline-secondary" href="signout">Sign out</a>
+    </div>
+</div>
+
+@code {
+    // A fresh load starts a new runtime session, which reads the user's roles again.
+    private void TryAgain() => Navigation.NavigateTo("/app", forceLoad: true);
+}
