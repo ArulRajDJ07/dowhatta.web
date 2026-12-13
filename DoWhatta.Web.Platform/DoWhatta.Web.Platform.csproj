@@ -17,19 +17,16 @@
   <ItemGroup>
     <ProjectReference Include="..\DoWhatta.WorkflowEngine\DoWhatta.WorkflowEngine.csproj" />
   </ItemGroup>
-  <ItemGroup>
-    <Reference Include="DoWhatta.Platform.DTO">
-      <HintPath>..\Resource\DoWhatta.Platform.DTO.dll</HintPath>
-    </Reference>
-    <Reference Include="DoWhatta.Platform.Entities">
-      <HintPath>..\Resource\DoWhatta.Platform.Entities.dll</HintPath>
-    </Reference>
-  </ItemGroup>
 
   <ItemGroup>
     <!-- Higgs is built in this solution; the Resource\Higgs.*.dll copies are gitignored, so a fresh clone could not build. -->
     <ProjectReference Include="..\Higgs.Blazor.Library\Higgs.Blazor\Higgs.Blazor.csproj" />
     <ProjectReference Include="..\Higgs.Blazor.Library\Higgs.Blazor.Foundation\Higgs.Blazor.Foundation.csproj" />
     <ProjectReference Include="..\Higgs.Blazor.Library\Higgs.Blazor.Theme\Higgs.Blazor.Theme.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Runtime models from dowhatta.api (packages\ local feed, see nuget.config) -->
+    <PackageReference Include="DoWhatta.Platform.DTO" Version="1.0.0-v5.20261213" />
+    <PackageReference Include="DoWhatta.Platform.Entities" Version="1.0.0-v5.20261213" />
   </ItemGroup>
 </Project>

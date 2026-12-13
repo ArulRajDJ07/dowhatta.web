@@ -53,6 +53,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Higgs.Blazor.Theme", "Higgs
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Higgs.Blazor", "Higgs.Blazor.Library\Higgs.Blazor\Higgs.Blazor.csproj", "{F88DDE73-1DA9-4799-B47B-E53930787343}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{0AB3BF05-4346-4AA6-1389-037BE0695223}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "DoWhatta.Web.Runtime.Tests", "Tests\DoWhatta.Web.Runtime.Tests\DoWhatta.Web.Runtime.Tests.csproj", "{A95F9A33-E979-49C3-A3C5-BFA92634585F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -243,6 +247,18 @@ Global
 		{F88DDE73-1DA9-4799-B47B-E53930787343}.Release|x64.Build.0 = Release|Any CPU
 		{F88DDE73-1DA9-4799-B47B-E53930787343}.Release|x86.ActiveCfg = Release|Any CPU
 		{F88DDE73-1DA9-4799-B47B-E53930787343}.Release|x86.Build.0 = Release|Any CPU
+		{A95F9A33-E979-49C3-A3C5-BFA92634585F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A95F9A33-E979-49C3-A3C5-BFA92634585F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A95F9A33-E979-49C3-A3C5-BFA92634585F}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{A95F9A33-E979-49C3-A3C5-BFA92634585F}.Debug|x64.Build.0 = Debug|Any CPU
+		{A95F9A33-E979-49C3-A3C5-BFA92634585F}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{A95F9A33-E979-49C3-A3C5-BFA92634585F}.Debug|x86.Build.0 = Debug|Any CPU
+		{A95F9A33-E979-49C3-A3C5-BFA92634585F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A95F9A33-E979-49C3-A3C5-BFA92634585F}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A95F9A33-E979-49C3-A3C5-BFA92634585F}.Release|x64.ActiveCfg = Release|Any CPU
+		{A95F9A33-E979-49C3-A3C5-BFA92634585F}.Release|x64.Build.0 = Release|Any CPU
+		{A95F9A33-E979-49C3-A3C5-BFA92634585F}.Release|x86.ActiveCfg = Release|Any CPU
+		{A95F9A33-E979-49C3-A3C5-BFA92634585F}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -269,6 +285,7 @@ Global
 		{66AE8254-7569-4347-BCB2-94204A6A3C6F} = {3D369F99-5912-2697-9FCD-AB4F00DE10E5}
 		{6784D939-7CB4-4DA4-9F69-EB231B124A9F} = {3D369F99-5912-2697-9FCD-AB4F00DE10E5}
 		{F88DDE73-1DA9-4799-B47B-E53930787343} = {3D369F99-5912-2697-9FCD-AB4F00DE10E5}
+		{A95F9A33-E979-49C3-A3C5-BFA92634585F} = {0AB3BF05-4346-4AA6-1389-037BE0695223}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {96DF9EBA-2066-403F-B594-66BA5067E0FE}

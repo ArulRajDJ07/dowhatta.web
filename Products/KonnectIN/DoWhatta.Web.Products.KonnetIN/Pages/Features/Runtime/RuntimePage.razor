@@ -2,6 +2,7 @@
 @layout KonnectINMaster
 @using System.Text.Json
 @using DoWhatta.Web.Products.KonnetIN.Core.Runtime
+@using DoWhatta.Platform.DTO.Runtime.Models
 @inject IRuntimeService Runtime
 @inject HiggsAppStateService AppStateService
 @inject NavigationManager Nav
@@ -140,7 +141,7 @@
     private bool _allowed = true;
     private string? _snapshotVersion;
     private RuntimePageMatch? _match;
-    private RuntimeContext? _context;
+    private ApplicationRuntimeContextDto? _context;
     private List<MenuGroup> _menuGroups = new();
     private readonly Dictionary<string, string?> _values = new();
     private readonly Dictionary<string, HashSet<string>> _multi = new();
@@ -149,7 +150,7 @@
     [SupplyParameterFromQuery(Name = "platform")] public string? PlatformQuery { get; set; }
     private string Platform => string.Equals(PlatformQuery, "Portal", StringComparison.OrdinalIgnoreCase) ? "Portal" : "Mobile";
 
-    private record MenuGroup(string? Title, List<RuntimeNavItem> Items);
+    private record MenuGroup(string? Title, List<NavigationItemDto> Items);
 
     protected override async Task OnParametersSetAsync()
     {
@@ -212,20 +213,20 @@
     private bool IsCurrent(string? route)
         => route != null && string.Equals(route, RuntimeService.Normalize(_match?.Page.Route), StringComparison.OrdinalIgnoreCase);
 
-    private IEnumerable<RuntimeSection> Sections()
+    private IEnumerable<SectionDto> Sections()
         => (_match?.Page.Sections ?? new()).Where(s => s.IsVisible).OrderBy(s => s.DisplayOrder);
 
-    private static List<RuntimeField> Fields(RuntimeSection s)
+    private static List<FieldDto> Fields(SectionDto s)
         => (s.Fields ?? new()).Where(f => f.IsVisible && f.IsActive).OrderBy(f => f.Row).ThenBy(f => f.DisplayOrder).ToList();
 
     // A section whose fields are all read-only inputs (no Label/Map widgets) describes columns of a list.
-    private static bool IsListSection(List<RuntimeField> fields)
+    private static bool IsListSection(List<FieldDto> fields)
         => fields.Count > 0 && fields.All(f => f.IsReadOnly && !IsDisplayType(f.FieldType));
 
     private static readonly HashSet<string> DisplayTypes = new(StringComparer.OrdinalIgnoreCase) { "Label", "Map", "ProgressBar", "Button" };
     private static bool IsDisplayType(string? type) => type != null && DisplayTypes.Contains(type);
     private static bool IsBoundOnlyType(string? type) => IsDisplayType(type);
-    private static int Span(RuntimeField f) => Math.Clamp(f.Width <= 0 ? 12 : f.Width, 1, 12);
+    private static int Span(FieldDto f) => f.Width is > 0 and var w ? Math.Clamp(w, 1, 12) : 12;
 
     // ---- OnLoad data binding (section workflowJson: events.OnLoad[] callApi with resultPath / bindAs) ----
 
@@ -236,7 +237,7 @@
         public List<JsonElement> Items { get; init; } = new();
     }
 
-    private readonly Dictionary<int, SectionData> _data = new();
+    private readonly Dictionary<long, SectionData> _data = new();
 
     private async Task LoadSectionDataAsync()
     {
@@ -301,7 +302,7 @@
         return cur;
     }
 
-    private static string? BoundText(RuntimeField f, JsonElement? source)
+    private static string? BoundText(FieldDto f, JsonElement? source)
     {
         if (source == null || f.EntityFieldName == null) return null;
         var v = Lookup(source.Value, f.EntityFieldName);
@@ -314,7 +315,7 @@
         return e.ValueKind == JsonValueKind.String ? e.GetString() : e.ToString();
     }
 
-    private RenderFragment RenderBound(RuntimeField f, JsonElement? source) => __builder =>
+    private RenderFragment RenderBound(FieldDto f, JsonElement? source) => __builder =>
     {
         var type = (f.FieldType ?? "").ToLowerInvariant();
         var text = BoundText(f, source);
@@ -347,20 +348,20 @@
     private bool HasEditableFields()
         => Sections().SelectMany(Fields).Any(f => !f.IsReadOnly && !IsDisplayType(f.FieldType));
 
-    private static string Key(RuntimeField f) => f.EntityFieldName ?? f.FieldId.ToString();
+    private static string Key(FieldDto f) => f.EntityFieldName ?? f.FieldId.ToString();
 
-    private static List<string> Options(RuntimeField f)
+    private static List<string> Options(FieldDto f)
     {
         if (string.IsNullOrWhiteSpace(f.OptionsJson)) return new();
         try { return JsonSerializer.Deserialize<List<string>>(f.OptionsJson) ?? new(); }
         catch { return new(); }
     }
 
-    private string? Get(RuntimeField f) => _values.TryGetValue(Key(f), out var v) ? v : f.Value;
-    private void Set(RuntimeField f, object? v) { _values[Key(f)] = v?.ToString(); _notice = null; }
+    private string? Get(FieldDto f) => _values.TryGetValue(Key(f), out var v) ? v : f.Value;
+    private void Set(FieldDto f, object? v) { _values[Key(f)] = v?.ToString(); _notice = null; }
 
-    private bool IsChecked(RuntimeField f, string option) => _multi.TryGetValue(Key(f), out var set) && set.Contains(option);
-    private void Toggle(RuntimeField f, string option)
+    private bool IsChecked(FieldDto f, string option) => _multi.TryGetValue(Key(f), out var set) && set.Contains(option);
+    private void Toggle(FieldDto f, string option)
     {
         if (!_multi.TryGetValue(Key(f), out var set)) _multi[Key(f)] = set = new();
         if (!set.Remove(option)) set.Add(option);
@@ -379,7 +380,7 @@
             : "Looks good. Saving isn't connected to the API yet.";
     }
 
-    private RenderFragment RenderField(RuntimeField f) => __builder =>
+    private RenderFragment RenderField(FieldDto f) => __builder =>
     {
         var type = (f.FieldType ?? "TextBox").ToLowerInvariant();
         var id = $"f{f.FieldId}";
