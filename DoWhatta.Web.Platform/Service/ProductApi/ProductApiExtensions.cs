@@ -25,6 +25,10 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
             services.AddScoped<IProductApiClient, ProductApiClient>();
             // One runtime session (context + snapshot, loaded once per sign-in) per circuit, for every product.
             services.AddScoped<Runtime.IRuntimeSession, Runtime.RuntimeSession>();
+            // Pages anyone may open before signing in (onboarding), from the anonymous public snapshot.
+            services.AddScoped<Runtime.IPublicRuntime, Runtime.PublicRuntime>();
+            var publicSeconds = int.TryParse(configuration["DoWhattaRuntime:PublicSnapshotCacheSeconds"], out var p) && p >= 0 ? p : 300;
+            services.AddSingleton(new Runtime.PublicSnapshotCache { Lifetime = TimeSpan.FromSeconds(publicSeconds) });
             var check = int.TryParse(configuration["DoWhattaRuntime:SnapshotCheckSeconds"], out var c) && c >= 0 ? c : 120;
             services.AddSingleton(new Runtime.RuntimeSessionOptions { CheckInterval = TimeSpan.FromSeconds(check) });
             // Published snapshots are immutable and the same for every user: one server-wide copy per org/product.

@@ -43,6 +43,17 @@ public class RuntimeSessionTests
             return new(ProductApiStatus.Ok, (T)(object)snap);
         }
 
+        public int PublicCalls;
+        public ProductApiStatus PublicStatus = ProductApiStatus.Ok;
+
+        public Task<ProductApiResult<T>> GetPublicAsync<T>(string path, CancellationToken cancellationToken = default)
+        {
+            Interlocked.Increment(ref PublicCalls);
+            if (PublicStatus != ProductApiStatus.Ok) return Task.FromResult(new ProductApiResult<T>(PublicStatus));
+            var snap = JsonSerializer.Deserialize<ApplicationContextSnapshotDto>(Fixture("snapshot.public.org1.json"), Json)!;
+            return Task.FromResult(new ProductApiResult<T>(ProductApiStatus.Ok, (T)(object)snap));
+        }
+
         public Task<ProductApiResult<TResponse>> SendAsync<TResponse>(HttpMethod method, string path, object? body = null, CancellationToken cancellationToken = default)
             => throw new NotSupportedException();
     }
@@ -81,6 +92,54 @@ public class RuntimeSessionTests
     private static RuntimeSession Session(FakeApi api, IRuntimeSnapshotCache cache, FakeSignOut? signOut = null, FakeRefresher? refresher = null, FakeClock? clock = null)
         => new(api, new FakeProduct(), cache, signOut ?? new FakeSignOut(), refresher ?? new FakeRefresher(), NullLogger<RuntimeSession>.Instance,
             new RuntimeSessionOptions { CheckInterval = TimeSpan.FromSeconds(120) }, clock ?? new FakeClock());
+
+    private static PublicRuntime Public(FakeApi api, PublicSnapshotCache cache, FakeClock clock)
+        => new(api, new FakeProduct(), cache, NullLogger<PublicRuntime>.Instance, clock);
+
+    [Fact]
+    public async Task Public_view_opens_only_pages_with_no_role()
+    {
+        var pub = Public(new FakeApi(), new PublicSnapshotCache(), new FakeClock());
+        var view = await pub.GetAsync("Mobile");
+
+        Assert.NotNull(view);
+        Assert.True(view!.IsPublic);
+        Assert.Empty(view.RoleKeys);
+        Assert.Equal("onboarding/role", view.LandingRoute);
+        Assert.NotNull(await pub.FindPageAsync("Mobile", "/onboarding/otp"));
+        Assert.Null(await pub.FindPageAsync("Mobile", "home/field-partner"));
+        Assert.Contains(view.Snapshot.Roles, r => r.RoleKey == "FieldPartner"); // for a role picker
+    }
+
+    [Fact]
+    public async Task Public_snapshot_is_cached_for_its_lifetime()
+    {
+        var api = new FakeApi();
+        var clock = new FakeClock();
+        var cache = new PublicSnapshotCache { Lifetime = TimeSpan.FromMinutes(5) };
+
+        await Public(api, cache, clock).GetAsync("Mobile");
+        await Public(api, cache, clock).GetAsync("Mobile"); // another visitor
+        Assert.Equal(1, api.PublicCalls);
+
+        clock.Now += TimeSpan.FromMinutes(6);
+        await Public(api, cache, clock).GetAsync("Mobile");
+        Assert.Equal(2, api.PublicCalls);
+    }
+
+    [Fact]
+    public async Task Public_view_keeps_a_stale_copy_when_the_api_fails()
+    {
+        var api = new FakeApi();
+        var clock = new FakeClock();
+        var cache = new PublicSnapshotCache();
+        await Public(api, cache, clock).GetAsync("Mobile");
+
+        api.PublicStatus = ProductApiStatus.Unreachable;
+        clock.Now += TimeSpan.FromHours(1);
+        Assert.NotNull(await Public(api, cache, clock).GetAsync("Mobile"));
+        Assert.Null(await Public(api, new PublicSnapshotCache(), clock).GetAsync("Mobile"));
+    }
 
     [Fact]
     public async Task Update_check_waits_for_the_interval()

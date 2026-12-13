@@ -5,6 +5,7 @@
 @using DoWhatta.Platform.DTO.Runtime.Models
 @inject IRuntimeService Runtime
 @inject DoWhatta.Web.Platform.Service.Runtime.IRuntimeSession RuntimeSession
+@inject DoWhatta.Web.Platform.Service.Runtime.IPublicRuntime PublicRuntime
 @using DoWhatta.Web.Platform.Service.Runtime
 @inject HiggsAppStateService AppStateService
 @inject NavigationManager Nav
@@ -181,6 +182,20 @@
             if (failure == null)
             {
                 _error = "Couldn't load the app. Please try again.";
+                _loading = false;
+                return;
+            }
+
+            // Not signed in: pages with no role (sign-up, onboarding) open from the public snapshot.
+            if (failure.Kind == RuntimeFailureKind.SignedOut && await PublicRuntime.GetAsync(Platform) is { } pub
+                && pub.FindOpenPage(Route) is { } open)
+            {
+                _context = pub.Context;
+                _match = new RuntimePageMatch(open.Feature, open.Page);
+                _snapshotVersion = pub.Snapshot.Version;
+                _allowed = true;
+                BuildMenu();
+                AppStateService.SetCustomTitle(_match.Page.Name ?? "Konnet");
                 _loading = false;
                 return;
             }

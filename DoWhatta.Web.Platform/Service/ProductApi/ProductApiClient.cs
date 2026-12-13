@@ -61,6 +61,9 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
         /// <summary>GET a Product API path (relative, e.g. "api/product/runtime/context?..."). Never throws.</summary>
         Task<ProductApiResult<T>> GetAsync<T>(string path, CancellationToken cancellationToken = default);
 
+        /// <summary>GET an anonymous Product API path (no sign-in needed, no token sent), e.g. the public snapshot. Never throws.</summary>
+        Task<ProductApiResult<T>> GetPublicAsync<T>(string path, CancellationToken cancellationToken = default);
+
         /// <summary>POST/PUT/DELETE with a JSON body. Never throws.</summary>
         Task<ProductApiResult<TResponse>> SendAsync<TResponse>(HttpMethod method, string path, object? body = null, CancellationToken cancellationToken = default);
 
@@ -109,7 +112,13 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
         public Task<ProductApiResult<T>> GetAsync<T>(string path, CancellationToken cancellationToken = default)
             => SendAsync<T>(HttpMethod.Get, path, null, cancellationToken);
 
-        public async Task<ProductApiResult<TResponse>> SendAsync<TResponse>(HttpMethod method, string path, object? body = null, CancellationToken cancellationToken = default)
+        public Task<ProductApiResult<TResponse>> SendAsync<TResponse>(HttpMethod method, string path, object? body = null, CancellationToken cancellationToken = default)
+            => SendCoreAsync<TResponse>(method, path, body, anonymous: false, cancellationToken);
+
+        public Task<ProductApiResult<T>> GetPublicAsync<T>(string path, CancellationToken cancellationToken = default)
+            => SendCoreAsync<T>(HttpMethod.Get, path, null, anonymous: true, cancellationToken);
+
+        private async Task<ProductApiResult<TResponse>> SendCoreAsync<TResponse>(HttpMethod method, string path, object? body, bool anonymous, CancellationToken cancellationToken)
         {
             var http = _factory.CreateClient(HttpClientName);
             if (http.BaseAddress == null) return new(ProductApiStatus.NotConfigured);
@@ -119,24 +128,28 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
                 return new(ProductApiStatus.NoProduct);
             }
 
-            var token = _appContext.Current?.Token;
-            if (string.IsNullOrWhiteSpace(token))
+            string? token = null;
+            if (!anonymous)
             {
-                // A new circuit (page reload, new tab) hasn't read the stored sign-in yet.
-                try { await _appContext.InitializeAsync(); }
-                catch (InvalidOperationException) { /* prerendering: browser storage isn't reachable yet */ }
                 token = _appContext.Current?.Token;
+                if (string.IsNullOrWhiteSpace(token))
+                {
+                    // A new circuit (page reload, new tab) hasn't read the stored sign-in yet.
+                    try { await _appContext.InitializeAsync(); }
+                    catch (InvalidOperationException) { /* prerendering: browser storage isn't reachable yet */ }
+                    token = _appContext.Current?.Token;
+                }
+                if (string.IsNullOrWhiteSpace(token)) return new(ProductApiStatus.Unauthorized);
             }
-            if (string.IsNullOrWhiteSpace(token)) return new(ProductApiStatus.Unauthorized);
 
             try
             {
                 // Refresh a little before the token expires, so the call doesn't fail first.
-                if (_refresher.IsExpiringSoon(token, _refresher.RefreshMargin) && await _refresher.RefreshAsync(token, rejected: false, cancellationToken))
+                if (token != null && _refresher.IsExpiringSoon(token, _refresher.RefreshMargin) && await _refresher.RefreshAsync(token, rejected: false, cancellationToken))
                     token = _appContext.Current?.Token ?? token;
 
                 var response = await SendOnceAsync(http, method, path, body, token, cancellationToken);
-                if (response.StatusCode == HttpStatusCode.Unauthorized)
+                if (token != null && response.StatusCode == HttpStatusCode.Unauthorized)
                 {
                     // The token expired or was revoked mid-session: refresh once and repeat the same call,
                     // so what the user was doing isn't lost. A failed refresh raises SessionExpired.
@@ -188,10 +201,10 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
             }
         }
 
-        private Task<HttpResponseMessage> SendOnceAsync(HttpClient http, HttpMethod method, string path, object? body, string token, CancellationToken ct)
+        private Task<HttpResponseMessage> SendOnceAsync(HttpClient http, HttpMethod method, string path, object? body, string? token, CancellationToken ct)
         {
             var request = new HttpRequestMessage(method, path.TrimStart('/'));
-            request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
+            if (token != null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             request.Headers.Add("X-Organization-Id", _product.OrganizationId.ToString());
             request.Headers.Add("X-Product-Id", _product.ProductId.ToString());
             if (body != null) request.Content = JsonContent.Create(body, options: Json);

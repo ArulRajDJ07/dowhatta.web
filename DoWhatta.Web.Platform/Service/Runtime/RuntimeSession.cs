@@ -46,6 +46,36 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             RoleKeys = new HashSet<string>(context.UserContext.RoleKeys, StringComparer.OrdinalIgnoreCase);
         }
 
+        /// <summary>
+        /// A view for someone not signed in, from the public snapshot: no roles, the snapshot's own menus, and the
+        /// product landing route. Only pages with no role can be opened.
+        /// </summary>
+        public static RuntimeView ForPublic(string platform, ApplicationContextSnapshotDto publicSnapshot)
+            => new(platform, new ApplicationRuntimeContextDto
+            {
+                OrganizationContext = new OrganizationContextDto { OrganizationId = publicSnapshot.OrganizationId },
+                ProductContext = new ProductContextDto
+                {
+                    ProductId = publicSnapshot.ProductId, Name = publicSnapshot.ProductName,
+                    Code = publicSnapshot.ProductCode, ShortCode = publicSnapshot.ProductShortCode
+                },
+                UserContext = new UserContextDto { UserId = "", RoleKeys = new List<string>() },
+                NavigationModel = new NavigationModelDto
+                {
+                    Items = publicSnapshot.Navigation.Items
+                        .Where(i => string.IsNullOrWhiteSpace(i.Platform) || string.Equals(i.Platform, platform, StringComparison.OrdinalIgnoreCase))
+                        .ToList()
+                },
+                ApplicationState = new ApplicationStateDto { LandingRoute = publicSnapshot.LandingRoute ?? "/" },
+                RoutingPolicy = publicSnapshot.RoutingPolicy,
+                SnapshotId = publicSnapshot.SnapshotId,
+                SnapshotVersion = publicSnapshot.Version,
+            }, publicSnapshot)
+            { IsPublic = true };
+
+        /// <summary>True for a view built from the public snapshot (nobody signed in).</summary>
+        public bool IsPublic { get; private init; }
+
         private readonly Dictionary<string, RuntimePageRef> _byRoute = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, RuntimePageRef> _byKey = new(StringComparer.OrdinalIgnoreCase);
 
