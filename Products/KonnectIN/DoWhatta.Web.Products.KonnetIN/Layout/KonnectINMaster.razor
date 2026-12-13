@@ -10,6 +10,7 @@
 @inject DoWhatta.Web.Platform.Service.Product.IProductContext ProductContext
 @implements IDisposable
 @using DoWhatta.Web.Platform.Service.Runtime
+@inject RetiredPages RetiredPages
 
 <HiggsTheme />
 
@@ -110,6 +111,7 @@
 
     protected override void OnInitialized()
     {
+        LeaveRetiredPage(); // the layout stays for the /app page, so it still sets up below
         ReadSession();
         // The page sets its own title (page name from the snapshot); until then show the product name.
         _pageTitle = !string.IsNullOrEmpty(AppStateService.PageTitle) ? AppStateService.PageTitle : _productName;
@@ -175,7 +177,19 @@
     }
 
     private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
-        => InvokeAsync(StateHasChanged);
+        => InvokeAsync(() => { if (!LeaveRetiredPage()) StateHasChanged(); });
+
+    // Konnet's key under DoWhattaRuntime:RetiredPages.
+    private const string ProductKey = "KonnectIN";
+
+    /// <summary>On a hand-built page this product has retired (config switch), go to its /app page instead.</summary>
+    private bool LeaveRetiredPage()
+    {
+        var target = RetiredPages.RedirectFor(ProductKey, Navigation.ToBaseRelativePath(Navigation.Uri));
+        if (target == null) return false;
+        Navigation.NavigateTo(target, replace: true);
+        return true;
+    }
 
     private static string FirstText(params string?[] values) => values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "";
 
