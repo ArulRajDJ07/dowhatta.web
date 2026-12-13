@@ -73,6 +73,11 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             }, publicSnapshot)
             { IsPublic = true };
 
+        private RuntimeMenu? _menu;
+
+        /// <summary>The user's menu on this view's platform (built once; see <see cref="RuntimeMenuBuilder"/>).</summary>
+        public RuntimeMenu Menu => _menu ??= RuntimeMenuBuilder.Build(this);
+
         /// <summary>True for a view built from the public snapshot (nobody signed in).</summary>
         public bool IsPublic { get; private init; }
 
@@ -129,8 +134,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         {
             if (RuntimeRoutes.Normalize(Context.ApplicationState?.LandingRoute) is { } landing) yield return landing;
             foreach (var r in RoleLandings()) yield return r;
-            foreach (var item in Navigation)
-                if (RuntimeRoutes.Normalize(item.Route) is { } route) yield return route;
+            foreach (var link in Menu.Links)
+                yield return link.Route!;
         }
 
         private IEnumerable<string> RoleLandings()

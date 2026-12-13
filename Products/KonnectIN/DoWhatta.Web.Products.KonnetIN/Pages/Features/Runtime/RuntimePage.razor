@@ -37,7 +37,7 @@
                         <div class="rt-menu-items">
                             @foreach (var item in group.Items)
                             {
-                                var route = RuntimeService.Normalize(item.Route);
+                                var route = item.Route;
                                 <a class="rt-chip @(IsCurrent(route) ? "active" : "")" href="@($"app/{route}{(Platform == "Portal" ? "?platform=Portal" : "")}")">@item.Name</a>
                             }
                         </div>
@@ -153,7 +153,7 @@
     [SupplyParameterFromQuery(Name = "platform")] public string? PlatformQuery { get; set; }
     private string Platform => string.Equals(PlatformQuery, "Portal", StringComparison.OrdinalIgnoreCase) ? "Portal" : "Mobile";
 
-    private record MenuGroup(string? Title, List<NavigationItemDto> Items);
+    private record MenuGroup(string? Title, List<RuntimeMenuItem> Items);
 
     protected override async Task OnParametersSetAsync()
     {
@@ -194,7 +194,7 @@
                 _match = new RuntimePageMatch(open.Feature, open.Page);
                 _snapshotVersion = pub.Snapshot.Version;
                 _allowed = true;
-                BuildMenu();
+                BuildMenu(pub);
                 AppStateService.SetCustomTitle(_match.Page.Name ?? "Konnet");
                 _loading = false;
                 return;
@@ -233,27 +233,18 @@
         var pageRoles = _match.Page.AllowedRoles ?? new();
         _allowed = pageRoles.Count == 0 || roles.Any(r => pageRoles.Contains(r, StringComparer.OrdinalIgnoreCase));
 
-        BuildMenu();
+        BuildMenu(RuntimeSession.ViewOf(Platform));
         if (_allowed) await LoadSectionDataAsync();
         AppStateService.SetCustomTitle(_match.Page.Name ?? "Konnet");
         _loading = false;
     }
 
-    private void BuildMenu()
-    {
-        var items = (_context?.NavigationModel?.Items ?? new()).Where(i => i.IsVisible).ToList();
-        _menuGroups = items
-            .Where(i => string.Equals(i.Type, "Category", StringComparison.OrdinalIgnoreCase))
-            .OrderBy(c => c.DisplayOrder)
-            .Select(c => new MenuGroup(c.Name, items.Where(i => i.ParentId == c.Id && !string.IsNullOrWhiteSpace(i.Route)).OrderBy(i => i.DisplayOrder).ToList()))
+    // The menu comes from the shared builder (RuntimeMenuBuilder): one place decides what each role sees.
+    private void BuildMenu(RuntimeView? view)
+        => _menuGroups = (view?.Menu ?? RuntimeMenu.Empty).Groups
+            .Select(g => new MenuGroup(g.Title, g.Items.SelectMany(i => i.SelfAndDescendants()).Where(i => i.Route != null).ToList()))
             .Where(g => g.Items.Count > 0)
             .ToList();
-
-        var loose = items.Where(i => !string.IsNullOrWhiteSpace(i.Route) && (i.ParentId == null || items.All(p => p.Id != i.ParentId)))
-                         .OrderBy(i => i.DisplayOrder).ToList();
-        if (loose.Count > 0) _menuGroups.Insert(0, new MenuGroup(null, loose));
-    }
-
     private bool IsCurrent(string? route)
         => route != null && string.Equals(route, RuntimeService.Normalize(_match?.Page.Route), StringComparison.OrdinalIgnoreCase);
 
