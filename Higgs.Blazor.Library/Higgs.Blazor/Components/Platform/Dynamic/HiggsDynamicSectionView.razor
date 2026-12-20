@@ -1,0 +1,103 @@
+@namespace Higgs.Blazor.Components.Platform.Dynamic
+@using System.Globalization
+
+@* One section of a metadata page as a Higgs card: the cells of a form or record, or a list of records. *@
+<div class="card card-style">
+    <div class="content">
+        @if (!string.IsNullOrWhiteSpace(Section.Title))
+        {
+            <h2 class="font-16 font-700 mb-2">@Section.Title</h2>
+        }
+        @if (!string.IsNullOrWhiteSpace(Section.Description))
+        {
+            <p class="font-12 mb-3">@Section.Description</p>
+        }
+
+        @if (!Section.IsList)
+        {
+            @Grid(Section.Cells)
+        }
+        else if (Section.Items.Count == 0)
+        {
+            <div class="text-center py-3">
+                <p class="mb-0">@(Section.EmptyText ?? "Nothing here yet")</p>
+                <p class="font-11 opacity-60 mb-0">@string.Join(" · ", Section.Columns)</p>
+            </div>
+        }
+        else
+        {
+            @for (var i = 0; i < Section.Items.Count; i++)
+            {
+                if (i > 0)
+                {
+                    <div class="divider my-3"></div>
+                }
+                @Grid(Section.Items[i])
+            }
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public HiggsDynamicSection Section { get; set; } = default!;
+    [Parameter] public FormBuilderRenderMode RenderMode { get; set; } = FormBuilderRenderMode.Mobile;
+
+    private RenderFragment Grid(IEnumerable<HiggsDynamicCell> cells) => __builder =>
+    {
+        foreach (var row in cells.GroupBy(c => c.Row).OrderBy(g => g.Key))
+        {
+            <div class="row mb-0">
+                @foreach (var cell in row)
+                {
+                    <div class="col-@Math.Clamp(cell.Width, 1, 12) mb-2">
+                        @if (cell.Field != null)
+                        {
+                            <HiggsFormBuilder TField="HiggsField" FormBuilderType="HiggsFormBuilderType.Form" Field="@cell.Field" RenderMode="@RenderMode" />
+                        }
+                        else if (cell.Value != null)
+                        {
+                            @Display(cell.Value)
+                        }
+                    </div>
+                }
+            </div>
+        }
+    };
+
+    private static RenderFragment Display(HiggsDisplayValue v) => __builder =>
+    {
+        switch (v.FieldType)
+        {
+            case HiggsFieldType.Button:
+            case HiggsFieldType.Link:
+                if (v.Href != null)
+                {
+                    <a href="@v.Href" class="btn btn-full btn-s rounded-s border-highlight color-highlight font-600">@v.Label</a>
+                }
+                else
+                {
+                    <button type="button" class="btn btn-full btn-s rounded-s border-highlight color-highlight font-600 w-100" disabled>@v.Label</button>
+                }
+                break;
+            case HiggsFieldType.ProgressBar:
+                var pct = Math.Clamp(v.Percent, 0, 100).ToString("0", CultureInfo.InvariantCulture);
+                <p class="font-12 font-600 mb-1">@v.Label · @pct%</p>
+                <div class="progress" style="height:8px" role="progressbar" aria-label="@v.Label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@pct">
+                    <div class="progress-bar bg-highlight" style="width:@(pct)%"></div>
+                </div>
+                break;
+            default:
+                if (v.IsStat)
+                {
+                    <p class="font-26 font-700 color-theme mb-0">@v.Text</p>
+                    <p class="font-12 mb-0">@v.Label</p>
+                }
+                else
+                {
+                    <p class="font-12 font-600 mb-0">@v.Label</p>
+                    <p class="font-14 color-theme mb-0">@(string.IsNullOrEmpty(v.Text) ? "—" : v.Text)</p>
+                }
+                break;
+        }
+    };
+}

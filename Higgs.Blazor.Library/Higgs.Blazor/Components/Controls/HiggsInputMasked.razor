@@ -18,7 +18,7 @@
                @oninput="OnInputChanged"
                readonly="@IsReadOnly"
                style="@Field?.Style"
-               @attributes="AdditionalAttributes" />
+               @attributes="Attributes" />
 
         @if (!string.IsNullOrEmpty(ValidationMessage))
         {
@@ -39,7 +39,7 @@ else
                @oninput="OnInputChanged"
                readonly="@IsReadOnly"
                style="@Field?.Style"
-               @attributes="AdditionalAttributes" />
+               @attributes="Attributes" />
 
         @if (!string.IsNullOrEmpty(ValidationMessage))
         {
@@ -60,9 +60,15 @@ else
     [Parameter] public string? Mask { get; set; } // e.g. "(999) 999-9999" or "##/##/####"
     [Parameter] public string? CssClass { get; set; }
     [Parameter] public bool IsReadOnly { get; set; }
-    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
     private string Id => Field?.EntityFieldName ?? Guid.NewGuid().ToString("N");
+
+    protected override void OnParametersSet()
+    {
+        base.OnParametersSet();
+        Value ??= Field?.Value; // a default from metadata, or a record being edited
+    }
+
     private string? ValidationMessage { get; set; }
 
     private async void OnInputChanged(ChangeEventArgs e)

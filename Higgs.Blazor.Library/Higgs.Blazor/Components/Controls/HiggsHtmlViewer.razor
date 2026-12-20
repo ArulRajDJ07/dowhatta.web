@@ -10,7 +10,7 @@
 
         <div class="form-control bg-light p-3 rounded-2 shadow-none"
              style="min-height: 100px; white-space: normal; overflow-wrap: break-word;"
-             @attributes="AdditionalAttributes">
+             @attributes="Attributes">
             @((MarkupString)SanitizedHtml)
         </div>
 
@@ -30,7 +30,7 @@ else
 
         <div class="form-control bg-light p-3 rounded"
              style="min-height: 100px; white-space: normal; overflow-wrap: break-word;"
-             @attributes="AdditionalAttributes">
+             @attributes="Attributes">
             @((MarkupString)SanitizedHtml)
         </div>
 
@@ -49,7 +49,6 @@ else
     [Parameter] public string? CssClass { get; set; }
     [Parameter] public string? Style { get; set; }
     [Parameter] public string? ValidationMessage { get; set; }
-    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? AdditionalAttributes { get; set; }
 
     private string SanitizedHtml => SanitizeHtml(HtmlContent ?? Field?.Value ?? string.Empty);
 

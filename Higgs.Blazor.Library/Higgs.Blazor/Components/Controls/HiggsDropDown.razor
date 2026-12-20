@@ -90,10 +90,16 @@
             <select id="@($"{Field?.FieldName}_ddl")"
                     class="form-control"
                     value="@Value"
+                    disabled="@(Field?.IsReadOnly ?? false)"
                     @onchange="OnValueChanged"
                     @onfocus="EnsureLoaded">
                 @if (Options?.Any() == true)
                 {
+                    @if (string.IsNullOrEmpty(Value?.ToString()))
+                    {
+                        @* Without this the browser shows the first choice as picked while the field is still empty. *@
+                        <option value="">Select…</option>
+                    }
                     @foreach (var option in Options)
                     {
                         <option value="@option.Value">@option.Text</option>
@@ -191,10 +197,16 @@ else
             <select id="@($"{Field?.FieldName}_ddl")"
                     class="form-select"
                     value="@Value"
+                    disabled="@(Field?.IsReadOnly ?? false)"
                     @onchange="OnValueChanged"
                     @onfocus="EnsureLoaded">
                 @if (Options?.Any() == true)
                 {
+                    @if (string.IsNullOrEmpty(Value?.ToString()))
+                    {
+                        @* Without this the browser shows the first choice as picked while the field is still empty. *@
+                        <option value="">Select…</option>
+                    }
                     @foreach (var option in Options)
                     {
                         <option value="@option.Value">@option.Text</option>

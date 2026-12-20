@@ -1,0 +1,153 @@
+using System.Globalization;
+using System.Text.Json;
+using DoWhatta.Platform.DTO.Runtime.Models;
+using Higgs.Blazor;
+using Higgs.Blazor.Common;
+
+namespace DoWhatta.Web.Platform.Service.Runtime
+{
+    /// <summary>What a section's OnLoad call returned. Node is null when there is no data (or the call failed).</summary>
+    public sealed record RuntimeSectionData(bool IsList, JsonElement? Node);
+
+    /// <summary>The GET a section's workflow makes when the page opens (events.OnLoad[], action callApi).</summary>
+    public sealed record RuntimeOnLoadCall(string Url, string? ResultPath, string? BindAs)
+    {
+        public bool IsList => string.Equals(BindAs, "list", StringComparison.OrdinalIgnoreCase);
+    }
+
+    /// <summary>
+    /// Turns a published snapshot page and its loaded data into the model HiggsDynamicPage draws, for every product.
+    /// A section is:
+    /// - a list, when its OnLoad call binds a list, or when it has no call and every field is a read-only input
+    ///   (the fields then name the columns);
+    /// - a record of read-only values, when its OnLoad call binds one object;
+    /// - otherwise a form: inputs through HiggsFormBuilder, display fields (Label, Button, ProgressBar, Map) as values.
+    /// </summary>
+    public static class RuntimePageBuilder
+    {
+        private static readonly CultureInfo India = CultureInfo.GetCultureInfo("en-IN");
+
+        private static bool IsDisplay(HiggsFieldType type)
+            => type is HiggsFieldType.Label or HiggsFieldType.Button or HiggsFieldType.Link or HiggsFieldType.ProgressBar or HiggsFieldType.Map;
+
+        /// <summary>The page's visible sections in display order.</summary>
+        public static IEnumerable<SectionDto> Sections(PageDto page) => page.Sections.Where(s => s.IsVisible).OrderBy(s => s.DisplayOrder);
+
+        /// <summary>Address of an in-app page, keeping the platform: "tasks" -> "/app/tasks".</summary>
+        public static string? Href(string? route, string platform)
+            => RuntimeRoutes.Normalize(route) is { } r
+                ? "/app/" + r + (string.Equals(platform, "Portal", StringComparison.OrdinalIgnoreCase) ? "?platform=Portal" : "")
+                : null;
+
+        public static HiggsDynamicPageModel Build(RuntimePageRef match, string? snapshotVersion, string platform,
+            IReadOnlyDictionary<long, RuntimeSectionData>? data = null)
+        {
+            var model = new HiggsDynamicPageModel
+            {
+                Title = match.Page.Name ?? "",
+                Subtitle = string.IsNullOrWhiteSpace(snapshotVersion) ? match.Feature.Name : $"{match.Feature.Name} · snapshot v{snapshotVersion}",
+            };
+            foreach (var section in Sections(match.Page))
+            {
+                RuntimeSectionData? bound = null;
+                data?.TryGetValue(section.SectionId, out bound);
+                model.Sections.Add(BuildSection(section, bound, platform));
+            }
+            return model;
+        }
+
+        private static HiggsDynamicSection BuildSection(SectionDto section, RuntimeSectionData? bound, string platform)
+        {
+            var fields = section.Fields.Where(f => f.IsVisible && f.IsActive).ToHiggsFields(section.SectionId);
+            var result = new HiggsDynamicSection { SectionId = section.SectionId, Title = section.Name ?? "", Description = section.Description };
+
+            var columnsOnly = bound == null && fields.Count > 0 && fields.All(f => f.IsReadOnly && !IsDisplay(f.FieldType));
+            if (bound is { IsList: true } || columnsOnly)
+            {
+                result.IsList = true;
+                result.Columns = fields.Select(f => f.DisplayName).ToList();
+                result.EmptyText = $"No {(string.IsNullOrWhiteSpace(section.EntityName) ? "records" : section.EntityName)} yet";
+                if (bound?.Node is { ValueKind: JsonValueKind.Array } rows)
+                    result.Items = rows.EnumerateArray().Select(r => fields.Select(f => ValueCell(f, r, platform)).ToList()).ToList();
+            }
+            else
+            {
+                result.Cells = fields.Select(f => bound != null || IsDisplay(f.FieldType)
+                    ? ValueCell(f, bound?.Node, platform)
+                    : new HiggsDynamicCell { Row = f.Row ?? 0, Width = f.Width ?? 12, Field = f }).ToList();
+            }
+            return result;
+        }
+
+        private static HiggsDynamicCell ValueCell(HiggsField f, JsonElement? record, string platform)
+        {
+            var value = new HiggsDisplayValue { Label = f.DisplayName, FieldType = f.FieldType };
+            if (f.FieldType is HiggsFieldType.Button or HiggsFieldType.Link)
+            {
+                value.Href = Href(f.Value, platform);
+            }
+            else
+            {
+                value.Text = record is { } r ? Format(f.FieldType, Lookup(r, f.EntityFieldName)) : null;
+                var isNumber = double.TryParse(value.Text, NumberStyles.Any, CultureInfo.InvariantCulture, out var number);
+                value.IsStat = isNumber && f.FieldType == HiggsFieldType.Label;
+                value.Percent = isNumber && f.FieldType == HiggsFieldType.ProgressBar ? number : 0;
+            }
+            return new HiggsDynamicCell { Row = f.Row ?? 0, Width = f.Width ?? 12, Value = value };
+        }
+
+        private static string? Format(HiggsFieldType type, JsonElement? value)
+        {
+            if (value is not { } e || e.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined) return null;
+            var text = e.ValueKind == JsonValueKind.String ? e.GetString() : e.ToString();
+            return type switch
+            {
+                HiggsFieldType.Currency when e.ValueKind == JsonValueKind.Number && e.TryGetDecimal(out var amount) => "₹" + amount.ToString("N0", India),
+                HiggsFieldType.ToggleSwitch or HiggsFieldType.Boolean => e.ValueKind == JsonValueKind.True ? "On" : "Off",
+                HiggsFieldType.Date when DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) => d.ToString("dd MMM yyyy", CultureInfo.InvariantCulture),
+                _ => text,
+            };
+        }
+
+        /// <summary>Case-insensitive property lookup; dotted paths allowed ("a.b").</summary>
+        public static JsonElement? Lookup(JsonElement element, string path)
+        {
+            JsonElement? current = element;
+            foreach (var part in path.Split('.', StringSplitOptions.RemoveEmptyEntries))
+            {
+                if (current is not { ValueKind: JsonValueKind.Object } o) return null;
+                current = null;
+                foreach (var p in o.EnumerateObject())
+                    if (string.Equals(p.Name, part, StringComparison.OrdinalIgnoreCase)) { current = p.Value; break; }
+            }
+            return current;
+        }
+
+        /// <summary>The section's first GET callApi step on OnLoad, or null.</summary>
+        public static RuntimeOnLoadCall? OnLoadCall(string? workflowJson)
+        {
+            if (string.IsNullOrWhiteSpace(workflowJson)) return null;
+            try
+            {
+                using var doc = JsonDocument.Parse(workflowJson);
+                if (Lookup(doc.RootElement, "events.OnLoad") is not { ValueKind: JsonValueKind.Array } steps) return null;
+                foreach (var step in steps.EnumerateArray())
+                {
+                    if (Str(step, "action") != "callApi" || Str(step, "url") is not { } url) continue;
+                    if (!string.Equals(Str(step, "httpMethod") ?? "GET", "GET", StringComparison.OrdinalIgnoreCase)) continue;
+                    return new RuntimeOnLoadCall(url, Str(step, "resultPath"), Str(step, "bindAs"));
+                }
+            }
+            catch (JsonException) { }
+            return null;
+        }
+
+        private static string? Str(JsonElement e, string name) => Lookup(e, name) is { ValueKind: JsonValueKind.String } v ? v.GetString() : null;
+
+        /// <summary>Names of the required fields still empty. A switch always has a value, so it never counts.</summary>
+        public static List<string> MissingRequired(HiggsDynamicPageModel model)
+            => model.EditableFields
+                .Where(f => f.IsRequired && f.FieldType is not (HiggsFieldType.ToggleSwitch or HiggsFieldType.Boolean) && string.IsNullOrWhiteSpace(f.Value))
+                .Select(f => f.DisplayName).ToList();
+    }
+}

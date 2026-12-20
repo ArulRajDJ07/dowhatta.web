@@ -1,0 +1,235 @@
+using System.Text.Json;
+using DoWhatta.Platform.DTO.Runtime.Models;
+using DoWhatta.Web.Platform.Service.ProductApi;
+using DoWhatta.Web.Platform.Service.Runtime;
+using Higgs.Blazor;
+using Higgs.Blazor.Common;
+using Xunit;
+
+namespace DoWhatta.Web.Runtime.Tests;
+
+/// <summary>Snapshot pages to Higgs page models, and how /app addresses open (Stage 5.2).</summary>
+public class RuntimePageTests
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    private static T Read<T>(string name) =>
+        JsonSerializer.Deserialize<T>(File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", name)), Json)!;
+
+    private static RuntimeView View(string context = "context.field-partner.mobile.json") =>
+        new("Mobile", Read<ApplicationRuntimeContextDto>(context), Read<ApplicationContextSnapshotDto>("snapshot.org1.json"));
+
+    private static JsonElement Parse(string json) => JsonDocument.Parse(json).RootElement.Clone();
+
+    private static HiggsDisplayValue Value(HiggsDynamicSection s, string label) => s.Cells.Select(c => c.Value).First(v => v?.Label == label)!;
+
+    // ---- the page model
+
+    [Fact]
+    public void Every_fixture_page_builds_and_keeps_every_visible_field()
+    {
+        foreach (var feature in View().Snapshot.Features)
+            foreach (var page in feature.Pages)
+            {
+                var model = RuntimePageBuilder.Build(new RuntimePageRef(feature, page), "6", "Mobile");
+                var expected = RuntimePageBuilder.Sections(page).Select(s => s.Fields.Count(f => f.IsVisible && f.IsActive));
+                Assert.Equal(expected, model.Sections.Select(s => s.IsList ? s.Columns.Count : s.Cells.Count));
+                Assert.All(model.Sections.SelectMany(s => s.Cells), c => Assert.True(c.Field != null ^ c.Value != null));
+            }
+    }
+
+    [Fact]
+    public void Home_shows_stats_progress_and_buttons()
+    {
+        var match = View().FindPage("home/field-partner")!;
+        var progress = match.Page.Sections.First(s => s.Name == "Today's progress");
+        var data = new Dictionary<long, RuntimeSectionData> { [progress.SectionId] = new(false, Parse("""{"completed":2,"total":5,"percent":40}""")) };
+        var model = RuntimePageBuilder.Build(match, "6", "Mobile", data);
+
+        var s = model.Sections.First(x => x.Title == "Today's progress");
+        Assert.Equal("2", Value(s, "Completed").Text);
+        Assert.True(Value(s, "Completed").IsStat);
+        Assert.Equal(40, Value(s, "Progress").Percent);
+
+        var actions = model.Sections.First(x => x.Title == "Quick actions");
+        Assert.Equal("/app/apartments/add", Value(actions, "Add apartment").Href);
+        Assert.False(model.CanSave);
+    }
+
+    [Fact]
+    public void Tasks_is_a_list_with_and_without_records()
+    {
+        var match = View().FindPage("tasks")!;
+        var empty = Assert.Single(RuntimePageBuilder.Build(match, "6", "Mobile").Sections);
+        Assert.True(empty.IsList);
+        Assert.Empty(empty.Items);
+        Assert.Equal(new[] { "Task", "Location", "Date", "Status" }, empty.Columns);
+
+        var id = match.Page.Sections.Single().SectionId;
+        var data = new Dictionary<long, RuntimeSectionData>
+        {
+            [id] = new(true, Parse("""[{"title":"Flyers","location":"Anna Nagar","scheduledDate":"2026-12-20T00:00:00","status":"Pending"},{"title":"Booth"}]"""))
+        };
+        var list = Assert.Single(RuntimePageBuilder.Build(match, "6", "Mobile", data).Sections);
+        Assert.Equal(new[] { "Flyers", "Anna Nagar", "20 Dec 2026", "Pending" }, list.Items[0].Select(c => c.Value!.Text));
+        Assert.Null(list.Items[1][1].Value!.Text);
+    }
+
+    [Fact]
+    public void Add_apartment_is_a_form_that_names_its_missing_required_fields()
+    {
+        var match = View().FindPage("apartments/add")!;
+        var fields = match.Page.Sections.SelectMany(s => s.Fields).ToList();
+        fields.ForEach(f => f.IsRequired = f.Name is "City" or "Email" or "Advance booking required");
+        var model = RuntimePageBuilder.Build(match, "6", "Mobile");
+
+        Assert.True(model.CanSave);
+        Assert.Equal(new[] { "City", "Email" }, RuntimePageBuilder.MissingRequired(model));
+        model.EditableFields.First(f => f.DisplayName == "City").Value = "Madurai";
+        Assert.Equal(new[] { "Email" }, RuntimePageBuilder.MissingRequired(model));
+    }
+
+    [Fact]
+    public void Wrongly_typed_values_show_as_they_are()
+    {
+        var page = new PageDto
+        {
+            Sections = new() { new SectionDto { SectionId = 1, IsVisible = true, Fields = new()
+            {
+                new FieldDto { FieldId = 1, Name = "Price", FieldType = "Currency", EntityFieldName = "price", IsActive = true },
+                new FieldDto { FieldId = 2, Name = "Fee", FieldType = "Currency", EntityFieldName = "fee", IsActive = true },
+                new FieldDto { FieldId = 3, Name = "When", FieldType = "Date", EntityFieldName = "when", IsActive = true },
+            } } }
+        };
+        var data = new Dictionary<long, RuntimeSectionData> { [1] = new(false, Parse("""{"price":150000,"fee":"free","when":"soon"}""")) };
+        var s = RuntimePageBuilder.Build(new RuntimePageRef(new FeatureDto(), page), null, "Mobile", data).Sections[0];
+        Assert.Equal("₹1,50,000", Value(s, "Price").Text);
+        Assert.Equal("free", Value(s, "Fee").Text);
+        Assert.Equal("soon", Value(s, "When").Text);
+    }
+
+    [Theory]
+    [InlineData("tasks", "Mobile", "/app/tasks")]
+    [InlineData("/admin/dashboard/", "Portal", "/app/admin/dashboard?platform=Portal")]
+    [InlineData(null, "Mobile", null)]
+    public void Links_stay_in_the_app_on_the_same_platform(string? route, string platform, string? expected)
+        => Assert.Equal(expected, RuntimePageBuilder.Href(route, platform));
+
+    [Fact]
+    public void On_load_reads_the_first_get_call_and_ignores_the_rest()
+    {
+        var call = RuntimePageBuilder.OnLoadCall("""{"events":{"OnLoad":[{"action":"setValue"},{"action":"callApi","httpMethod":"POST","url":"/x"},{"action":"callApi","url":"/y","resultPath":"items","bindAs":"list"}]}}""");
+        Assert.Equal(new RuntimeOnLoadCall("/y", "items", "list"), call);
+        Assert.Null(RuntimePageBuilder.OnLoadCall("not json"));
+        Assert.Null(RuntimePageBuilder.OnLoadCall("[]"));
+        Assert.Null(RuntimePageBuilder.OnLoadCall(null));
+    }
+
+
+    /// <summary>Blazor refuses to draw a component with two catch-all parameters, which ends the user's session.</summary>
+    [Fact]
+    public void No_higgs_component_has_two_catch_all_parameters()
+    {
+        var broken = typeof(HiggsComponent).Assembly.GetTypes()
+            .Where(t => typeof(Microsoft.AspNetCore.Components.IComponent).IsAssignableFrom(t))
+            .Where(t => t.GetProperties().Count(p => p.GetCustomAttributes(typeof(Microsoft.AspNetCore.Components.ParameterAttribute), true)
+                .Cast<Microsoft.AspNetCore.Components.ParameterAttribute>().Any(a => a.CaptureUnmatchedValues)) > 1)
+            .Select(t => t.Name);
+        Assert.Empty(broken);
+    }
+    // ---- opening an address
+
+    private static (RuntimePageLoader Loader, FakeApi Api, FakeSession Session, FakePublic Public) Loader(RuntimeView? view)
+    {
+        var api = new FakeApi();
+        var session = new FakeSession { View = view };
+        var pub = new FakePublic();
+        return (new RuntimePageLoader(api, session, pub), api, session, pub);
+    }
+
+    [Fact]
+    public async Task Opens_the_landing_page_when_no_route_is_given()
+    {
+        var load = await Loader(View()).Loader.LoadAsync(null, "Mobile", true, "/app");
+        Assert.Equal("Home", load.Page!.Title);
+    }
+
+    [Fact]
+    public async Task Sections_that_share_an_address_share_one_call()
+    {
+        var x = Loader(View());
+        await x.Loader.LoadAsync("home/field-partner", "Mobile", true, null);
+        Assert.NotEmpty(x.Api.Calls);
+        Assert.Equal(x.Api.Calls.Distinct(StringComparer.OrdinalIgnoreCase).Count(), x.Api.Calls.Count);
+    }
+
+    [Fact]
+    public async Task A_failed_data_call_still_opens_the_page()
+    {
+        var x = Loader(View());
+        x.Api.Status = ProductApiStatus.Failed;
+        var load = await x.Loader.LoadAsync("home/field-partner", "Mobile", true, null);
+        Assert.Null(load.Error);
+        Assert.Contains(load.Page!.Sections, s => s.IsList && s.Items.Count == 0);
+    }
+
+    [Fact]
+    public async Task Unknown_and_forbidden_pages_say_so()
+    {
+        var loader = Loader(View()).Loader;
+        Assert.Contains("isn't in the published snapshot", (await loader.LoadAsync("no/such", "Mobile", true, null)).Error);
+        Assert.Contains("role", (await loader.LoadAsync("brand/dashboard", "Mobile", true, null)).Error);
+    }
+
+    [Fact]
+    public async Task Prerendering_waits_instead_of_sending_the_user_to_sign_in()
+        => Assert.True((await Loader(null).Loader.LoadAsync("tasks", "Mobile", false, null)).IsPending);
+
+    [Fact]
+    public async Task Signed_out_opens_public_pages_and_sends_the_rest_to_sign_in()
+    {
+        var x = Loader(null);
+        x.Session.Error = new RuntimeLoadError(ProductApiStatus.Unauthorized, "Please sign in", 401);
+        x.Public.View = RuntimeView.ForPublic("Mobile", Read<ApplicationContextSnapshotDto>("snapshot.public.org1.json"));
+
+        Assert.NotNull((await x.Loader.LoadAsync("onboarding/role", "Mobile", true, "/app/onboarding/role")).Page);
+        var tasks = await x.Loader.LoadAsync("tasks", "Mobile", true, "/app/tasks");
+        Assert.Equal(RuntimeFailure.PathFor(RuntimeFailureKind.SignedOut, "/app/tasks"), tasks.RedirectTo);
+    }
+
+    private sealed class FakeApi : IProductApiClient
+    {
+        public ProductApiStatus Status = ProductApiStatus.Ok;
+        public readonly List<string> Calls = new();
+        public bool IsConfigured => true;
+        public string WithProduct(string path) => path;
+        public Task<ProductApiResult<T>> GetAsync<T>(string path, CancellationToken cancellationToken = default)
+        {
+            Calls.Add(path);
+            return Task.FromResult(Status == ProductApiStatus.Ok ? new ProductApiResult<T>(Status, (T)(object)Parse("{}")) : new ProductApiResult<T>(Status));
+        }
+        public Task<ProductApiResult<T>> GetPublicAsync<T>(string path, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+        public Task<ProductApiResult<TResponse>> SendAsync<TResponse>(HttpMethod method, string path, object? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();
+    }
+
+    private sealed class FakeSession : IRuntimeSession
+    {
+        public RuntimeView? View;
+        public RuntimeLoadError? Error;
+        public RuntimeSessionStatus StatusOf(string platform) => View != null ? RuntimeSessionStatus.Ready : RuntimeSessionStatus.Failed;
+        public RuntimeLoadError? ErrorOf(string platform) => Error;
+        public RuntimeView? ViewOf(string platform) => View;
+        public Task<RuntimeView?> EnsureLoadedAsync(string platform, CancellationToken cancellationToken = default) => Task.FromResult(View);
+        public void Reset() { }
+        public Task<RuntimeSnapshotChange?> CheckForUpdateAsync(string platform, CancellationToken cancellationToken = default) => Task.FromResult<RuntimeSnapshotChange?>(null);
+        public event Action? Changed { add { } remove { } }
+        public event Action<RuntimeSnapshotChange>? SnapshotChanged { add { } remove { } }
+    }
+
+    private sealed class FakePublic : IPublicRuntime
+    {
+        public RuntimeView? View;
+        public Task<RuntimeView?> GetAsync(string platform, CancellationToken cancellationToken = default) => Task.FromResult(View);
+        public Task<RuntimePageRef?> FindPageAsync(string platform, string? route, CancellationToken cancellationToken = default) => Task.FromResult(View?.FindOpenPage(route));
+    }
+}
