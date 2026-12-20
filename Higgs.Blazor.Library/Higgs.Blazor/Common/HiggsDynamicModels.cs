@@ -21,12 +21,35 @@ namespace Higgs.Blazor.Common
         public string? Href { get; set; }
     }
 
+    /// <summary>
+    /// How a section is drawn. The numbers are the metadata's layoutTemplate values, so never renumber them;
+    /// no number, or one this version doesn't know, is a Card.
+    /// </summary>
+    public enum HiggsSectionTemplate
+    {
+        /// <summary>A titled card (the default).</summary>
+        Card = 1,
+        /// <summary>The title and content straight on the page, without a card.</summary>
+        Plain = 2,
+        /// <summary>A list as a table with a heading row; scrolls sideways on a phone. Other sections draw as a Card.</summary>
+        Table = 3,
+        /// <summary>A card whose content opens and closes from its title.</summary>
+        Collapsible = 4,
+    }
+
     /// <summary>One place in a section's grid: an editable field or a read-only value.</summary>
     public class HiggsDynamicCell
     {
         public int Row { get; set; }
-        /// <summary>Grid width, 1-12.</summary>
+        /// <summary>Grid width on a wide screen, 1-12.</summary>
         public int Width { get; set; } = 12;
+        /// <summary>
+        /// Grid width on a phone: inputs take the whole row; values and buttons go two to a row when they are
+        /// half a row or narrower.
+        /// </summary>
+        public int PhoneWidth => Field == null && Width <= 6 ? 6 : 12;
+        /// <summary>The bootstrap column classes for both widths.</summary>
+        public string ColumnClass => $"col-{PhoneWidth} col-md-{System.Math.Clamp(Width, 1, 12)}";
         /// <summary>Set for an input, drawn by HiggsFormBuilder.</summary>
         public HiggsField? Field { get; set; }
         /// <summary>Set for a read-only value.</summary>
@@ -39,6 +62,7 @@ namespace Higgs.Blazor.Common
         public long SectionId { get; set; }
         public string Title { get; set; } = string.Empty;
         public string? Description { get; set; }
+        public HiggsSectionTemplate Template { get; set; } = HiggsSectionTemplate.Card;
 
         /// <summary>One record or form: its cells. Empty for a list.</summary>
         public List<HiggsDynamicCell> Cells { get; set; } = new();

@@ -72,6 +72,50 @@ public class RuntimePageRenderTests
         Assert.Contains("Save", html);
     }
 
+    [Theory]
+    [InlineData(null, HiggsSectionTemplate.Card)]
+    [InlineData(0, HiggsSectionTemplate.Card)]
+    [InlineData(2, HiggsSectionTemplate.Plain)]
+    [InlineData(3, HiggsSectionTemplate.Table)]
+    [InlineData(4, HiggsSectionTemplate.Collapsible)]
+    [InlineData(99, HiggsSectionTemplate.Card)]
+    public void Layout_template_numbers_map_to_higgs_templates(int? number, HiggsSectionTemplate expected)
+        => Assert.Equal(expected, RuntimePageBuilder.TemplateOf(number));
+
+    [Theory]
+    [InlineData(3, true, "col-12 col-md-3")]
+    [InlineData(3, false, "col-6 col-md-3")]
+    [InlineData(6, false, "col-6 col-md-6")]
+    [InlineData(8, false, "col-12 col-md-8")]
+    [InlineData(40, true, "col-12 col-md-12")]
+    public void Inputs_stack_on_a_phone_and_values_go_two_to_a_row(int width, bool input, string expected)
+        => Assert.Equal(expected, new HiggsDynamicCell { Width = width, Field = input ? new HiggsField() : null }.ColumnClass);
+
+    [Fact]
+    public async Task Fields_of_one_row_share_a_grid_row()
+    {
+        var model = Model("apartments/add");
+        var html = await RenderAsync(model);
+        Assert.Equal(model.Sections.Sum(s => s.Cells.Select(c => c.Row).Distinct().Count()), Regex.Matches(html, "class=\"[^\"]*\\brow\\b[^\"]*\"").Count);
+    }
+
+    [Theory]
+    [InlineData(HiggsSectionTemplate.Card, "class=\"card card-style\"")]
+    [InlineData(HiggsSectionTemplate.Table, "<th scope=\"col\"")]
+    [InlineData(HiggsSectionTemplate.Collapsible, "<summary")]
+    [InlineData(HiggsSectionTemplate.Plain, "<h2")]
+    public async Task Each_template_draws_the_records(HiggsSectionTemplate template, string expected)
+    {
+        var model = Model("tasks");
+        var section = Assert.Single(model.Sections);
+        section.Template = template;
+        section.Items = new() { section.Columns.Select(c => new HiggsDynamicCell { Width = 3, Value = new HiggsDisplayValue { Label = c, Text = "value of " + c } }).ToList() };
+        var html = await RenderAsync(model);
+        Assert.Contains(expected, html);
+        Assert.Equal(template is HiggsSectionTemplate.Plain, !html.Contains("card-style"));
+        Assert.All(section.Columns, c => Assert.Contains("value of " + c, html));
+    }
+
     private sealed class NoNavigation : NavigationManager
     {
         public NoNavigation() => Initialize("http://localhost/", "http://localhost/app");
