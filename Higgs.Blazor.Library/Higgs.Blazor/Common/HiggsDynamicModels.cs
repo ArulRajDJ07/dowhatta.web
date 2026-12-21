@@ -1,4 +1,4 @@
-using System.Collections.Generic;
+﻿using System.Collections.Generic;
 using System.Linq;
 
 namespace Higgs.Blazor.Common
@@ -89,5 +89,21 @@ namespace Higgs.Blazor.Common
 
         /// <summary>True when there is something to save.</summary>
         public bool CanSave => EditableFields.Any();
+
+        // Each editable field's value when the page opened or was last saved.
+        private Dictionary<HiggsField, string?> _baseline = new();
+
+        /// <summary>Takes the current values as the saved state, e.g. once the page is built or after a save.</summary>
+        public void MarkClean() => _baseline = EditableFields.ToDictionary(f => f, f => Normalize(f.Value));
+
+        /// <summary>The editable fields whose value differs from the saved state.</summary>
+        public IEnumerable<HiggsField> ChangedFields
+            => EditableFields.Where(f => !_baseline.TryGetValue(f, out var was) || was != Normalize(f.Value));
+
+        /// <summary>True when something was typed or picked that isn't saved yet.</summary>
+        public bool IsDirty => ChangedFields.Any();
+
+        // Empty and missing are the same, so focusing and leaving a box doesn't count as a change.
+        private static string? Normalize(string? value) => string.IsNullOrEmpty(value) ? null : value;
     }
 }

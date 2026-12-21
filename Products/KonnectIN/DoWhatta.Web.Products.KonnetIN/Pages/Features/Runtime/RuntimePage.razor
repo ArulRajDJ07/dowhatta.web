@@ -46,8 +46,9 @@
     private void Save()
     {
         var missing = RuntimePageBuilder.MissingRequired(_load.Page!);
-        _notice = missing.Count > 0
-            ? "Please fill in: " + string.Join(", ", missing)
+        var invalid = RuntimeFormValues.Read(_load.Page!).Invalid;
+        _notice = missing.Count > 0 ? "Please fill in: " + string.Join(", ", missing)
+            : invalid.Count > 0 ? "Please check: " + string.Join(", ", invalid)
             : "Looks good. Saving isn't connected to the API yet.";
     }
 }
