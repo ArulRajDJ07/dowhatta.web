@@ -23,6 +23,7 @@ public static class HiggsBlazorExtension
         services.AddScoped<IHiggsDataDispatcher, HiggsDataDispatcher>();
         services.AddScoped<IHiggsDataLookupHandler, InternalLookupHandler>();
         services.AddScoped<IHiggsDataLookupHandler, ExternalLookupHandler>();
+        services.AddScoped<IHiggsDataLookupHandler, ProductApiLookupHandler>(); // snapshot fields whose choices come from the Product API
 
         services.AddScoped<IHiggsPageControlDataFactory, WizardPageControlDataFactory>();
         services.AddScoped<IHiggsPageControlDataFactory, ListingPageControlFactory>();
