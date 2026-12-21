@@ -127,4 +127,65 @@ public class RuntimeViewTests
         var view = View("context.field-partner.mobile.json");
         Assert.Contains("fieldpartner", view.RoleKeys);
     }
+
+    // ---- page access (5.6)
+
+    private static ApplicationContextSnapshotDto Snapshot() => Read<ApplicationContextSnapshotDto>("snapshot.org1.json");
+
+    [Theory]
+    [InlineData("context.field-partner.mobile.json")]
+    [InlineData("context.apartment-partner.mobile.json")]
+    [InlineData("context.brand-partner.mobile.json")]
+    [InlineData("context.admin.portal.json")]
+    [InlineData("context.admin.mobile.json")]
+    [InlineData("context.no-role.mobile.json")]
+    public void Permissions_and_roles_open_the_same_pages_in_every_fixture(string file)
+    {
+        var context = Read<ApplicationRuntimeContextDto>(file);
+        var full = new RuntimeView("Mobile", context, Snapshot());
+        context.PermissionModel.Permissions.Clear();
+        var rolesOnly = new RuntimeView("Mobile", context, Snapshot());
+
+        var pages = Snapshot().Features.SelectMany(f => f.Pages.Select(p => new RuntimePageRef(f, p))).ToList();
+        Assert.Equal(pages.Where(rolesOnly.CanOpen).Select(p => p.Page.Key), pages.Where(full.CanOpen).Select(p => p.Page.Key));
+    }
+
+    [Fact]
+    public void A_page_granted_view_but_not_edit_is_view_only()
+    {
+        var view = View("context.field-partner.mobile.json");
+        Assert.True(view.Can(view.FindPage("home/field-partner")!, RuntimeAccess.View));
+        Assert.False(view.Can(view.FindPage("home/field-partner")!, RuntimeAccess.Edit));
+        Assert.True(view.Can(view.FindPage("apartments/add")!, RuntimeAccess.Edit));
+    }
+
+    [Fact]
+    public void Without_the_page_permission_the_role_alone_does_not_open_it()
+    {
+        var context = Read<ApplicationRuntimeContextDto>("context.field-partner.mobile.json");
+        context.PermissionModel.Permissions.Remove("page.tasks.view");
+        var view = new RuntimeView("Mobile", context, Snapshot());
+
+        Assert.NotNull(view.FindPage("tasks"));
+        Assert.Null(view.FindOpenPage("tasks"));
+        Assert.DoesNotContain(view.Menu.Links, l => l.Route == "tasks");
+    }
+
+    [Fact]
+    public void Without_the_feature_permission_none_of_its_pages_open()
+    {
+        var context = Read<ApplicationRuntimeContextDto>("context.field-partner.mobile.json");
+        context.PermissionModel.Permissions.Remove("feature.apartment-management.view");
+        var view = new RuntimeView("Mobile", context, Snapshot());
+        Assert.Null(view.FindOpenPage("apartments/add"));
+    }
+
+    [Fact]
+    public void Pages_of_the_public_snapshot_can_be_filled_in()
+    {
+        var pub = RuntimeView.ForPublic("Mobile", Read<ApplicationContextSnapshotDto>("snapshot.public.org1.json"));
+        var open = pub.Snapshot.Features.SelectMany(f => f.Pages.Select(p => new RuntimePageRef(f, p))).Where(pub.CanOpen).ToList();
+        Assert.NotEmpty(open);
+        Assert.All(open, p => Assert.True(pub.Can(p, RuntimeAccess.Edit)));
+    }
 }

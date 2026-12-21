@@ -66,7 +66,7 @@ public class RuntimeMenuTests
 
     private static RuntimeView Synthetic(params NavigationItemDto[] items)
     {
-        var context = Read<ApplicationRuntimeContextDto>("context.admin.mobile.json");
+        var context = Read<ApplicationRuntimeContextDto>("context.field-partner.mobile.json"); // roles and permissions of one user
         context.NavigationModel.Items = items.ToList();
         context.UserContext.RoleKeys = new List<string> { "FieldPartner" };
         return new RuntimeView("Mobile", context, Read<ApplicationContextSnapshotDto>("snapshot.org1.json"));

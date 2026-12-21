@@ -40,7 +40,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 : null;
 
         public static HiggsDynamicPageModel Build(RuntimePageRef match, string? snapshotVersion, string platform,
-            IReadOnlyDictionary<long, RuntimeSectionData>? data = null)
+            IReadOnlyDictionary<long, RuntimeSectionData>? data = null, bool canEdit = true)
         {
             var model = new HiggsDynamicPageModel
             {
@@ -52,6 +52,13 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 RuntimeSectionData? bound = null;
                 data?.TryGetValue(section.SectionId, out bound);
                 model.Sections.Add(BuildSection(section, bound, platform));
+            }
+            if (!canEdit)
+            {
+                // View only: the same layout, every input locked, and no Save.
+                model.Action = HiggsActionType.View;
+                foreach (var field in model.Sections.SelectMany(s => s.Cells).Select(c => c.Field).OfType<HiggsField>())
+                    field.IsReadOnly = true;
             }
             model.MarkClean();
             return model;

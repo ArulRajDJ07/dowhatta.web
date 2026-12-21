@@ -20,6 +20,10 @@
         {
             <div class="card card-style">
                 <div class="content text-center">
+                    @if (!string.IsNullOrWhiteSpace(ErrorTitle))
+                    {
+                        <h3 class="mb-2">@ErrorTitle</h3>
+                    }
                     <p class="color-red-dark mb-3" role="alert">@Error</p>
                     @ErrorAction
                 </div>
@@ -63,6 +67,8 @@
     /// <summary>Shown instead of the page, with <see cref="ErrorAction"/> under it.</summary>
     [Parameter] public string? Error { get; set; }
     [Parameter] public RenderFragment? ErrorAction { get; set; }
+    /// <summary>A heading over <see cref="Error"/>, e.g. "No access".</summary>
+    [Parameter] public string? ErrorTitle { get; set; }
     /// <summary>A message above the Save button, e.g. the result of saving.</summary>
     [Parameter] public string? Notice { get; set; }
     /// <summary>The product's accent colour for buttons and progress, e.g. "#E63946"; the theme's highlight when not set.</summary>

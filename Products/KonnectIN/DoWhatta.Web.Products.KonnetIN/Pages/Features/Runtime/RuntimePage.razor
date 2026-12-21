@@ -1,4 +1,4 @@
-@page "/app/{*Route}"
+﻿@page "/app/{*Route}"
 @layout KonnectINMaster
 @using Higgs.Blazor.Components.Platform.Dynamic
 @using DoWhatta.Web.Platform.Service.Runtime
@@ -7,9 +7,17 @@
 @inject NavigationManager Nav
 
 @* Every published page: the shared loader opens it, Higgs draws it. Nothing here is specific to one page. *@
-<HiggsDynamicPage Model="_load.Page" IsLoading="_load.IsPending" Error="@_load.Error" Notice="@_notice" OnSave="Save" Accent="#E63946">
+<HiggsDynamicPage Model="_load.Page" IsLoading="_load.IsPending" Error="@_load.Error" ErrorTitle="@(_load.Forbidden ? "No access (403)" : null)"
+                  Notice="@_notice" OnSave="Save" Accent="#E63946">
     <ErrorAction>
-        <a href="/" class="btn btn-full btn-m rounded-s bg-highlight color-white font-700">Back to login</a>
+        @if (_load.Forbidden)
+        {
+            <a href="@HomeHref" class="btn btn-full btn-m rounded-s bg-highlight color-white font-700">Go to my home page</a>
+        }
+        else
+        {
+            <a href="/" class="btn btn-full btn-m rounded-s bg-highlight color-white font-700">Back to login</a>
+        }
     </ErrorAction>
 </HiggsDynamicPage>
 
@@ -18,6 +26,7 @@
 
     // Channel whose menus/landing to use: Mobile (default) or Portal, e.g. /app/admin/dashboard?platform=Portal
     [SupplyParameterFromQuery(Name = "platform")] public string? PlatformQuery { get; set; }
+    private string HomeHref => Platform == "Portal" ? "/app?platform=Portal" : "/app";
     private string Platform => string.Equals(PlatformQuery, "Portal", StringComparison.OrdinalIgnoreCase) ? "Portal" : "Mobile";
 
     private RuntimePageLoad _load = RuntimePageLoad.Pending;
