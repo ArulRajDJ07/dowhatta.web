@@ -25,8 +25,6 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     /// </summary>
     public static class RuntimePageBuilder
     {
-        private static readonly CultureInfo India = CultureInfo.GetCultureInfo("en-IN");
-
         private static bool IsDisplay(HiggsFieldType type)
             => type is HiggsFieldType.Label or HiggsFieldType.Button or HiggsFieldType.Link or HiggsFieldType.ProgressBar or HiggsFieldType.Map;
 
@@ -106,25 +104,12 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             }
             else
             {
-                value.Text = record is { } r ? Format(f.FieldType, Lookup(r, f.EntityFieldName)) : null;
+                value.Text = record is { } r ? RuntimeDisplayFormat.Format(f, Lookup(r, f.EntityFieldName)) : null;
                 var isNumber = double.TryParse(value.Text, NumberStyles.Any, CultureInfo.InvariantCulture, out var number);
                 value.IsStat = isNumber && f.FieldType == HiggsFieldType.Label;
                 value.Percent = isNumber && f.FieldType == HiggsFieldType.ProgressBar ? number : 0;
             }
             return new HiggsDynamicCell { Row = f.Row ?? 0, Width = f.Width ?? 12, Value = value };
-        }
-
-        private static string? Format(HiggsFieldType type, JsonElement? value)
-        {
-            if (value is not { } e || e.ValueKind is JsonValueKind.Null or JsonValueKind.Undefined) return null;
-            var text = e.ValueKind == JsonValueKind.String ? e.GetString() : e.ToString();
-            return type switch
-            {
-                HiggsFieldType.Currency when e.ValueKind == JsonValueKind.Number && e.TryGetDecimal(out var amount) => "₹" + amount.ToString("N0", India),
-                HiggsFieldType.ToggleSwitch or HiggsFieldType.Boolean => e.ValueKind == JsonValueKind.True ? "On" : "Off",
-                HiggsFieldType.Date when DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) => d.ToString("dd MMM yyyy", CultureInfo.InvariantCulture),
-                _ => text,
-            };
         }
 
         /// <summary>A loaded value as an input holds it: dates as the browser's date inputs expect, lists comma-joined.</summary>
