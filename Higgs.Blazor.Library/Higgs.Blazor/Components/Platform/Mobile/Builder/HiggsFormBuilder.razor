@@ -78,8 +78,8 @@
                     case HiggsFieldType.ToggleSwitch:
                         <HiggsToogleSwitch Field="@Field"
                                            ToogleStyle="@HiggsToggleStyle.Inline"
-                                           OnText="Enabled"
-                                           OffText="Disabled"
+                                           OnText="On"
+                                           OffText="Off"
                                            RenderMode="@RenderMode" />
                         break;
 
@@ -114,15 +114,17 @@
 
             case HiggsFieldType.MultiSelect:
             case HiggsFieldType.CheckBoxMultiSelect:
-                <HiggsDropDown Field="@Field"
-                               TValue="string"
-                               DropDownType="HiggsDropDownType.MultiSelect"
-                               OnLoadOptions="@GetDataAsync"
-                               RenderMode="@RenderMode" />
+                <HiggsChoiceList Field="@Field" Multiple="true" OnLoadOptions="@GetDataAsync" />
                 break;
 
             case HiggsFieldType.RadioButton:
+                <HiggsChoiceList Field="@Field" OnLoadOptions="@GetDataAsync" />
+                break;
+
             case HiggsFieldType.CheckBoxSingleSelect:
+                <HiggsChoiceList Field="@Field" UseCheckboxes="true" OnLoadOptions="@GetDataAsync" />
+                break;
+
             case HiggsFieldType.AutoComplete:
             case HiggsFieldType.TagInput:
             case HiggsFieldType.ChipList:
@@ -160,7 +162,13 @@
             // 40 - 49 : Special Data / Numeric Controls
             // ==============================
             case HiggsFieldType.Currency:
+                <HiggsTexBox Field="@Field" HasIcon="true" IconCss="fa fa-money-bill" RenderMode="@RenderMode" />
+                break;
+
             case HiggsFieldType.Percentage:
+                <HiggsTexBox Field="@Field" HasIcon="true" IconCss="fa fa-percent" RenderMode="@RenderMode" />
+                break;
+
             case HiggsFieldType.Rating:
             case HiggsFieldType.Slider:
             case HiggsFieldType.Range:

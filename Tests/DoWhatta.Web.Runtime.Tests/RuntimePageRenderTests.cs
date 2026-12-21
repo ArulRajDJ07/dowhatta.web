@@ -116,6 +116,56 @@ public class RuntimePageRenderTests
         Assert.All(section.Columns, c => Assert.Contains("value of " + c, html));
     }
 
+
+    private static HiggsDynamicPageModel OneField(HiggsFieldType type, string? value = null, string? options = """[{"Text":"Red","Value":"r"},{"Text":"Blue","Value":"b"}]""")
+        => new()
+        {
+            Title = "T",
+            Sections = { new HiggsDynamicSection { Cells = { new HiggsDynamicCell { Field = new HiggsField { FieldName = "Colour", DisplayName = "Colour", FieldType = type, Value = value, OptionsJson = options } } } } }
+        };
+
+    [Theory]
+    [InlineData(HiggsFieldType.RadioButton, "radio")]
+    [InlineData(HiggsFieldType.CheckBoxSingleSelect, "checkbox")]
+    [InlineData(HiggsFieldType.CheckBoxMultiSelect, "checkbox")]
+    [InlineData(HiggsFieldType.MultiSelect, "checkbox")]
+    public async Task Choice_fields_show_every_option_with_its_label(HiggsFieldType type, string inputType)
+    {
+        var html = await RenderAsync(OneField(type, "b"));
+        Assert.Equal(2, Regex.Matches(html, $"type=\"{inputType}\"").Count);
+        Assert.Matches("<label class=\"form-check-label\" for=\"[^\"]+\">Red</label>", html);
+        Assert.Matches("value=\"b\" checked", html);
+        Assert.DoesNotMatch("value=\"r\" checked", html);
+    }
+
+    [Fact]
+    public async Task A_choice_field_without_options_says_so()
+        => Assert.Contains("No choices available", await RenderAsync(OneField(HiggsFieldType.RadioButton, options: null)));
+
+    [Theory]
+    [InlineData(HiggsFieldType.Currency, "fa-money-bill", "number")]
+    [InlineData(HiggsFieldType.Percentage, "fa-percent", "number")]
+    [InlineData(HiggsFieldType.Time, null, "time")]
+    [InlineData(HiggsFieldType.DateTime, null, "datetime-local")]
+    [InlineData(HiggsFieldType.Telephone, null, "tel")]
+    public async Task Typed_inputs_use_the_matching_control(HiggsFieldType type, string? icon, string inputType)
+    {
+        var html = await RenderAsync(OneField(type, options: null));
+        Assert.Contains($"type=\"{inputType}\"", html);
+        if (icon != null) Assert.Contains(icon, html);
+    }
+
+    [Fact]
+    public async Task A_place_links_to_a_map()
+    {
+        var model = new HiggsDynamicPageModel { Title = "T", Sections = { new HiggsDynamicSection { Cells = {
+            new HiggsDynamicCell { Value = new HiggsDisplayValue { Label = "Where", FieldType = HiggsFieldType.Map, Text = "Anna Nagar, Chennai" } },
+            new HiggsDynamicCell { Value = new HiggsDisplayValue { Label = "Empty", FieldType = HiggsFieldType.Map } } } } } };
+        var html = await RenderAsync(model);
+        Assert.Contains("https://www.google.com/maps/search/?api=1&query=Anna%20Nagar%2C%20Chennai", html);
+        Assert.Single(Regex.Matches(html, "Open in Maps"));
+    }
+
     private sealed class NoNavigation : NavigationManager
     {
         public NoNavigation() => Initialize("http://localhost/", "http://localhost/app");

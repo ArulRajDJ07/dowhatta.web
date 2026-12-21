@@ -1,0 +1,93 @@
+@using System.Text.Json
+
+@* Choices shown all at once: radio buttons (one choice) or checkboxes (one or many). The field's value is the chosen
+   option value, or the chosen values joined with commas. Options come from the field (OptionsJson) or OnLoadOptions. *@
+<fieldset class="higgs-choice-list mb-4" disabled="@(Field?.IsReadOnly ?? false)">
+    <legend class="color-highlight font-12 font-600 mb-1 @(Field?.IsRequired == true ? "is-required" : "")">@Label</legend>
+    @if (_loading)
+    {
+        <p class="font-12 opacity-60 mb-0" role="status">Loading choices…</p>
+    }
+    else if (_options.Count == 0)
+    {
+        <p class="font-12 opacity-60 mb-0">No choices available</p>
+    }
+    else
+    {
+        @foreach (var option in _options)
+        {
+            var id = $"{_name}_{_options.IndexOf(option)}";
+            <div class="form-check">
+                <input class="form-check-input" type="@(IsRadio ? "radio" : "checkbox")" id="@id" name="@_name"
+                       value="@option.Value" checked="@_selected.Contains(option.Value ?? "")" disabled="@option.IsDisabled"
+                       @onchange="e => Choose(option.Value ?? string.Empty, e)" />
+                <label class="form-check-label" for="@id">@(option.Text ?? option.Value)</label>
+            </div>
+        }
+    }
+</fieldset>
+
+@code {
+    [Parameter] public HiggsField? Field { get; set; }
+    /// <summary>True: any number of choices. False: one choice (radio buttons, or checkboxes that clear each other).</summary>
+    [Parameter] public bool Multiple { get; set; }
+    /// <summary>Checkboxes instead of radio buttons when only one choice is allowed.</summary>
+    [Parameter] public bool UseCheckboxes { get; set; }
+    [Parameter] public Func<HiggsField, string?, Task<IEnumerable<HiggsDropDownItem>>>? OnLoadOptions { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+
+    private bool IsRadio => !Multiple && !UseCheckboxes;
+    private string? Label => !string.IsNullOrWhiteSpace(Field?.DisplayName) ? Field.DisplayName : Field?.FieldName;
+
+    private readonly string _name = "choice_" + Guid.NewGuid().ToString("N")[..8];
+    private List<HiggsDropDownItem> _options = new();
+    private List<string> _selected = new();
+    private bool _loading;
+    private HiggsField? _loadedFor;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        _selected = Split(Field?.Value);
+        if (ReferenceEquals(_loadedFor, Field)) return;
+        _loadedFor = Field;
+
+        _options = Parse(Field?.OptionsJson);
+        if (_options.Count == 0 && OnLoadOptions != null && Field != null)
+        {
+            _loading = true;
+            try { _options = (await OnLoadOptions(Field, null))?.ToList() ?? new(); }
+            catch { _options = new(); }
+            finally { _loading = false; }
+        }
+    }
+
+    private async Task Choose(string value, ChangeEventArgs e)
+    {
+        var on = e.Value is bool b ? b : IsRadio;
+        if (Multiple)
+        {
+            _selected.Remove(value);
+            if (on) _selected.Add(value);
+            // Keep the options' order, so the same choices always give the same value.
+            _selected = _options.Select(o => o.Value ?? "").Where(_selected.Contains).ToList();
+        }
+        else
+        {
+            _selected = on ? new() { value } : new();
+        }
+
+        var joined = _selected.Count == 0 ? null : string.Join(",", _selected);
+        if (Field != null) Field.Value = joined;
+        await ValueChanged.InvokeAsync(joined);
+    }
+
+    private static List<string> Split(string? value)
+        => string.IsNullOrWhiteSpace(value) ? new() : value.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+
+    private static List<HiggsDropDownItem> Parse(string? json)
+    {
+        if (string.IsNullOrWhiteSpace(json)) return new();
+        try { return JsonSerializer.Deserialize<List<HiggsDropDownItem>>(json) ?? new(); }
+        catch (JsonException) { return new(); }
+    }
+}
