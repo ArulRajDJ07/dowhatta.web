@@ -72,6 +72,100 @@ public class RuntimePageRenderTests
         Assert.Contains("Save", html);
     }
 
+    [Theory]
+    [InlineData(null, HiggsSectionTemplate.Card)]
+    [InlineData(0, HiggsSectionTemplate.Card)]
+    [InlineData(2, HiggsSectionTemplate.Plain)]
+    [InlineData(3, HiggsSectionTemplate.Table)]
+    [InlineData(4, HiggsSectionTemplate.Collapsible)]
+    [InlineData(99, HiggsSectionTemplate.Card)]
+    public void Layout_template_numbers_map_to_higgs_templates(int? number, HiggsSectionTemplate expected)
+        => Assert.Equal(expected, RuntimePageBuilder.TemplateOf(number));
+
+    [Theory]
+    [InlineData(3, true, "col-12 col-md-3")]
+    [InlineData(3, false, "col-6 col-md-3")]
+    [InlineData(6, false, "col-6 col-md-6")]
+    [InlineData(8, false, "col-12 col-md-8")]
+    [InlineData(40, true, "col-12 col-md-12")]
+    public void Inputs_stack_on_a_phone_and_values_go_two_to_a_row(int width, bool input, string expected)
+        => Assert.Equal(expected, new HiggsDynamicCell { Width = width, Field = input ? new HiggsField() : null }.ColumnClass);
+
+    [Fact]
+    public async Task Fields_of_one_row_share_a_grid_row()
+    {
+        var model = Model("apartments/add");
+        var html = await RenderAsync(model);
+        Assert.Equal(model.Sections.Sum(s => s.Cells.Select(c => c.Row).Distinct().Count()), Regex.Matches(html, "class=\"[^\"]*\\brow\\b[^\"]*\"").Count);
+    }
+
+    [Theory]
+    [InlineData(HiggsSectionTemplate.Card, "class=\"card card-style\"")]
+    [InlineData(HiggsSectionTemplate.Table, "<th scope=\"col\"")]
+    [InlineData(HiggsSectionTemplate.Collapsible, "<summary")]
+    [InlineData(HiggsSectionTemplate.Plain, "<h2")]
+    public async Task Each_template_draws_the_records(HiggsSectionTemplate template, string expected)
+    {
+        var model = Model("tasks");
+        var section = Assert.Single(model.Sections);
+        section.Template = template;
+        section.Items = new() { section.Columns.Select(c => new HiggsDynamicCell { Width = 3, Value = new HiggsDisplayValue { Label = c, Text = "value of " + c } }).ToList() };
+        var html = await RenderAsync(model);
+        Assert.Contains(expected, html);
+        Assert.Equal(template is HiggsSectionTemplate.Plain, !html.Contains("card-style"));
+        Assert.All(section.Columns, c => Assert.Contains("value of " + c, html));
+    }
+
+
+    private static HiggsDynamicPageModel OneField(HiggsFieldType type, string? value = null, string? options = """[{"Text":"Red","Value":"r"},{"Text":"Blue","Value":"b"}]""")
+        => new()
+        {
+            Title = "T",
+            Sections = { new HiggsDynamicSection { Cells = { new HiggsDynamicCell { Field = new HiggsField { FieldName = "Colour", DisplayName = "Colour", FieldType = type, Value = value, OptionsJson = options } } } } }
+        };
+
+    [Theory]
+    [InlineData(HiggsFieldType.RadioButton, "radio")]
+    [InlineData(HiggsFieldType.CheckBoxSingleSelect, "checkbox")]
+    [InlineData(HiggsFieldType.CheckBoxMultiSelect, "checkbox")]
+    [InlineData(HiggsFieldType.MultiSelect, "checkbox")]
+    public async Task Choice_fields_show_every_option_with_its_label(HiggsFieldType type, string inputType)
+    {
+        var html = await RenderAsync(OneField(type, "b"));
+        Assert.Equal(2, Regex.Matches(html, $"type=\"{inputType}\"").Count);
+        Assert.Matches("<label class=\"form-check-label\" for=\"[^\"]+\">Red</label>", html);
+        Assert.Matches("value=\"b\" checked", html);
+        Assert.DoesNotMatch("value=\"r\" checked", html);
+    }
+
+    [Fact]
+    public async Task A_choice_field_without_options_says_so()
+        => Assert.Contains("No choices available", await RenderAsync(OneField(HiggsFieldType.RadioButton, options: null)));
+
+    [Theory]
+    [InlineData(HiggsFieldType.Currency, "fa-money-bill", "number")]
+    [InlineData(HiggsFieldType.Percentage, "fa-percent", "number")]
+    [InlineData(HiggsFieldType.Time, null, "time")]
+    [InlineData(HiggsFieldType.DateTime, null, "datetime-local")]
+    [InlineData(HiggsFieldType.Telephone, null, "tel")]
+    public async Task Typed_inputs_use_the_matching_control(HiggsFieldType type, string? icon, string inputType)
+    {
+        var html = await RenderAsync(OneField(type, options: null));
+        Assert.Contains($"type=\"{inputType}\"", html);
+        if (icon != null) Assert.Contains(icon, html);
+    }
+
+    [Fact]
+    public async Task A_place_links_to_a_map()
+    {
+        var model = new HiggsDynamicPageModel { Title = "T", Sections = { new HiggsDynamicSection { Cells = {
+            new HiggsDynamicCell { Value = new HiggsDisplayValue { Label = "Where", FieldType = HiggsFieldType.Map, Text = "Anna Nagar, Chennai" } },
+            new HiggsDynamicCell { Value = new HiggsDisplayValue { Label = "Empty", FieldType = HiggsFieldType.Map } } } } } };
+        var html = await RenderAsync(model);
+        Assert.Contains("https://www.google.com/maps/search/?api=1&query=Anna%20Nagar%2C%20Chennai", html);
+        Assert.Single(Regex.Matches(html, "Open in Maps"));
+    }
+
     private sealed class NoNavigation : NavigationManager
     {
         public NoNavigation() => Initialize("http://localhost/", "http://localhost/app");

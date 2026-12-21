@@ -59,7 +59,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         private static HiggsDynamicSection BuildSection(SectionDto section, RuntimeSectionData? bound, string platform)
         {
             var fields = section.Fields.Where(f => f.IsVisible && f.IsActive).ToHiggsFields(section.SectionId);
-            var result = new HiggsDynamicSection { SectionId = section.SectionId, Title = section.Name ?? "", Description = section.Description };
+            var result = new HiggsDynamicSection { SectionId = section.SectionId, Title = section.Name ?? "", Description = section.Description, Template = TemplateOf(section.LayoutTemplate) };
 
             var columnsOnly = bound == null && fields.Count > 0 && fields.All(f => f.IsReadOnly && !IsDisplay(f.FieldType));
             if (bound is { IsList: true } || columnsOnly)
@@ -78,6 +78,10 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             }
             return result;
         }
+
+        /// <summary>The Higgs template for a section's layoutTemplate number; a Card when it is missing or unknown.</summary>
+        public static HiggsSectionTemplate TemplateOf(int? layoutTemplate)
+            => layoutTemplate is { } n && Enum.IsDefined((HiggsSectionTemplate)n) ? (HiggsSectionTemplate)n : HiggsSectionTemplate.Card;
 
         private static HiggsDynamicCell ValueCell(HiggsField f, JsonElement? record, string platform)
         {

@@ -1,18 +1,51 @@
-@namespace Higgs.Blazor.Components.Platform.Dynamic
+﻿@namespace Higgs.Blazor.Components.Platform.Dynamic
 @using System.Globalization
 
-@* One section of a metadata page as a Higgs card: the cells of a form or record, or a list of records. *@
-<div class="card card-style">
-    <div class="content">
+@* One section of a metadata page, drawn by its template: the cells of a form or record, or a list of records. *@
+@switch (Section.Template)
+{
+    case HiggsSectionTemplate.Plain:
+        <div class="content">
+            @Heading
+            @Content
+        </div>
+        break;
+    case HiggsSectionTemplate.Collapsible:
+        <details class="card card-style" open>
+            <summary class="content mb-0 font-16 font-700">@Section.Title</summary>
+            <div class="content">
+                @Description
+                @Content
+            </div>
+        </details>
+        break;
+    default:
+        <div class="card card-style">
+            <div class="content">
+                @Heading
+                @Content
+            </div>
+        </div>
+        break;
+}
+
+@code {
+    private RenderFragment Heading => @<text>
         @if (!string.IsNullOrWhiteSpace(Section.Title))
         {
             <h2 class="font-16 font-700 mb-2">@Section.Title</h2>
         }
+        @Description
+    </text>;
+
+    private RenderFragment Description => @<text>
         @if (!string.IsNullOrWhiteSpace(Section.Description))
         {
             <p class="font-12 mb-3">@Section.Description</p>
         }
+    </text>;
 
+    private RenderFragment Content => @<text>
         @if (!Section.IsList)
         {
             @Grid(Section.Cells)
@@ -22,6 +55,32 @@
             <div class="text-center py-3">
                 <p class="mb-0">@(Section.EmptyText ?? "Nothing here yet")</p>
                 <p class="font-11 opacity-60 mb-0">@string.Join(" · ", Section.Columns)</p>
+            </div>
+        }
+        else if (Section.Template == HiggsSectionTemplate.Table)
+        {
+            <div class="table-responsive">
+                <table class="table table-borderless mb-0">
+                    <thead>
+                        <tr>
+                            @foreach (var column in Section.Columns)
+                            {
+                                <th scope="col" class="font-12">@column</th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Section.Items)
+                        {
+                            <tr>
+                                @foreach (var cell in item)
+                                {
+                                    <td class="font-14 color-theme">@TableCell(cell.Value)</td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
             </div>
         }
         else
@@ -35,10 +94,21 @@
                 @Grid(Section.Items[i])
             }
         }
-    </div>
-</div>
+    </text>;
 
-@code {
+    /// <summary>The column heading names the value, so the cell shows only the value itself.</summary>
+    private static RenderFragment TableCell(HiggsDisplayValue? v) => __builder =>
+    {
+        if (v?.FieldType is HiggsFieldType.Button or HiggsFieldType.Link or HiggsFieldType.ProgressBar)
+        {
+            @Display(v)
+        }
+        else
+        {
+            @(string.IsNullOrEmpty(v?.Text) ? "—" : v.Text)
+        }
+    };
+
     [Parameter, EditorRequired] public HiggsDynamicSection Section { get; set; } = default!;
     [Parameter] public FormBuilderRenderMode RenderMode { get; set; } = FormBuilderRenderMode.Mobile;
 
@@ -46,10 +116,10 @@
     {
         foreach (var row in cells.GroupBy(c => c.Row).OrderBy(g => g.Key))
         {
-            <div class="row mb-0">
+            <HiggsRow>
                 @foreach (var cell in row)
                 {
-                    <div class="col-@Math.Clamp(cell.Width, 1, 12) mb-2">
+                    <div class="@cell.ColumnClass mb-2">
                         @if (cell.Field != null)
                         {
                             <HiggsFormBuilder TField="HiggsField" FormBuilderType="HiggsFormBuilderType.Form" Field="@cell.Field" RenderMode="@RenderMode" />
@@ -60,7 +130,7 @@
                         }
                     </div>
                 }
-            </div>
+            </HiggsRow>
         }
     };
 
@@ -77,6 +147,19 @@
                 else
                 {
                     <button type="button" class="btn btn-full btn-s rounded-s border-highlight color-highlight font-600 w-100" disabled>@v.Label</button>
+                }
+                break;
+            case HiggsFieldType.Map:
+                <p class="font-12 font-600 mb-0">@v.Label</p>
+                @if (string.IsNullOrWhiteSpace(v.Text))
+                {
+                    <p class="font-14 color-theme mb-0">â€”</p>
+                }
+                else
+                {
+                    <p class="font-14 color-theme mb-0">@v.Text</p>
+                    <a class="font-12 color-highlight" target="_blank" rel="noopener"
+                       href="@($"https://www.google.com/maps/search/?api=1&query={Uri.EscapeDataString(v.Text)}")">Open in Maps</a>
                 }
                 break;
             case HiggsFieldType.ProgressBar:

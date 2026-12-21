@@ -1,4 +1,4 @@
-@namespace Higgs.Blazor.Components.Platform.Dynamic
+﻿@namespace Higgs.Blazor.Components.Platform.Dynamic
 
 @* A page built from metadata, in the Higgs theme's own cards and buttons. It only draws the model: loading, saving
    and where buttons go belong to the product's page. *@
@@ -73,6 +73,19 @@
     .higgs-dynamic-page .input-style:has(> em) > label::after { content: " *"; }
     .higgs-dynamic-page .input-style > em { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
     .higgs-dynamic-page .input-style > span { top: auto; bottom: 14px; }
+
+    .higgs-dynamic-page .row { margin-bottom: 0; }
+    /* With the label above the control, the icon sits beside the input rather than over the label. */
+    .higgs-dynamic-page .input-style.has-icon > i:first-child { position: absolute; top: 44px; margin-top: -8px; }
+    .higgs-dynamic-page .input-style.has-icon > input { padding-left: 25px; }
+    /* A switch's name reads like every other field label. */
+    .higgs-dynamic-page .ios-switch { margin-top: 0 !important; }
+    .higgs-dynamic-page .d-flex:has(.ios-switch) { margin-bottom: 1.5rem; }
+    .higgs-dynamic-page .d-flex:has(.ios-switch) h5 { font-size: 12px; line-height: 1.5; letter-spacing: normal; color: var(--higgs-accent, inherit); }
+    .higgs-dynamic-page .higgs-choice-list legend { float: none; width: auto; line-height: 1.5; }
+    .higgs-dynamic-page .higgs-choice-list .is-required::after { content: " *"; }
+    .higgs-dynamic-page .higgs-choice-list .form-check { min-height: 32px; display: flex; align-items: center; gap: 8px; padding-left: 0; }
+    .higgs-dynamic-page .higgs-choice-list .form-check-input { margin: 0; width: 20px; height: 20px; flex: none; }
 
     /* The product's own accent colour (Accent) in place of the theme's highlight. */
     .higgs-dynamic-page[style] .bg-highlight { background-color: var(--higgs-accent) !important; }
