@@ -1,0 +1,81 @@
+@namespace Higgs.Blazor.Components.Platform.Dynamic
+
+@* A page built from metadata, in the Higgs theme's own cards and buttons. It only draws the model: loading, saving
+   and where buttons go belong to the product's page. *@
+<div class="higgs-dynamic-page" style="@(string.IsNullOrWhiteSpace(Accent) ? null : $"--higgs-accent: {Accent}")">
+<HiggsInnerPage>
+    <Body>
+        @if (IsLoading)
+        {
+            <div class="content text-center" role="status">Loading…</div>
+        }
+        else if (!string.IsNullOrWhiteSpace(Error))
+        {
+            <div class="card card-style">
+                <div class="content text-center">
+                    <p class="color-red-dark mb-3" role="alert">@Error</p>
+                    @ErrorAction
+                </div>
+            </div>
+        }
+        else if (Model != null)
+        {
+            <div class="content mt-0 mb-3">
+                <h1 class="font-22 font-700 mb-0">@Model.Title</h1>
+                @if (!string.IsNullOrWhiteSpace(Model.Subtitle))
+                {
+                    <p class="font-12 opacity-60 mb-0">@Model.Subtitle</p>
+                }
+            </div>
+
+            @foreach (var section in Model.Sections)
+            {
+                <HiggsDynamicSectionView @key="section" Section="@section" RenderMode="@RenderMode" />
+            }
+
+            @if (!string.IsNullOrWhiteSpace(Notice))
+            {
+                <div class="content mb-2" role="status">@Notice</div>
+            }
+            @if (Model.CanSave)
+            {
+                <div class="content">
+                    <button type="button" class="btn btn-full btn-m rounded-s bg-highlight color-white font-700 w-100"
+                            disabled="@IsSaving" @onclick="OnSave">@(IsSaving ? "Saving…" : SaveText)</button>
+                </div>
+            }
+        }
+    </Body>
+</HiggsInnerPage>
+</div>
+
+@code {
+    [Parameter] public HiggsDynamicPageModel? Model { get; set; }
+    [Parameter] public bool IsLoading { get; set; }
+    [Parameter] public bool IsSaving { get; set; }
+    /// <summary>Shown instead of the page, with <see cref="ErrorAction"/> under it.</summary>
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public RenderFragment? ErrorAction { get; set; }
+    /// <summary>A message above the Save button, e.g. the result of saving.</summary>
+    [Parameter] public string? Notice { get; set; }
+    /// <summary>The product's accent colour for buttons and progress, e.g. "#E63946"; the theme's highlight when not set.</summary>
+    [Parameter] public string? Accent { get; set; }
+    [Parameter] public string SaveText { get; set; } = "Save";
+    [Parameter] public EventCallback OnSave { get; set; }
+    [Parameter] public FormBuilderRenderMode RenderMode { get; set; } = FormBuilderRenderMode.Mobile;
+}
+
+<style>
+    /* The theme hides a field's label until it is focused, and draws "(required)" over the control. On a metadata
+       page every label shows above its control, with a star when the field is required. */
+    .higgs-dynamic-page .input-style { display: flex; flex-direction: column; }
+    .higgs-dynamic-page .input-style > label { order: -1; position: static; opacity: 1; transform: none !important; height: auto; margin: 0; padding: 0 !important; font-size: 12px; font-weight: 600; line-height: 1.5; background: none; }
+    .higgs-dynamic-page .input-style:has(> em) > label::after { content: " *"; }
+    .higgs-dynamic-page .input-style > em { width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .higgs-dynamic-page .input-style > span { top: auto; bottom: 14px; }
+
+    /* The product's own accent colour (Accent) in place of the theme's highlight. */
+    .higgs-dynamic-page[style] .bg-highlight { background-color: var(--higgs-accent) !important; }
+    .higgs-dynamic-page[style] .color-highlight { color: var(--higgs-accent) !important; }
+    .higgs-dynamic-page[style] .border-highlight { border-color: var(--higgs-accent) !important; }
+</style>

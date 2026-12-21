@@ -19,7 +19,6 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
 {
     public partial class Login : HiggsPageActionBase<UserResponse>
     {
-        [Inject] protected DoWhatta.Web.Products.KonnetIN.Core.Runtime.IRuntimeService Runtime { get; set; } = default!;
         [Inject] protected DoWhatta.Web.Platform.Service.Runtime.IRuntimeSession RuntimeSession { get; set; } = default!;
         [Inject] protected Higgs.Blazor.Foundation.Authentication.SignIn.ISignInService SignIn { get; set; } = default!;
         [Inject] protected Microsoft.Extensions.Logging.ILogger<Login> Logger { get; set; } = default!;
@@ -482,7 +481,7 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
                 // Land where the published metadata says (context landing, role landing, first menu page);
                 // "No access" when the user has no page; the shared problem screen when the metadata can't load.
                 // Navigate without forceLoad to preserve in-memory context.
-                Runtime.Clear();
+                RuntimeSession.Reset();
                 var view = await RuntimeSession.EnsureLoadedAsync("Mobile");
                 var target = view != null
                     ? view.LandingRoute is { } landing ? $"/app/{landing}" : "/no-access"

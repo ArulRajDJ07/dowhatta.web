@@ -33,12 +33,27 @@ namespace Higgs.Blazor.Components.Controls
         {
             Options = ParseOptions();
 
+            // Start from the field's own value (a default from metadata, or a record being edited).
+            if (Field?.Value is { Length: > 0 } current && typeof(TValue) == typeof(string))
+            {
+                if (DropDownType is HiggsDropDownType.MultiSelect or HiggsDropDownType.Tag)
+                {
+                    if (SelectedValues.Count == 0)
+                        SelectedValues = current.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Select(v => (TValue)(object)v).ToList();
+                }
+                else if (string.IsNullOrEmpty(Value?.ToString()))
+                {
+                    Value = (TValue)(object)current;
+                }
+            }
+
             switch (DropDownType)
             {
                 case HiggsDropDownType.Searchable:
                     await LoadOptionsAsync();
                     break;
 
+                case HiggsDropDownType.MultiSelect:
                 case HiggsDropDownType.Default:
                     if ((Options == null || Options.Count == 0) && OnLoadOptions is not null)
                         await LoadOptionsAsync();

@@ -8,7 +8,7 @@
                 <div class="d-flex">
                     <div class="pt-1 align-self-center">
                         <h5 class="font-600 mb-0">
-                            @Field?.Placeholder
+                            @Label
                             @if (Field?.IsRequired == true)
                             {
                                 <em class="text-danger">*</em>
@@ -43,7 +43,7 @@
         <div class="d-flex">
             <div class="pt-1 align-self-center">
                 <h5 class="font-600 mb-0">
-                    @Field?.Placeholder
+                    @Label
                     @if (Field?.IsRequired == true)
                     {
                         <em class="text-danger">*</em>
@@ -78,7 +78,7 @@ else
         <div class="d-flex align-items-center justify-content-between">
             <div>
                 <label class="form-label mb-1">
-                    @Field?.Placeholder
+                    @Label
                     @if (Field?.IsRequired == true)
                     {
                         <span class="text-danger">*</span>
@@ -116,6 +116,10 @@ else
 
     [Parameter] public string OnText { get; set; } = "Enabled";
     [Parameter] public string OffText { get; set; } = "Disabled";
+
+    // Metadata fields have a name but often no placeholder.
+    private string? Label => !string.IsNullOrWhiteSpace(Field?.Placeholder) ? Field.Placeholder
+        : !string.IsNullOrWhiteSpace(Field?.DisplayName) ? Field.DisplayName : Field?.FieldName;
 
     private bool IsChecked
     {

@@ -67,7 +67,7 @@
                         break;
 
                     case HiggsFieldType.MaskedInput:
-                        <HiggsInputMasked Field="@Field" Mask="##/##/####" RenderMode="@RenderMode"></HiggsInputMasked>
+                        <HiggsInputMasked Field="@Field" RenderMode="@RenderMode"></HiggsInputMasked>
                         break;
 
                     case HiggsFieldType.HtmlEditor:
@@ -93,6 +93,11 @@
                                          RenderMode="@RenderMode">
                         </HiggsDataPicker>
                         break;
+
+                    @* Telephone, Number, Time, Url and the rest: a text box with the matching input type. *@
+                    default:
+                        <HiggsTexBox Field="@Field" FieldType="@Field.FieldType" RenderMode="@RenderMode"></HiggsTexBox>
+                        break;
                 }
                 break;
 
@@ -108,9 +113,16 @@
                 break;
 
             case HiggsFieldType.MultiSelect:
+            case HiggsFieldType.CheckBoxMultiSelect:
+                <HiggsDropDown Field="@Field"
+                               TValue="string"
+                               DropDownType="HiggsDropDownType.MultiSelect"
+                               OnLoadOptions="@GetDataAsync"
+                               RenderMode="@RenderMode" />
+                break;
+
             case HiggsFieldType.RadioButton:
             case HiggsFieldType.CheckBoxSingleSelect:
-            case HiggsFieldType.CheckBoxMultiSelect:
             case HiggsFieldType.AutoComplete:
             case HiggsFieldType.TagInput:
             case HiggsFieldType.ChipList:
