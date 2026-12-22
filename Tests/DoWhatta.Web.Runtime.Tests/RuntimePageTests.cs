@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using DoWhatta.Platform.DTO.Runtime.Models;
 using DoWhatta.Web.Platform.Service.ProductApi;
 using DoWhatta.Web.Platform.Service.Runtime;
@@ -288,6 +288,89 @@ public class RuntimePageTests
         var load = await x.Loader.LoadAsync("home/field-partner", "Mobile", true, null);
         Assert.Null(load.Error);
         Assert.Contains(load.Page!.Sections, s => s.IsList && s.Items.Count == 0);
+        Assert.Equal(5, load.Page!.Sections.Count(s => s.Error != null)); // each section with OnLoad says it couldn't load; the static one doesn't
+    }
+
+    // ---- OnLoad (6.1)
+
+    private static RuntimeView ViewWithWorkflow(string route, string workflowJson)
+    {
+        var context = Read<ApplicationRuntimeContextDto>("context.field-partner.mobile.json");
+        var snapshot = Read<ApplicationContextSnapshotDto>("snapshot.org1.json");
+        var page = snapshot.Features.SelectMany(f => f.Pages).First(p => p.Route == route);
+        page.Sections = page.Sections.Take(1).ToList();
+        page.Sections[0].WorkflowJson = workflowJson;
+        return new RuntimeView("Mobile", context, snapshot);
+    }
+
+    [Fact]
+    public async Task Several_steps_fill_one_section_and_templates_come_from_the_address()
+    {
+        var view = ViewWithWorkflow("tasks", """{"events":{"OnLoad":[{"action":"callApi","url":"/api/product/partnertask/mine?status={{Query.status}}","bindAs":"list"},{"action":"callApi","url":"/api/product/partnertask/shared","bindAs":"list"},{"action":"setValue","field":"x"}]}}""");
+        var x = Loader(view);
+        x.Api.Bodies["api/product/partnertask/mine?status=Pending"] = """[{"title":"Flyers"}]""";
+        x.Api.Bodies["api/product/partnertask/shared"] = """[{"title":"Booth"},{"title":"Walk"}]""";
+
+        var load = await x.Loader.LoadAsync("tasks", "Mobile", true, "/app/tasks?status=Pending");
+
+        var section = Assert.Single(load.Page!.Sections);
+        Assert.Null(section.Error);
+        Assert.Equal(new[] { "Flyers", "Booth", "Walk" }, section.Items.Select(r => r[0].Value!.Text));
+    }
+
+    [Fact]
+    public async Task A_value_the_address_does_not_give_is_named_and_nothing_is_called()
+    {
+        var x = Loader(ViewWithWorkflow("tasks", """{"events":{"OnLoad":[{"action":"callApi","url":"/api/product/partnertask/{{Route.id}}","bindAs":"list"}]}}"""));
+        var load = await x.Loader.LoadAsync("tasks", "Mobile", true, "/app/tasks");
+
+        Assert.Contains("Route.id", Assert.Single(load.Page!.Sections).Error);
+        Assert.Empty(x.Api.Calls);
+    }
+
+    [Fact]
+    public async Task Only_the_failing_section_says_so()
+    {
+        var x = Loader(View());
+        x.Api.Failing.Add("api/product/partnertask/mine");
+        var load = await x.Loader.LoadAsync("tasks", "Mobile", true, "/app/tasks");
+        Assert.NotNull(Assert.Single(load.Page!.Sections).Error);
+
+        var home = await Loader(View()).Loader.LoadAsync("home/field-partner", "Mobile", true, "/app");
+        Assert.All(home.Page!.Sections, s => Assert.Null(s.Error));
+    }
+
+    [Fact]
+    public async Task Leaving_the_page_stops_its_data_calls()
+    {
+        var x = Loader(View());
+        using var cts = new CancellationTokenSource();
+        cts.Cancel();
+        await Assert.ThrowsAnyAsync<OperationCanceledException>(() => x.Loader.LoadAsync("home/field-partner", "Mobile", true, "/app", cts.Token));
+        Assert.Empty(x.Api.Calls);
+    }
+
+    [Theory]
+    [InlineData("/x/{{Today}}", "/x/2026-12-22")]                     // 20:00 UTC on the 21st is the 22nd in India
+    [InlineData("/x?at={{Now}}", "/x?at=2026-12-21T20%3A00%3A00Z")]
+    [InlineData("/x/{{User.id}}", "/x/u-1")]
+    [InlineData("/x?q={{Query.q}}", "/x?q=a%20b")]
+    [InlineData("/x/{{ Route.id }}", "/x/7")]
+    [InlineData("/x/{{Query.none}}", null)]
+    [InlineData("/x/{{Unknown}}", null)]
+    [InlineData("/plain", "/plain")]
+    public void Url_templates(string url, string? expected)
+    {
+        var values = RuntimeTemplateValues.For("/app/x?q=a+b&id=7", "u-1", new DateTimeOffset(2026, 12, 21, 20, 0, 0, TimeSpan.Zero));
+        Assert.Equal(expected, RuntimeUrlTemplate.Resolve(url, values, out var missing));
+        Assert.Equal(expected == null, missing != null);
+    }
+
+    [Fact]
+    public void Objects_from_several_steps_merge_with_later_values_winning()
+    {
+        var merged = RuntimePageBuilder.Combine(new[] { Parse("""{"a":1,"b":2}"""), Parse("""{"b":3,"c":4}""") }, isList: false)!.Value;
+        Assert.Equal("""{"a":1,"b":3,"c":4}""", merged.GetRawText());
     }
 
     [Fact]
@@ -329,12 +412,17 @@ public class RuntimePageTests
     {
         public ProductApiStatus Status = ProductApiStatus.Ok;
         public readonly List<string> Calls = new();
+        /// <summary>Bodies by path (without the leading slash); other paths return {}.</summary>
+        public readonly Dictionary<string, string> Bodies = new(StringComparer.OrdinalIgnoreCase);
+        public readonly HashSet<string> Failing = new(StringComparer.OrdinalIgnoreCase);
         public bool IsConfigured => true;
         public string WithProduct(string path) => path;
         public Task<ProductApiResult<T>> GetAsync<T>(string path, CancellationToken cancellationToken = default)
         {
+            cancellationToken.ThrowIfCancellationRequested();
             Calls.Add(path);
-            return Task.FromResult(Status == ProductApiStatus.Ok ? new ProductApiResult<T>(Status, (T)(object)Parse("{}")) : new ProductApiResult<T>(Status));
+            if (Status != ProductApiStatus.Ok || Failing.Contains(path)) return Task.FromResult(new ProductApiResult<T>(ProductApiStatus.Failed));
+            return Task.FromResult(new ProductApiResult<T>(Status, (T)(object)Parse(Bodies.TryGetValue(path, out var b) ? b : "{}")));
         }
         public Task<ProductApiResult<T>> GetPublicAsync<T>(string path, CancellationToken cancellationToken = default) => throw new NotSupportedException();
         public Task<ProductApiResult<TResponse>> SendAsync<TResponse>(HttpMethod method, string path, object? body = null, CancellationToken cancellationToken = default) => throw new NotSupportedException();

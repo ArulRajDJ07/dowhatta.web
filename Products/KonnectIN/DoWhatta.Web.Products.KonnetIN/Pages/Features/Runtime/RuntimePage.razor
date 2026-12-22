@@ -21,7 +21,11 @@
     </ErrorAction>
 </HiggsDynamicPage>
 
+@implements IDisposable
+
 @code {
+    public void Dispose() => _visitCts?.Cancel();
+
     [Parameter] public string? Route { get; set; }
 
     // Channel whose menus/landing to use: Mobile (default) or Portal, e.g. /app/admin/dashboard?platform=Portal
@@ -32,6 +36,7 @@
     private RuntimePageLoad _load = RuntimePageLoad.Pending;
     private string? _notice;
     private int _visit;
+    private CancellationTokenSource? _visitCts;
 
     protected override async Task OnParametersSetAsync()
     {
@@ -39,7 +44,12 @@
         _load = RuntimePageLoad.Pending;
         _notice = null;
 
-        var load = await Loader.LoadAsync(Route, Platform, RendererInfo.IsInteractive, "/" + Nav.ToBaseRelativePath(Nav.Uri));
+        // Moving to another page stops the previous page's data calls.
+        _visitCts?.Cancel();
+        _visitCts = new CancellationTokenSource();
+        RuntimePageLoad load;
+        try { load = await Loader.LoadAsync(Route, Platform, RendererInfo.IsInteractive, "/" + Nav.ToBaseRelativePath(Nav.Uri), _visitCts.Token); }
+        catch (OperationCanceledException) { return; }
         if (visit != _visit) return; // the user has already moved on to another page
 
         if (load.RedirectTo != null)

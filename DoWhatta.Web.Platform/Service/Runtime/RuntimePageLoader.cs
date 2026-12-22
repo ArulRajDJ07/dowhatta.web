@@ -21,8 +21,10 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     public interface IRuntimePageLoader
     {
         /// <summary>Opens a route, or the user's landing page when it is empty, and loads its sections' data.</summary>
-        /// <param name="currentPath">The address being opened ("/app/tasks"), to come back to after signing in.</param>
-        Task<RuntimePageLoad> LoadAsync(string? route, string platform, bool isInteractive, string? currentPath);
+        /// <param name="currentPath">The address being opened ("/app/tasks?id=7"): to come back to after signing in, and
+        /// the source of {{Query.x}} / {{Route.x}} values in OnLoad URLs.</param>
+        /// <param name="cancellationToken">Cancelled when the user moves on to another page: its data calls stop.</param>
+        Task<RuntimePageLoad> LoadAsync(string? route, string platform, bool isInteractive, string? currentPath, CancellationToken cancellationToken = default);
     }
 
     /// <summary>Opens published snapshot pages for every product; the product's page only draws the result.</summary>
@@ -32,14 +34,17 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         private readonly IRuntimeSession _session;
         private readonly IPublicRuntime _public;
 
-        public RuntimePageLoader(IProductApiClient api, IRuntimeSession session, IPublicRuntime publicRuntime)
+        private readonly TimeProvider _time;
+
+        public RuntimePageLoader(IProductApiClient api, IRuntimeSession session, IPublicRuntime publicRuntime, TimeProvider? time = null)
         {
             _api = api;
             _session = session;
             _public = publicRuntime;
+            _time = time ?? TimeProvider.System;
         }
 
-        public async Task<RuntimePageLoad> LoadAsync(string? route, string platform, bool isInteractive, string? currentPath)
+        public async Task<RuntimePageLoad> LoadAsync(string? route, string platform, bool isInteractive, string? currentPath, CancellationToken cancellationToken = default)
         {
             if (!_api.IsConfigured)
                 return new(Error: "The runtime API address isn't configured (DoWhattaRuntime:ProductApiBaseUrl).");
@@ -75,36 +80,58 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 return RuntimePageLoad.NoAccess();
 
             var canEdit = view.Can(match, RuntimeAccess.Edit);
-            return new(RuntimePageBuilder.Build(match, version, platform, await LoadDataAsync(match), canEdit), Notice: notice);
+            var values = RuntimeTemplateValues.For(currentPath, view.Context.UserContext.UserId, _time.GetUtcNow());
+            var data = await LoadDataAsync(match, values, cancellationToken);
+            return new(RuntimePageBuilder.Build(match, version, platform, data, canEdit), Notice: notice);
         }
 
-        /// <summary>Each section's OnLoad data, by section id. Sections that name the same address share one call.</summary>
-        private async Task<Dictionary<long, RuntimeSectionData>> LoadDataAsync(RuntimePageRef match)
+        /// <summary>
+        /// Each section's OnLoad data, by section id. Every GET step runs, with {{…}} values filled in from the address,
+        /// the user and the clock; the same address is fetched once for the whole page. A step that fails, or names a value
+        /// the address doesn't give, marks only its own section, which says so; the rest of the page still opens.
+        /// </summary>
+        private async Task<Dictionary<long, RuntimeSectionData>> LoadDataAsync(RuntimePageRef match, RuntimeTemplateValues values, CancellationToken cancellationToken)
         {
-            var calls = RuntimePageBuilder.Sections(match.Page)
-                .Select(s => (s.SectionId, Call: RuntimePageBuilder.OnLoadCall(s.WorkflowJson)))
-                .Where(x => x.Call != null).ToList();
-            var urls = calls.Select(x => x.Call!.Url).Distinct(StringComparer.OrdinalIgnoreCase).ToList();
-            var bodies = await Task.WhenAll(urls.Select(GetAsync));
+            var sections = RuntimePageBuilder.Sections(match.Page)
+                .Select(s => (s.SectionId, Calls: RuntimePageBuilder.OnLoadCalls(s.WorkflowJson)))
+                .Where(x => x.Calls.Count > 0).ToList();
+
+            // Fill in the templates first, so each distinct address is fetched once.
+            var resolved = sections.ToDictionary(x => x.SectionId, x => x.Calls.Select(c =>
+            {
+                var url = RuntimeUrlTemplate.Resolve(c.Url, values, out var missing);
+                return (Call: c, Url: url, Missing: missing);
+            }).ToList());
+            var urls = resolved.Values.SelectMany(v => v).Where(v => v.Url != null).Select(v => v.Url!)
+                .Distinct(StringComparer.OrdinalIgnoreCase).ToList();
+            var bodies = await Task.WhenAll(urls.Select(u => GetAsync(u, cancellationToken)));
+            cancellationToken.ThrowIfCancellationRequested();
             var byUrl = urls.Zip(bodies).ToDictionary(x => x.First, x => x.Second, StringComparer.OrdinalIgnoreCase);
 
             var data = new Dictionary<long, RuntimeSectionData>();
-            foreach (var (sectionId, call) in calls)
+            foreach (var (sectionId, steps) in resolved)
             {
-                var node = byUrl[call!.Url];
-                if (node is { } body && !string.IsNullOrWhiteSpace(call.ResultPath))
-                    node = RuntimePageBuilder.Lookup(body, call.ResultPath);
-                var expected = call.IsList ? JsonValueKind.Array : JsonValueKind.Object;
-                data[sectionId] = new RuntimeSectionData(call.IsList, node?.ValueKind == expected ? node : null);
+                var isList = steps[0].Call.IsList;
+                var expected = isList ? JsonValueKind.Array : JsonValueKind.Object;
+                string? error = null;
+                var parts = new List<JsonElement>();
+                foreach (var (call, url, missing) in steps)
+                {
+                    if (url == null) { error ??= $"This part needs {missing}, which this address doesn't give."; continue; }
+                    if (byUrl[url] is not { } body) { error ??= "Couldn't load this part. Please try again."; continue; }
+                    var node = string.IsNullOrWhiteSpace(call.ResultPath) ? body : RuntimePageBuilder.Lookup(body, call.ResultPath);
+                    if (node?.ValueKind == expected) parts.Add(node.Value);
+                }
+                data[sectionId] = new RuntimeSectionData(isList, RuntimePageBuilder.Combine(parts, isList), error);
             }
             return data;
         }
 
-        private async Task<JsonElement?> GetAsync(string url)
+        // The body, or null when the call failed. Only Product API paths are called.
+        private async Task<JsonElement?> GetAsync(string url, CancellationToken cancellationToken)
         {
-            if (url.Contains("://") || url.StartsWith("//")) return null; // only Product API paths
-            var result = await _api.GetAsync<JsonElement>(_api.WithProduct(url.TrimStart('/')));
+            if (url.Contains("://") || url.StartsWith("//")) return null;
+            var result = await _api.GetAsync<JsonElement>(_api.WithProduct(url.TrimStart('/')), cancellationToken);
             return result.Succeeded ? result.Value : null;
-        }
-    }
+        }    }
 }
