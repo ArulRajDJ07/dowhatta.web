@@ -86,7 +86,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         }
 
         /// <summary>
-        /// Each section's OnLoad data, by section id. Every GET step runs, with {{â€¦}} values filled in from the address,
+        /// Each section's OnLoad data, by section id. Every GET step runs, with {{…}} values filled in from the address,
         /// the user and the clock; the same address is fetched once for the whole page. A step that fails, or names a value
         /// the address doesn't give, marks only its own section, which says so; the rest of the page still opens.
         /// </summary>
