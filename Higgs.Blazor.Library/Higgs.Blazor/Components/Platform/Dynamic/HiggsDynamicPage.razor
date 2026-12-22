@@ -2,7 +2,14 @@
 
 @* A page built from metadata, in the Higgs theme's own cards and buttons. It only draws the model: loading, saving
    and where buttons go belong to the product's page. *@
-<div class="higgs-dynamic-page" style="@(string.IsNullOrWhiteSpace(Accent) ? null : $"--higgs-accent: {Accent}")">
+@using Microsoft.AspNetCore.Components.Routing
+@inject Microsoft.JSInterop.IJSRuntime JS
+
+@* Asks before leaving with unsaved changes: in the app, and when closing or reloading the tab. *@
+<NavigationLock ConfirmExternalNavigation="@(Model?.IsDirty == true)" OnBeforeInternalNavigation="ConfirmLeaveAsync" />
+
+@* Choices and inputs report their changes here (change events bubble), so the leave prompt knows the page is edited. *@
+<div class="higgs-dynamic-page" @onchange="() => { }" style="@(string.IsNullOrWhiteSpace(Accent) ? null : $"--higgs-accent: {Accent}")">
 <HiggsInnerPage>
     <Body>
         @if (IsLoading)
@@ -63,6 +70,17 @@
     [Parameter] public string SaveText { get; set; } = "Save";
     [Parameter] public EventCallback OnSave { get; set; }
     [Parameter] public FormBuilderRenderMode RenderMode { get; set; } = FormBuilderRenderMode.Mobile;
+    [Parameter] public string LeaveMessage { get; set; } = "You have changes that aren't saved. Leave this page?";
+
+    private async Task ConfirmLeaveAsync(LocationChangingContext context)
+    {
+        if (Model?.IsDirty != true) return;
+        bool leave;
+        try { leave = await JS.InvokeAsync<bool>("confirm", new object?[] { LeaveMessage }); }
+        catch (Microsoft.JSInterop.JSException) { leave = true; }
+        catch (InvalidOperationException) { leave = true; } // no browser to ask (prerendering)
+        if (!leave) context.PreventNavigation();
+    }
 }
 
 <style>

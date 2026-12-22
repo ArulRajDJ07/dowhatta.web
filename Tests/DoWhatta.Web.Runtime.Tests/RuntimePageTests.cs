@@ -96,9 +96,9 @@ public class RuntimePageTests
         {
             Sections = new() { new SectionDto { SectionId = 1, IsVisible = true, Fields = new()
             {
-                new FieldDto { FieldId = 1, Name = "Price", FieldType = "Currency", EntityFieldName = "price", IsActive = true },
-                new FieldDto { FieldId = 2, Name = "Fee", FieldType = "Currency", EntityFieldName = "fee", IsActive = true },
-                new FieldDto { FieldId = 3, Name = "When", FieldType = "Date", EntityFieldName = "when", IsActive = true },
+                new FieldDto { FieldId = 1, Name = "Price", FieldType = "Currency", EntityFieldName = "price", IsActive = true, IsReadOnly = true },
+                new FieldDto { FieldId = 2, Name = "Fee", FieldType = "Currency", EntityFieldName = "fee", IsActive = true, IsReadOnly = true },
+                new FieldDto { FieldId = 3, Name = "When", FieldType = "Date", EntityFieldName = "when", IsActive = true, IsReadOnly = true },
             } } }
         };
         var data = new Dictionary<long, RuntimeSectionData> { [1] = new(false, Parse("""{"price":150000,"fee":"free","when":"soon"}""")) };
@@ -137,6 +137,106 @@ public class RuntimePageTests
             .Select(t => t.Name);
         Assert.Empty(broken);
     }
+
+    // ---- form state (5.5)
+
+    private static HiggsField Input(HiggsFieldType type, string name, string? value = null)
+        => new() { FieldName = name, DisplayName = name, EntityFieldName = name.ToLowerInvariant(), FieldType = type, Value = value };
+
+    private static HiggsDynamicPageModel Form(params HiggsField[] fields)
+    {
+        var model = new HiggsDynamicPageModel { Sections = { new HiggsDynamicSection { Cells = fields.Select(f => new HiggsDynamicCell { Field = f }).ToList() } } };
+        model.MarkClean();
+        return model;
+    }
+
+    [Fact]
+    public void Form_values_are_typed_and_keyed_by_entity_field()
+    {
+        var model = Form(
+            Input(HiggsFieldType.Number, "Visitors", "120"),
+            Input(HiggsFieldType.Currency, "Charges", "1500.50"),
+            Input(HiggsFieldType.Date, "From", "2026-12-24"),
+            Input(HiggsFieldType.Time, "Quiet", "22:00"),
+            Input(HiggsFieldType.ToggleSwitch, "Advance", "true"),
+            Input(HiggsFieldType.CheckBoxMultiSelect, "Events", "a,b"),
+            Input(HiggsFieldType.TextBox, "City", "Madurai"),
+            Input(HiggsFieldType.TextBox, "Empty"));
+        var read = RuntimeFormValues.Read(model);
+
+        Assert.Empty(read.Invalid);
+        Assert.Equal(120m, read.Values["visitors"]);
+        Assert.Equal(1500.50m, read.Values["charges"]);
+        Assert.Equal(new DateOnly(2026, 12, 24), read.Values["from"]);
+        Assert.Equal(new TimeOnly(22, 0), read.Values["quiet"]);
+        Assert.Equal(true, read.Values["advance"]);
+        Assert.Equal(new[] { "a", "b" }, read.Values["events"]);
+        Assert.Equal("Madurai", read.Values["city"]);
+        Assert.Null(read.Values["empty"]);
+    }
+
+    [Fact]
+    public void Values_that_are_not_their_type_are_named_and_left_out()
+    {
+        var read = RuntimeFormValues.Read(Form(Input(HiggsFieldType.Number, "Visitors", "lots"), Input(HiggsFieldType.Date, "From", "soon")));
+        Assert.Equal(new[] { "Visitors", "From" }, read.Invalid);
+        Assert.Empty(read.Values);
+    }
+
+    [Fact]
+    public void A_form_is_dirty_only_while_a_value_differs_from_the_saved_one()
+    {
+        var city = Input(HiggsFieldType.TextBox, "City", "Madurai");
+        var notes = Input(HiggsFieldType.TextArea, "Notes");
+        var model = Form(city, notes);
+        Assert.False(model.IsDirty);
+
+        notes.Value = "";                 // focused and left empty
+        Assert.False(model.IsDirty);
+
+        city.Value = "Chennai";
+        Assert.True(model.IsDirty);
+        Assert.Equal(new[] { city }, model.ChangedFields);
+
+        city.Value = "Madurai";           // typed back
+        Assert.False(model.IsDirty);
+
+        city.Value = "Chennai";
+        model.MarkClean();                // saved
+        Assert.False(model.IsDirty);
+    }
+
+    [Fact]
+    public void A_built_page_starts_clean()
+        => Assert.False(RuntimePageBuilder.Build(View().FindPage("apartments/add")!, "6", "Mobile").IsDirty);
+
+    [Fact]
+    public void A_loaded_record_fills_the_inputs_and_keeps_read_only_fields_as_values()
+    {
+        var page = new PageDto
+        {
+            Sections = new() { new SectionDto { SectionId = 1, IsVisible = true, Fields = new()
+            {
+                new FieldDto { FieldId = 1, Name = "Name", FieldType = "TextBox", EntityFieldName = "name", IsActive = true },
+                new FieldDto { FieldId = 2, Name = "Starts", FieldType = "Date", EntityFieldName = "startsOn", IsActive = true },
+                new FieldDto { FieldId = 3, Name = "Events", FieldType = "CheckBoxMultiSelect", EntityFieldName = "events", IsActive = true },
+                new FieldDto { FieldId = 4, Name = "Visitors", FieldType = "Number", EntityFieldName = "visitors", IsActive = true },
+                new FieldDto { FieldId = 5, Name = "Code", FieldType = "TextBox", EntityFieldName = "code", IsActive = true, IsReadOnly = true },
+            } } }
+        };
+        var data = new Dictionary<long, RuntimeSectionData>
+        {
+            [1] = new(false, Parse("""{"name":"Green Park","startsOn":"2026-12-24T00:00:00Z","events":["a","b"],"visitors":120,"code":"GP-1"}"""))
+        };
+        var model = RuntimePageBuilder.Build(new RuntimePageRef(new FeatureDto(), page), null, "Mobile", data);
+        var cells = model.Sections[0].Cells;
+
+        Assert.Equal(new[] { "Green Park", "2026-12-24", "a,b", "120" }, cells.Take(4).Select(c => c.Field!.Value));
+        Assert.Equal("GP-1", cells[4].Value!.Text);
+        Assert.False(model.IsDirty);
+        Assert.Equal(120m, RuntimeFormValues.Read(model).Values["visitors"]);
+    }
+
     // ---- opening an address
 
     private static (RuntimePageLoader Loader, FakeApi Api, FakeSession Session, FakePublic Public) Loader(RuntimeView? view)

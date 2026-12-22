@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.Json;
 using DoWhatta.Platform.DTO.Runtime.Models;
 using Higgs.Blazor;
@@ -53,6 +53,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 data?.TryGetValue(section.SectionId, out bound);
                 model.Sections.Add(BuildSection(section, bound, platform));
             }
+            model.MarkClean();
             return model;
         }
 
@@ -72,9 +73,15 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             }
             else
             {
-                result.Cells = fields.Select(f => bound != null || IsDisplay(f.FieldType)
-                    ? ValueCell(f, bound?.Node, platform)
-                    : new HiggsDynamicCell { Row = f.Row ?? 0, Width = f.Width ?? 12, Field = f }).ToList();
+                // A record (one loaded object) fills its inputs, so it can be edited; read-only fields show as values.
+                result.Cells = fields.Select(f =>
+                {
+                    if (IsDisplay(f.FieldType) || (bound != null && f.IsReadOnly))
+                        return ValueCell(f, bound?.Node, platform);
+                    if (bound?.Node is { } record && Lookup(record, f.EntityFieldName) is { } value)
+                        f.Value = InputValue(f.FieldType, value);
+                    return new HiggsDynamicCell { Row = f.Row ?? 0, Width = f.Width ?? 12, Field = f };
+                }).ToList();
             }
             return result;
         }
@@ -111,6 +118,27 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 HiggsFieldType.Date when DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.None, out var d) => d.ToString("dd MMM yyyy", CultureInfo.InvariantCulture),
                 _ => text,
             };
+        }
+
+        /// <summary>A loaded value as an input holds it: dates as the browser's date inputs expect, lists comma-joined.</summary>
+        public static string? InputValue(HiggsFieldType type, JsonElement value)
+        {
+            switch (value.ValueKind)
+            {
+                case JsonValueKind.Null or JsonValueKind.Undefined: return null;
+                case JsonValueKind.True: return "true";
+                case JsonValueKind.False: return "false";
+                case JsonValueKind.Array:
+                    return string.Join(",", value.EnumerateArray().Select(v => v.ValueKind == JsonValueKind.String ? v.GetString() : v.ToString()));
+                case JsonValueKind.String:
+                    var text = value.GetString();
+                    if (type is HiggsFieldType.Date or HiggsFieldType.DateTime
+                        && DateTime.TryParse(text, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind, out var d))
+                        return type == HiggsFieldType.Date ? d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture) : d.ToString("yyyy-MM-ddTHH:mm", CultureInfo.InvariantCulture);
+                    return text;
+                default:
+                    return value.GetRawText();
+            }
         }
 
         /// <summary>Case-insensitive property lookup; dotted paths allowed ("a.b").</summary>
