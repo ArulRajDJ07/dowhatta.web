@@ -41,7 +41,8 @@
 
             @foreach (var section in Model.Sections)
             {
-                <HiggsDynamicSectionView @key="section" Section="@section" RenderMode="@RenderMode" />
+                <HiggsDynamicSectionView @key="section" Section="@section" RenderMode="@RenderMode"
+                                         OnItemAction="OnItemAction" OnRefresh="OnRefresh" />
             }
 
             @if (!string.IsNullOrWhiteSpace(Notice))
@@ -75,6 +76,10 @@
     [Parameter] public string? Accent { get; set; }
     [Parameter] public string SaveText { get; set; } = "Save";
     [Parameter] public EventCallback OnSave { get; set; }
+    /// <summary>A list item's button was pressed (and confirmed, if it asks).</summary>
+    [Parameter] public EventCallback<HiggsItemAction> OnItemAction { get; set; }
+    /// <summary>A list's refresh button was pressed.</summary>
+    [Parameter] public EventCallback OnRefresh { get; set; }
     [Parameter] public FormBuilderRenderMode RenderMode { get; set; } = FormBuilderRenderMode.Mobile;
     [Parameter] public string LeaveMessage { get; set; } = "You have changes that aren't saved. Leave this page?";
 

@@ -35,6 +35,7 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
             services.AddSingleton<Runtime.IRuntimeSnapshotCache, Runtime.RuntimeSnapshotCache>();
             // Opens /app pages (snapshot page + section data) as a Higgs page model.
             services.AddScoped<Runtime.IRuntimePageLoader, Runtime.RuntimePageLoader>();
+            services.AddScoped<Runtime.IRuntimeItemActions, Runtime.RuntimeItemActions>();
             // Dates and times on pages are shown in this zone (an IANA or Windows id); India Standard Time by default.
             if (Runtime.RuntimeDisplayFormat.FindZone(configuration["DoWhattaRuntime:DisplayTimeZone"]) is { } zone)
                 Runtime.RuntimeDisplayFormat.Zone = zone;

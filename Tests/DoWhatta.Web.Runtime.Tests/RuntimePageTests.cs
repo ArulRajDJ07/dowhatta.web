@@ -408,6 +408,75 @@ public class RuntimePageTests
         Assert.Equal(RuntimeFailure.PathFor(RuntimeFailureKind.SignedOut, "/app/tasks"), tasks.RedirectTo);
     }
 
+
+    // ---- List rows (6.3)
+
+    private const string TaskRows = """[{"id":5,"title":"Flyers","status":"Pending"},{"id":6,"title":"Booth","status":"Completed"}]""";
+
+    private const string TaskWorkflow = """{"events":{"OnLoad":[{"action":"callApi","url":"/api/product/partnertask/mine","bindAs":"list"}],"OnRowClick":[{"action":"navigate","route":"tasks/detail?id={{Row.id}}"}]},"rowActions":[{"key":"done","label":"Mark done","httpMethod":"PATCH","url":"/api/product/partnertask/{{Row.id}}/status","body":{"status":"Completed","id":"{{Row.id}}","by":"{{User.id}}"},"confirm":"Mark this task done?","hideWhen":{"status":"Completed"}},{"label":"Broken","httpMethod":"GET","url":"/x"}],"list":{"search":true}}""";
+
+    private static async Task<HiggsDynamicSection> TaskList(string context = "context.field-partner.mobile.json", string platform = "Mobile")
+    {
+        var view = ViewWithWorkflow("tasks", TaskWorkflow);
+        var x = Loader(new RuntimeView(platform, Read<ApplicationRuntimeContextDto>(context), view.Snapshot));
+        x.Api.Bodies["api/product/partnertask/mine"] = TaskRows;
+        var load = await x.Loader.LoadAsync("tasks", platform, true, "/app/tasks");
+        return Assert.Single(load.Page!.Sections);
+    }
+
+    [Fact]
+    public async Task Rows_open_their_detail_and_get_their_own_buttons()
+    {
+        var list = await TaskList();
+
+        Assert.Equal(new[] { "/app/tasks/detail?id=5", "/app/tasks/detail?id=6" }, list.ItemHrefs);
+        var done = Assert.Single(list.ItemActions[0]);          // the GET "action" isn't a valid row action
+        Assert.Equal(("PATCH", "/api/product/partnertask/5/status", "Mark this task done?"), (done.Method, done.Url, done.Confirm));
+        using var body = JsonDocument.Parse(done.BodyJson!);
+        Assert.Equal("Completed", body.RootElement.GetProperty("status").GetString());
+        Assert.Equal(JsonValueKind.Number, body.RootElement.GetProperty("id").ValueKind); // "{{Row.id}}" keeps the row's type
+        Assert.False(string.IsNullOrEmpty(body.RootElement.GetProperty("by").GetString()));
+        Assert.Empty(list.ItemActions[1]);                       // already Completed: hidden
+        Assert.True(list.Searchable);
+        Assert.True(list.Refreshable);
+    }
+
+    [Fact]
+    public async Task View_only_lists_get_no_buttons_but_still_open_rows()
+    {
+        var context = Read<ApplicationRuntimeContextDto>("context.field-partner.mobile.json");
+        context.PermissionModel.Permissions = context.PermissionModel.Permissions.Where(p => !p.EndsWith(".edit")).ToHashSet();
+        var view = new RuntimeView("Mobile", context, ViewWithWorkflow("tasks", TaskWorkflow).Snapshot);
+        var x = Loader(view);
+        x.Api.Bodies["api/product/partnertask/mine"] = TaskRows;
+        var list = Assert.Single((await x.Loader.LoadAsync("tasks", "Mobile", true, "/app/tasks")).Page!.Sections);
+
+        Assert.All(list.ItemActions, a => Assert.Empty(a));
+        Assert.Equal(2, list.ItemHrefs.Count(h => h != null));
+    }
+
+    [Fact]
+    public void Row_links_keep_the_portal_and_skip_rows_without_the_value()
+    {
+        var rules = RuntimeListRules.Parse(TaskWorkflow);
+        var values = RuntimeTemplateValues.For("/app/tasks", "u-1", DateTimeOffset.UtcNow);
+        Assert.Null(rules.RowHref(Parse("""{"title":"no id"}"""), values));
+        Assert.Empty(rules.ActionsFor(Parse("""{"title":"no id"}"""), values));
+        Assert.Same(RuntimeListRules.None, RuntimeListRules.Parse("not json"));
+        Assert.Null(RuntimeListRules.Parse(null).Search);
+    }
+
+    [Fact]
+    public async Task Lists_without_rules_are_plain_and_search_shows_for_long_lists()
+    {
+        var x = Loader(ViewWithWorkflow("tasks", """{"events":{"OnLoad":[{"action":"callApi","url":"/api/product/partnertask/mine","bindAs":"list"}]}}"""));
+        x.Api.Bodies["api/product/partnertask/mine"] = "[" + string.Join(",", Enumerable.Range(1, 6).Select(i => $$"""{"id":{{i}}}""")) + "]";
+        var list = Assert.Single((await x.Loader.LoadAsync("tasks", "Mobile", true, "/app/tasks")).Page!.Sections);
+
+        Assert.All(list.ItemHrefs, h => Assert.Null(h));
+        Assert.All(list.ItemActions, a => Assert.Empty(a));
+        Assert.True(list.Searchable); // 6 rows
+    }
     private sealed class FakeApi : IProductApiClient
     {
         public ProductApiStatus Status = ProductApiStatus.Ok;
