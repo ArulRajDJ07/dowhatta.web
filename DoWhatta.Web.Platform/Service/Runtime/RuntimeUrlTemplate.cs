@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Text.RegularExpressions;
 
 namespace DoWhatta.Web.Platform.Service.Runtime
@@ -6,6 +6,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     /// <summary>What an OnLoad URL may name: {{Today}}, {{Now}}, {{User.id}}, {{Query.x}} and {{Route.x}}.</summary>
     public sealed record RuntimeTemplateValues(DateTimeOffset Now, string? UserId, IReadOnlyDictionary<string, string> Query)
     {
+        /// <summary>The list row a row link or row action is for: {{Row.x}}.</summary>
+        public System.Text.Json.JsonElement? Row { get; init; }
+
         /// <summary>The values for an address such as "/app/tasks/edit?id=7" (route parameters arrive as query values until 6.4).</summary>
         public static RuntimeTemplateValues For(string? currentPath, string? userId, DateTimeOffset now)
         {
@@ -30,16 +33,63 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         /// <paramref name="missing"/>. {{Today}} is the date in the display time zone, {{Now}} the UTC moment.
         /// </summary>
         public static string? Resolve(string url, RuntimeTemplateValues values, out string? missing)
+            => Fill(url, values, escape: true, out missing);
+
+        /// <summary>The text with every {{…}} filled in as is (not escaped); null when one has no value.</summary>
+        public static string? Fill(string text, RuntimeTemplateValues values, bool escape, out string? missing)
         {
             string? gap = null;
-            var result = Token.Replace(url, m =>
+            var result = Token.Replace(text, m =>
             {
                 var value = ValueOf(m.Groups[1].Value, m.Groups[2].Success ? m.Groups[2].Value : null, values);
                 if (value == null) { gap ??= m.Value.Trim('{', '}', ' '); return m.Value; }
-                return Uri.EscapeDataString(value);
+                return escape ? Uri.EscapeDataString(value) : value;
             });
             missing = gap;
             return gap == null ? result : null;
+        }
+
+        /// <summary>A JSON body with {{…}} filled in inside its strings; a string that is only "{{Row.x}}" keeps the row value's type.</summary>
+        public static string FillJson(System.Text.Json.JsonElement body, RuntimeTemplateValues values, out string? missing)
+        {
+            string? gap = null;
+            using var stream = new MemoryStream();
+            using (var w = new System.Text.Json.Utf8JsonWriter(stream)) Write(body, w, values, ref gap);
+            missing = gap;
+            return System.Text.Encoding.UTF8.GetString(stream.ToArray());
+        }
+
+        private static void Write(System.Text.Json.JsonElement e, System.Text.Json.Utf8JsonWriter w, RuntimeTemplateValues values, ref string? gap)
+        {
+            switch (e.ValueKind)
+            {
+                case System.Text.Json.JsonValueKind.Object:
+                    w.WriteStartObject();
+                    foreach (var p in e.EnumerateObject()) { w.WritePropertyName(p.Name); Write(p.Value, w, values, ref gap); }
+                    w.WriteEndObject();
+                    break;
+                case System.Text.Json.JsonValueKind.Array:
+                    w.WriteStartArray();
+                    foreach (var item in e.EnumerateArray()) Write(item, w, values, ref gap);
+                    w.WriteEndArray();
+                    break;
+                case System.Text.Json.JsonValueKind.String:
+                    var s = e.GetString()!;
+                    var whole = Token.Match(s);
+                    if (whole.Success && whole.Length == s.Length && whole.Groups[1].Value.Equals("row", StringComparison.OrdinalIgnoreCase)
+                        && values.Row is { } row && RuntimePageBuilder.Lookup(row, whole.Groups[2].Value) is { ValueKind: not System.Text.Json.JsonValueKind.Null } raw)
+                    {
+                        raw.WriteTo(w);
+                        break;
+                    }
+                    var filled = Fill(s, values, escape: false, out var m);
+                    gap ??= m;
+                    w.WriteStringValue(filled ?? s);
+                    break;
+                default:
+                    e.WriteTo(w);
+                    break;
+            }
         }
 
         private static string? ValueOf(string name, string? key, RuntimeTemplateValues v) => name.ToLowerInvariant() switch
@@ -48,6 +98,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             "now" when key == null => v.Now.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
             "user" when string.Equals(key, "id", StringComparison.OrdinalIgnoreCase) => string.IsNullOrWhiteSpace(v.UserId) ? null : v.UserId,
             "query" or "route" when key != null => v.Query.TryGetValue(key, out var q) && q.Length > 0 ? q : null,
+            "row" when key != null && v.Row is { } row => RuntimeListRules.Text(RuntimePageBuilder.Lookup(row, key)) is { Length: > 0 } r ? r : null,
             _ => null,
         };
     }

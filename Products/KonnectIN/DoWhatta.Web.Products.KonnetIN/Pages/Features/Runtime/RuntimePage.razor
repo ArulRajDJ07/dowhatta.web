@@ -5,10 +5,11 @@
 @inject IRuntimePageLoader Loader
 @inject HiggsAppStateService AppStateService
 @inject NavigationManager Nav
+@inject IRuntimeItemActions ItemActions
 
 @* Every published page: the shared loader opens it, Higgs draws it. Nothing here is specific to one page. *@
 <HiggsDynamicPage Model="_load.Page" IsLoading="_load.IsPending" Error="@_load.Error" ErrorTitle="@(_load.Forbidden ? "No access (403)" : null)"
-                  Notice="@_notice" OnSave="Save" Accent="#E63946">
+                  Notice="@_notice" OnSave="Save" OnItemAction="RunItemAction" OnRefresh="Reload" Accent="#E63946">
     <ErrorAction>
         @if (_load.Forbidden)
         {
@@ -38,10 +39,23 @@
     private int _visit;
     private CancellationTokenSource? _visitCts;
 
-    protected override async Task OnParametersSetAsync()
+    protected override Task OnParametersSetAsync() => LoadAsync(showPending: true);
+
+    /// <summary>Load the page again in place (after a row action or a refresh), keeping what's shown until it's ready.</summary>
+    private Task Reload() => LoadAsync(showPending: false);
+
+    private async Task RunItemAction(HiggsItemAction action)
+    {
+        var error = await ItemActions.RunAsync(action, _visitCts?.Token ?? default);
+        if (error != null) { _notice = error; return; }
+        await Reload();
+        _notice ??= "Done.";
+    }
+
+    private async Task LoadAsync(bool showPending)
     {
         var visit = ++_visit;
-        _load = RuntimePageLoad.Pending;
+        if (showPending) _load = RuntimePageLoad.Pending;
         _notice = null;
 
         // Moving to another page stops the previous page's data calls.

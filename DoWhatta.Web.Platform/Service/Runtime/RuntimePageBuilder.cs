@@ -41,7 +41,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 : null;
 
         public static HiggsDynamicPageModel Build(RuntimePageRef match, string? snapshotVersion, string platform,
-            IReadOnlyDictionary<long, RuntimeSectionData>? data = null, bool canEdit = true)
+            IReadOnlyDictionary<long, RuntimeSectionData>? data = null, bool canEdit = true, RuntimeTemplateValues? values = null)
         {
             var model = new HiggsDynamicPageModel
             {
@@ -52,7 +52,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             {
                 RuntimeSectionData? bound = null;
                 data?.TryGetValue(section.SectionId, out bound);
-                model.Sections.Add(BuildSection(section, bound, platform));
+                model.Sections.Add(BuildSection(section, bound, platform, canEdit, values ?? RuntimeTemplateValues.For(null, null, DateTimeOffset.UtcNow)));
             }
             if (!canEdit)
             {
@@ -65,7 +65,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             return model;
         }
 
-        private static HiggsDynamicSection BuildSection(SectionDto section, RuntimeSectionData? bound, string platform)
+        private static HiggsDynamicSection BuildSection(SectionDto section, RuntimeSectionData? bound, string platform, bool canEdit, RuntimeTemplateValues values)
         {
             var fields = section.Fields.Where(f => f.IsVisible && f.IsActive).ToHiggsFields(section.SectionId);
             var result = new HiggsDynamicSection { SectionId = section.SectionId, Title = section.Name ?? "", Description = section.Description, Template = TemplateOf(section.LayoutTemplate), Error = bound?.Error };
@@ -77,7 +77,20 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 result.Columns = fields.Select(f => f.DisplayName).ToList();
                 result.EmptyText = $"No {(string.IsNullOrWhiteSpace(section.EntityName) ? "records" : section.EntityName)} yet";
                 if (bound?.Node is { ValueKind: JsonValueKind.Array } rows)
-                    result.Items = rows.EnumerateArray().Select(r => fields.Select(f => ValueCell(f, r, platform)).ToList()).ToList();
+                {
+                    // Row taps and row buttons from the section's workflow; a view-only page gets no buttons.
+                    var rules = RuntimeListRules.Parse(section.WorkflowJson);
+                    var portal = string.Equals(platform, "Portal", StringComparison.OrdinalIgnoreCase);
+                    foreach (var r in rows.EnumerateArray())
+                    {
+                        result.Items.Add(fields.Select(f => ValueCell(f, r, platform)).ToList());
+                        var href = r.ValueKind == JsonValueKind.Object ? rules.RowHref(r, values) : null;
+                        result.ItemHrefs.Add(href != null && portal ? href + (href.Contains('?') ? "&" : "?") + "platform=Portal" : href);
+                        result.ItemActions.Add(canEdit && r.ValueKind == JsonValueKind.Object ? rules.ActionsFor(r, values) : new());
+                    }
+                    result.Searchable = rules.Search ?? result.Items.Count > 5;
+                }
+                result.Refreshable = bound != null;
             }
             else
             {

@@ -82,7 +82,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             var canEdit = view.Can(match, RuntimeAccess.Edit);
             var values = RuntimeTemplateValues.For(currentPath, view.Context.UserContext.UserId, _time.GetUtcNow());
             var data = await LoadDataAsync(match, values, cancellationToken);
-            return new(RuntimePageBuilder.Build(match, version, platform, data, canEdit), Notice: notice);
+            return new(RuntimePageBuilder.Build(match, version, platform, data, canEdit, values), Notice: notice);
         }
 
         /// <summary>

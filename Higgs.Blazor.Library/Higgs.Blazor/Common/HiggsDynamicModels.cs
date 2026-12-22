@@ -78,6 +78,30 @@ namespace Higgs.Blazor.Common
 
         /// <summary>Why the section's data couldn't load; shown in the section in place of its content.</summary>
         public string? Error { get; set; }
+
+        /// <summary>For a list: where a tap on each item goes (null = nowhere), by item index.</summary>
+        public List<string?> ItemHrefs { get; set; } = new();
+
+        /// <summary>For a list: each item's buttons, by item index.</summary>
+        public List<List<HiggsItemAction>> ItemActions { get; set; } = new();
+
+        /// <summary>For a list: show a search box that filters the items.</summary>
+        public bool Searchable { get; set; }
+
+        /// <summary>For a list whose items come from the API: show a refresh button.</summary>
+        public bool Refreshable { get; set; }
+    }
+
+    /// <summary>A button on one list item: the request it sends, already filled in for that item.</summary>
+    public class HiggsItemAction
+    {
+        public string Key { get; set; } = string.Empty;
+        public string Label { get; set; } = string.Empty;
+        public string Method { get; set; } = "POST";
+        public string Url { get; set; } = string.Empty;
+        public string? BodyJson { get; set; }
+        /// <summary>Asked before sending; null sends straight away.</summary>
+        public string? Confirm { get; set; }
     }
 
     public class HiggsDynamicPageModel
