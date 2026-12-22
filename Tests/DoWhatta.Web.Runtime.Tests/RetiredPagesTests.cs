@@ -1,4 +1,4 @@
-using DoWhatta.Web.Platform.Service.Runtime;
+﻿using DoWhatta.Web.Platform.Service.Runtime;
 using Microsoft.Extensions.Configuration;
 using Xunit;
 
@@ -13,6 +13,8 @@ public class RetiredPagesTests
             [$"{RetiredPages.Section}:{product}:Map:/home"] = "",
             [$"{RetiredPages.Section}:{product}:Map:/my-tasks"] = "tasks",
             [$"{RetiredPages.Section}:{product}:Map:add-apartment"] = "/apartments/add/",
+            [$"{RetiredPages.Section}:{product}:Map:/studio/*"] = "",
+            [$"{RetiredPages.Section}:{product}:Map:/studio/special"] = "tasks",
         })
         .Build());
 
@@ -25,6 +27,10 @@ public class RetiredPagesTests
     [InlineData("booking", null)]                         // not mapped: stays
     [InlineData("", null)]                                // sign-in page never retired
     [InlineData("app/tasks", null)]
+    [InlineData("studio/feature", "/app")]               // "/studio/*" covers everything under it
+    [InlineData("/Studio", "/app")]
+    [InlineData("studio/special", "/app/tasks")]          // an exact key wins
+    [InlineData("studios", null)]                         // a prefix is a whole segment
     public void Mapped_pages_go_to_their_app_page_when_enabled(string path, string? expected)
         => Assert.Equal(expected, With(true).RedirectFor("KonnectIN", path));
 
