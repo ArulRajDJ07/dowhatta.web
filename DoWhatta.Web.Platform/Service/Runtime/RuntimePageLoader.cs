@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using DoWhatta.Web.Platform.Service.ProductApi;
 using Higgs.Blazor.Common;
 
@@ -8,8 +8,12 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     /// The result of opening an /app address; one of: a page to draw, an error to show in place, an address to go to
     /// instead, or Pending (prerendering, where the stored sign-in can't be read yet: keep showing "Loading").
     /// </summary>
-    public sealed record RuntimePageLoad(HiggsDynamicPageModel? Page = null, string? Error = null, string? RedirectTo = null, string? Notice = null)
+    public sealed record RuntimePageLoad(HiggsDynamicPageModel? Page = null, string? Error = null, string? RedirectTo = null, string? Notice = null,
+        bool Forbidden = false)
     {
+        /// <summary>The page exists but the user's roles or permissions don't open it (403).</summary>
+        public static RuntimePageLoad NoAccess() => new(Error: "Your role doesn't give you access to this page.", Forbidden: true);
+
         public static readonly RuntimePageLoad Pending = new();
         public bool IsPending => Page == null && Error == null && RedirectTo == null;
     }
@@ -49,7 +53,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
 
                 // Not signed in: pages with no role (sign-up, onboarding) open from the public snapshot.
                 if (failure.Kind == RuntimeFailureKind.SignedOut && await _public.GetAsync(platform) is { } pub && pub.FindOpenPage(route) is { } open)
-                    return new(RuntimePageBuilder.Build(open, pub.Snapshot.Version, platform));
+                    return new(RuntimePageBuilder.Build(open, pub.Snapshot.Version, platform, canEdit: pub.Can(open, RuntimeAccess.Edit)));
                 return new(RedirectTo: RuntimeFailure.PathFor(failure.Kind, currentPath));
             }
 
@@ -67,10 +71,11 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             if (target == null) return new(RedirectTo: "/no-access"); // signed in, but no page on this platform
             if (view.FindPage(target) is not { } match)
                 return new(Error: $"Page '{target}' isn't in the published snapshot (v{version}).");
-            if (!view.CanOpen(match.Page))
-                return new(Error: "Your role can't open this page.");
+            if (!view.CanOpen(match))
+                return RuntimePageLoad.NoAccess();
 
-            return new(RuntimePageBuilder.Build(match, version, platform, await LoadDataAsync(match)), Notice: notice);
+            var canEdit = view.Can(match, RuntimeAccess.Edit);
+            return new(RuntimePageBuilder.Build(match, version, platform, await LoadDataAsync(match), canEdit), Notice: notice);
         }
 
         /// <summary>Each section's OnLoad data, by section id. Sections that name the same address share one call.</summary>

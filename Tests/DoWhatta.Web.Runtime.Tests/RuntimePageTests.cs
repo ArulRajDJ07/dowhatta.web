@@ -237,6 +237,23 @@ public class RuntimePageTests
         Assert.Equal(120m, RuntimeFormValues.Read(model).Values["visitors"]);
     }
 
+
+    // ---- view-only pages (5.6)
+
+    [Fact]
+    public void A_view_only_page_keeps_its_layout_locks_its_inputs_and_has_no_save()
+    {
+        var page = View().FindPage("apartments/add")!;
+        var editable = RuntimePageBuilder.Build(page, "6", "Mobile");
+        var viewOnly = RuntimePageBuilder.Build(page, "6", "Mobile", canEdit: false);
+
+        Assert.True(editable.CanSave);
+        Assert.False(viewOnly.CanSave);
+        Assert.Equal(Higgs.Blazor.HiggsActionType.View, viewOnly.Action);
+        Assert.Equal(editable.Sections.Select(s => s.Cells.Count), viewOnly.Sections.Select(s => s.Cells.Count));
+        Assert.All(viewOnly.Sections.SelectMany(s => s.Cells).Select(c => c.Field).OfType<HiggsField>(), f => Assert.True(f.IsReadOnly));
+    }
+
     // ---- opening an address
 
     private static (RuntimePageLoader Loader, FakeApi Api, FakeSession Session, FakePublic Public) Loader(RuntimeView? view)
@@ -278,7 +295,18 @@ public class RuntimePageTests
     {
         var loader = Loader(View()).Loader;
         Assert.Contains("isn't in the published snapshot", (await loader.LoadAsync("no/such", "Mobile", true, null)).Error);
-        Assert.Contains("role", (await loader.LoadAsync("brand/dashboard", "Mobile", true, null)).Error);
+        Assert.False((await loader.LoadAsync("no/such", "Mobile", true, null)).Forbidden);
+        var forbidden = await loader.LoadAsync("brand/dashboard", "Mobile", true, null);
+        Assert.True(forbidden.Forbidden);
+        Assert.Contains("access", forbidden.Error);
+    }
+
+    [Fact]
+    public async Task The_loader_opens_view_only_pages_without_save()
+    {
+        var loader = Loader(View()).Loader;
+        Assert.False((await loader.LoadAsync("home/field-partner", "Mobile", true, null)).Page!.CanSave);
+        Assert.True((await loader.LoadAsync("apartments/add", "Mobile", true, null)).Page!.CanSave);
     }
 
     [Fact]

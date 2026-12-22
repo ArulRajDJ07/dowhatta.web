@@ -10,6 +10,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
 {
     public enum RuntimeSessionStatus { NotLoaded, Loading, Ready, Failed }
 
+    /// <summary>What the user wants to do on a page.</summary>
+    public enum RuntimeAccess { View, Edit }
+
     /// <summary>A page of the snapshot with the feature it belongs to.</summary>
     public sealed record RuntimePageRef(FeatureDto Feature, PageDto Page);
 
@@ -102,14 +105,31 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         }
 
         /// <summary>
-        /// True when the user may open the page: it names no roles (open to every signed-in user), or the user holds one.
+        /// The one access check for a page. Roles first: the page names no roles (open to every signed-in user) or one
+        /// the user holds. Then, when the context carries a permission model, it must also grant "feature.{key}.view" and
+        /// "page.{key}.view", plus "page.{key}.edit" to edit. A feature's own roles are not a gate: the API grants
+        /// feature permissions beyond them (Field Partners get partner-tasks, whose feature lists Admin only). With no
+        /// permission model (the public snapshot), roles alone decide and an open page can be filled in (sign-up, onboarding).
         /// </summary>
-        public bool CanOpen(PageDto page)
-            => page.AllowedRoles.Count == 0 || page.AllowedRoles.Any(RoleKeys.Contains);
+        public bool Can(RuntimePageRef page, RuntimeAccess access)
+        {
+            if (!HasRole(page.Page.AllowedRoles)) return false;
+            if (Permissions.Count == 0) return true;
+            if (!string.IsNullOrWhiteSpace(page.Feature.Key) && !Permissions.Contains($"feature.{page.Feature.Key}.view")) return false;
+            var key = page.Page.Key;
+            if (string.IsNullOrWhiteSpace(key)) return true;
+            return Permissions.Contains($"page.{key}.view")
+                   && (access == RuntimeAccess.View || Permissions.Contains($"page.{key}.edit"));
+        }
+
+        private bool HasRole(IReadOnlyCollection<string>? roles) => roles is not { Count: > 0 } || roles.Any(RoleKeys.Contains);
+
+        /// <summary>True when the user may open the page (see <see cref="Can"/>).</summary>
+        public bool CanOpen(RuntimePageRef page) => Can(page, RuntimeAccess.View);
 
         /// <summary>The page for a route when the snapshot has it and the user may open it; else null.</summary>
         public RuntimePageRef? FindOpenPage(string? routeOrKey)
-            => FindPage(routeOrKey) is { } m && CanOpen(m.Page) ? m : null;
+            => FindPage(routeOrKey) is { } m && CanOpen(m) ? m : null;
 
         /// <summary>
         /// Where the user starts, the first of these that the snapshot has and the user may open:

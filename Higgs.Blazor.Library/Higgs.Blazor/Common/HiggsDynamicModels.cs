@@ -87,8 +87,11 @@ namespace Higgs.Blazor.Common
         public IEnumerable<HiggsField> EditableFields
             => Sections.SelectMany(s => s.Cells).Select(c => c.Field).OfType<HiggsField>().Where(f => !f.IsReadOnly);
 
-        /// <summary>True when there is something to save.</summary>
-        public bool CanSave => EditableFields.Any();
+        /// <summary>View for a page the user may only look at; Edit (the default) when they may change it.</summary>
+        public HiggsActionType Action { get; set; } = HiggsActionType.Edit;
+
+        /// <summary>True when there is something to save and the user may change it.</summary>
+        public bool CanSave => Action != HiggsActionType.View && EditableFields.Any();
 
         // Each editable field's value when the page opened or was last saved.
         private Dictionary<HiggsField, string?> _baseline = new();
