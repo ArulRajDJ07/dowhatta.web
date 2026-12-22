@@ -79,6 +79,12 @@ namespace Higgs.Blazor.Common
         /// <summary>Why the section's data couldn't load; shown in the section in place of its content.</summary>
         public string? Error { get; set; }
 
+        /// <summary>For a list with a Map field: one pin per row, drawn on one map above the list.</summary>
+        public List<Higgs.Blazor.Components.Platform.Mobile.HiggsMapMarker> Markers { get; set; } = new();
+
+        /// <summary>The list has no columns besides the map, so only the map is drawn.</summary>
+        public bool MapOnly { get; set; }
+
         /// <summary>For a list: where a tap on each item goes (null = nowhere), by item index.</summary>
         public List<string?> ItemHrefs { get; set; } = new();
 

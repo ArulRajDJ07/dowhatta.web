@@ -9,7 +9,11 @@
     case HiggsSectionTemplate.Plain:
         <div class="content">
             @Heading
-            @Content
+            @MapView
+            @if (!Section.MapOnly || Section.Markers.Count == 0)
+            {
+                @Content
+            }
         </div>
         break;
     case HiggsSectionTemplate.Collapsible:
@@ -17,7 +21,11 @@
             <summary class="content mb-0 font-16 font-700">@Section.Title</summary>
             <div class="content">
                 @Description
-                @Content
+                @MapView
+                @if (!Section.MapOnly || Section.Markers.Count == 0)
+                {
+                    @Content
+                }
             </div>
         </details>
         break;
@@ -25,7 +33,11 @@
         <div class="card card-style">
             <div class="content">
                 @Heading
-                @Content
+                @MapView
+                @if (!Section.MapOnly || Section.Markers.Count == 0)
+                {
+                    @Content
+                }
             </div>
         </div>
         break;
@@ -209,6 +221,20 @@
     };
 
     [Parameter, EditorRequired] public HiggsDynamicSection Section { get; set; } = default!;
+
+    // One map for a list's pins, centred on them; a list with only a map and no pins says so.
+    private RenderFragment MapView => __builder =>
+    {
+        if (Section.Markers.Count > 0)
+        {
+            <div class="mb-3">
+                <Higgs.Blazor.Components.Platform.Mobile.HiggsMap Height="240px" BorderRadius="12px" Zoom="@(Section.Markers.Count == 1 ? 15 : 12)"
+                          Latitude="@Section.Markers.Average(m => m.Latitude)" Longitude="@Section.Markers.Average(m => m.Longitude)"
+                          Markers="@Section.Markers" />
+                <p class="font-11 opacity-60 mb-0 mt-1">@Section.Markers.Count @(Section.Markers.Count == 1 ? "place" : "places")</p>
+            </div>
+        }
+    };
     [Parameter] public FormBuilderRenderMode RenderMode { get; set; } = FormBuilderRenderMode.Mobile;
 
     private RenderFragment Grid(IEnumerable<HiggsDynamicCell> cells) => __builder =>

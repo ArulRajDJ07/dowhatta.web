@@ -74,9 +74,16 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             if (bound is { IsList: true } || columnsOnly)
             {
                 result.IsList = true;
+                // A Map field in a list is one map for the whole list, not a column.
+                if (fields.FirstOrDefault(f => f.FieldType == HiggsFieldType.Map) is { } map)
+                {
+                    fields = fields.Where(f => f.FieldType != HiggsFieldType.Map).ToList();
+                    result.MapOnly = fields.Count == 0;
+                    if (bound?.Node is { } pinRows) result.Markers = RuntimeMapPins.For(pinRows, map, fields);
+                }
                 result.Columns = fields.Select(f => f.DisplayName).ToList();
                 result.EmptyText = $"No {(string.IsNullOrWhiteSpace(section.EntityName) ? "records" : section.EntityName)} yet";
-                if (bound?.Node is { ValueKind: JsonValueKind.Array } rows)
+                if (!result.MapOnly && bound?.Node is { ValueKind: JsonValueKind.Array } rows)
                 {
                     // Row taps and row buttons from the section's workflow; a view-only page gets no buttons.
                     var rules = RuntimeListRules.Parse(section.WorkflowJson);
