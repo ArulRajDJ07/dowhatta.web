@@ -59,7 +59,11 @@
 
     <!-- BODY -->
     <Body>
-        @Body
+        @* A retired page is never drawn, so its own code (e.g. live Studio metadata reads) never runs. *@
+        @if (!_leavingRetiredPage)
+        {
+            @Body
+        }
     </Body>
 
     <!-- FOOTER: the user's first menu entries; "More" opens the side menu for the rest. -->
@@ -183,9 +187,12 @@
     private const string ProductKey = "KonnectIN";
 
     /// <summary>On a hand-built page this product has retired (config switch), go to its /app page instead.</summary>
+    private bool _leavingRetiredPage;
+
     private bool LeaveRetiredPage()
     {
         var target = RetiredPages.RedirectFor(ProductKey, Navigation.ToBaseRelativePath(Navigation.Uri));
+        _leavingRetiredPage = target != null;
         if (target == null) return false;
         Navigation.NavigateTo(target, replace: true);
         return true;

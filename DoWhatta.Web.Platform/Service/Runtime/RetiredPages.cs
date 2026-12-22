@@ -1,4 +1,4 @@
-using Microsoft.Extensions.Configuration;
+﻿using Microsoft.Extensions.Configuration;
 
 namespace DoWhatta.Web.Platform.Service.Runtime
 {
@@ -9,7 +9,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     ///     "Enabled": true,
     ///     "Map": { "/home": "", "/my-tasks": "tasks" } } } }
     /// </code>
-    /// With Enabled, opening a mapped path goes to /app/{route} instead ("" = the user's landing page).
+    /// With Enabled, opening a mapped path goes to /app/{route} instead ("" = the user's landing page). A key ending in
+    /// "/*" ("/studio/*") also covers every address under it; an exact key wins over one of those.
     /// Turning Enabled off brings the old pages back; nothing is deleted.
     /// </summary>
     public sealed class RetiredPages
@@ -28,13 +29,22 @@ namespace DoWhatta.Web.Platform.Service.Runtime
 
             var current = Clean(path);
             if (current == null) return null;
-            foreach (var entry in section.GetSection("Map").GetChildren())
-            {
-                if (!string.Equals(Clean(entry.Key), current, StringComparison.OrdinalIgnoreCase)) continue;
-                var route = RuntimeRoutes.Normalize(entry.Value);
-                return route == null ? "/app" : "/app/" + route;
-            }
-            return null;
+            var entries = section.GetSection("Map").GetChildren().ToList();
+            var match = entries.FirstOrDefault(e => string.Equals(Clean(e.Key), current, StringComparison.OrdinalIgnoreCase))
+                        ?? entries.FirstOrDefault(e => Covers(e.Key, current));
+            if (match == null) return null;
+            var route = RuntimeRoutes.Normalize(match.Value);
+            return route == null ? "/app" : "/app/" + route;
+        }
+
+        // "/studio/*" covers "studio" and "studio/feature".
+        private static bool Covers(string key, string current)
+        {
+            var k = Clean(key);
+            if (k == null || !k.EndsWith("/*", StringComparison.Ordinal)) return false;
+            var prefix = k[..^2];
+            return string.Equals(current, prefix, StringComparison.OrdinalIgnoreCase)
+                   || current.StartsWith(prefix + "/", StringComparison.OrdinalIgnoreCase);
         }
 
         // "/Home/?x=1" and "home" are the same page; "/" is never retired (it is the sign-in page).
