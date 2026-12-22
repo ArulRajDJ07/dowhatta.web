@@ -72,7 +72,7 @@ public class RuntimePageTests
         };
         var list = Assert.Single(RuntimePageBuilder.Build(match, "6", "Mobile", data).Sections);
         Assert.Equal(new[] { "Flyers", "Anna Nagar", "20 Dec 2026", "Pending" }, list.Items[0].Select(c => c.Value!.Text));
-        Assert.Null(list.Items[1][1].Value!.Text);
+        Assert.Equal(RuntimeDisplayFormat.Empty, list.Items[1][1].Value!.Text); // a missing value reads as a dash
     }
 
     [Fact]
