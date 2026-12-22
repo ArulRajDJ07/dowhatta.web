@@ -46,7 +46,13 @@
     </text>;
 
     private RenderFragment Content => @<text>
-        @if (!Section.IsList)
+        @if (!string.IsNullOrWhiteSpace(Section.Error))
+        {
+            <div class="text-center py-3" role="alert">
+                <p class="color-red-dark mb-0">@Section.Error</p>
+            </div>
+        }
+        else if (!Section.IsList)
         {
             @Grid(Section.Cells)
         }

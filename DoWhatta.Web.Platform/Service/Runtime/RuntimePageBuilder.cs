@@ -6,8 +6,11 @@ using Higgs.Blazor.Common;
 
 namespace DoWhatta.Web.Platform.Service.Runtime
 {
-    /// <summary>What a section's OnLoad call returned. Node is null when there is no data (or the call failed).</summary>
-    public sealed record RuntimeSectionData(bool IsList, JsonElement? Node);
+    /// <summary>
+    /// What a section's OnLoad calls returned. Node is null when there is no data; Error says why the section
+    /// couldn't load (a failed call, or a URL value the address doesn't give), and is shown in the section.
+    /// </summary>
+    public sealed record RuntimeSectionData(bool IsList, JsonElement? Node, string? Error = null);
 
     /// <summary>The GET a section's workflow makes when the page opens (events.OnLoad[], action callApi).</summary>
     public sealed record RuntimeOnLoadCall(string Url, string? ResultPath, string? BindAs)
@@ -65,7 +68,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         private static HiggsDynamicSection BuildSection(SectionDto section, RuntimeSectionData? bound, string platform)
         {
             var fields = section.Fields.Where(f => f.IsVisible && f.IsActive).ToHiggsFields(section.SectionId);
-            var result = new HiggsDynamicSection { SectionId = section.SectionId, Title = section.Name ?? "", Description = section.Description, Template = TemplateOf(section.LayoutTemplate) };
+            var result = new HiggsDynamicSection { SectionId = section.SectionId, Title = section.Name ?? "", Description = section.Description, Template = TemplateOf(section.LayoutTemplate), Error = bound?.Error };
 
             var columnsOnly = bound == null && fields.Count > 0 && fields.All(f => f.IsReadOnly && !IsDisplay(f.FieldType));
             if (bound is { IsList: true } || columnsOnly)
@@ -148,22 +151,60 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         }
 
         /// <summary>The section's first GET callApi step on OnLoad, or null.</summary>
-        public static RuntimeOnLoadCall? OnLoadCall(string? workflowJson)
+        public static RuntimeOnLoadCall? OnLoadCall(string? workflowJson) => OnLoadCalls(workflowJson).FirstOrDefault();
+
+        /// <summary>Every GET callApi step of a section's OnLoad, in order.</summary>
+        public static List<RuntimeOnLoadCall> OnLoadCalls(string? workflowJson)
         {
-            if (string.IsNullOrWhiteSpace(workflowJson)) return null;
+            var calls = new List<RuntimeOnLoadCall>();
+            if (string.IsNullOrWhiteSpace(workflowJson)) return calls;
             try
             {
                 using var doc = JsonDocument.Parse(workflowJson);
-                if (Lookup(doc.RootElement, "events.OnLoad") is not { ValueKind: JsonValueKind.Array } steps) return null;
+                if (Lookup(doc.RootElement, "events.OnLoad") is not { ValueKind: JsonValueKind.Array } steps) return calls;
                 foreach (var step in steps.EnumerateArray())
                 {
                     if (Str(step, "action") != "callApi" || Str(step, "url") is not { } url) continue;
                     if (!string.Equals(Str(step, "httpMethod") ?? "GET", "GET", StringComparison.OrdinalIgnoreCase)) continue;
-                    return new RuntimeOnLoadCall(url, Str(step, "resultPath"), Str(step, "bindAs"));
+                    calls.Add(new RuntimeOnLoadCall(url, Str(step, "resultPath"), Str(step, "bindAs")));
                 }
             }
             catch (JsonException) { }
-            return null;
+            return calls;
+        }
+
+        /// <summary>
+        /// One section's data from several steps' results: lists are joined in step order; objects are merged, a
+        /// later step's value winning. Null when there is none.
+        /// </summary>
+        public static JsonElement? Combine(IReadOnlyList<JsonElement> parts, bool isList)
+        {
+            if (parts.Count == 0) return null;
+            if (parts.Count == 1) return parts[0];
+            using var stream = new MemoryStream();
+            using (var w = new Utf8JsonWriter(stream))
+            {
+                if (isList)
+                {
+                    w.WriteStartArray();
+                    foreach (var item in parts.SelectMany(p => p.EnumerateArray())) item.WriteTo(w);
+                    w.WriteEndArray();
+                }
+                else
+                {
+                    var merged = new Dictionary<string, JsonElement>(StringComparer.OrdinalIgnoreCase);
+                    var order = new List<string>();
+                    foreach (var prop in parts.SelectMany(p => p.EnumerateObject()))
+                    {
+                        if (!merged.ContainsKey(prop.Name)) order.Add(prop.Name);
+                        merged[prop.Name] = prop.Value;
+                    }
+                    w.WriteStartObject();
+                    foreach (var name in order) { w.WritePropertyName(name); merged[name].WriteTo(w); }
+                    w.WriteEndObject();
+                }
+            }
+            return JsonDocument.Parse(stream.ToArray()).RootElement.Clone();
         }
 
         private static string? Str(JsonElement e, string name) => Lookup(e, name) is { ValueKind: JsonValueKind.String } v ? v.GetString() : null;

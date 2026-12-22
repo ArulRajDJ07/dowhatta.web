@@ -75,6 +75,9 @@ namespace Higgs.Blazor.Common
         public List<string> Columns { get; set; } = new();
         /// <summary>List: shown when there are no records, e.g. "No tasks yet".</summary>
         public string? EmptyText { get; set; }
+
+        /// <summary>Why the section's data couldn't load; shown in the section in place of its content.</summary>
+        public string? Error { get; set; }
     }
 
     public class HiggsDynamicPageModel
