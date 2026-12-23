@@ -4,6 +4,7 @@ using DoWhatta.Platform.DTO.Features.PageSections.Models;
 using DoWhatta.Platform.DTO.Features.ProductFeatures.Models;
 using DoWhatta.Web.Products.Studio.Components.Features.Builder;
 using DoWhatta.Web.Products.Studio.Models;
+using DoWhatta.Web.Products.Studio.Services;
 using DoWhatta.Web.Platform.Service.Workflow.Services;
 using DoWhatta.Web.Platform.Service.Entitlement;
 using Higgs.Blazor.Components.Builder;
@@ -142,87 +143,8 @@ public partial class StudioBuilderPage : IDisposable
 
     #region Template Data - Actions
 
-    private List<ActionTemplate> ActionTemplates = new()
-    {
-        new ActionTemplate 
-        { 
-            ActionType = "onrender", 
-            Label = "On Render", 
-            Description = "Fetch and render page field metadata", 
-            Icon = "fe-layout",
-            Category = "Rendering",
-            RequiredParameters = new List<string> { "PageSectionId", "mode", "method", "url" }
-        },
-        new ActionTemplate 
-        { 
-            ActionType = "callApi", 
-            Label = "Call API", 
-            Description = "Make HTTP request to an API", 
-            Icon = "fe-database",
-            Category = "Data",
-            RequiredParameters = new List<string> { "mode", "method", "url" }
-        },
-        new ActionTemplate 
-        { 
-            ActionType = "saveworkflowconfig", 
-            Label = "Save Workflow Config", 
-            Description = "Save workflow configuration to server", 
-            Icon = "fe-save",
-            Category = "Data",
-            RequiredParameters = new List<string> { "mode", "method", "url" }
-        },
-        new ActionTemplate 
-        { 
-            ActionType = "save", 
-            Label = "Save", 
-            Description = "Save the current form data", 
-            Icon = "fe-save",
-            Category = "Data"
-        },
-        new ActionTemplate 
-        { 
-            ActionType = "setValue", 
-            Label = "Set Value", 
-            Description = "Set a field value", 
-            Icon = "fe-edit-2",
-            Category = "Data",
-            RequiredParameters = new List<string> { "target", "value" }
-        },
-        new ActionTemplate 
-        { 
-            ActionType = "showMessage", 
-            Label = "Show Message", 
-            Description = "Display a message to user", 
-            Icon = "fe-message-circle",
-            Category = "UI",
-            RequiredParameters = new List<string> { "value" }
-        },
-        new ActionTemplate 
-        { 
-            ActionType = "validatePage", 
-            Label = "Validate Page", 
-            Description = "Validate all form fields", 
-            Icon = "fe-check-circle",
-            Category = "Validation"
-        },
-        new ActionTemplate 
-        { 
-            ActionType = "evaluateRouting", 
-            Label = "Evaluate Routing", 
-            Description = "Evaluate route rules and navigate", 
-            Icon = "fe-git-branch",
-            Category = "Navigation"
-        },
-        new ActionTemplate 
-        { 
-            ActionType = "getValue", 
-            Label = "Get Value", 
-            Description = "Retrieve a field value", 
-            Icon = "fe-file-text",
-            Category = "Data",
-            RequiredParameters = new List<string> { "source", "target" }
-        }
-    };
+    // Only actions something carries out (the shared workflow vocabulary).
+    private List<ActionTemplate> ActionTemplates = WorkflowCatalog.Actions();
 
     #endregion
 

@@ -48,7 +48,7 @@ namespace DoWhatta.WorkflowEngine
                 }
 
                 var handler = _handlers.FirstOrDefault(h =>
-                    h.Type.Equals(action.ActionType, StringComparison.OrdinalIgnoreCase));
+                    WorkflowVocabulary.Canonical(h.Type).Equals(WorkflowVocabulary.Canonical(action.ActionType), StringComparison.OrdinalIgnoreCase));
 
                 if (handler == null)
                     continue;

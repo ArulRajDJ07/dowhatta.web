@@ -184,10 +184,11 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             {
                 using var doc = JsonDocument.Parse(workflowJson);
                 if (Lookup(doc.RootElement, "events.OnLoad") is not { ValueKind: JsonValueKind.Array } steps) return calls;
-                foreach (var step in steps.EnumerateArray())
+                foreach (var written in steps.EnumerateArray())
                 {
+                    var step = RuntimeWorkflowSteps.Flatten(written);
                     if (Str(step, "action") != "callApi" || Str(step, "url") is not { } url) continue;
-                    if (!string.Equals(Str(step, "httpMethod") ?? "GET", "GET", StringComparison.OrdinalIgnoreCase)) continue;
+                    if (!string.Equals(Str(step, "httpMethod") ?? Str(step, "method") ?? "GET", "GET", StringComparison.OrdinalIgnoreCase)) continue;
                     calls.Add(new RuntimeOnLoadCall(url, Str(step, "resultPath"), Str(step, "bindAs")));
                 }
             }

@@ -1,3 +1,4 @@
+@using DoWhatta.Web.Products.Studio.Services
 @using DoWhatta.Web.Products.Studio.Models
 @using Higgs.Blazor.Components.Builder
 @using Higgs.Blazor.Models
@@ -55,7 +56,14 @@
                                         <strong>When</strong> @rule.When
                                     </div>
                                     <div class="rule-card-detail">
-                                        <strong>Skip stage</strong> @rule.GoToStage
+                                        @if (!string.IsNullOrWhiteSpace(rule.Route))
+                                        {
+                                            <strong>Go to page</strong> @rule.Route
+                                        }
+                                        else
+                                        {
+                                            <strong>Skip stage</strong> @rule.GoToStage
+                                        }
                                     </div>
                                 </div>
                                 <button class="rule-card-menu" @onclick="() => OnDeleteRouteRule.InvokeAsync(rule)">
@@ -376,6 +384,12 @@
                         <small class="form-text text-muted">Use expressions to define conditions</small>
                     </div>
                     <div class="property-row">
+                        <label class="property-label">Go To Page</label>
+                        <input type="text" class="property-input" @bind="NewRouteRuleRoute"
+                               placeholder="e.g., tasks or onboarding/profile" />
+                        <small class="form-text text-muted">For app pages: Evaluate Routing opens this page when the condition holds</small>
+                    </div>
+                    <div class="property-row">
                         <label class="property-label">Skip Stage</label>
                         <select class="property-select" @bind="NewRouteRuleStage">
                             <option value="">Select stage...</option>
@@ -387,7 +401,7 @@
                         </select>
                     </div>
                     <button class="btn btn-primary" @onclick="SaveRouteRule" 
-                            disabled="@(string.IsNullOrWhiteSpace(NewRouteRuleWhen) || string.IsNullOrWhiteSpace(NewRouteRuleStage))">
+                            disabled="@(string.IsNullOrWhiteSpace(NewRouteRuleWhen) || (string.IsNullOrWhiteSpace(NewRouteRuleStage) && string.IsNullOrWhiteSpace(NewRouteRuleRoute)))">
                         <i class="fe fe-plus"></i> Add Rule
                     </button>
                 </div>
@@ -671,6 +685,7 @@
     // Route and Assignment Rule state (now part of Action Panel)
     private string NewRouteRuleWhen = "";
     private string NewRouteRuleStage = "";
+    private string NewRouteRuleRoute = "";
     private string NewAssignmentRuleWhen = "";
     private string NewAssignmentRuleAssignTo = "";
 
@@ -729,14 +744,8 @@
         return true;
     }
 
-    private List<TriggerTemplate> TriggerTemplates = new()
-    {
-        new TriggerTemplate { Name = "On Load", Type = "OnLoad", Description = "When page is initialized", Icon = "fe-zap" },
-        new TriggerTemplate { Name = "On Save", Type = "OnSave", Description = "Runs when page is saved", Icon = "fe-save" },
-        new TriggerTemplate { Name = "On Field Change", Type = "OnFieldChange", Description = "React to field value changes", Icon = "fe-edit" },
-        new TriggerTemplate { Name = "On Stage Change", Type = "OnStageChange", Description = "When stage changes", Icon = "fe-git-branch" },
-        new TriggerTemplate { Name = "On Timer", Type = "OnTimer", Description = "Trigger after a delay", Icon = "fe-clock" }
-    };
+    // Only events something carries out (the shared workflow vocabulary).
+    private List<TriggerTemplate> TriggerTemplates = WorkflowCatalog.Events();
 
     private IEnumerable<ActionTemplate> FilteredWorkflowActionTemplates
     {
@@ -753,8 +762,7 @@
 
     private ActionTemplate GetActionTemplate(string actionType)
     {
-        return ActionTemplates.FirstOrDefault(a => a.ActionType == actionType) 
-            ?? new ActionTemplate { Label = actionType, Icon = "fe-square", Description = "Unknown action" };
+        return WorkflowCatalog.Find(actionType);
     }
 
     private string GetActionDescription(WorkflowAction action)
@@ -1365,14 +1373,15 @@
 
     private void SaveRouteRule()
     {
-        if (string.IsNullOrWhiteSpace(NewRouteRuleWhen) || string.IsNullOrWhiteSpace(NewRouteRuleStage))
+        if (string.IsNullOrWhiteSpace(NewRouteRuleWhen) || (string.IsNullOrWhiteSpace(NewRouteRuleStage) && string.IsNullOrWhiteSpace(NewRouteRuleRoute)))
             return;
 
         var rule = new RouteRule
         {
             Id = Guid.NewGuid().ToString(),
             When = NewRouteRuleWhen,
-            GoToStage = NewRouteRuleStage
+            GoToStage = NewRouteRuleStage,
+            Route = string.IsNullOrWhiteSpace(NewRouteRuleRoute) ? null : NewRouteRuleRoute.Trim().Trim('/')
         };
 
         WorkflowDefinition.RouteRules.Add(rule);
@@ -1380,6 +1389,7 @@
         // Reset form
         NewRouteRuleWhen = "";
         NewRouteRuleStage = "";
+        NewRouteRuleRoute = "";
         
         ShowWorkflowActionPanel = false;
         StateHasChanged();

@@ -44,7 +44,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             var flow = Parse(page.WorkflowJson);
             var steps = flow is { } f && f.TryGetProperty("events", out var ev) && ev.ValueKind == JsonValueKind.Object
                         && TryGet(ev, "OnSave") is { ValueKind: JsonValueKind.Array } onSave
-                ? onSave.EnumerateArray().Where(s => s.ValueKind == JsonValueKind.Object).Select(s => s.Clone()).ToList()
+                ? onSave.EnumerateArray().Where(s => s.ValueKind == JsonValueKind.Object).Select(RuntimeWorkflowSteps.Flatten).ToList()
                 : new List<JsonElement>();
             if (save == null && steps.Count == 0) return null;
 
@@ -144,6 +144,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             var saved = false;
             string? navigateTo = null;
             var replace = false;
+            string? message = null;
             for (var i = 0; i < plan.Steps.Count; i++)
             {
                 var step = plan.Steps[i];
@@ -179,12 +180,25 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                             replace = next.Replace;
                         }
                         break;
+                    case "navigate":
+                        // {"action":"navigate","route":"tasks/{{Result.id}}","replace":true}: like a route rule that always holds.
+                        if (Route(new[] { step }, Scopes(page, values, _product, result, _session.All)) is { } go)
+                        {
+                            navigateTo = go.Route;
+                            replace = go.Replace;
+                        }
+                        break;
+                    case "showmessage":
+                        // {"action":"showMessage","value":"Task {{Result.title}} added"}: the notice the page shows.
+                        if ((Str(step, "value") ?? Str(step, "message")) is { } text)
+                            message = RuleEvaluator.Fill(text, Scopes(page, values, _product, result, _session.All));
+                        break;
                     default:
                         // Not run yet (reloadRuntimeContext and the like, 7.7): stop here and say what's left.
-                        return Done(page, plan, saved, result) with { Remaining = plan.Steps.Skip(i).ToList(), NavigateTo = navigateTo, Replace = replace };
+                        return Done(page, plan, saved, result, message) with { Remaining = plan.Steps.Skip(i).ToList(), NavigateTo = navigateTo, Replace = replace };
                 }
             }
-            return Done(page, plan, saved, result) with { NavigateTo = navigateTo, Replace = replace };
+            return Done(page, plan, saved, result, message) with { NavigateTo = navigateTo, Replace = replace };
         }
 
         private async Task<RuntimeTemplateValues?> SignInAndReloadAsync(RuntimeTemplateValues values)
@@ -264,10 +278,10 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             return scopes;
         }
 
-        private static RuntimeSaveOutcome Done(HiggsDynamicPageModel page, RuntimeSavePlan plan, bool saved, JsonElement? result)
+        private static RuntimeSaveOutcome Done(HiggsDynamicPageModel page, RuntimeSavePlan plan, bool saved, JsonElement? result, string? message = null)
         {
             if (saved) page.MarkClean();
-            return new RuntimeSaveOutcome(saved, saved ? plan.SuccessMessage ?? "Saved." : null, result);
+            return new RuntimeSaveOutcome(saved, message ?? (saved ? plan.SuccessMessage ?? "Saved." : null), result);
         }
 
         // Marks each problem field; null when the page is fine.

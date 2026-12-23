@@ -257,4 +257,46 @@ public class RuntimeSaveTests
         Assert.False(outcome.Saved);
         Assert.Null(outcome.NavigateTo);
     }
+
+    [Fact]
+    public async Task A_workflow_written_by_studio_runs_like_a_v5_one()
+    {
+        // Studio writes {"actionType":"Save","parameters":{...}}; 7.2 reads it with the shared vocabulary.
+        var (page, plan) = AddApartment(AddConfig, """{"events":{"OnSave":[{"actionType":"validatePage","parameters":{}},{"actionType":"Save","parameters":{}},{"actionType":"setValue","parameters":{"target":"Session.LastId","value":"{{Result.id}}"}},{"actionType":"evaluateRouting","parameters":{}}]},"routeRules":[{"when":"true","route":"apartments/{{Result.id}}","goToStage":""}]}""");
+        Fill(page);
+        var session = new RuntimeSessionValues();
+
+        var outcome = await new RuntimePageSaver(new FakeApi(), new FakeProduct(), session).SaveAsync(page, plan, Values());
+
+        Assert.True(outcome.Saved);
+        Assert.Equal("42", session.All["LastId"]);
+        Assert.Equal("apartments/42", outcome.NavigateTo);
+        Assert.Empty(outcome.Remaining);
+    }
+
+    [Fact]
+    public async Task Navigate_and_showMessage_steps_run_after_a_save()
+    {
+        var (page, plan) = AddApartment(AddConfig, """{"events":{"OnSave":[{"action":"save"},{"action":"showMessage","value":"Apartment {{Result.id}} added"},{"action":"navigate","route":"apartments/{{Result.id}}","replace":true}]}}""");
+        Fill(page);
+
+        var outcome = await new RuntimePageSaver(new FakeApi(), new FakeProduct()).SaveAsync(page, plan, Values());
+
+        Assert.True(outcome.Saved);
+        Assert.Equal("Apartment 42 added", outcome.Notice);
+        Assert.Equal(("apartments/42", true), (outcome.NavigateTo, outcome.Replace));
+        Assert.Empty(outcome.Remaining);
+    }
+
+    [Fact]
+    public async Task A_step_nothing_runs_is_still_left_for_later()
+    {
+        var (page, plan) = AddApartment(AddConfig, """{"events":{"OnSave":[{"action":"save"},{"actionType":"saveworkflowconfig","parameters":{}}]}}""");
+        Fill(page);
+
+        var outcome = await new RuntimePageSaver(new FakeApi(), new FakeProduct()).SaveAsync(page, plan, Values());
+
+        Assert.True(outcome.Saved);
+        Assert.Equal("saveworkflowconfig", RuntimeSavePlan.StepName(Assert.Single(outcome.Remaining)));
+    }
 }
