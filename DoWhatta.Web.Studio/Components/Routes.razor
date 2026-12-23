@@ -22,10 +22,17 @@
         <FocusOnNavigate RouteData="routeData" Selector="h1" />
     </Found>
     <NotFound>
+        @if (!ProductModule.HasOwnAssembly && !string.IsNullOrEmpty(ProductModule.Code) && Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Trim('/').Length == 0)
+        {
+            <DoWhatta.Web.Studio.Components.Runtime.GoToApp />
+        }
+        else
+        {
         <PageTitle>Not found</PageTitle>
         <LayoutView Layout="@productConfig.DefaultLayout">
             <p role="alert">Sorry, there's nothing at this address.</p>
         </LayoutView>
+        }
     </NotFound>
 </Router>
 

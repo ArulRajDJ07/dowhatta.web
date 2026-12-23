@@ -128,26 +128,10 @@ public partial class WorkflowBuilderPage : ComponentBase, IDisposable
 
     #region Static Data - Templates
     
-    private static readonly List<TriggerTemplate> TriggerTemplates = new()
-    {
-        new() { Name = "On Load", Type = "OnLoad", Description = "When page is initialized", Icon = "fe-zap" },
-        new() { Name = "On Save", Type = "OnSave", Description = "Runs when page is saved", Icon = "fe-save" },
-        new() { Name = "On Field Change", Type = "OnFieldChange", Description = "React to field value changes", Icon = "fe-edit" },
-        new() { Name = "On Stage Change", Type = "OnStageChange", Description = "When stage changes", Icon = "fe-git-branch" },
-        new() { Name = "On Timer", Type = "OnTimer", Description = "Trigger after a delay", Icon = "fe-clock" }
-    };
+    // Only events and actions something carries out (the shared workflow vocabulary).
+    private static readonly List<TriggerTemplate> TriggerTemplates = WorkflowCatalog.Events();
 
-    private static readonly List<ActionTemplate> ActionTemplates = new()
-    {
-        new() { ActionType = "callApi", Label = "Call API", Description = "Make HTTP request to an API", Icon = "fe-database", Category = "Data", RequiredParameters = new() { "mode", "method", "url" } },
-        new() { ActionType = "saveworkflowconfig", Label = "Save Workflow Config", Description = "Workflow Configuration", Icon = "fe-code", Category = "Workflow", RequiredParameters = new() { "mode", "method", "url" } },
-        new() { ActionType = "getValue", Label = "Get Value", Description = "Get a value from a field or variable", Icon = "fe-file-text", Category = "Data", RequiredParameters = new() { "source", "target" } },
-        new() { ActionType = "setValue", Label = "Set Value", Description = "Set a field value", Icon = "fe-edit-2", Category = "Data", RequiredParameters = new() { "target", "value" } },
-        new() { ActionType = "showMessage", Label = "Show Message", Description = "Display a message to user", Icon = "fe-message-circle", Category = "UI", RequiredParameters = new() { "value" } },
-        new() { ActionType = "validatePage", Label = "Validate Page", Description = "Validate all form fields", Icon = "fe-check-circle", Category = "Validation" },
-        new() { ActionType = "Save", Label = "Save", Description = "Save the current form data", Icon = "fe-save", Category = "Data" },
-        new() { ActionType = "evaluateRouting", Label = "Evaluate Routing", Description = "Evaluate route rules and navigate", Icon = "fe-git-branch", Category = "Navigation" }
-    };
+    private static readonly List<ActionTemplate> ActionTemplates = WorkflowCatalog.Actions();
 
     private IEnumerable<ActionTemplate> FilteredActionTemplates =>
         string.IsNullOrWhiteSpace(ActionSearchQuery)
@@ -743,8 +727,7 @@ public partial class WorkflowBuilderPage : ComponentBase, IDisposable
 
     private ActionTemplate GetActionTemplate(string actionType)
     {
-        return ActionTemplates.FirstOrDefault(a => a.ActionType == actionType) 
-            ?? new ActionTemplate { Label = actionType, Icon = "fe-square", Description = "Unknown action" };
+        return WorkflowCatalog.Find(actionType);
     }
 
     private string GetActionDescription(WorkflowAction action)

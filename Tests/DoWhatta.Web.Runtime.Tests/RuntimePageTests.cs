@@ -473,6 +473,33 @@ public class RuntimePageTests
         Assert.Equal(RuntimeFailure.PathFor(RuntimeFailureKind.SignedOut, "/app/tasks"), tasks.RedirectTo);
     }
 
+    [Fact]
+    public async Task A_pages_only_product_signs_in_from_its_public_landing_page()
+    {
+        // 8.5: a product with no sign-in page of its own at "/" opens the public snapshot's landing page at /app.
+        var api = new FakeApi();
+        var session = new FakeSession { View = null, Error = new RuntimeLoadError(ProductApiStatus.Unauthorized, "Please sign in", 401) };
+        var pub = new FakePublic { View = RuntimeView.ForPublic("Mobile", Read<ApplicationContextSnapshotDto>("snapshot.public.org1.json")) };
+        var loader = new RuntimePageLoader(api, session, pub, signIn: new RuntimeSignInOptions { SignInFromPublicPages = true });
+
+        var landing = await loader.LoadAsync(null, "Mobile", true, "/app");
+        Assert.NotNull(landing.Page);
+        Assert.Null(landing.RedirectTo);
+        Assert.NotNull((await loader.LoadAsync("onboarding/role", "Mobile", true, "/app/onboarding/role")).Page);
+        // A signed-in page says "please sign in" instead of going to "/" (which would come straight back to /app).
+        Assert.Equal("/app-problem/signedout", (await loader.LoadAsync("tasks", "Mobile", true, "/app/tasks")).RedirectTo);
+    }
+
+    [Fact]
+    public async Task A_product_with_its_own_sign_in_page_still_goes_there_from_app()
+    {
+        var x = Loader(null);
+        x.Session.Error = new RuntimeLoadError(ProductApiStatus.Unauthorized, "Please sign in", 401);
+        x.Public.View = RuntimeView.ForPublic("Mobile", Read<ApplicationContextSnapshotDto>("snapshot.public.org1.json"));
+
+        Assert.Equal("/", (await x.Loader.LoadAsync(null, "Mobile", true, "/app")).RedirectTo);
+    }
+
 
     // ---- List rows (6.3)
 

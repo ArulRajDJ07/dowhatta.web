@@ -101,12 +101,8 @@ namespace DoWhatta.Web.Products.Studio.Services
             {
                 foreach (var action in eventEntry.Value)
                 {
-                    // Rename workflowjson to saveworkflowconfig
-                    if (action.ActionType == "workflowjson")
-                    {
-                        action.ActionType = "saveworkflowconfig";
-                        Console.WriteLine("Migrated workflowjson action to saveworkflowconfig");
-                    }
+                    // Older names ("workflowjson", "Save") become the shared vocabulary's ("saveworkflowconfig", "save").
+                    action.ActionType = DoWhatta.WorkflowEngine.WorkflowVocabulary.Canonical(action.ActionType);
                 }
             }
         }

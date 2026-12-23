@@ -1,5 +1,7 @@
 ﻿@page "/app/{*Route}"
-@layout KonnectINMaster
+@layout RuntimeAppLayout
+@using Higgs.Blazor.Common
+@using Higgs.Blazor.Components.Platform.Basic
 @using Higgs.Blazor.Components.Platform.Dynamic
 @using DoWhatta.Web.Platform.Service.Runtime
 @inject IRuntimePageLoader Loader
@@ -7,10 +9,11 @@
 @inject NavigationManager Nav
 @inject IRuntimeItemActions ItemActions
 @inject IRuntimePageSaver Saver
+@inject DoWhatta.Web.Studio.Modules.ProductModule Module
 
-@* Every published page: the shared loader opens it, Higgs draws it. Nothing here is specific to one page. *@
+@* Every published page of every product: the shared loader opens it, Higgs draws it, the product module (ProductModuleRegistry) brands it. Nothing here is specific to one page or product. *@
 <HiggsDynamicPage Model="_load.Page" IsLoading="_load.IsPending" Error="@_load.Error" ErrorTitle="@(_load.Forbidden ? "No access (403)" : null)"
-                  Notice="@_notice" OnSave="Save" IsSaving="_saving" OnItemAction="RunItemAction" OnRefresh="Reload" Accent="#E63946">
+                  Notice="@_notice" OnSave="Save" IsSaving="_saving" DraftKey="@($"{Platform}/{Route}")" OnItemAction="RunItemAction" OnRefresh="Reload" Accent="@Module.AccentColor">
     <ErrorAction>
         @if (_load.Forbidden)
         {

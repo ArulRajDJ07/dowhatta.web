@@ -1,0 +1,7 @@
+@inject NavigationManager Navigation
+
+@* For a product made only of published pages, "/" (where sign-out and expired sessions go) is its app at /app. *@
+
+@code {
+    protected override void OnInitialized() => Navigation.NavigateTo("/app", replace: true);
+}

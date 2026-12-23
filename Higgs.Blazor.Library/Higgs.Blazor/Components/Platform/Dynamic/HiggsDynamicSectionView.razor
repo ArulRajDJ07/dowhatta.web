@@ -98,6 +98,46 @@
         finally { _busyAction = null; }
     }
 
+    // Lists longer than this draw only the rows on screen (Virtualize), which keeps a long list quick on a phone.
+    public const int VirtualizeAfter = 40;
+    private List<int> ShownList => Shown.ToList();
+    private bool Virtualized => Shown.Skip(VirtualizeAfter).Any();
+
+    private RenderFragment TableRow(int i) => __builder =>
+    {
+        var href = HrefOf(i);
+        <tr style="@(href != null ? "cursor:pointer" : null)" @onclick="() => Open(href)">
+            @foreach (var cell in Section.Items[i])
+            {
+                <td class="font-14 color-theme">@TableCell(cell.Value)</td>
+            }
+            @if (Section.ItemActions.Any(a => a.Count > 0))
+            {
+                <td>@ItemButtons(i)</td>
+            }
+        </tr>
+    };
+
+    private RenderFragment ListItem(int i, bool divider) => __builder =>
+    {
+        <div>
+            @if (divider)
+            {
+                <div class="divider my-3"></div>
+            }
+            @{ var href = HrefOf(i); }
+            @if (href != null)
+            {
+                <a href="@href" class="d-block color-theme" style="text-decoration:none">@Grid(Section.Items[i])</a>
+            }
+            else
+            {
+                @Grid(Section.Items[i])
+            }
+            @ItemButtons(i)
+        </div>
+    };
+
     private RenderFragment ItemButtons(int i) => __builder =>
     {
         var actions = ActionsOf(i);
@@ -164,19 +204,19 @@
                         </tr>
                     </thead>
                     <tbody>
-                        @foreach (var i in Shown)
+                        @if (Virtualized)
                         {
-                            var href = HrefOf(i);
-                            <tr style="@(href != null ? "cursor:pointer" : null)" @onclick="() => Open(href)">
-                                @foreach (var cell in Section.Items[i])
-                                {
-                                    <td class="font-14 color-theme">@TableCell(cell.Value)</td>
-                                }
-                                @if (Section.ItemActions.Any(a => a.Count > 0))
-                                {
-                                    <td>@ItemButtons(i)</td>
-                                }
-                            </tr>
+                            @* Long lists draw only the rows on screen, so a phone isn't sent hundreds of rows at once. *@
+                            <Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize Items="@ShownList" Context="i" ItemSize="56" OverscanCount="8" SpacerElement="tr">
+                                @TableRow(i)
+                            </Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize>
+                        }
+                        else
+                        {
+                            @foreach (var i in ShownList)
+                            {
+                                @TableRow(i)
+                            }
                         }
                     </tbody>
                 </table>
@@ -185,24 +225,19 @@
         else
         {
             @SearchBox
-            var first = true;
-            @foreach (var i in Shown)
+            var list = ShownList;
+            @if (Virtualized)
             {
-                if (!first)
+                <Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize Items="@list" Context="i" ItemSize="120" OverscanCount="6">
+                    @ListItem(i, i != list[0])
+                </Microsoft.AspNetCore.Components.Web.Virtualization.Virtualize>
+            }
+            else
+            {
+                @foreach (var i in list)
                 {
-                    <div class="divider my-3"></div>
+                    @ListItem(i, i != list[0])
                 }
-                first = false;
-                var href = HrefOf(i);
-                if (href != null)
-                {
-                    <a href="@href" class="d-block color-theme" style="text-decoration:none">@Grid(Section.Items[i])</a>
-                }
-                else
-                {
-                    @Grid(Section.Items[i])
-                }
-                @ItemButtons(i)
             }
         }
     </text>;

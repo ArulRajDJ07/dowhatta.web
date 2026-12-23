@@ -33,6 +33,16 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         Task<RuntimePageLoad> LoadAsync(string? route, string platform, bool isInteractive, string? currentPath, CancellationToken cancellationToken = default);
     }
 
+    /// <summary>How a product signs people in, for the runtime page loader.</summary>
+    public sealed class RuntimeSignInOptions
+    {
+        /// <summary>
+        /// True for a product made only of published pages (no sign-in page of its own at "/"): a signed-out visit to
+        /// /app opens the public snapshot's landing page (its sign-in or sign-up page) instead of going to "/".
+        /// </summary>
+        public bool SignInFromPublicPages { get; init; }
+    }
+
     /// <summary>Opens published snapshot pages for every product; the product's page only draws the result.</summary>
     public sealed class RuntimePageLoader : IRuntimePageLoader
     {
@@ -41,9 +51,12 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         private readonly IPublicRuntime _public;
 
         private readonly TimeProvider _time;
+        private readonly RuntimeSignInOptions _signIn;
 
-        public RuntimePageLoader(IProductApiClient api, IRuntimeSession session, IPublicRuntime publicRuntime, TimeProvider? time = null)
+        public RuntimePageLoader(IProductApiClient api, IRuntimeSession session, IPublicRuntime publicRuntime, TimeProvider? time = null,
+            RuntimeSignInOptions? signIn = null)
         {
+            _signIn = signIn ?? new RuntimeSignInOptions();
             _api = api;
             _session = session;
             _public = publicRuntime;
@@ -64,13 +77,16 @@ namespace DoWhatta.Web.Platform.Service.Runtime
 
                 // Not signed in: pages with no role (sign-up, onboarding) open from the public snapshot.
                 if (failure.Kind == RuntimeFailureKind.SignedOut && await _public.GetAsync(platform) is { } pub
-                    && pub.MatchPage(route, out var publicRouteValues) is { } open && pub.CanOpen(open))
+                    && pub.MatchPage(_signIn.SignInFromPublicPages ? RuntimeRoutes.Normalize(route) ?? pub.LandingRoute : route, out var publicRouteValues) is { } open && pub.CanOpen(open))
                 {
                     var publicValues = RuntimeTemplateValues.For(currentPath, null, _time.GetUtcNow()) with { Route = publicRouteValues, LandingRoute = pub.LandingRoute, Platform = platform };
                     return new(RuntimePageBuilder.Build(open, pub.Snapshot.Version, platform, canEdit: pub.Can(open, RuntimeAccess.Edit), values: publicValues))
                     { Save = RuntimeSavePlan.For(open.Page), Values = publicValues };
                 }
-                return new(RedirectTo: RuntimeFailure.PathFor(failure.Kind, currentPath));
+                // With no sign-in page at "/", going there would come straight back: say so instead.
+                return new(RedirectTo: _signIn.SignInFromPublicPages && failure.Kind == RuntimeFailureKind.SignedOut
+                    ? "/app-problem/signedout"
+                    : RuntimeFailure.PathFor(failure.Kind, currentPath));
             }
 
             // A newly published snapshot (or changed roles) is picked up on page visits, at most every couple of minutes.

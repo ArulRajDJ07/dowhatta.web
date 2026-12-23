@@ -14,7 +14,6 @@
                class="form-control validate-text @(Field?.CssClass)"
                placeholder="@Placeholder"
                value="@CurrentValue"
-               @oninput="OnInputChanged"
                readonly="@IsReadOnly"
                style="@Style"
                @attributes="ValidationAttributes" />
@@ -45,7 +44,6 @@ else
                class="form-control @(Field?.CssClass)"
                placeholder="@Placeholder"
                value="@CurrentValue"
-               @oninput="OnInputChanged"
                readonly="@IsReadOnly"
                style="@Style"
                @attributes="ValidationAttributes" />
@@ -69,6 +67,12 @@ else
     [Parameter] public bool HasIcon { get; set; } = false;
     [Parameter] public string IconCss { get; set; } = "fa fa-user";
 
+    /// <summary>
+    /// True inside a metadata page (HiggsDynamicPage): the value goes to the server when the user leaves the field,
+    /// not on every keystroke, which keeps typing smooth on a slow phone connection.
+    /// </summary>
+    [CascadingParameter(Name = HiggsInputUpdate.OnChangeName)] public bool UpdateOnChange { get; set; }
+
     private string Id => $"txt_{Field?.PageFieldId}_{Guid.NewGuid():N}";
     private string CurrentValue => Field?.Value ?? string.Empty;
     private string DisplayName => Field?.FieldName ?? FieldType.ToString();
@@ -88,8 +92,10 @@ else
 
         InputType = GetInputType(FieldType);
 
-        if (Field != null)
-            ValidationAttributes = ParseValidationRules(Field.ValidationRulesJson);
+        var attributes = Field != null ? ParseValidationRules(Field.ValidationRulesJson) : new Dictionary<string, object>();
+        // The handler rides with the other attributes, so the event can be input or change.
+        attributes[UpdateOnChange ? "onchange" : "oninput"] = EventCallback.Factory.Create<ChangeEventArgs>(this, OnInputChanged);
+        ValidationAttributes = attributes;
     }
 
     private void OnInputChanged(ChangeEventArgs e)

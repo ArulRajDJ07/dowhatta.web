@@ -12,6 +12,7 @@ using DoWhatta.Web.Studio.Middleware;
 using DoWhatta.Web.Studio.Extensions;
 using DoWhatta.Web.Platform.Service.Entitlement;
 using Microsoft.Extensions.Options;
+using Azure.Monitor.OpenTelemetry.AspNetCore;
 using DoWhatta.Web.Products.KonnetIN.Core.Feature.Apartments;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -40,6 +41,8 @@ builder.Services.AddHostedService<DoWhatta.Web.Studio.Services.LicenseRecheckSer
 // Product module (pages assembly, default layout, Higgs theme) from the product code
 var productModule = DoWhatta.Web.Studio.Modules.ProductModuleRegistry.Resolve(productSettings?.ProductVariant);
 builder.Services.AddSingleton(productModule);
+// A product made only of published pages signs people in from its public pages (no sign-in page of its own).
+builder.Services.AddSingleton(new DoWhatta.Web.Platform.Service.Runtime.RuntimeSignInOptions { SignInFromPublicPages = !productModule.HasOwnAssembly && !string.IsNullOrEmpty(productModule.Code) });
 builder.Services.AddScoped<ThemeService>(sp => new ThemeService { Product = productModule.Theme });
 
 builder.Services.AddScoped<IStudio, StudioServices>();
@@ -48,6 +51,13 @@ builder.Services.AddScoped<INavigationCacheService, NavigationCacheService>();
 
 // One Product API client for every product: token, org/product, correlation id, ProblemDetails errors
 DoWhatta.Web.Platform.Service.ProductApi.ProductApiExtensions.AddProductApiClient(builder.Services, builder.Configuration);
+
+// Errors and traces to Application Insights, only when a connection string is configured
+// (APPLICATIONINSIGHTS_CONNECTION_STRING or ApplicationInsights__ConnectionString). Product API calls carry
+// the same trace id as X-Correlation-Id, so a web error and the API call behind it line up.
+var telemetryConnection = DoWhatta.Web.Platform.Service.Settings.TelemetrySettings.ConnectionString(builder.Configuration);
+if (telemetryConnection != null)
+    builder.Services.AddOpenTelemetry().UseAzureMonitor(options => options.ConnectionString = telemetryConnection);
 
 // Register KonnectIN services
 builder.Services.AddScoped<IApartmentService, ApartmentService>();
@@ -95,5 +105,9 @@ var razorComponentsBuilder = app.MapRazorComponents<App>()
 // Add the product module's page assembly (see ProductModuleRegistry)
 if (productModule.AdditionalAssemblies.Count > 0)
     razorComponentsBuilder.AddAdditionalAssemblies(productModule.AdditionalAssemblies.ToArray());
+
+// Without a project of its own a product has no page at "/": its app (and its public sign-in pages) is at /app.
+if (!productModule.HasOwnAssembly && !string.IsNullOrEmpty(productModule.Code))
+    app.MapGet("/", () => Results.Redirect("/app"));
 
 app.Run();
