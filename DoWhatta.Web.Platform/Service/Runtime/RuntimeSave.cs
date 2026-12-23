@@ -198,6 +198,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                         return Done(page, plan, saved, result, message) with { Remaining = plan.Steps.Skip(i).ToList(), NavigateTo = navigateTo, Replace = replace };
                 }
             }
+            // Moving on after the steps ran (e.g. onboarding/role keeps its choice in Session): nothing is left unsaved,
+            // so leaving must not ask "discard your changes?".
+            if (navigateTo != null) page.MarkClean();
             return Done(page, plan, saved, result, message) with { NavigateTo = navigateTo, Replace = replace };
         }
 

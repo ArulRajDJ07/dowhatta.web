@@ -93,11 +93,29 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 if (message == null) continue;
                 var k = Key(key);
                 var field = fields.FirstOrDefault(f => Key(f.EntityFieldName) == k) ?? fields.FirstOrDefault(f => Key(f.FieldName) == k);
-                if (field != null) result.TryAdd(field, message);
-                else unmatched.Add(message);
+                if (field != null) result.TryAdd(field, Readable(field, message));
+                else if (!IsBindingNoise(k, message)) unmatched.Add(IsTechnical(message) ? "Some of the values couldn't be read. Please check the form." : message);
             }
             return result;
         }
+
+        // The API couldn't read a value (an empty or mistyped number, date, ...): say so in the field's own words,
+        // never with the serializer's text ("The JSON value could not be converted to System.Decimal. Path: ...").
+        private static string Readable(HiggsField field, string message)
+        {
+            if (!IsTechnical(message)) return message;
+            var name = string.IsNullOrWhiteSpace(field.DisplayName) ? "This field" : field.DisplayName;
+            return string.IsNullOrWhiteSpace(field.Value) ? $"{name} is required." : $"{name} isn't in the right format.";
+        }
+
+        private static bool IsTechnical(string message)
+            => message.Contains("JSON value", StringComparison.OrdinalIgnoreCase) || message.Contains("Path: $", StringComparison.Ordinal)
+               || message.Contains("System.", StringComparison.Ordinal);
+
+        // ASP.NET adds "The request field is required." (key "request" or "$") whenever the body can't be read;
+        // the field message above already says why.
+        private static bool IsBindingNoise(string key, string message)
+            => key is "" or "$" or "request" or "dto" or "model" || message.StartsWith("The request field is required", StringComparison.OrdinalIgnoreCase);
 
         // "$.title", "request.Title", "Title" and "title" are the same key.
         private static string Key(string? s)
