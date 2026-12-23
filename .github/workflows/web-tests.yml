@@ -1,0 +1,49 @@
+# Task 8.3: build the web app and run the runtime tests on every pull request and on main.
+# The tests draw every published page in the saved fixtures (Tests/Fixtures/Runtime) with the real Higgs
+# components, so a metadata or renderer change that breaks a screen fails here.
+# Browser flows per role (Playwright) need the APIs and a seeded database; they are not run here yet.
+name: Web tests
+
+on:
+  pull_request:
+  push:
+    branches: [ main ]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: web-tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    # Windows, like the dev machines: folder names in this repo are not all cased the same as in project files.
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          # The newest .NET 10 SDK; global.json rolls forward to it.
+          dotnet-version: 10.0.x
+
+      - name: Build the web app
+        run: dotnet build DoWhatta.Web.Studio/DoWhatta.Web.Studio.csproj --configuration Release
+
+      - name: Run the runtime tests
+        run: >
+          dotnet test Tests/DoWhatta.Web.Runtime.Tests/DoWhatta.Web.Runtime.Tests.csproj
+          --configuration Release
+          --logger "trx;LogFileName=runtime-tests.trx"
+          --results-directory TestResults
+
+      - name: Keep the test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: runtime-test-results
+          path: TestResults
+          if-no-files-found: ignore
