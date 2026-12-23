@@ -16,9 +16,8 @@
                   maxlength="@(MaxLength > 0 ? MaxLength : null)"
                   readonly="@(Field?.IsReadOnly ?? false)"
                   style="@Field?.Style"
-                  @bind="Field.Value"
-                  @bind:event="oninput"
-                  @attributes="ValidationAttributes">
+                  value="@Field?.Value"
+                  @attributes="InputAttributes">
         </textarea>
 
         @if (MaxLength > 0)
@@ -45,9 +44,8 @@ else
                   maxlength="@(MaxLength > 0 ? MaxLength : null)"
                   readonly="@(Field?.IsReadOnly ?? false)"
                   style="@Field?.Style"
-                  @bind="Field.Value"
-                  @bind:event="oninput"
-                  @attributes="ValidationAttributes">
+                  value="@Field?.Value"
+                  @attributes="InputAttributes">
         </textarea>
 
         @if (MaxLength > 0)
@@ -71,4 +69,21 @@ else
     [Parameter] public string? ValidationMessage { get; set; }
     [Parameter] public Dictionary<string, object>? ValidationAttributes { get; set; }
     [Parameter] public FormBuilderRenderMode RenderMode { get; set; } = FormBuilderRenderMode.Mobile;
+
+    /// <summary>True inside a metadata page: the text goes to the server when the user leaves the box, not per keystroke.</summary>
+    [CascadingParameter(Name = HiggsInputUpdate.OnChangeName)] public bool UpdateOnChange { get; set; }
+
+    private Dictionary<string, object> InputAttributes = new();
+
+    protected override void OnParametersSet()
+    {
+        var attributes = ValidationAttributes != null ? new Dictionary<string, object>(ValidationAttributes) : new Dictionary<string, object>();
+        attributes[UpdateOnChange ? "onchange" : "oninput"] = EventCallback.Factory.Create<ChangeEventArgs>(this, OnText);
+        InputAttributes = attributes;
+    }
+
+    private void OnText(ChangeEventArgs e)
+    {
+        if (Field != null) Field.Value = e.Value?.ToString();
+    }
 }

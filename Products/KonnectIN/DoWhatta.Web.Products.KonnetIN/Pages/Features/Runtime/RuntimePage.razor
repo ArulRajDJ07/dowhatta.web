@@ -9,7 +9,7 @@
 
 @* Every published page: the shared loader opens it, Higgs draws it. Nothing here is specific to one page. *@
 <HiggsDynamicPage Model="_load.Page" IsLoading="_load.IsPending" Error="@_load.Error" ErrorTitle="@(_load.Forbidden ? "No access (403)" : null)"
-                  Notice="@_notice" OnSave="Save" OnItemAction="RunItemAction" OnRefresh="Reload" Accent="#E63946">
+                  Notice="@_notice" OnSave="Save" DraftKey="@($"{Platform}/{Route}")" OnItemAction="RunItemAction" OnRefresh="Reload" Accent="#E63946">
     <ErrorAction>
         @if (_load.Forbidden)
         {
