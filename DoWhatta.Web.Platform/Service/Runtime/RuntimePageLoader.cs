@@ -66,7 +66,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 if (failure.Kind == RuntimeFailureKind.SignedOut && await _public.GetAsync(platform) is { } pub
                     && pub.MatchPage(route, out var publicRouteValues) is { } open && pub.CanOpen(open))
                 {
-                    var publicValues = RuntimeTemplateValues.For(currentPath, null, _time.GetUtcNow()) with { Route = publicRouteValues };
+                    var publicValues = RuntimeTemplateValues.For(currentPath, null, _time.GetUtcNow()) with { Route = publicRouteValues, LandingRoute = pub.LandingRoute };
                     return new(RuntimePageBuilder.Build(open, pub.Snapshot.Version, platform, canEdit: pub.Can(open, RuntimeAccess.Edit), values: publicValues))
                     { Save = RuntimeSavePlan.For(open.Page), Values = publicValues };
                 }
@@ -91,7 +91,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 return RuntimePageLoad.NoAccess();
 
             var canEdit = view.Can(match, RuntimeAccess.Edit);
-            var values = RuntimeTemplateValues.For(currentPath, view.Context.UserContext.UserId, _time.GetUtcNow()) with { Route = routeValues };
+            var values = RuntimeTemplateValues.For(currentPath, view.Context.UserContext.UserId, _time.GetUtcNow()) with { Route = routeValues, LandingRoute = view.LandingRoute };
             var data = await LoadDataAsync(match, values, cancellationToken);
             return new(RuntimePageBuilder.Build(match, version, platform, data, canEdit, values), Notice: notice)
             { Save = canEdit ? RuntimeSavePlan.For(match.Page) : null, Values = values };

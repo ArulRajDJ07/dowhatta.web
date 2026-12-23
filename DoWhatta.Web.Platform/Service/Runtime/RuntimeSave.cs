@@ -1,4 +1,4 @@
-using System.Text.Json;
+﻿using System.Text.Json;
 using DoWhatta.Platform.DTO.Runtime.Models;
 using DoWhatta.Web.Platform.Service.Product;
 using DoWhatta.Web.Platform.Service.ProductApi;
@@ -98,8 +98,14 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     /// <summary>What a save did: whether it was stored, a message for the page, and the server's reply ({{Result.x}}).</summary>
     public sealed record RuntimeSaveOutcome(bool Saved, string? Notice, JsonElement? Result = null)
     {
-        /// <summary>OnSave steps after the save that this version doesn't run yet (setValue, evaluateRouting, ...).</summary>
+        /// <summary>OnSave steps this version doesn't run yet (reloadRuntimeContext, ...), from the first such step on.</summary>
         public IReadOnlyList<JsonElement> Remaining { get; init; } = Array.Empty<JsonElement>();
+
+        /// <summary>The runtime route to open next ("tasks", "" for the landing page), from evaluateRouting; null to stay.</summary>
+        public string? NavigateTo { get; init; }
+
+        /// <summary>Replace the current page in the browser history, so Back doesn't return to the saved form.</summary>
+        public bool Replace { get; init; }
     }
 
     public interface IRuntimePageSaver
@@ -112,11 +118,13 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     {
         private readonly IProductApiClient _api;
         private readonly IProductContext _product;
+        private readonly IRuntimeSessionValues _session;
 
-        public RuntimePageSaver(IProductApiClient api, IProductContext product)
+        public RuntimePageSaver(IProductApiClient api, IProductContext product, IRuntimeSessionValues? session = null)
         {
             _api = api;
             _product = product;
+            _session = session ?? new RuntimeSessionValues();
         }
 
         public async Task<RuntimeSaveOutcome> SaveAsync(HiggsDynamicPageModel page, RuntimeSavePlan? plan, RuntimeTemplateValues values, CancellationToken cancellationToken = default)
@@ -127,9 +135,12 @@ namespace DoWhatta.Web.Platform.Service.Runtime
 
             JsonElement? result = null;
             var saved = false;
+            string? navigateTo = null;
+            var replace = false;
             for (var i = 0; i < plan.Steps.Count; i++)
             {
-                switch (RuntimeSavePlan.StepName(plan.Steps[i]).ToLowerInvariant())
+                var step = plan.Steps[i];
+                switch (RuntimeSavePlan.StepName(step).ToLowerInvariant())
                 {
                     case "validatepage":
                         if (Check(page) is { } invalid) return invalid;
@@ -143,12 +154,79 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                         result = sent.Result;
                         saved = true;
                         break;
+                    case "setvalue":
+                        SetValue(step, Scopes(page, values, _product, result, _session.All));
+                        break;
+                    case "evaluaterouting":
+                        if (Route(plan.RouteRules, Scopes(page, values, _product, result, _session.All)) is { } next)
+                        {
+                            navigateTo = next.Route;
+                            replace = next.Replace;
+                        }
+                        break;
                     default:
-                        // Steps after the save (routing, session values) belong to the page that shows it (7.6, 7.7).
-                        return Done(page, plan, saved, result) with { Remaining = plan.Steps.Skip(i).ToList() };
+                        // Not run yet (reloadRuntimeContext and the like, 7.7): stop here and say what's left.
+                        return Done(page, plan, saved, result) with { Remaining = plan.Steps.Skip(i).ToList(), NavigateTo = navigateTo, Replace = replace };
                 }
             }
-            return Done(page, plan, saved, result);
+            return Done(page, plan, saved, result) with { NavigateTo = navigateTo, Replace = replace };
+        }
+
+        // {"action":"setValue","target":"Session.PhoneNumber","value":"{{Fields.PhoneNumber}}"}: only Session values are kept.
+        private void SetValue(JsonElement step, Dictionary<string, object?> scopes)
+        {
+            var target = Str(step, "target");
+            if (target == null) return;
+            var dot = target.IndexOf('.');
+            if (dot < 0 || !target[..dot].Equals("Session", StringComparison.OrdinalIgnoreCase)) return;
+            var raw = step.TryGetProperty("value", out var v) ? v : default;
+            var value = raw.ValueKind switch
+            {
+                JsonValueKind.String => RuleEvaluator.Fill(raw.GetString(), scopes),
+                JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False => raw.GetRawText(),
+                _ => null,
+            };
+            _session.Set(target[(dot + 1)..], value);
+        }
+
+        /// <summary>
+        /// The first route rule that holds: {"when":"{{Result.isNewUser}} == true","route":"onboarding/profile","replace":true}.
+        /// No "when" holds always. The route is filled in ("{{Runtime.landingRoute}}"); a rule whose route names a value
+        /// that is missing (it would open the wrong page) or that points off the app is skipped.
+        /// </summary>
+        public static (string Route, bool Replace)? Route(IReadOnlyList<JsonElement> rules, IDictionary<string, object?> scopes)
+        {
+            foreach (var rule in rules)
+            {
+                if (rule.ValueKind != JsonValueKind.Object) continue;
+                if (!RuleEvaluator.TryEvaluate(Str(rule, "when"), scopes, out var holds, out _) || !holds) continue;
+                var template = Str(rule, "route") ?? "";
+                if (System.Text.RegularExpressions.Regex.Matches(template, @"\{\{(.*?)\}\}")
+                    .Any(m => RuleEvaluator.Resolve(m.Groups[1].Value.Trim(), scopes) is null or "")) continue;
+                var route = RuleEvaluator.Fill(template, scopes).Trim();
+                if (route.Contains("://") || route.StartsWith("//") || route.Contains("{{")) continue;
+                var replace = rule.TryGetProperty("replace", out var r) && r.ValueKind == JsonValueKind.True;
+                return (route.Trim('/'), replace);
+            }
+            return null;
+        }
+
+        private static string? Str(JsonElement o, string name)
+        {
+            foreach (var p in o.EnumerateObject())
+                if (string.Equals(p.Name, name, StringComparison.OrdinalIgnoreCase) && p.Value.ValueKind == JsonValueKind.String)
+                    return string.IsNullOrWhiteSpace(p.Value.GetString()) ? null : p.Value.GetString();
+            return null;
+        }
+
+        /// <summary>Everything a rule or template after a save can read: Fields, Result, Session, Runtime, Route, Query, User, Product.</summary>
+        private static Dictionary<string, object?> Scopes(HiggsDynamicPageModel page, RuntimeTemplateValues values, IProductContext? product,
+            JsonElement? result, IReadOnlyDictionary<string, string?> session)
+        {
+            var scopes = Scopes(new Dictionary<string, object?>(RuntimeFormValues.Read(page).Values, StringComparer.OrdinalIgnoreCase), values, product);
+            scopes["Result"] = result;
+            scopes["Session"] = session.ToDictionary(kv => kv.Key, kv => (object?)kv.Value, StringComparer.OrdinalIgnoreCase);
+            return scopes;
         }
 
         private static RuntimeSaveOutcome Done(HiggsDynamicPageModel page, RuntimeSavePlan plan, bool saved, JsonElement? result)
@@ -233,6 +311,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 ["Route"] = route,
                 ["Query"] = query,
                 ["User"] = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase) { ["id"] = values.UserId },
+                ["Runtime"] = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase) { ["landingRoute"] = values.LandingRoute ?? "" },
                 ["Product"] = product == null ? null : new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
                 {
                     ["ProductId"] = product.ProductId, ["OrganizationId"] = product.OrganizationId, ["ProductCode"] = product.ProductCode,

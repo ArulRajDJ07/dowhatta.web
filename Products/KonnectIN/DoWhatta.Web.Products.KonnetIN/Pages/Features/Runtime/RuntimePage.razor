@@ -87,6 +87,12 @@
         {
             var outcome = await Saver.SaveAsync(page, _load.Save, _load.Values ?? RuntimeTemplateValues.For(null, null, DateTimeOffset.UtcNow), _visitCts?.Token ?? default);
             _notice = outcome.Notice;
+            if (outcome.NavigateTo is { } next)
+            {
+                // Where the page's routeRules say to go next ("" is the user's landing page), on the same platform.
+                var href = (next.Length == 0 ? "/app" : "/app/" + next) + (Platform == "Portal" ? "?platform=Portal" : "");
+                Nav.NavigateTo(href, replace: outcome.Replace);
+            }
         }
         catch (OperationCanceledException) { }
         finally { _saving = false; }

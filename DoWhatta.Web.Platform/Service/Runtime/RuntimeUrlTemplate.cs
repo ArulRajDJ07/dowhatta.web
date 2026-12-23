@@ -9,6 +9,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         /// <summary>The page's route values ("tasks/{id}" opened as "tasks/7": id = 7): {{Route.x}}, then the query.</summary>
         public IReadOnlyDictionary<string, string> Route { get; init; } = new Dictionary<string, string>();
 
+        /// <summary>The user's landing route ({{Runtime.landingRoute}}), for routing after a save.</summary>
+        public string? LandingRoute { get; init; }
+
         /// <summary>The list row a row link or row action is for: {{Row.x}}.</summary>
         public System.Text.Json.JsonElement? Row { get; init; }
 
