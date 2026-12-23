@@ -35,14 +35,16 @@
                          OnNotificationClick="HandleNotificationClick" />
     </Header>
 
-    <!-- SIDEBAR: who is signed in and the product, then the menu entries that don't fit in the footer, by category. -->
+    <!-- SIDEBAR: who is signed in and the product, then the menu entries that don't fit in the footer, by category. Its close
+         button and a tap outside it close it. -->
     <NavMenu>
         @if (AppStateService.IsSidebarVisible)
         {
             <HiggsSideMenu MenuType="HiggsSlideMenuType.WithHeader"
                            HeaderTitle="@(string.IsNullOrEmpty(_userName) ? _productName : _userName)"
                            HeaderSubtitle="@(string.IsNullOrEmpty(_userName) ? "" : _productName)"
-                           Visible="true">
+                           Visible="true"
+                           VisibleChanged="@(visible => { if (!visible) AppStateService.HideSidebar(); })">
                 @foreach (var group in _sideGroups)
                 {
                     <HiggsSideMenuList TItem="RuntimeMenuItem" Title="@(group.Title ?? "Menu")" DataSource="@group.Items"

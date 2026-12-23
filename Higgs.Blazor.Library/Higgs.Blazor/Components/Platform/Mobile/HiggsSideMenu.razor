@@ -3,7 +3,7 @@
 <div id="@MenuId"
      class="menu @MenuDirectionClass @CssClass @(Visible ? "menu-active" : "")"
      data-menu-width="@Width"
-     style="@( $"display:block;width:{Width}px;")">
+     style="@( $"display:block;width:{Width}px;{Layer}")">
   
     @if (MenuType == HiggsSlideMenuType.WithHeader
     && (!string.IsNullOrWhiteSpace(HeaderTitle) || !string.IsNullOrWhiteSpace(HeaderSubtitle)))
@@ -14,7 +14,8 @@
                 <p class="color-white mb-0 opacity-50">@HeaderSubtitle</p>
             </div>
             <div class="card-top m-2">
-                <a href="#" class="icon icon-xxs gradient-red rounded-sm float-end close-menu" @onclick="Close">
+                <a href="#" class="icon icon-xxs gradient-red rounded-sm float-end close-menu" aria-label="Close menu"
+                   @onclick="Close" @onclick:preventDefault="true">
                     <i class="fa fa-times color-white"></i>
                 </a>
             </div>
@@ -50,12 +51,17 @@
 </div>
 
 <div class="menu-hider @(Visible ? "menu-active" : "")"
+     style="@(Visible ? "display:block;z-index:1001;" : "")"
      @onclick="Close">
 </div>
 
 
 @code {
 
+
+    // An open menu sits above a fixed page header (z-index 1000), so its top and close button show, and its shade
+    // covers the page so a tap outside closes it. The theme only shows the shade after its own script runs at load.
+    private string Layer => Visible ? "z-index:1002;" : "";
 
     // Core Parameters
     [Parameter] public string MenuId { get; set; } = "menu-higgs";
