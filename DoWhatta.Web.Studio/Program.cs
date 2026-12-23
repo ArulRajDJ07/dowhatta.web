@@ -12,6 +12,7 @@ using DoWhatta.Web.Studio.Middleware;
 using DoWhatta.Web.Studio.Extensions;
 using DoWhatta.Web.Platform.Service.Entitlement;
 using Microsoft.Extensions.Options;
+using Azure.Monitor.OpenTelemetry.AspNetCore;
 using DoWhatta.Web.Products.KonnetIN.Core.Feature.Apartments;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -50,6 +51,13 @@ builder.Services.AddScoped<INavigationCacheService, NavigationCacheService>();
 
 // One Product API client for every product: token, org/product, correlation id, ProblemDetails errors
 DoWhatta.Web.Platform.Service.ProductApi.ProductApiExtensions.AddProductApiClient(builder.Services, builder.Configuration);
+
+// Errors and traces to Application Insights, only when a connection string is configured
+// (APPLICATIONINSIGHTS_CONNECTION_STRING or ApplicationInsights__ConnectionString). Product API calls carry
+// the same trace id as X-Correlation-Id, so a web error and the API call behind it line up.
+var telemetryConnection = DoWhatta.Web.Platform.Service.Settings.TelemetrySettings.ConnectionString(builder.Configuration);
+if (telemetryConnection != null)
+    builder.Services.AddOpenTelemetry().UseAzureMonitor(options => options.ConnectionString = telemetryConnection);
 
 // Register KonnectIN services
 builder.Services.AddScoped<IApartmentService, ApartmentService>();

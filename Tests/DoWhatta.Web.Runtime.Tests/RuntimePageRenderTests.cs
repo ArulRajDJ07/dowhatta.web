@@ -181,4 +181,40 @@ public class RuntimePageRenderTests
     {
         public Task<IEnumerable<HiggsDataTemplate>> LoadDataAsync(HiggsField field, string? search = null) => Task.FromResult(Enumerable.Empty<HiggsDataTemplate>());
     }
+    private static HiggsDynamicPageModel ListPage(int count, HiggsSectionTemplate template) => new()
+    {
+        Title = "Tasks",
+        Sections =
+        {
+            new HiggsDynamicSection
+            {
+                Title = "My tasks",
+                IsList = true,
+                Template = template,
+                Columns = { "Name" },
+                Items = Enumerable.Range(1, count)
+                    .Select(n => new List<HiggsDynamicCell> { new() { Value = new HiggsDisplayValue { Label = "Name", Text = $"Task-{n:000}" } } })
+                    .ToList()
+            }
+        }
+    };
+
+    [Theory]
+    [InlineData(HiggsSectionTemplate.Card)]
+    [InlineData(HiggsSectionTemplate.Table)]
+    public async Task A_short_list_draws_every_item(HiggsSectionTemplate template)
+    {
+        var html = await RenderAsync(ListPage(HiggsDynamicSectionView.VirtualizeAfter, template));
+        Assert.Equal(HiggsDynamicSectionView.VirtualizeAfter, Regex.Matches(html, "Task-\\d{3}").Count);
+    }
+
+    [Theory]
+    [InlineData(HiggsSectionTemplate.Card)]
+    [InlineData(HiggsSectionTemplate.Table)]
+    public async Task A_long_list_draws_only_what_fits_on_screen(HiggsSectionTemplate template)
+    {
+        var html = await RenderAsync(ListPage(500, template));
+        var drawn = Regex.Matches(html, "Task-\\d{3}").Count;
+        Assert.True(drawn < 100, $"{drawn} of 500 items drawn");
+    }
 }

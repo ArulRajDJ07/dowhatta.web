@@ -13,7 +13,7 @@
 
 @* Every published page of every product: the shared loader opens it, Higgs draws it, the product module (ProductModuleRegistry) brands it. Nothing here is specific to one page or product. *@
 <HiggsDynamicPage Model="_load.Page" IsLoading="_load.IsPending" Error="@_load.Error" ErrorTitle="@(_load.Forbidden ? "No access (403)" : null)"
-                  Notice="@_notice" OnSave="Save" IsSaving="_saving" OnItemAction="RunItemAction" OnRefresh="Reload" Accent="@Module.AccentColor">
+                  Notice="@_notice" OnSave="Save" IsSaving="_saving" DraftKey="@($"{Platform}/{Route}")" OnItemAction="RunItemAction" OnRefresh="Reload" Accent="@Module.AccentColor">
     <ErrorAction>
         @if (_load.Forbidden)
         {
