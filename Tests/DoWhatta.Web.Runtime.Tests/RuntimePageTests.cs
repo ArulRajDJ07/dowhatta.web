@@ -443,9 +443,12 @@ public class RuntimePageTests
     {
         var loader = Loader(View()).Loader;
         Assert.Contains("isn't in the published snapshot", (await loader.LoadAsync("no/such", "Mobile", true, null)).Error);
-        Assert.False((await loader.LoadAsync("no/such", "Mobile", true, null)).Forbidden);
+        var unknown = await loader.LoadAsync("no/such", "Mobile", true, null);
+        Assert.False(unknown.Forbidden);
+        Assert.True(unknown.SignedIn); // offers the user's home page, not the sign-in page
         var forbidden = await loader.LoadAsync("brand/dashboard", "Mobile", true, null);
         Assert.True(forbidden.Forbidden);
+        Assert.True(forbidden.SignedIn);
         Assert.Contains("access", forbidden.Error);
     }
 
