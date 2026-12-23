@@ -40,7 +40,7 @@ public static class DoWhattaAPIExtensions
         services.AddSingleton(_DoWhattaAPISetting);
 
         services.AddScoped<IEntitlementService, EntitlementService>();
-        services.AddScoped<IExpressionEvaluator, BasicExpressionEvaluator>();
+        services.AddScoped<IExpressionEvaluator, RuleEvaluator>(); // 7.3: the one safe evaluator for rules and conditions
         services.AddScoped<IHiggsWorkflowEngine, HiggsWorkflowEngine>();
         services.AddScoped<IWorkflowDefinitionProvider, JsonWorkflowDefinitionProvider>();
         services.AddScoped<IPageWorkflowService, PageWorkflowService>();
