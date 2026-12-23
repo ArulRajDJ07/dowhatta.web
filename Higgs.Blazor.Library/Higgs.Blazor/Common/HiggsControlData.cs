@@ -43,6 +43,9 @@ namespace Higgs.Blazor.Common
         public string? RenderConditionExpression { get; set; }
         public bool IsActive { get; set; }
 
+        /// <summary>What's wrong with the value, shown under the field; null when it's fine or not checked yet.</summary>
+        public string? ErrorMessage { get; set; }
+
         // Event callbacks for reactive binding
         public EventCallback<string?> ValueChanged { get; set; }
         public EventCallback<HiggsField> FieldChanged { get; set; }

@@ -9,7 +9,7 @@
 <NavigationLock ConfirmExternalNavigation="@(Model?.IsDirty == true)" OnBeforeInternalNavigation="ConfirmLeaveAsync" />
 
 @* Choices and inputs report their changes here (change events bubble), so the leave prompt knows the page is edited. *@
-<div class="higgs-dynamic-page" @onchange="() => { }" style="@(string.IsNullOrWhiteSpace(Accent) ? null : $"--higgs-accent: {Accent}")">
+<div class="higgs-dynamic-page" @onchange="() => Model?.RecheckErrors()" style="@(string.IsNullOrWhiteSpace(Accent) ? null : $"--higgs-accent: {Accent}")">
 <HiggsInnerPage>
     <Body>
         @if (IsLoading)
@@ -41,7 +41,7 @@
 
             @foreach (var section in Model.Sections)
             {
-                <HiggsDynamicSectionView @key="section" Section="@section" RenderMode="@RenderMode"
+                <HiggsDynamicSectionView @key="section" Section="@section" RenderMode="@RenderMode" IsShown="@Model.IsShown"
                                          OnItemAction="OnItemAction" OnRefresh="OnRefresh" />
             }
 
