@@ -61,6 +61,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 foreach (var field in model.Sections.SelectMany(s => s.Cells).Select(c => c.Field).OfType<HiggsField>())
                     field.IsReadOnly = true;
             }
+            model.FieldCondition = RuntimeConditions.For(model, values ?? RuntimeTemplateValues.For(null, null, DateTimeOffset.UtcNow));
             model.MarkClean();
             return model;
         }
@@ -229,9 +230,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
 
         private static string? Str(JsonElement e, string name) => Lookup(e, name) is { ValueKind: JsonValueKind.String } v ? v.GetString() : null;
 
-        /// <summary>Names of the required fields still empty. A switch always has a value, so it never counts.</summary>
+        /// <summary>Names of the required fields still empty (hidden fields don't count). A switch always has a value, so it never counts.</summary>
         public static List<string> MissingRequired(HiggsDynamicPageModel model)
-            => model.EditableFields
+            => model.ShownEditableFields
                 .Where(f => f.IsRequired && f.FieldType is not (HiggsFieldType.ToggleSwitch or HiggsFieldType.Boolean) && string.IsNullOrWhiteSpace(f.Value))
                 .Select(f => f.DisplayName).ToList();
     }
