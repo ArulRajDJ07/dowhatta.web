@@ -291,6 +291,71 @@ public class RuntimePageTests
         Assert.Equal(5, load.Page!.Sections.Count(s => s.Error != null)); // each section with OnLoad says it couldn't load; the static one doesn't
     }
 
+    // ---- route parameters (6.4)
+
+    // The snapshot plus "tasks/{id}": one section that loads the task named in the address.
+    private static RuntimeView ViewWithDetailPage(string route = "tasks/{id}")
+    {
+        var context = Read<ApplicationRuntimeContextDto>("context.field-partner.mobile.json");
+        var snapshot = Read<ApplicationContextSnapshotDto>("snapshot.org1.json");
+        var feature = snapshot.Features.First(f => f.Pages.Any(p => p.Route == "tasks"));
+        var detail = JsonSerializer.Deserialize<PageDto>(JsonSerializer.Serialize(feature.Pages.First(p => p.Route == "tasks"), Json), Json)!;
+        detail.Route = route;
+        detail.Key = "";
+        detail.Name = "Task details";
+        detail.Sections = detail.Sections.Take(1).ToList();
+        detail.Sections[0].WorkflowJson = """{"events":{"OnLoad":[{"action":"callApi","url":"/api/product/partnertask/{{Route.id}}","httpMethod":"GET","bindAs":"object"}]}}""";
+        feature.Pages.Add(detail);
+        return new RuntimeView("Mobile", context, snapshot);
+    }
+
+    [Fact]
+    public async Task An_address_with_an_id_opens_its_page_and_the_id_fills_the_data_call()
+    {
+        var x = Loader(ViewWithDetailPage());
+        var load = await x.Loader.LoadAsync("tasks/7", "Mobile", true, "/app/tasks/7");
+
+        Assert.Null(load.Error);
+        Assert.Equal("Task details", load.Page!.Title);
+        Assert.Contains("api/product/partnertask/7", x.Api.Calls);
+    }
+
+    [Fact]
+    public void Fixed_routes_win_over_routes_with_parameters()
+    {
+        var view = ViewWithDetailPage();
+        Assert.Equal("tasks/add", view.MatchPage("tasks/add", out var none)!.Page.Route);
+        Assert.Empty(none);
+        Assert.Equal("tasks", view.MatchPage("/tasks/", out _)!.Page.Route);
+
+        var detail = view.MatchPage("TASKS/a%20b", out var values)!;
+        Assert.Equal("tasks/{id}", detail.Page.Route);
+        Assert.Equal("a b", values["ID"]);
+
+        Assert.Null(view.MatchPage("tasks/7/edit", out _));        // a different number of segments
+        Assert.Null(view.MatchPage("tasks/{id}", out _));          // the template itself isn't an address
+    }
+
+    [Theory]
+    [InlineData("tasks/{id}", "tasks/7", true)]
+    [InlineData("tasks/{id}/notes/{noteId}", "tasks/7/notes/3", true)]
+    [InlineData("tasks/{id}/notes/{noteId}", "tasks/7/files/3", false)]
+    [InlineData("tasks/task-{id}", "tasks/task-7", false)]          // braces must fill a whole segment
+    [InlineData("tasks/{id}/{id}", "tasks/7/8", false)]             // a name used twice
+    public void Route_templates(string template, string route, bool matches)
+    {
+        var t = RuntimeRouteTemplate.TryParse(template);
+        Assert.Equal(matches, t != null && t.TryMatch(route, out _));
+    }
+
+    [Fact]
+    public void Route_values_fill_templates_before_query_values()
+    {
+        var values = RuntimeTemplateValues.For("/app/tasks/7?id=9&tab=notes", "u-1", DateTimeOffset.UtcNow)
+            with { Route = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase) { ["id"] = "7" } };
+        Assert.Equal("t/7/notes/9", RuntimeUrlTemplate.Resolve("t/{{Route.id}}/{{Route.tab}}/{{Query.id}}", values, out _));
+    }
+
     // ---- OnLoad (6.1)
 
     private static RuntimeView ViewWithWorkflow(string route, string workflowJson)

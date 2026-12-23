@@ -57,8 +57,10 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                     return new(Error: "Couldn't load the app. Please try again.");
 
                 // Not signed in: pages with no role (sign-up, onboarding) open from the public snapshot.
-                if (failure.Kind == RuntimeFailureKind.SignedOut && await _public.GetAsync(platform) is { } pub && pub.FindOpenPage(route) is { } open)
-                    return new(RuntimePageBuilder.Build(open, pub.Snapshot.Version, platform, canEdit: pub.Can(open, RuntimeAccess.Edit)));
+                if (failure.Kind == RuntimeFailureKind.SignedOut && await _public.GetAsync(platform) is { } pub
+                    && pub.MatchPage(route, out var publicRouteValues) is { } open && pub.CanOpen(open))
+                    return new(RuntimePageBuilder.Build(open, pub.Snapshot.Version, platform, canEdit: pub.Can(open, RuntimeAccess.Edit),
+                        values: RuntimeTemplateValues.For(currentPath, null, _time.GetUtcNow()) with { Route = publicRouteValues }));
                 return new(RedirectTo: RuntimeFailure.PathFor(failure.Kind, currentPath));
             }
 
@@ -74,13 +76,13 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             var version = view.Snapshot.Version ?? view.Context.SnapshotVersion;
             var target = RuntimeRoutes.Normalize(route) ?? view.LandingRoute;
             if (target == null) return new(RedirectTo: "/no-access"); // signed in, but no page on this platform
-            if (view.FindPage(target) is not { } match)
+            if (view.MatchPage(target, out var routeValues) is not { } match)
                 return new(Error: $"Page '{target}' isn't in the published snapshot (v{version}).");
             if (!view.CanOpen(match))
                 return RuntimePageLoad.NoAccess();
 
             var canEdit = view.Can(match, RuntimeAccess.Edit);
-            var values = RuntimeTemplateValues.For(currentPath, view.Context.UserContext.UserId, _time.GetUtcNow());
+            var values = RuntimeTemplateValues.For(currentPath, view.Context.UserContext.UserId, _time.GetUtcNow()) with { Route = routeValues };
             var data = await LoadDataAsync(match, values, cancellationToken);
             return new(RuntimePageBuilder.Build(match, version, platform, data, canEdit, values), Notice: notice);
         }

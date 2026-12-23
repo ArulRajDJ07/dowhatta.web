@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using DoWhatta.WorkflowEngine;
 using Higgs.Blazor.Common;
 
@@ -19,6 +19,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
 
             var query = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
             foreach (var kv in values.Query) query[kv.Key] = kv.Value;
+            var route = new Dictionary<string, object?>(query, StringComparer.OrdinalIgnoreCase);
+            foreach (var kv in values.Route) route[kv.Key] = kv.Value;
             var user = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase) { ["id"] = values.UserId };
 
             return field =>
@@ -27,7 +29,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 var scopes = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
                 {
                     ["Fields"] = Current(fields),
-                    ["Route"] = query,
+                    ["Route"] = route,
                     ["Query"] = query,
                     ["User"] = user,
                 };
