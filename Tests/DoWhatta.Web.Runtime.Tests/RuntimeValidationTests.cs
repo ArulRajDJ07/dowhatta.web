@@ -86,4 +86,25 @@ public class RuntimeValidationTests
         Assert.Equal(new[] { "Something else." }, unmatched);
         Assert.Null(ApiProblem.FieldErrors(JsonDocument.Parse("""{"title":"x"}""").RootElement));
     }
+
+    [Fact]
+    public void A_value_the_server_cant_read_is_explained_in_the_fields_words()
+    {
+        // As the live check on 2026-12-23: an empty Booking charges was sent as null to a decimal.
+        var page = AddApartment();
+        var body = JsonDocument.Parse("""
+            {"title":"One or more validation errors occurred.","status":400,
+             "errors":{"request":["The request field is required."],
+                       "$.BookingCharges":["The JSON value could not be converted to System.Decimal. Path: $.BookingCharges | LineNumber: 0 | BytePositionInLine: 332."]}}
+            """).RootElement;
+        var matched = RuntimeValidation.FromServer(page, ApiProblem.FieldErrors(body), out var unmatched);
+
+        var charges = page.EditableFields.First(f => f.EntityFieldName == "BookingCharges");
+        Assert.EndsWith("is required.", matched[charges]);
+        Assert.DoesNotContain("JSON", matched[charges]);
+        Assert.Empty(unmatched);                                       // no "The request field is required."
+
+        charges.Value = "abc";
+        Assert.EndsWith("isn't in the right format.", RuntimeValidation.FromServer(page, ApiProblem.FieldErrors(body), out _)[charges]);
+    }
 }

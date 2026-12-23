@@ -299,4 +299,18 @@ public class RuntimeSaveTests
         Assert.True(outcome.Saved);
         Assert.Equal("saveworkflowconfig", RuntimeSavePlan.StepName(Assert.Single(outcome.Remaining)));
     }
+
+    [Fact]
+    public async Task Moving_on_from_a_page_with_no_save_leaves_nothing_unsaved()
+    {
+        // Live check 2026-12-23: onboarding/role asked "discard your changes?" when it moved on.
+        var (page, plan) = AddApartment(null, """{"events":{"OnSave":[{"action":"validatePage"},{"action":"setValue","target":"Session.City","value":"{{Fields.City}}"},{"action":"evaluateRouting"}]},"routeRules":[{"route":"apartments"}]}""");
+        Fill(page);
+        Assert.True(page.IsDirty);
+
+        var outcome = await new RuntimePageSaver(new FakeApi(), new FakeProduct(), new RuntimeSessionValues()).SaveAsync(page, plan, Values());
+
+        Assert.Equal("apartments", outcome.NavigateTo);
+        Assert.False(page.IsDirty);
+    }
 }
