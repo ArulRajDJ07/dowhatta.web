@@ -41,7 +41,8 @@ namespace DoWhatta.Web.Platform.HiggsBlazor.Builder.DataProvider
             {
                 if (_lists.TryGetValue(path, out var pending)) return pending;
                 var task = FetchAsync(path);
-                _lists[path] = task;
+                // A call that failed straight away has already tried to forget itself, before it was stored: don't store it.
+                if (!task.IsCompleted || task.Result != null) _lists[path] = task;
                 return task;
             }
         }
