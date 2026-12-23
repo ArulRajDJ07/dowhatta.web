@@ -6,10 +6,11 @@
 @inject HiggsAppStateService AppStateService
 @inject NavigationManager Nav
 @inject IRuntimeItemActions ItemActions
+@inject IRuntimePageSaver Saver
 
 @* Every published page: the shared loader opens it, Higgs draws it. Nothing here is specific to one page. *@
 <HiggsDynamicPage Model="_load.Page" IsLoading="_load.IsPending" Error="@_load.Error" ErrorTitle="@(_load.Forbidden ? "No access (403)" : null)"
-                  Notice="@_notice" OnSave="Save" OnItemAction="RunItemAction" OnRefresh="Reload" Accent="#E63946">
+                  Notice="@_notice" OnSave="Save" IsSaving="_saving" OnItemAction="RunItemAction" OnRefresh="Reload" Accent="#E63946">
     <ErrorAction>
         @if (_load.Forbidden)
         {
@@ -36,6 +37,7 @@
 
     private RuntimePageLoad _load = RuntimePageLoad.Pending;
     private string? _notice;
+    private bool _saving;
     private int _visit;
     private CancellationTokenSource? _visitCts;
 
@@ -76,14 +78,17 @@
         if (load.Page != null) AppStateService.SetCustomTitle(load.Page.Title);
     }
 
-    private void Save()
+    private async Task Save()
     {
-        var page = _load.Page!;
-        page.ClearErrors();
-        var errors = RuntimeValidation.Check(page);
-        foreach (var (field, message) in errors) field.ErrorMessage = message;
-        _notice = errors.Count == 1 ? "Please fix the field marked below."
-            : errors.Count > 1 ? $"Please fix the {errors.Count} fields marked below."
-            : "Looks good. Saving isn't connected to the API yet.";
+        if (_saving || _load.Page is not { } page) return;
+        _saving = true;
+        _notice = null;
+        try
+        {
+            var outcome = await Saver.SaveAsync(page, _load.Save, _load.Values ?? RuntimeTemplateValues.For(null, null, DateTimeOffset.UtcNow), _visitCts?.Token ?? default);
+            _notice = outcome.Notice;
+        }
+        catch (OperationCanceledException) { }
+        finally { _saving = false; }
     }
 }
