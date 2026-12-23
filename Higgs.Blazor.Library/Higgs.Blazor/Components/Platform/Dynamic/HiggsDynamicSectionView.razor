@@ -222,6 +222,9 @@
 
     [Parameter, EditorRequired] public HiggsDynamicSection Section { get; set; } = default!;
 
+    /// <summary>Whether a field shows now (its render condition); every field shows when not given.</summary>
+    [Parameter] public Func<HiggsField, bool>? IsShown { get; set; }
+
     // One map for a list's pins, centred on them; a list with only a map and no pins says so.
     private RenderFragment MapView => __builder =>
     {
@@ -244,10 +247,15 @@
             <HiggsRow>
                 @foreach (var cell in row)
                 {
+                    if (cell.Field != null && IsShown?.Invoke(cell.Field) == false) continue;
                     <div class="@cell.ColumnClass mb-2">
                         @if (cell.Field != null)
                         {
                             <HiggsFormBuilder TField="HiggsField" FormBuilderType="HiggsFormBuilderType.Form" Field="@cell.Field" RenderMode="@RenderMode" />
+                            @if (!string.IsNullOrEmpty(cell.Field.ErrorMessage))
+                            {
+                                <small class="higgs-field-error text-danger d-block mt-n1 mb-1" role="alert">@cell.Field.ErrorMessage</small>
+                            }
                         }
                         else if (cell.Value != null)
                         {

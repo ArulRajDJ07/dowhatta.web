@@ -32,9 +32,18 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 foreach (var page in feature.Pages)
                 {
                     var match = new RuntimePageRef(feature, page);
-                    if (RuntimeRoutes.Normalize(page.Route) is { } route) _byRoute.TryAdd(route, match);
+                    if (RuntimeRoutes.Normalize(page.Route) is not { } route) { }
+                    else if (route.Contains('{'))
+                    {
+                        // "tasks/{id}": matched after every fixed route, so "tasks/add" still opens its own page.
+                        if (RuntimeRouteTemplate.TryParse(route) is { Parameters.Count: > 0 } template) _templates.Add((template, match));
+                    }
+                    else _byRoute.TryAdd(route, match);
                     if (RuntimeRoutes.Normalize(page.Key) is { } key) _byKey.TryAdd(key, match);
                 }
+
+            // With two templates matching, more fixed segments win ("tasks/{id}/edit" over "tasks/{id}/{tab}"), then snapshot order.
+            _templates = _templates.Select((t, i) => (t, i)).OrderByDescending(x => x.t.Template.LiteralCount).ThenBy(x => x.i).Select(x => x.t).ToList();
 
             // The context's navigation is already filtered for this user and platform by the API.
             var items = context.NavigationModel.Items;
@@ -86,6 +95,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
 
         private readonly Dictionary<string, RuntimePageRef> _byRoute = new(StringComparer.OrdinalIgnoreCase);
         private readonly Dictionary<string, RuntimePageRef> _byKey = new(StringComparer.OrdinalIgnoreCase);
+        private readonly List<(RuntimeRouteTemplate Template, RuntimePageRef Page)> _templates = new();
 
         public string Platform { get; }
         public ApplicationRuntimeContextDto Context { get; }
@@ -97,12 +107,24 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         public string SnapshotId => Context.SnapshotId;
 
         /// <summary>The page for a route or page key (leading/trailing slashes ignored); null when the snapshot has none.</summary>
-        public RuntimePageRef? FindPage(string? routeOrKey)
+        public RuntimePageRef? FindPage(string? routeOrKey) => MatchPage(routeOrKey, out _);
+
+        /// <summary>
+        /// The page for a route, with its route values: a fixed route or page key first, then a route with parameters
+        /// ("tasks/7" opens "tasks/{id}" with id = 7). Null when nothing matches.
+        /// </summary>
+        public RuntimePageRef? MatchPage(string? routeOrKey, out IReadOnlyDictionary<string, string> routeValues)
         {
+            routeValues = NoValues;
             var k = RuntimeRoutes.Normalize(routeOrKey);
             if (k == null) return null;
-            return _byRoute.TryGetValue(k, out var m) ? m : _byKey.TryGetValue(k, out m) ? m : null;
+            if (_byRoute.TryGetValue(k, out var m) || _byKey.TryGetValue(k, out m)) return m;
+            foreach (var (template, page) in _templates)
+                if (template.TryMatch(k, out var values)) { routeValues = values; return page; }
+            return null;
         }
+
+        private static readonly IReadOnlyDictionary<string, string> NoValues = new Dictionary<string, string>();
 
         /// <summary>
         /// The one access check for a page. Roles first: the page names no roles (open to every signed-in user) or one
