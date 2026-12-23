@@ -18,6 +18,17 @@ namespace DoWhatta.Web.Platform.Service.Runtime
 
         /// <summary>A public page for a route (snapshot has it and it names no role), or null.</summary>
         Task<RuntimePageRef?> FindPageAsync(string platform, string? route, CancellationToken cancellationToken = default);
+
+        /// <summary>
+        /// Where "Sign up" goes: the public start page (the product's onboarding) as an /app path, or null when the product
+        /// publishes no page anyone may open, so the sign-in page keeps its own sign-up.
+        /// </summary>
+        async Task<string?> SignUpPathAsync(string platform, CancellationToken cancellationToken = default)
+            => SignUpPath(await GetAsync(platform, cancellationToken));
+
+        /// <summary>The /app path of a public view's start page, or null (see <see cref="SignUpPathAsync"/>).</summary>
+        static string? SignUpPath(RuntimeView? publicView)
+            => publicView?.LandingRoute is { } route ? "/app/" + route : null;
     }
 
     /// <summary>Server-wide cache of public snapshots per organization, product and platform, kept for a short time.</summary>

@@ -20,6 +20,7 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
     public partial class Login : HiggsPageActionBase<UserResponse>
     {
         [Inject] protected DoWhatta.Web.Platform.Service.Runtime.IRuntimeSession RuntimeSession { get; set; } = default!;
+        [Inject] protected DoWhatta.Web.Platform.Service.Runtime.IPublicRuntime PublicRuntime { get; set; } = default!;
         [Inject] protected Higgs.Blazor.Foundation.Authentication.SignIn.ISignInService SignIn { get; set; } = default!;
         [Inject] protected Microsoft.Extensions.Logging.ILogger<Login> Logger { get; set; } = default!;
 
@@ -326,6 +327,14 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
             var (identityStage, updatedState) = args;
 
             AppState = updatedState;
+
+            // "Register" opens the product's published onboarding when it has one; otherwise the sign-up below.
+            if (identityStage == IdentityStage.Register && await PublicRuntime.SignUpPathAsync("Mobile") is { } signUp)
+            {
+                PageNavigator.NavigateTo(signUp, forceLoad: false);
+                return;
+            }
+
             IsLogin = IsPassword = IsRegister = IsVerify = IsSetPassword = IsLocation = IsGetStarted = IsRoleSelection = false;
 
             switch (identityStage)
