@@ -8,11 +8,12 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     /// The result of opening an /app address; one of: a page to draw, an error to show in place, an address to go to
     /// instead, or Pending (prerendering, where the stored sign-in can't be read yet: keep showing "Loading").
     /// </summary>
+    /// <param name="SignedIn">The visit was signed in, so a failure offers the user's home page, not the sign-in page.</param>
     public sealed record RuntimePageLoad(HiggsDynamicPageModel? Page = null, string? Error = null, string? RedirectTo = null, string? Notice = null,
-        bool Forbidden = false)
+        bool Forbidden = false, bool SignedIn = false)
     {
         /// <summary>The page exists but the user's roles or permissions don't open it (403).</summary>
-        public static RuntimePageLoad NoAccess() => new(Error: "Your role doesn't give you access to this page.", Forbidden: true);
+        public static RuntimePageLoad NoAccess() => new(Error: "Your role doesn't give you access to this page.", Forbidden: true, SignedIn: true);
 
         /// <summary>How the page saves (7.5); null when it has no save config.</summary>
         public RuntimeSavePlan? Save { get; init; }
@@ -107,7 +108,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             var target = RuntimeRoutes.Normalize(route) ?? view.LandingRoute;
             if (target == null) return new(RedirectTo: "/no-access"); // signed in, but no page on this platform
             if (view.MatchPage(target, out var routeValues) is not { } match)
-                return new(Error: $"Page '{target}' isn't in the published snapshot (v{version}).");
+                return new(Error: $"Page '{target}' isn't in the published snapshot (v{version}).", SignedIn: true);
             if (!view.CanOpen(match))
                 return RuntimePageLoad.NoAccess();
 

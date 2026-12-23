@@ -93,6 +93,8 @@ else
         InputType = GetInputType(FieldType);
 
         var attributes = Field != null ? ParseValidationRules(Field.ValidationRulesJson) : new Dictionary<string, object>();
+        if (KeyboardFor(FieldType, attributes) is string inputMode)
+            attributes["inputmode"] = inputMode;
         // The handler rides with the other attributes, so the event can be input or change.
         attributes[UpdateOnChange ? "onchange" : "oninput"] = EventCallback.Factory.Create<ChangeEventArgs>(this, OnInputChanged);
         ValidationAttributes = attributes;
@@ -152,6 +154,21 @@ else
             HiggsFieldType.Color => "color",
             _ => "text"
         };
+
+    /// <summary>
+    /// The phone keyboard to show: a number pad for numbers and for a text field whose pattern allows only digits
+    /// (a PIN or postal code), so the user doesn't have to switch keyboards.
+    /// </summary>
+    public static string? KeyboardFor(HiggsFieldType type, IReadOnlyDictionary<string, object> attributes) =>
+        type switch
+        {
+            HiggsFieldType.Number or HiggsFieldType.Currency or HiggsFieldType.Percentage => "decimal",
+            _ when attributes.TryGetValue("pattern", out var p) && p is string pattern && DigitsOnly.IsMatch(pattern) => "numeric",
+            _ => null
+        };
+
+    // ^\d{6}$, [0-9]{4,8}, \d+ and the like.
+    private static readonly Regex DigitsOnly = new(@"^\^?(\\d|\[0-9\])(\{\d+(,\d*)?\}|\+|\*)?\$?$");
 
     private Dictionary<string, object> ParseValidationRules(string? json)
     {

@@ -59,15 +59,13 @@
                     case HiggsFieldType.Password:
                     case HiggsFieldType.PhoneNumber:
                     case HiggsFieldType.SSN:
+                    @* Metadata gives no mask, so a masked input is a plain text box with the same label and placeholder. *@
+                    case HiggsFieldType.MaskedInput:
                         <HiggsTexBox Field="@Field" FieldType="@Field.FieldType" RenderMode="@RenderMode"></HiggsTexBox>
                         break;
 
                     case HiggsFieldType.TextArea:
                         <HiggsTextArea Field="@Field" Rows="5" MaxLength="300" RenderMode="@RenderMode"></HiggsTextArea>
-                        break;
-
-                    case HiggsFieldType.MaskedInput:
-                        <HiggsInputMasked Field="@Field" RenderMode="@RenderMode"></HiggsInputMasked>
                         break;
 
                     case HiggsFieldType.HtmlEditor:

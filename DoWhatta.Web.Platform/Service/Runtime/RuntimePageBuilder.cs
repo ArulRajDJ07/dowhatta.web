@@ -84,11 +84,11 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                     if (bound?.Node is { } pinRows) result.Markers = RuntimeMapPins.For(pinRows, map, fields);
                 }
                 result.Columns = fields.Select(f => f.DisplayName).ToList();
-                result.EmptyText = $"No {(string.IsNullOrWhiteSpace(section.EntityName) ? "records" : section.EntityName)} yet";
+                var rules = RuntimeListRules.Parse(section.WorkflowJson);
+                result.EmptyText = rules.EmptyText ?? DefaultEmptyText(section.EntityName);
                 if (!result.MapOnly && bound?.Node is { ValueKind: JsonValueKind.Array } rows)
                 {
                     // Row taps and row buttons from the section's workflow; a view-only page gets no buttons.
-                    var rules = RuntimeListRules.Parse(section.WorkflowJson);
                     var portal = string.Equals(platform, "Portal", StringComparison.OrdinalIgnoreCase);
                     foreach (var r in rows.EnumerateArray())
                     {
@@ -114,6 +114,18 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 }).ToList();
             }
             return result;
+        }
+
+        /// <summary>
+        /// What an empty list says when the metadata doesn't: the entity's name in words, e.g. "PartnerTask" →
+        /// "No partner tasks yet", "Apartments" → "No apartments yet"; "No records yet" without one.
+        /// </summary>
+        public static string DefaultEmptyText(string? entityName)
+        {
+            if (string.IsNullOrWhiteSpace(entityName)) return "No records yet";
+            var words = System.Text.RegularExpressions.Regex.Replace(entityName.Trim(), "(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])", " ").ToLowerInvariant();
+            var plural = words.EndsWith('s') ? words : words.EndsWith('y') && !words.EndsWith("ay") && !words.EndsWith("ey") && !words.EndsWith("oy") ? words[..^1] + "ies" : words + "s";
+            return $"No {plural} yet";
         }
 
         /// <summary>The Higgs template for a section's layoutTemplate number; a Card when it is missing or unknown.</summary>

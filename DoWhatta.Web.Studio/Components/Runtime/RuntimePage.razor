@@ -22,7 +22,7 @@ else
 <HiggsDynamicPage Model="_load.Page" IsLoading="_load.IsPending" Error="@_load.Error" ErrorTitle="@(_load.Forbidden ? "No access (403)" : null)"
                   Notice="@_notice" OnSave="Save" IsSaving="_saving" DraftKey="@($"{Platform}/{Route}")" OnItemAction="RunItemAction" OnRefresh="Reload" Accent="@Module.AccentColor">
     <ErrorAction>
-        @if (_load.Forbidden)
+        @if (_load.Forbidden || _load.SignedIn)
         {
             <a href="@HomeHref" class="btn btn-full btn-m rounded-s bg-highlight color-white font-700">Go to my home page</a>
         }

@@ -19,6 +19,7 @@
                            class="form-control"
                            @bind="@AppState.UserProfile.PhoneNumber"
                            placeholder="Enter your phone number" />
+                           @PhoneStatus
                 </InputField>
 
                 <Action>
@@ -195,6 +196,7 @@ else
                                                placeholder="Enter mobile number"
                                                maxlength="10" />
                                     </div>
+                                    @PhoneStatus
                                 </InputField>
 
                                 <Action>
@@ -228,12 +230,13 @@ else
                                 <InputField>
                                     <div class="password-input-group">
                                         <i class="fa fa-lock input-icon"></i>
-                                        <input type="password"
+                                        <input type="@(_showPassword ? "text" : "password")"
                                                @bind="@AppState.UserProfile.Password"
                                                placeholder="Enter your password"
                                        disabled="@IsBusy" />
-                                        <button type="button" class="toggle-password">
-                                            <i class="fa fa-eye-slash"></i>
+                                        <button type="button" class="toggle-password" @onclick="@(() => _showPassword = !_showPassword)"
+                                                    aria-label="@(_showPassword ? "Hide password" : "Show password")">
+                                            <i class="fa @(_showPassword ? "fa-eye" : "fa-eye-slash")"></i>
                                         </button>
                                     </div>
                                     @PasswordStatus
@@ -312,6 +315,7 @@ else
                                 <input type="text"
                                        @bind="@AppState.UserProfile.PhoneNumber"
                                        placeholder="Enter your phone number" />
+                                       @PhoneStatus
                             </InputField>
 
                             <Action>
@@ -448,8 +452,32 @@ else
     /* HANDLERS (INLINE SAFE)    */
     /* ========================= */
 
+    private bool _showPassword;
+
+    // Set when Continue is pressed with no number, so the user stays on this step and is told why.
+    private string? _phoneError;
+
+    private RenderFragment PhoneStatus => __builder =>
+    {
+        if (!string.IsNullOrWhiteSpace(_phoneError))
+        {
+            <div class="higgs-identity-error" role="alert"
+                 style="margin-top:8px;padding:8px 10px;border-radius:8px;background:#FDECEC;color:#B42318;font-size:13px;line-height:1.35;">
+                <i class="fas fa-exclamation-circle" style="margin-right:6px;"></i>@_phoneError
+            </div>
+        }
+    };
+
     private Task UserNameVerification(MouseEventArgs e)
-        => OnUserNameVerification.InvokeAsync((identityStage, AppState));
+    {
+        if (identityStage == IdentityStage.Login && string.IsNullOrWhiteSpace(AppState?.UserProfile?.PhoneNumber))
+        {
+            _phoneError = "Enter your mobile number to continue.";
+            return Task.CompletedTask;
+        }
+        _phoneError = null;
+        return OnUserNameVerification.InvokeAsync((identityStage, AppState!));
+    }
 
     private Task PasswordVerification(MouseEventArgs e)
         => IsBusy ? Task.CompletedTask : OnPasswordVerification.InvokeAsync((identityStage, AppState));
