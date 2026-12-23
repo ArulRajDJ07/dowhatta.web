@@ -36,6 +36,8 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
             // Opens /app pages (snapshot page + section data) as a Higgs page model.
             services.AddScoped<Runtime.IRuntimePageLoader, Runtime.RuntimePageLoader>();
             services.AddScoped<Runtime.IRuntimeItemActions, Runtime.RuntimeItemActions>();
+            // 6.5: file fields upload to api/product/files and keep the fileId.
+            services.AddScoped<Higgs.Blazor.Common.IHiggsFileUploader, Runtime.RuntimeFileUploader>();
             // Dates and times on pages are shown in this zone (an IANA or Windows id); India Standard Time by default.
             if (Runtime.RuntimeDisplayFormat.FindZone(configuration["DoWhattaRuntime:DisplayTimeZone"]) is { } zone)
                 Runtime.RuntimeDisplayFormat.Zone = zone;

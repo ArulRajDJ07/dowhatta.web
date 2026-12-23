@@ -74,6 +74,15 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
         };
     }
 
+    /// <summary>
+    /// A file to send as multipart/form-data ("file", plus optional "entity" and "field"): pass it as the body of
+    /// SendAsync. It is rebuilt for each try, so a retry after a token refresh sends the file again.
+    /// </summary>
+    public sealed record ProductApiUpload(byte[] Content, string FileName, string ContentType, string? Entity = null, string? Field = null);
+
+    /// <summary>What POST api/product/files returns.</summary>
+    public sealed record ProductApiUploadedFile(string FileId, string Name, string ContentType, long Size, string Url);
+
     public interface IProductApiClient
     {
         bool IsConfigured { get; }
@@ -227,7 +236,17 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
             if (token != null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             request.Headers.Add("X-Organization-Id", _product.OrganizationId.ToString());
             request.Headers.Add("X-Product-Id", _product.ProductId.ToString());
-            if (body != null) request.Content = JsonContent.Create(body, options: Json);
+            if (body is ProductApiUpload upload)
+            {
+                var form = new MultipartFormDataContent();
+                var file = new ByteArrayContent(upload.Content);
+                file.Headers.ContentType = new MediaTypeHeaderValue(upload.ContentType);
+                form.Add(file, "file", upload.FileName);
+                if (!string.IsNullOrWhiteSpace(upload.Entity)) form.Add(new StringContent(upload.Entity), "entity");
+                if (!string.IsNullOrWhiteSpace(upload.Field)) form.Add(new StringContent(upload.Field), "field");
+                request.Content = form;
+            }
+            else if (body != null) request.Content = JsonContent.Create(body, options: Json);
             return http.SendAsync(request, ct);
         }
 
