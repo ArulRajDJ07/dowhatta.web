@@ -79,8 +79,8 @@ public class RuntimeSaveTests
         using var doc = JsonDocument.Parse(body);
         Assert.Equal("Green Park", doc.RootElement.GetProperty("ApartmentName").GetString());
         Assert.Equal(1500m, doc.RootElement.GetProperty("BookingCharges").GetDecimal());   // typed, not text
-        Assert.Equal("evaluateRouting", RuntimeSavePlan.StepName(Assert.Single(outcome.Remaining)));
-        Assert.Single(plan!.RouteRules);
+        Assert.Empty(outcome.Remaining);
+        Assert.Equal(("apartments", true), (outcome.NavigateTo, outcome.Replace));   // 7.6: routeRules after the save
     }
 
     [Fact]
@@ -182,5 +182,79 @@ public class RuntimeSaveTests
         var plan = RuntimeSavePlan.For(page)!;
         Assert.Equal(("/api/product/apartment", "PUT"), (plan.Url, plan.Method));
         Assert.Equal(new[] { "validatePage", "save" }, plan.Steps.Select(RuntimeSavePlan.StepName));
+    }
+
+    // ---- where to go after saving (7.6)
+
+    private static Dictionary<string, object?> RouteScopes(string result, string landing = "home/field-partner") => new(StringComparer.OrdinalIgnoreCase)
+    {
+        ["Result"] = JsonDocument.Parse(result).RootElement.Clone(),
+        ["Runtime"] = new Dictionary<string, object?> { ["landingRoute"] = landing },
+    };
+
+    // The OTP-verify page's rules in docs/konnet/v5/01-konnet-v5-metadata.sql.
+    private static readonly JsonElement[] OtpRules = JsonDocument.Parse("""
+        [{"when":"{{Result.isNewUser}} == true && {{Result.roleKey}} == 'FieldPartner'","route":"onboarding/profile"},
+         {"when":"true","route":"{{Runtime.landingRoute}}"}]
+        """).RootElement.EnumerateArray().Select(e => e.Clone()).ToArray();
+
+    [Theory]
+    [InlineData("""{"isNewUser":true,"roleKey":"FieldPartner"}""", "onboarding/profile")]
+    [InlineData("""{"isNewUser":false,"roleKey":"FieldPartner"}""", "home/field-partner")]
+    [InlineData("""{"isNewUser":true,"roleKey":"BrandPartner"}""", "home/field-partner")]
+    public void The_first_rule_that_holds_decides_where_to_go(string result, string route)
+        => Assert.Equal(route, RuntimePageSaver.Route(OtpRules, RouteScopes(result))!.Value.Route);
+
+    [Fact]
+    public void Rules_that_cant_be_read_or_leave_the_app_are_skipped()
+    {
+        var rules = JsonDocument.Parse("""
+            [{"when":"((","route":"broken"},{"route":"https://elsewhere.example"},{"route":"{{Result.missing}}x/{{Result.x}}"},{"route":"/tasks/","replace":true}]
+            """).RootElement.EnumerateArray().Select(e => e.Clone()).ToList();
+        Assert.Equal(("tasks", true), RuntimePageSaver.Route(rules, RouteScopes("""{}"""))!.Value);    // the one with a missing value is skipped too
+        Assert.Equal(("tasks", true), RuntimePageSaver.Route(rules.Skip(3).ToList(), RouteScopes("{}"))!.Value);
+        Assert.Null(RuntimePageSaver.Route(rules.Take(2).ToList(), RouteScopes("{}")));
+    }
+
+    [Fact]
+    public async Task A_page_with_no_save_can_keep_a_value_and_move_on()
+    {
+        // As onboarding/role: validatePage, setValue Session.RoleKey from a field, then the next page.
+        var (page, plan) = AddApartment(null, """{"events":{"OnSave":[{"action":"validatePage"},{"action":"setValue","target":"Session.City","value":"{{Fields.City}}"},{"action":"evaluateRouting"}]},"routeRules":[{"when":"{{Session.City}} == 'Bengaluru'","route":"apartments/{{Session.City}}"},{"route":"apartments"}]}""");
+        Fill(page);
+        var api = new FakeApi();
+        var session = new RuntimeSessionValues();
+
+        var outcome = await new RuntimePageSaver(api, new FakeProduct(), session).SaveAsync(page, plan, Values());
+
+        Assert.Empty(api.Sent);
+        Assert.False(outcome.Saved);
+        Assert.Null(outcome.Notice);
+        Assert.Equal("Bengaluru", session.All["city"]);
+        Assert.Equal("apartments/Bengaluru", outcome.NavigateTo);
+    }
+
+    [Fact]
+    public async Task The_servers_reply_and_the_landing_route_can_decide_the_route()
+    {
+        var (page, plan) = AddApartment(AddConfig, """{"events":{"OnSave":[{"action":"save"},{"action":"setValue","target":"Session.LastId","value":"{{Result.id}}"},{"action":"evaluateRouting"},{"action":"reloadRuntimeContext"}]},"routeRules":[{"when":"{{Result.id}} > 100","route":"big"},{"route":"{{Runtime.landingRoute}}"}]}""");
+        Fill(page);
+        var session = new RuntimeSessionValues();
+        var outcome = await new RuntimePageSaver(new FakeApi(), new FakeProduct(), session).SaveAsync(page, plan, Values() with { LandingRoute = "home/apartment-partner" });
+
+        Assert.True(outcome.Saved);
+        Assert.Equal("42", session.All["LastId"]);
+        Assert.Equal("home/apartment-partner", outcome.NavigateTo);
+        Assert.Equal("reloadRuntimeContext", RuntimeSavePlan.StepName(Assert.Single(outcome.Remaining)));   // 7.7
+    }
+
+    [Fact]
+    public async Task A_failed_save_goes_nowhere()
+    {
+        var (page, plan) = AddApartment(AddConfig, AddFlow);
+        Fill(page);
+        var outcome = await new RuntimePageSaver(new FakeApi { Result = new(ProductApiStatus.Failed, default, 500) }, new FakeProduct()).SaveAsync(page, plan, Values());
+        Assert.False(outcome.Saved);
+        Assert.Null(outcome.NavigateTo);
     }
 }
