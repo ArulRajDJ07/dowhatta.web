@@ -6,6 +6,9 @@ namespace DoWhatta.Web.Studio.Modules;
 /// <summary>
 /// One product the web host can run: its code (ProductSettings:ProductVariant), the Razor assembly with its
 /// pages, the default layout, the Higgs theme and the names used for the installed app.
+/// A product made only of published pages needs no project of its own: <see cref="HasOwnAssembly"/> false and
+/// the shared app shell (<see cref="ProductModuleRegistry.RuntimeLayout"/>) as its layout; the brand fields below
+/// (accent, header logo, header style) are its theme on top of the Higgs one.
 /// </summary>
 public sealed record ProductModule(
     string Code,
@@ -18,7 +21,11 @@ public sealed record ProductModule(
     string BackgroundColor = "#ffffff",
     string IconPath = ProductModule.DefaultIconPath,
     string IconType = "image/png",
-    string IconSizes = "192x192 512x512")
+    string IconSizes = "192x192 512x512",
+    string? Accent = null,
+    string? HeaderLogo = null,
+    Higgs.Blazor.Product MobileStyle = Higgs.Blazor.Product.Konnect,
+    string? RetiredPages = null)
 {
     public const string DefaultThemeColor = "#667eea";
     public const string DefaultIconPath = "_content/Higgs.Blazor.Theme/img/theappstars-favicon.png";
@@ -26,6 +33,25 @@ public sealed record ProductModule(
     /// <summary>Assemblies the router and endpoint mapping must scan for this product's pages.</summary>
     public IReadOnlyList<Assembly> AdditionalAssemblies =>
         HasOwnAssembly ? new[] { DefaultLayout.Assembly } : Array.Empty<Assembly>();
+
+    /// <summary>Buttons and highlights on published pages: <see cref="Accent"/>, else the installed app's theme colour.</summary>
+    public string AccentColor => string.IsNullOrWhiteSpace(Accent) ? ThemeColor : Accent;
+
+    /// <summary>The product's key under DoWhattaRuntime:RetiredPages (its code unless set).</summary>
+    public string RetiredPagesKey => string.IsNullOrWhiteSpace(RetiredPages) ? Code : RetiredPages;
+
+    /// <summary>
+    /// The logo in the app header: <see cref="HeaderLogo"/> (a path under the Higgs theme, or one from the site root
+    /// such as "_content/..."), else the app icon, so a product never shows another product's logo.
+    /// </summary>
+    public string HeaderLogoUrl(Higgs.Blazor.Theme.ThemeService theme)
+    {
+        var logo = string.IsNullOrWhiteSpace(HeaderLogo) ? null : HeaderLogo.Trim();
+        if (logo == null) return "/" + IconPath.TrimStart('/');
+        return logo.StartsWith("/") || logo.StartsWith("_content/", StringComparison.OrdinalIgnoreCase) || logo.Contains("://")
+            ? "/" + logo.TrimStart('/')
+            : theme.url(logo);
+    }
 }
 
 /// <summary>
@@ -43,6 +69,9 @@ public static class ProductModuleRegistry
         Theme: ThemeProduct.Joshbrains,
         HasOwnAssembly: false);
 
+    /// <summary>The shared app shell for published pages, the layout of a product that has no project of its own.</summary>
+    public static readonly Type RuntimeLayout = typeof(DoWhatta.Web.Studio.Components.Runtime.RuntimeAppLayout);
+
     private static readonly ProductModule[] Modules =
     {
         new("Joshbrains", "JoshBrains", "JoshBrains",
@@ -52,13 +81,18 @@ public static class ProductModuleRegistry
         new("KonnetIn", "KonnetIN", "KonnetIN",
             typeof(DoWhatta.Web.Products.KonnetIN.Layout.KonnetINMainLayout), ThemeProduct.KonnetIn,
             ThemeColor: "#C8102E", BackgroundColor: "#FFF5F7",
-            IconPath: "_content/DoWhatta.Web.Products.KonnetIN/img/konnet-app-icon.svg", IconType: "image/svg+xml", IconSizes: "any"),
+            IconPath: "_content/DoWhatta.Web.Products.KonnetIN/img/konnet-app-icon.svg", IconType: "image/svg+xml", IconSizes: "any",
+            Accent: "#E63946", HeaderLogo: "images/pictures/Konnent_Logo.png", RetiredPages: "KonnectIN"),
         new("Studio", "DoWhatta Studio", "Studio",
             typeof(DoWhatta.Web.Products.Studio.Layout.StudioLayout), ThemeProduct.appstudio),
         new("StudioMobile", "DoWhatta Studio Mobile", "Studio",
             typeof(DoWhatta.Web.Products.StudioMobile.Layout.StudioMobileMainLayout), ThemeProduct.KonnetIn),
-        // Apartments, Bewell and FieldNote are still empty Razor templates (no layout or pages yet) and the host
-        // doesn't reference them. When one gets a layout: reference its project here and add one entry.
+        // A product made only of published pages: one entry, no project. Its pages, menus and sign-up come from its
+        // own snapshot (ProductSettings:ProductId / licence); the shared app shell draws them in its colours.
+        new("FieldNote", "FieldNote", "FieldNote",
+            RuntimeLayout, ThemeProduct.KonnetIn, HasOwnAssembly: false,
+            ThemeColor: "#0F766E", BackgroundColor: "#F0FDFA", Accent: "#0F766E"),
+        // Apartments and Bewell are still empty Razor templates; the same one-entry form works for them.
     };
 
     public static IReadOnlyList<ProductModule> All => Modules;

@@ -1,0 +1,270 @@
+﻿@inherits LayoutComponentBase
+@using Higgs.Blazor
+@using Higgs.Blazor.Theme
+@using Higgs.Blazor.Components.Platform.Basic
+@using Higgs.Blazor.Components.Platform.Mobile
+@using Higgs.Blazor.Components.Platform.Mobile.Layout
+@inject HiggsAppStateService AppStateService
+@inject NavigationManager Navigation
+@inject ThemeService ThemeService
+@inject DoWhatta.Web.Platform.Service.Runtime.IRuntimeSession RuntimeSession
+@inject DoWhatta.Web.Platform.Service.Product.IProductContext ProductContext
+@implements IDisposable
+@using DoWhatta.Web.Platform.Service.Runtime
+@inject RetiredPages RetiredPages
+@inject DoWhatta.Web.Studio.Modules.ProductModule Module
+
+@* The app shell for published pages (/app/...) of every product: header, side menu and footer from the runtime
+   session's menu, branded by the product module (ProductModuleRegistry). Made from Konnet's master page. *@
+
+<HiggsTheme />
+
+<HiggsMasterPage Type="@HiggsMainPageType.Custom">
+
+    <!-- HEADER -->
+    <Header>
+        <HiggsPageHeader Title="@_pageTitle"
+                         IsDashboardPage="@IsDashboardPage"
+                         ProductType="@Module.MobileStyle"
+                         NotificationCount="@_notificationCount"
+                         LogoUrl="@Module.HeaderLogoUrl(ThemeService)"
+                         OnMenuClick="ToggleSidebar"
+                         ShowAccountButton="true"
+                         OnGoBack="GoBack"
+                         OnSetLocation="SetLocation"
+                         OnNotificationClick="HandleNotificationClick" />
+    </Header>
+
+    <!-- SIDEBAR: who is signed in and the product, then the menu entries that don't fit in the footer, by category. -->
+    <NavMenu>
+        @if (AppStateService.IsSidebarVisible)
+        {
+            <HiggsSideMenu MenuType="HiggsSlideMenuType.WithHeader"
+                           HeaderTitle="@(string.IsNullOrEmpty(_userName) ? _productName : _userName)"
+                           HeaderSubtitle="@(string.IsNullOrEmpty(_userName) ? "" : _productName)"
+                           Visible="true">
+                @foreach (var group in _sideGroups)
+                {
+                    <HiggsSideMenuList TItem="RuntimeMenuItem" Title="@(group.Title ?? "Menu")" DataSource="@group.Items"
+                                       OnClick="@(item => NavigateTo(Href(item)))">
+                        <ItemTemplate Context="item">
+                            <i class="font-14 @IconOf(item) me-2 @(IsCurrent(item) ? "color-highlight" : "")"></i>
+                            <span class="@(IsCurrent(item) ? "font-700 color-highlight" : "")">@item.Name</span>
+                        </ItemTemplate>
+                    </HiggsSideMenuList>
+                }
+                <HiggsSideMenuList TItem="string" Title="Account">
+                    <Items>
+                        <HiggsSideMenuItem Name="Sign out" Icon="fas fa-sign-out-alt" OnMenuItemClick="@(() => NavigateTo("/signout"))" />
+                    </Items>
+                </HiggsSideMenuList>
+            </HiggsSideMenu>
+        }
+    </NavMenu>
+
+    <!-- BODY -->
+    <Body>
+        @* A retired page is never drawn, so its own code (e.g. live Studio metadata reads) never runs. *@
+        @if (!_leavingRetiredPage)
+        {
+            @Body
+        }
+    </Body>
+
+    <!-- FOOTER: the user's first menu entries; "More" opens the side menu for the rest. -->
+    <Footer>
+        @if (_footer.Count > 0)
+        {
+            <HiggsFooterMenu ProductType="@Module.MobileStyle" OnItemSelected="OnFooterSelected">
+                @foreach (var item in _footer)
+                {
+                    <HiggsFooterMenuItem Name="@item.Name" Icon="@IconOf(item)" Navigate="@Href(item)" IsActive="@IsCurrent(item)" />
+                }
+                @if (_sideGroups.Count > 0)
+                {
+                    <HiggsFooterMenuItem Name="More" Icon="fas fa-bars" Navigate="@MoreKey" IsActive="@AppStateService.IsSidebarVisible" />
+                }
+            </HiggsFooterMenu>
+        }
+    </Footer>
+</HiggsMasterPage>
+
+@code {
+    #region Fields
+    // The channel this layout serves (the mobile app).
+    private const string Platform = "Mobile";
+
+    private string _pageTitle = "";
+    private string _productName = "";
+    private string _userName = "";
+    private int _notificationCount = 0; // set from a notifications service when there is one
+    #endregion
+
+    #region Computed Properties
+
+    // The user's start page (their landing route from the metadata) shows the dashboard header.
+    private bool IsDashboardPage
+    {
+        get
+        {
+            var path = "/" + Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Trim('/');
+            if (path == "/" || path == "/app") return true;
+            var landing = RuntimeSession.ViewOf(Platform)?.LandingRoute;
+            return landing != null && string.Equals(path, "/app/" + landing, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
+    #endregion
+
+    #region Lifecycle
+
+    protected override void OnInitialized()
+    {
+        LeaveRetiredPage(); // the layout stays for the /app page, so it still sets up below
+        ReadSession();
+        // The page sets its own title (page name from the snapshot); until then show the product name.
+        _pageTitle = !string.IsNullOrEmpty(AppStateService.PageTitle) ? AppStateService.PageTitle : _productName;
+
+        // Subscribe to service events
+        AppStateService.OnPageChanged += HandlePageChanged;
+        AppStateService.OnSidebarChanged += HandleSidebarChanged;
+        AppStateService.OnTitleChanged += HandleTitleChanged;
+        RuntimeSession.Changed += HandleSessionChanged;
+        Navigation.LocationChanged += OnLocationChanged; // highlight the current entry
+    }
+
+    public void Dispose()
+    {
+        AppStateService.OnPageChanged -= HandlePageChanged;
+        AppStateService.OnSidebarChanged -= HandleSidebarChanged;
+        AppStateService.OnTitleChanged -= HandleTitleChanged;
+        RuntimeSession.Changed -= HandleSessionChanged;
+        Navigation.LocationChanged -= OnLocationChanged;
+    }
+
+    /// <summary>Product, user and menu from the runtime session; the configured product name until it has loaded.</summary>
+    private void ReadSession()
+    {
+        var view = RuntimeSession.ViewOf(Platform);
+        _productName = FirstText(view?.Context.ProductContext?.Name, view?.Snapshot.ProductName, ProductContext.ProductName, Module.DisplayName);
+        _userName = FirstText(view?.Context.UserContext?.DisplayName);
+        SplitMenu(view?.Menu ?? RuntimeMenu.Empty);
+    }
+
+    // Footer: up to FooterSlots entries (one slot goes to "More" when there are others); side menu: the rest, by category.
+    private const int FooterSlots = 5;
+    private const string MoreKey = "#more";
+    private List<RuntimeMenuItem> _footer = new();
+    private List<RuntimeMenuGroup> _sideGroups = new();
+
+    private void SplitMenu(RuntimeMenu menu)
+    {
+        var links = menu.Links.ToList();
+        var inFooter = links.Count <= FooterSlots ? links.Count : FooterSlots - 1;
+        _footer = links.Take(inFooter).ToList();
+        var shown = _footer.Select(l => l.Id).ToHashSet();
+        _sideGroups = menu.Groups
+            .Select(g => g with { Items = g.Items.SelectMany(i => i.SelfAndDescendants()).Where(i => i.Route != null && !shown.Contains(i.Id)).ToList() })
+            .Where(g => g.Items.Count > 0)
+            .ToList();
+    }
+
+    private static string Href(RuntimeMenuItem item) => "/app/" + item.Route;
+
+    private static string IconOf(RuntimeMenuItem item) => item.IconClass;
+
+    private bool IsCurrent(RuntimeMenuItem item)
+    {
+        var path = Navigation.ToBaseRelativePath(Navigation.Uri).Split('?', '#')[0].Trim('/');
+        return path.StartsWith("app/", StringComparison.OrdinalIgnoreCase) && RuntimeMenu.IsCurrent(item, path[4..]);
+    }
+
+    private void OnFooterSelected(HiggsFooterMenuItem item)
+    {
+        if (Equals(item.Navigate, MoreKey)) { AppStateService.ToggleSidebar(); return; }
+        if (item.Navigate is string href) NavigateTo(href);
+    }
+
+    private void OnLocationChanged(object? sender, Microsoft.AspNetCore.Components.Routing.LocationChangedEventArgs e)
+        => InvokeAsync(() => { if (!LeaveRetiredPage()) StateHasChanged(); });
+
+    // The product's key under DoWhattaRuntime:RetiredPages.
+    private string ProductKey => Module.RetiredPagesKey;
+
+    /// <summary>On a hand-built page this product has retired (config switch), go to its /app page instead.</summary>
+    private bool _leavingRetiredPage;
+
+    private bool LeaveRetiredPage()
+    {
+        var target = RetiredPages.RedirectFor(ProductKey, Navigation.ToBaseRelativePath(Navigation.Uri));
+        _leavingRetiredPage = target != null;
+        if (target == null) return false;
+        Navigation.NavigateTo(target, replace: true);
+        return true;
+    }
+
+    private static string FirstText(params string?[] values) => values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v)) ?? "";
+
+    private void HandleSessionChanged()
+    {
+        ReadSession();
+        if (string.IsNullOrEmpty(_pageTitle)) _pageTitle = _productName;
+        InvokeAsync(StateHasChanged);
+    }
+
+    #endregion
+
+    #region Event Handlers
+
+    private void HandleTitleChanged(string newTitle)
+    {
+        _pageTitle = newTitle;
+        this.InvokeAsync(StateHasChanged);
+    }
+
+    private void HandleSidebarChanged(bool visible)
+    {
+        InvokeAsync(StateHasChanged);
+    }
+
+    private void HandlePageChanged(string newPage)
+    {
+       
+        InvokeAsync(StateHasChanged);
+    }
+
+    #endregion
+
+    #region Header & Navigation Actions
+
+    private void ToggleSidebar() => AppStateService.ToggleSidebar();
+    private void GoBack() => AppStateService.GoBack();
+    private void SetLocation() => Console.WriteLine("📍 Set Location Triggered");
+
+    private void HandleNotificationClick()
+    {
+        Console.WriteLine("🔔 Notification Clicked");
+        // TODO: Navigate to notifications page or show notification panel
+    }
+
+    private void NavigateTo(string path)
+    {
+        AppStateService.HideSidebar();
+        Navigation.NavigateTo(path);
+    }
+
+    private bool IsActivePage(string path)
+    {
+        return Navigation.Uri.Contains(path, StringComparison.OrdinalIgnoreCase);
+    }
+
+    private void HandleFooterNavigation(HiggsFooterMenuItem item)
+    {
+        if (item?.Navigate != null)
+        {
+            Navigation.NavigateTo(item.Navigate.ToString());
+        }
+    }
+
+    #endregion
+}

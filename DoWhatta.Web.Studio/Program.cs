@@ -40,6 +40,8 @@ builder.Services.AddHostedService<DoWhatta.Web.Studio.Services.LicenseRecheckSer
 // Product module (pages assembly, default layout, Higgs theme) from the product code
 var productModule = DoWhatta.Web.Studio.Modules.ProductModuleRegistry.Resolve(productSettings?.ProductVariant);
 builder.Services.AddSingleton(productModule);
+// A product made only of published pages signs people in from its public pages (no sign-in page of its own).
+builder.Services.AddSingleton(new DoWhatta.Web.Platform.Service.Runtime.RuntimeSignInOptions { SignInFromPublicPages = !productModule.HasOwnAssembly && !string.IsNullOrEmpty(productModule.Code) });
 builder.Services.AddScoped<ThemeService>(sp => new ThemeService { Product = productModule.Theme });
 
 builder.Services.AddScoped<IStudio, StudioServices>();
@@ -95,5 +97,9 @@ var razorComponentsBuilder = app.MapRazorComponents<App>()
 // Add the product module's page assembly (see ProductModuleRegistry)
 if (productModule.AdditionalAssemblies.Count > 0)
     razorComponentsBuilder.AddAdditionalAssemblies(productModule.AdditionalAssemblies.ToArray());
+
+// Without a project of its own a product has no page at "/": its app (and its public sign-in pages) is at /app.
+if (!productModule.HasOwnAssembly && !string.IsNullOrEmpty(productModule.Code))
+    app.MapGet("/", () => Results.Redirect("/app"));
 
 app.Run();

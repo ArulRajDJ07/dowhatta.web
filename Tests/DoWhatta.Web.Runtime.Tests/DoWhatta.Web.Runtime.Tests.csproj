@@ -17,6 +17,8 @@
 
   <ItemGroup>
     <ProjectReference Include="..\..\DoWhatta.Web.Platform\DoWhatta.Web.Platform.csproj" />
+    <!-- The host, for its product registry (8.5) -->
+    <ProjectReference Include="..\..\DoWhatta.Web.Studio\DoWhatta.Web.Studio.csproj" />
   </ItemGroup>
 
   <ItemGroup>
