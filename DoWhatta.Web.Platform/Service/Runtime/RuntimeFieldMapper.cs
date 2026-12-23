@@ -51,6 +51,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         /// <summary>The Higgs type for a snapshot field; a text box when the name is unknown.</summary>
         public static HiggsFieldType FieldType(string? name) => TryFieldType(name, out var t) ? t : HiggsFieldType.TextBox;
 
+        /// <summary>Where <see cref="ToHiggsField"/> keeps the field's optionsJson as written (HiggsField.Parameters).</summary>
+        public const string MetadataOptionsKey = "metadataOptionsJson";
+
         /// <summary>One snapshot field as a Higgs control model, inside section <paramref name="sectionId"/>.</summary>
         public static HiggsField ToHiggsField(this FieldDto field, long sectionId)
         {
@@ -79,6 +82,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 DataLookupJson = LookupJsonFor(field.OptionsSource),
                 ValidationRulesJson = field.ValidationRulesJson,
                 RenderConditionExpression = field.RenderConditionExpression,
+                // The options as the metadata wrote them, with keys the Higgs controls don't read (a choice card's icon
+                // and description, a document card's icon), for full-screen flow steps (RuntimeScreen).
+                Parameters = string.IsNullOrWhiteSpace(field.OptionsJson) ? new() : new() { [MetadataOptionsKey] = field.OptionsJson },
             };
         }
 

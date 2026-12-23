@@ -33,7 +33,7 @@
             {
                 @foreach (var role in Roles.Where(r => r.IsEnabled))
                 {
-                    <div class="role-card @GetCardClass()" @onclick="() => HandleRoleClick(role.Role)">
+                    <div class="role-card @GetCardClass()" @onclick="() => HandleRoleClick(role)">
                         <div class="role-card-content">
                             <div class="role-icon">
                                 @if (!string.IsNullOrWhiteSpace(role.IconPath))
@@ -78,6 +78,8 @@
     [Parameter] public bool ShowBackButton { get; set; } = true;
     [Parameter] public EventCallback<PartnerRole> OnRoleSelected { get; set; }
     [Parameter] public EventCallback OnBackClicked { get; set; }
+    /// <summary>The card tapped, for roles that come from metadata (RoleOption.Value).</summary>
+    [Parameter] public EventCallback<RoleOption> OnOptionSelected { get; set; }
 
     private string GetProductClass()
     {
@@ -103,9 +105,10 @@
         return ProductType == Product.Konnect ? "konnect-overlay" : "default-overlay";
     }
 
-    private async Task HandleRoleClick(PartnerRole role)
+    private async Task HandleRoleClick(RoleOption role)
     {
-        await OnRoleSelected.InvokeAsync(role);
+        await OnRoleSelected.InvokeAsync(role.Role);
+        await OnOptionSelected.InvokeAsync(role);
     }
 
     private async Task HandleBackClick()

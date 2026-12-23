@@ -18,6 +18,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         /// <summary>The list row a row link or row action is for: {{Row.x}}.</summary>
         public System.Text.Json.JsonElement? Row { get; init; }
 
+        /// <summary>The flow's values when the page opened ({{Session.x}}), e.g. a choice made on an earlier step.</summary>
+        public IReadOnlyDictionary<string, string?> Session { get; init; } = new Dictionary<string, string?>();
+
         /// <summary>The values for an address such as "/app/tasks/7?tab=notes": the query here, route values via <see cref="Route"/>.</summary>
         public static RuntimeTemplateValues For(string? currentPath, string? userId, DateTimeOffset now)
         {

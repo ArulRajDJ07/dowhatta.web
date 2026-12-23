@@ -23,6 +23,9 @@
 
     <!-- HEADER -->
     <Header>
+        @* A full-screen flow step (sign-up, onboarding) hides the header and footer: RuntimePage says so. *@
+        @if (AppStateService.IsHeaderVisible)
+        {
         <HiggsPageHeader Title="@_pageTitle"
                          IsDashboardPage="@IsDashboardPage"
                          ProductType="@Module.MobileStyle"
@@ -33,6 +36,7 @@
                          OnGoBack="GoBack"
                          OnSetLocation="SetLocation"
                          OnNotificationClick="HandleNotificationClick" />
+        }
     </Header>
 
     <!-- SIDEBAR: who is signed in and the product, then the menu entries that don't fit in the footer, by category. -->
@@ -64,6 +68,11 @@
 
     <!-- BODY -->
     <Body>
+        @if (!AppStateService.IsHeaderVisible)
+        {
+            @* The master page keeps an empty footer bar; a full-screen flow step has none. *@
+            <style>#footer-menu { display: none !important; }</style>
+        }
         @* A retired page is never drawn, so its own code (e.g. live Studio metadata reads) never runs. *@
         @if (!_leavingRetiredPage)
         {
@@ -73,7 +82,7 @@
 
     <!-- FOOTER: the user's first menu entries; "More" opens the side menu for the rest. -->
     <Footer>
-        @if (_footer.Count > 0)
+        @if (_footer.Count > 0 && AppStateService.IsHeaderVisible)
         {
             <HiggsFooterMenu ProductType="@Module.MobileStyle" OnItemSelected="OnFooterSelected">
                 @foreach (var item in _footer)
@@ -129,15 +138,19 @@
         AppStateService.OnPageChanged += HandlePageChanged;
         AppStateService.OnSidebarChanged += HandleSidebarChanged;
         AppStateService.OnTitleChanged += HandleTitleChanged;
+        AppStateService.OnHeaderVisibilityChanged += HandleHeaderVisibilityChanged;
         RuntimeSession.Changed += HandleSessionChanged;
         Navigation.LocationChanged += OnLocationChanged; // highlight the current entry
     }
+
+    private void HandleHeaderVisibilityChanged(bool visible) => InvokeAsync(StateHasChanged);
 
     public void Dispose()
     {
         AppStateService.OnPageChanged -= HandlePageChanged;
         AppStateService.OnSidebarChanged -= HandleSidebarChanged;
         AppStateService.OnTitleChanged -= HandleTitleChanged;
+        AppStateService.OnHeaderVisibilityChanged -= HandleHeaderVisibilityChanged;
         RuntimeSession.Changed -= HandleSessionChanged;
         Navigation.LocationChanged -= OnLocationChanged;
     }

@@ -1,0 +1,47 @@
+@using Higgs.Blazor
+@inherits HiggsComponent
+
+@* The frame of one full-screen sign-up step: the picture behind it, the top bar with the back arrow and the flow's
+   name, and the step itself. Made from the Field Partner registration screens, for any flow. *@
+<div class="field-partner-registration @GetContainerClass()">
+    @if (!string.IsNullOrWhiteSpace(BackgroundImage))
+    {
+        <div class="caption-bg" style="@BackgroundImage"></div>
+    }
+
+    @if (ShowBackButton || !string.IsNullOrWhiteSpace(HeaderTitle))
+    {
+        <div class="registration-header">
+            @if (ShowBackButton)
+            {
+                <button class="back-button" aria-label="Back" @onclick="() => OnBack.InvokeAsync()">
+                    <i class="fa fa-arrow-left"></i>
+                </button>
+            }
+            <h2 class="registration-title">@HeaderTitle</h2>
+        </div>
+    }
+
+    @if (Step is > 0 && Steps is > 0)
+    {
+        <div class="step-indicator" aria-label="@($"Step {Step} of {Steps}")">@Step / @Steps</div>
+    }
+
+    <div class="registration-content">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter] public string HeaderTitle { get; set; }
+    /// <summary>A CSS background (ThemeService.backgroundImage) for the picture behind the step.</summary>
+    [Parameter] public string BackgroundImage { get; set; }
+    [Parameter] public bool ShowBackButton { get; set; } = true;
+    [Parameter] public int? Step { get; set; }
+    [Parameter] public int? Steps { get; set; }
+    [Parameter] public Product ProductType { get; set; } = Product.Konnect;
+    [Parameter] public RenderFragment ChildContent { get; set; }
+    [Parameter] public EventCallback OnBack { get; set; }
+
+    private string GetContainerClass() => ProductType == Product.Konnect ? "konnect-theme" : "default-theme";
+}

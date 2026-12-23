@@ -75,3 +75,42 @@ public class RuntimeConditionsTests
         Assert.True(page.IsShown(Field(page, "NoiseRestrictionTime")));
     }
 }
+
+/// <summary>Render conditions that read a value an earlier step of the flow kept ({{Session.x}}).</summary>
+public class RuntimeSessionConditionTests
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    private static (HiggsDynamicPageModel Page, HiggsField Licence) Documents(string? vehicle)
+    {
+        var snapshot = JsonSerializer.Deserialize<ApplicationContextSnapshotDto>(
+            File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "snapshot.org1.json")), Json)!;
+        var (feature, page) = snapshot.Features.SelectMany(f => f.Pages.Select(p => (f, p))).First(x => x.p.Route == "apartments/add");
+        var field = page.Sections.SelectMany(s => s.Fields).First(f => f.EntityFieldName == "NoiseRestrictionTime");
+        field.RenderConditionExpression = "{{Session.VehicleType}} == 'Bike'";
+        field.IsRequired = true;
+        var session = new Dictionary<string, string?>();
+        if (vehicle != null) session["VehicleType"] = vehicle;
+        var values = RuntimeTemplateValues.For(null, "u-1", DateTimeOffset.UtcNow) with { Session = session };
+        var model = RuntimePageBuilder.Build(new RuntimePageRef(feature, page), "6", "Mobile", values: values);
+        return (model, model.EditableFields.First(f => f.EntityFieldName == "NoiseRestrictionTime"));
+    }
+
+    [Theory]
+    [InlineData("Bike", true)]
+    [InlineData("No Vehicle", false)]
+    [InlineData("Electric Bike", false)]
+    public void A_field_shows_by_a_choice_made_on_an_earlier_step(string vehicle, bool shown)
+    {
+        var (page, licence) = Documents(vehicle);
+        Assert.Equal(shown, page.IsShown(licence));
+        Assert.Equal(shown, RuntimePageBuilder.MissingRequired(page).Contains(licence.DisplayName));
+    }
+
+    [Fact]
+    public void With_no_earlier_choice_the_field_stays_hidden()
+    {
+        var (page, licence) = Documents(null);
+        Assert.False(page.IsShown(licence));
+    }
+}

@@ -21,16 +21,15 @@
                 </div>
             </div>
 
-            <h1 class="complete-title">Congratulations!</h1>
+            <h1 class="complete-title">@Title</h1>
             <p class="complete-description">
-                Your profile is under review.<br/>
-                We will notify you once approved.
+                @((MarkupString)DescriptionMarkup)
             </p>
 
             <div class="action-section">
                 <button class="btn-primary @GetButtonClass()" 
                         @onclick="HandleContinue">
-                    Done
+                    @ButtonText
                 </button>
             </div>
         </div>
@@ -47,6 +46,11 @@
     [Parameter] public bool ShowHomeButton { get; set; } = false;
     [Parameter] public EventCallback OnContinue { get; set; }
     [Parameter] public EventCallback OnGoHome { get; set; }
+    // Texts, so a flow from metadata can word the step its own way; the defaults are this screen's own.
+    [Parameter] public string Title { get; set; } = "Congratulations!";
+    /// <summary>Safe markup (the caller encodes any text it was given); line breaks as &lt;br/&gt;.</summary>
+    [Parameter] public string DescriptionMarkup { get; set; } = "Your profile is under review.<br/>We will notify you once approved.";
+    [Parameter] public string ButtonText { get; set; } = "Done";
 
     private string FormattedMobileNumber
     {

@@ -4,9 +4,9 @@
 
 <div class="otp-verification-wrapper">
     <div class="verification-header">
-        <h1 class="verification-title">OTP Verification</h1>
+        <h1 class="verification-title">@Title</h1>
         <p class="verification-description">
-            Enter the 6-digit code sent to<br/>
+            @Description<br/>
             <strong>@CountryCode @FormattedMobileNumber</strong>
         </p>
     </div>
@@ -30,9 +30,9 @@
                 }
             </div>
 
-            @if (!string.IsNullOrEmpty(errorMessage))
+            @if (!string.IsNullOrEmpty(errorMessage ?? Error))
             {
-                <p class="error-message">@errorMessage</p>
+                <p class="error-message">@(errorMessage ?? Error)</p>
             }
         </div>
 
@@ -54,15 +54,15 @@
         <div class="action-section">
             <button class="btn-primary @GetButtonClass()" 
                     @onclick="HandleVerifyOTP"
-                    disabled="@(!IsOTPComplete())">
-                Verify OTP
+                    disabled="@(!IsOTPComplete() || IsBusy)">
+                @ButtonText
             </button>
         </div>
 
         <div class="info-section">
             <div class="info-box">
                 <i class="fa fa-info-circle"></i>
-                <p>Please check your SMS for the verification code</p>
+                <p>@Note</p>
             </div>
         </div>
     </div>
@@ -79,6 +79,15 @@
     [Parameter] public EventCallback<string> OnVerify { get; set; }
     [Parameter] public EventCallback OnResend { get; set; }
     [Parameter] public EventCallback OnBack { get; set; }
+    // Texts, so a flow from metadata can word the step its own way; the defaults are this screen's own.
+    [Parameter] public string Title { get; set; } = "OTP Verification";
+    [Parameter] public string Description { get; set; } = "Enter the 6-digit code sent to";
+    [Parameter] public string ButtonText { get; set; } = "Verify OTP";
+    [Parameter] public string Note { get; set; } = "Please check your SMS for the verification code";
+    /// <summary>A message from outside, e.g. the code was wrong.</summary>
+    [Parameter] public string Error { get; set; }
+    /// <summary>True while the code is being checked: the button waits.</summary>
+    [Parameter] public bool IsBusy { get; set; }
 
     private string[] otpDigits = new string[6];
     private ElementReference[] otpInputs = new ElementReference[6];
@@ -140,7 +149,7 @@
         }
 
         var otpValue = string.Join("", otpDigits);
-        errorMessage = string.Empty;
+        errorMessage = null;
         await OnVerify.InvokeAsync(otpValue);
     }
 
@@ -148,7 +157,7 @@
     {
         otpSentTime = DateTime.UtcNow;
         otpDigits = new string[6];
-        errorMessage = string.Empty;
+        errorMessage = null;
         await OnResend.InvokeAsync();
     }
 

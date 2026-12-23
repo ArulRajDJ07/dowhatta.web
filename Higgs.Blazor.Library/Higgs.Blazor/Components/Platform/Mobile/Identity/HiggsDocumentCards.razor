@@ -1,0 +1,161 @@
+@using Higgs.Blazor
+@using Higgs.Blazor.Common
+@using Higgs.Blazor.Models
+@using Microsoft.AspNetCore.Components.Forms
+@inherits HiggsComponent
+@inject IServiceProvider Services
+
+@* A full-screen documents step: one card per file field, uploaded as soon as a file is chosen (IHiggsFileUploader),
+   and Next once every required card has its file. Made from the Field Partner documents screen, for any flow. *@
+<div class="document-upload-wrapper">
+    <div class="upload-header">
+        <h1 class="upload-title">@Title</h1>
+        <p class="upload-description">@Description</p>
+    </div>
+
+    <div class="document-upload-container @GetProductClass()">
+        <div class="document-upload-content">
+            <div class="document-items">
+                @foreach (var item in Items ?? new())
+                {
+                    var state = StateOf(item);
+                    <label class="document-card @GetCardClass()">
+                        <div class="document-card-content">
+                            <div class="document-icon">
+                                <i class="@(string.IsNullOrWhiteSpace(item.Icon) ? "fa fa-file" : item.Icon)"></i>
+                            </div>
+                            <div class="document-text">
+                                <h3 class="document-title">@item.Field.DisplayName</h3>
+                                @if (state.Error != null || item.Field.ErrorMessage != null)
+                                {
+                                    <p class="document-description document-error">@(state.Error ?? item.Field.ErrorMessage)</p>
+                                }
+                                else if (state.Uploading)
+                                {
+                                    <p class="document-description">Uploading...</p>
+                                }
+                                else if (HasFile(item))
+                                {
+                                    <p class="document-description">@(state.FileName ?? "File attached")</p>
+                                }
+                                else
+                                {
+                                    <p class="document-description">@(string.IsNullOrWhiteSpace(item.Hint) ? item.Field.Tooltip : item.Hint)</p>
+                                }
+                            </div>
+                            <div class="document-action">
+                                @if (HasFile(item) && !state.Uploading)
+                                {
+                                    <i class="fa fa-check-circle success-icon"></i>
+                                }
+                                else
+                                {
+                                    <i class="fa fa-chevron-right chevron-icon"></i>
+                                }
+                            </div>
+                        </div>
+                        <InputFile OnChange="@(e => Choose(item, e))" accept="@AcceptOf(item)" class="file-input" aria-label="@item.Field.DisplayName" />
+                    </label>
+                }
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Note))
+            {
+                <div class="info-section">
+                    <div class="info-box">
+                        <i class="fa fa-shield-alt"></i>
+                        <p>@Note</p>
+                    </div>
+                </div>
+            }
+
+            @if (!string.IsNullOrEmpty(Error))
+            {
+                <p class="document-error text-center">@Error</p>
+            }
+
+            <div class="action-section">
+                <button class="btn-primary @GetButtonClass()" @onclick="Next" disabled="@(!Ready() || IsBusy)">
+                    @ButtonText
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; }
+    [Parameter] public string Description { get; set; }
+    [Parameter] public List<HiggsDocumentItem> Items { get; set; }
+    [Parameter] public string Note { get; set; }
+    [Parameter] public string ButtonText { get; set; } = "Next";
+    [Parameter] public string Error { get; set; }
+    [Parameter] public bool IsBusy { get; set; }
+    [Parameter] public long MaxFileSizeInBytes { get; set; } = 5 * 1024 * 1024;
+    [Parameter] public Product ProductType { get; set; } = Product.Konnect;
+    [Parameter] public EventCallback OnSubmit { get; set; }
+
+    private sealed class CardState
+    {
+        public bool Uploading;
+        public string FileName;
+        public string Error;
+    }
+
+    private readonly Dictionary<HiggsField, CardState> _states = new();
+    private CardState StateOf(HiggsDocumentItem item) => _states.TryGetValue(item.Field, out var s) ? s : _states[item.Field] = new CardState();
+
+    private IHiggsFileUploader Uploader => Services.GetService(typeof(IHiggsFileUploader)) as IHiggsFileUploader;
+
+    private static bool HasFile(HiggsDocumentItem item) => !string.IsNullOrWhiteSpace(item.Field.Value);
+
+    private string AcceptOf(HiggsDocumentItem item)
+        => !string.IsNullOrWhiteSpace(item.Accept) ? item.Accept : Uploader?.AcceptFor(item.Field) ?? "image/*,.pdf";
+
+    private bool Ready() => (Items ?? new()).All(i => !StateOf(i).Uploading && (!i.Field.IsRequired || HasFile(i)));
+
+    private async Task Choose(HiggsDocumentItem item, InputFileChangeEventArgs e)
+    {
+        var state = StateOf(item);
+        state.Error = null;
+        item.Field.ErrorMessage = null;
+        var file = e.File;
+        if (file.Size > MaxFileSizeInBytes)
+        {
+            state.Error = $"Choose a file of {MaxFileSizeInBytes / (1024 * 1024)} MB or less.";
+            return;
+        }
+        if (Uploader is not { } uploader)
+        {
+            item.Field.Value = file.Name;
+            state.FileName = file.Name;
+            return;
+        }
+        // Until the upload finishes the field is empty, so Next can't pass with no file.
+        item.Field.Value = null;
+        state.Uploading = true;
+        StateHasChanged();
+        var result = await uploader.UploadAsync(item.Field, file);
+        state.Uploading = false;
+        if (result.FileId != null)
+        {
+            item.Field.Value = result.FileId;
+            state.FileName = file.Name;
+        }
+        else
+        {
+            state.FileName = null;
+            state.Error = result.Error ?? "The upload failed. Please try again.";
+        }
+        await item.Field.ValueChanged.InvokeAsync(item.Field.Value);
+    }
+
+    private async Task Next()
+    {
+        if (Ready()) await OnSubmit.InvokeAsync();
+    }
+
+    private string GetProductClass() => ProductType == Product.Konnect ? "konnect-theme" : "default-theme";
+    private string GetButtonClass() => ProductType == Product.Konnect ? "btn-konnect" : "btn-default";
+    private string GetCardClass() => ProductType == Product.Konnect ? "konnect-card" : "default-card";
+}

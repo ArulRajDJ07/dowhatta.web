@@ -4,14 +4,14 @@
 
 <div class="mobile-entry-wrapper">
     <div class="entry-header">
-        <h1 class="entry-title">Enter Mobile</h1>
-        <p class="entry-description">Enter your mobile number to continue</p>
+        <h1 class="entry-title">@Title</h1>
+        <p class="entry-description">@Description</p>
     </div>
 
     <div class="mobile-entry-container @GetProductClass()">
         <div class="mobile-entry-content">
             <div class="mobile-input-section">
-                <label class="input-label">Mobile Number</label>
+                <label class="input-label">@Label</label>
                 <div class="mobile-input-group">
                     <div class="country-code">
                         <img src="https://flagcdn.com/w20/in.png" alt="India" class="flag-icon" />
@@ -26,24 +26,24 @@
                            pattern="[0-9]*"
                            inputmode="numeric" />
                 </div>
-                @if (!string.IsNullOrEmpty(errorMessage))
+                @if (!string.IsNullOrEmpty(errorMessage ?? Error))
                 {
-                    <p class="error-message">@errorMessage</p>
+                    <p class="error-message">@(errorMessage ?? Error)</p>
                 }
             </div>
 
             <div class="action-section">
                 <button class="btn-primary @GetButtonClass()" 
                         @onclick="HandleGetOTP"
-                        disabled="@(!IsValidMobile())">
-                    Get OTP
+                        disabled="@(!IsValidMobile() || IsBusy)">
+                    @ButtonText
                 </button>
             </div>
 
             <div class="info-section">
                 <div class="info-box">
                     <i class="fa fa-shield-alt"></i>
-                    <p>Your mobile number is safe and secure with us.</p>
+                    <p>@Note</p>
                 </div>
             </div>
         </div>
@@ -57,6 +57,16 @@
     [Parameter] public string BackgroundImage { get; set; }
     [Parameter] public EventCallback<string> OnSubmit { get; set; }
     [Parameter] public EventCallback OnBack { get; set; }
+    // Texts, so a flow from metadata can word the step its own way; the defaults are this screen's own.
+    [Parameter] public string Title { get; set; } = "Enter Mobile";
+    [Parameter] public string Description { get; set; } = "Enter your mobile number to continue";
+    [Parameter] public string Label { get; set; } = "Mobile Number";
+    [Parameter] public string ButtonText { get; set; } = "Get OTP";
+    [Parameter] public string Note { get; set; } = "Your mobile number is safe and secure with us.";
+    /// <summary>A message from outside, e.g. the server could not send the code.</summary>
+    [Parameter] public string Error { get; set; }
+    /// <summary>True while the number is being sent: the button waits.</summary>
+    [Parameter] public bool IsBusy { get; set; }
 
     private string currentMobileNumber;
     private string errorMessage;
@@ -85,7 +95,7 @@
             return;
         }
 
-        errorMessage = string.Empty;
+        errorMessage = null;
         var cleanNumber = currentMobileNumber.Replace(" ", "");
         await OnSubmit.InvokeAsync(cleanNumber);
     }

@@ -12,6 +12,13 @@
 @inject DoWhatta.Web.Studio.Modules.ProductModule Module
 
 @* Every published page of every product: the shared loader opens it, Higgs draws it, the product module (ProductModuleRegistry) brands it. Nothing here is specific to one page or product. *@
+@if (_load.Screen is { } screen && _load.Page is { } flowPage)
+{
+    @* A step of a flow (sign-up, onboarding): full screen, from the page's workflowJson "screen". *@
+    <RuntimeFlowScreen @key="flowPage" Screen="screen" Page="flowPage" Notice="@_screenError" IsSaving="_saving" OnSubmit="Save" />
+}
+else
+{
 <HiggsDynamicPage Model="_load.Page" IsLoading="_load.IsPending" Error="@_load.Error" ErrorTitle="@(_load.Forbidden ? "No access (403)" : null)"
                   Notice="@_notice" OnSave="Save" IsSaving="_saving" DraftKey="@($"{Platform}/{Route}")" OnItemAction="RunItemAction" OnRefresh="Reload" Accent="@Module.AccentColor">
     <ErrorAction>
@@ -25,11 +32,21 @@
         }
     </ErrorAction>
 </HiggsDynamicPage>
+}
 
 @implements IDisposable
 
 @code {
-    public void Dispose() => _visitCts?.Cancel();
+    public void Dispose()
+    {
+        _visitCts?.Cancel();
+        if (_hidHeader) AppStateService.ShowHeader();
+    }
+
+    // True while this page hides the app header for a flow step, so leaving gives it back.
+    private bool _hidHeader;
+    // Why the last save of a flow step didn't go through.
+    private string? _screenError;
 
     [Parameter] public string? Route { get; set; }
 
@@ -78,6 +95,13 @@
         }
         _load = load;
         _notice = load.Notice;
+        _screenError = null;
+        var fullScreen = load.Screen != null && load.Page != null;
+        if (fullScreen != _hidHeader)
+        {
+            if (fullScreen) AppStateService.HideHeader(); else AppStateService.ShowHeader();
+            _hidHeader = fullScreen;
+        }
         if (load.Page != null) AppStateService.SetCustomTitle(load.Page.Title);
     }
 
@@ -90,6 +114,7 @@
         {
             var outcome = await Saver.SaveAsync(page, _load.Save, _load.Values ?? RuntimeTemplateValues.For(null, null, DateTimeOffset.UtcNow), _visitCts?.Token ?? default);
             _notice = outcome.Notice;
+            _screenError = outcome.Saved || outcome.NavigateTo != null ? null : outcome.Notice;
             if (outcome.NavigateTo is { } next)
             {
                 // Where the page's routeRules say to go next ("" is the user's landing page), on the same platform.

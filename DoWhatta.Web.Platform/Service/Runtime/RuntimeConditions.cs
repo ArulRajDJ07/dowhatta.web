@@ -7,7 +7,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     /// <summary>
     /// Field render conditions (renderConditionExpression), checked by the rule checker (7.3) against the page as it
     /// stands: Fields (every input's current value by entityFieldName, hidden ones too), Route and Query (the address),
-    /// and User (id). A field with no condition always shows; one whose condition can't be read shows too, so a
+    /// User (id) and Session (the flow's values from earlier steps, e.g. {{Session.VehicleType}} == 'Bike'). A field with no condition always shows; one whose condition can't be read shows too, so a
     /// mistake in metadata never hides an input.
     /// </summary>
     public static class RuntimeConditions
@@ -22,6 +22,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             var route = new Dictionary<string, object?>(query, StringComparer.OrdinalIgnoreCase);
             foreach (var kv in values.Route) route[kv.Key] = kv.Value;
             var user = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase) { ["id"] = values.UserId };
+            var session = values.Session.ToDictionary(kv => kv.Key, kv => (object?)kv.Value, StringComparer.OrdinalIgnoreCase);
 
             return field =>
             {
@@ -32,6 +33,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                     ["Route"] = route,
                     ["Query"] = query,
                     ["User"] = user,
+                    ["Session"] = session,
                 };
                 return !RuleEvaluator.TryEvaluate(field.RenderConditionExpression, scopes, out var shown, out _) || shown;
             };
