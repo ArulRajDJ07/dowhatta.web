@@ -41,7 +41,7 @@
 
             @foreach (var section in Model.Sections)
             {
-                <HiggsDynamicSectionView @key="section" Section="@section" RenderMode="@RenderMode"
+                <HiggsDynamicSectionView @key="section" Section="@section" RenderMode="@RenderMode" IsShown="@Model.IsShown"
                                          OnItemAction="OnItemAction" OnRefresh="OnRefresh" />
             }
 
