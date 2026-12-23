@@ -61,6 +61,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 foreach (var field in model.Sections.SelectMany(s => s.Cells).Select(c => c.Field).OfType<HiggsField>())
                     field.IsReadOnly = true;
             }
+            model.FieldCheck = RuntimeValidation.Check;
             model.FieldCondition = RuntimeConditions.For(model, values ?? RuntimeTemplateValues.For(null, null, DateTimeOffset.UtcNow));
             model.MarkClean();
             return model;

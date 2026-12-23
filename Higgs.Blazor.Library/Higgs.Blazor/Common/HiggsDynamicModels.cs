@@ -129,6 +129,22 @@ namespace Higgs.Blazor.Common
         /// </summary>
         public System.Func<HiggsField, bool>? FieldCondition { get; set; }
 
+        /// <summary>Checks one field's value (null when fine). Once a field shows a message, it is checked again on each change.</summary>
+        public System.Func<HiggsField, string?>? FieldCheck { get; set; }
+
+        /// <summary>Checks again every field that shows a message, so a message goes as soon as the value is fixed.</summary>
+        public void RecheckErrors()
+        {
+            foreach (var field in EditableFields.Where(f => f.ErrorMessage != null))
+                field.ErrorMessage = IsShown(field) ? FieldCheck?.Invoke(field) : null;
+        }
+
+        /// <summary>Removes every field message.</summary>
+        public void ClearErrors()
+        {
+            foreach (var field in EditableFields) field.ErrorMessage = null;
+        }
+
         /// <summary>True when the field shows now.</summary>
         public bool IsShown(HiggsField field) => FieldCondition?.Invoke(field) ?? true;
 

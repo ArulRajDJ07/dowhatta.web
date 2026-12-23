@@ -78,10 +78,12 @@
 
     private void Save()
     {
-        var missing = RuntimePageBuilder.MissingRequired(_load.Page!);
-        var invalid = RuntimeFormValues.Read(_load.Page!).Invalid;
-        _notice = missing.Count > 0 ? "Please fill in: " + string.Join(", ", missing)
-            : invalid.Count > 0 ? "Please check: " + string.Join(", ", invalid)
+        var page = _load.Page!;
+        page.ClearErrors();
+        var errors = RuntimeValidation.Check(page);
+        foreach (var (field, message) in errors) field.ErrorMessage = message;
+        _notice = errors.Count == 1 ? "Please fix the field marked below."
+            : errors.Count > 1 ? $"Please fix the {errors.Count} fields marked below."
             : "Looks good. Saving isn't connected to the API yet.";
     }
 }

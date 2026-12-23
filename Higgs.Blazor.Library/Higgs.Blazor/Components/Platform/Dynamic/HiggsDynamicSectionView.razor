@@ -252,6 +252,10 @@
                         @if (cell.Field != null)
                         {
                             <HiggsFormBuilder TField="HiggsField" FormBuilderType="HiggsFormBuilderType.Form" Field="@cell.Field" RenderMode="@RenderMode" />
+                            @if (!string.IsNullOrEmpty(cell.Field.ErrorMessage))
+                            {
+                                <small class="higgs-field-error text-danger d-block mt-n1 mb-1" role="alert">@cell.Field.ErrorMessage</small>
+                            }
                         }
                         else if (cell.Value != null)
                         {
