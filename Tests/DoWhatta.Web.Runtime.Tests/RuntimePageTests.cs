@@ -51,6 +51,10 @@ public class RuntimePageTests
         Assert.True(Value(s, "Completed").IsStat);
         Assert.Equal(40, Value(s, "Progress").Percent);
 
+        // Digits the API sends as text (a mobile number) are text, not a big count.
+        var text = RuntimePageBuilder.Build(match, "6", "Mobile", new Dictionary<long, RuntimeSectionData> { [progress.SectionId] = new(false, Parse("""{"completed":"9000000001","total":5,"percent":40}""")) });
+        Assert.False(Value(text.Sections.First(x => x.Title == "Today's progress"), "Completed").IsStat);
+
         var actions = model.Sections.First(x => x.Title == "Quick actions");
         Assert.Equal("/app/apartments/add", Value(actions, "Add apartment").Href);
         Assert.False(model.CanSave);

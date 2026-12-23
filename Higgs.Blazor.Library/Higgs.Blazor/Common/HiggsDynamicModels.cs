@@ -108,6 +108,8 @@ namespace Higgs.Blazor.Common
         public string? BodyJson { get; set; }
         /// <summary>Asked before sending; null sends straight away.</summary>
         public string? Confirm { get; set; }
+        /// <summary>"success" (green), "danger" (red), or null for the usual button; the colours come from the theme.</summary>
+        public string? Style { get; set; }
     }
 
     public class HiggsDynamicPageModel

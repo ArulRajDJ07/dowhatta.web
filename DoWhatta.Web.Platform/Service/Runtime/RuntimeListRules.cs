@@ -8,15 +8,18 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     /// <code>
     /// {"events":{"OnLoad":[…],"OnRowClick":[{"action":"navigate","route":"tasks/detail?id={{Row.id}}"}]},
     ///  "rowActions":[{"key":"done","label":"Mark done","httpMethod":"PATCH","url":"/api/product/partnertask/{{Row.id}}/status",
-    ///                 "body":{"status":"Completed"},"confirm":"Mark this task done?","hideWhen":{"status":"Completed"}}],
+    ///                 "body":{"status":"Completed"},"confirm":"Mark this task done?","hideWhen":{"status":"Completed"},
+    ///                 "style":"success"}],
     ///  "list":{"search":true,"emptyText":"No tasks today"}}
     /// </code>
+    /// "style" is optional: "success" (green) or "danger" (red), drawn in the theme's colours; anything else is the usual button.
     /// {{Row.x}} is the row's own value (any {{…}} OnLoad allows works too). A row whose values a rule needs but
     /// doesn't have gets no link or no button for it. Nothing here is specific to one product.
     /// </summary>
     public sealed class RuntimeListRules
     {
         private static readonly HashSet<string> Methods = new(StringComparer.OrdinalIgnoreCase) { "POST", "PUT", "PATCH", "DELETE" };
+        private static readonly HashSet<string> Styles = new(StringComparer.OrdinalIgnoreCase) { "success", "danger" };
 
         public string? RowRoute { get; private init; }
         public List<RowAction> Actions { get; private init; } = new();
@@ -25,7 +28,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         /// <summary>What an empty list says, from metadata ("list.emptyText"), or null for the default.</summary>
         public string? EmptyText { get; private init; }
 
-        public sealed record RowAction(string Key, string Label, string Method, string Url, JsonElement? Body, string? Confirm, Dictionary<string, string> HideWhen);
+        public sealed record RowAction(string Key, string Label, string Method, string Url, JsonElement? Body, string? Confirm, Dictionary<string, string> HideWhen, string? Style = null);
 
         public static readonly RuntimeListRules None = new();
 
@@ -53,7 +56,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                         if (RuntimePageBuilder.Lookup(a, "hideWhen") is { ValueKind: JsonValueKind.Object } h)
                             foreach (var p in h.EnumerateObject()) hide[p.Name] = Text(p.Value) ?? "";
                         actions.Add(new RowAction(Str(a, "key") ?? $"action{i}", label, method.ToUpperInvariant(), url,
-                            RuntimePageBuilder.Lookup(a, "body")?.Clone(), Str(a, "confirm"), hide));
+                            RuntimePageBuilder.Lookup(a, "body")?.Clone(), Str(a, "confirm"), hide,
+                            Str(a, "style") is { } style && Styles.Contains(style) ? style.ToLowerInvariant() : null));
                     }
                 }
 
@@ -89,7 +93,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                     body = RuntimeUrlTemplate.FillJson(b, rowValues, out var missing);
                     if (missing != null) continue;
                 }
-                result.Add(new HiggsItemAction { Key = a.Key, Label = a.Label, Method = a.Method, Url = url, BodyJson = body, Confirm = a.Confirm });
+                result.Add(new HiggsItemAction { Key = a.Key, Label = a.Label, Method = a.Method, Url = url, BodyJson = body, Confirm = a.Confirm, Style = a.Style });
             }
             return result;
         }

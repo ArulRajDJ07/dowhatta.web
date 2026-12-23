@@ -76,6 +76,14 @@
     private string? HrefOf(int i) => i < Section.ItemHrefs.Count ? Section.ItemHrefs[i] : null;
     private List<HiggsItemAction> ActionsOf(int i) => i < Section.ItemActions.Count ? Section.ItemActions[i] : new();
 
+    // A row action's colour: the theme's green or red for a "success" or "danger" style, else the highlight.
+    private static string ActionClass(HiggsItemAction a) => a.Style switch
+    {
+        "success" => "higgs-action-success",
+        "danger" => "higgs-action-danger",
+        _ => "bg-highlight",
+    };
+
     private async Task Refresh()
     {
         _refreshing = true;
@@ -146,7 +154,7 @@
             @foreach (var a in actions)
             {
                 var busy = _busyAction == a.Key + a.Url;
-                <button type="button" class="btn btn-s rounded-s bg-highlight color-white font-600" disabled="@(_busyAction != null)"
+                <button type="button" class="btn btn-s rounded-s @ActionClass(a) color-white font-600" disabled="@(_busyAction != null)"
                         @onclick="() => Run(a)" @onclick:stopPropagation="true">@(busy ? "Working…" : a.Label)</button>
             }
         </div>
