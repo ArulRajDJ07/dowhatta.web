@@ -1,4 +1,4 @@
-namespace DoWhatta.Web.Platform.Service.Runtime
+﻿namespace DoWhatta.Web.Platform.Service.Runtime
 {
     /// <summary>
     /// Values a flow keeps between pages for one user's visit ({{Session.x}}): setValue steps write them, for example the
@@ -9,6 +9,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     {
         IReadOnlyDictionary<string, string?> All { get; }
         void Set(string name, string? value);
+        void Remove(string name);
         void Clear();
     }
 
@@ -26,6 +27,11 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         {
             if (string.IsNullOrWhiteSpace(name)) return;
             lock (_gate) _values[name.Trim()] = value;
+        }
+
+        public void Remove(string name)
+        {
+            lock (_gate) _values.Remove(name);
         }
 
         public void Clear()

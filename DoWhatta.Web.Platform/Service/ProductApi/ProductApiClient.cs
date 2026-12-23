@@ -250,7 +250,7 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
             return http.SendAsync(request, ct);
         }
 
-        private static async Task<ApiProblem?> ReadProblemAsync(HttpResponseMessage response, CancellationToken ct)
+        internal static async Task<ApiProblem?> ReadProblemAsync(HttpResponseMessage response, CancellationToken ct)
         {
             try
             {
