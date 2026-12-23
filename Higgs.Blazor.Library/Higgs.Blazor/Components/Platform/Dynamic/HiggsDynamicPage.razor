@@ -41,8 +41,11 @@
 
             @foreach (var section in Model.Sections)
             {
-                <HiggsDynamicSectionView @key="section" Section="@section" RenderMode="@RenderMode"
-                                         OnItemAction="OnItemAction" OnRefresh="OnRefresh" />
+                @* One failing section shows its own message; the rest of the page keeps working. *@
+                <HiggsSectionErrorBoundary @key="section" SectionTitle="@section.Title">
+                    <HiggsDynamicSectionView Section="@section" RenderMode="@RenderMode"
+                                             OnItemAction="OnItemAction" OnRefresh="OnRefresh" />
+                </HiggsSectionErrorBoundary>
             }
 
             @if (!string.IsNullOrWhiteSpace(Notice))
