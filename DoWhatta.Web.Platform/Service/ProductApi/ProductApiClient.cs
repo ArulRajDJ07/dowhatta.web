@@ -1,4 +1,4 @@
-using System.Net;
+﻿using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
 using System.Text.Json;
@@ -32,7 +32,27 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
     /// The API's error. Structured: it came as ProblemDetails JSON (meant for clients); false for a plain-text body
     /// such as an exception page, whose first line is kept for logs only.
     /// </summary>
-    public sealed record ApiProblem(string? Title, string? Detail, int? Status, bool Structured = true);
+    /// <param name="Errors">A 400's field errors ("errors": {"Title": ["..."]}), keyed as the server sent them.</param>
+    public sealed record ApiProblem(string? Title, string? Detail, int? Status, bool Structured = true, IReadOnlyDictionary<string, string[]>? Errors = null)
+    {
+        /// <summary>"errors": {"Title": ["Required"], "Amount": "Too big"} as in ASP.NET validation problems; null when there are none.</summary>
+        public static IReadOnlyDictionary<string, string[]>? FieldErrors(JsonElement root)
+        {
+            if (root.ValueKind != JsonValueKind.Object || !root.TryGetProperty("errors", out var errors) || errors.ValueKind != JsonValueKind.Object) return null;
+            var map = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+            foreach (var p in errors.EnumerateObject())
+            {
+                var messages = p.Value.ValueKind switch
+                {
+                    JsonValueKind.Array => p.Value.EnumerateArray().Where(v => v.ValueKind == JsonValueKind.String).Select(v => v.GetString()!).ToArray(),
+                    JsonValueKind.String => new[] { p.Value.GetString()! },
+                    _ => Array.Empty<string>(),
+                };
+                if (messages.Length > 0) map[p.Name] = messages;
+            }
+            return map.Count > 0 ? map : null;
+        }
+    }
 
     public sealed record ProductApiResult<T>(ProductApiStatus Status, T? Value = default, int? StatusCode = null, ApiProblem? Problem = null)
     {
@@ -53,6 +73,15 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
             _ => Problem?.Detail ?? Problem?.Title ?? "Something went wrong. Please try again."
         };
     }
+
+    /// <summary>
+    /// A file to send as multipart/form-data ("file", plus optional "entity" and "field"): pass it as the body of
+    /// SendAsync. It is rebuilt for each try, so a retry after a token refresh sends the file again.
+    /// </summary>
+    public sealed record ProductApiUpload(byte[] Content, string FileName, string ContentType, string? Entity = null, string? Field = null);
+
+    /// <summary>What POST api/product/files returns.</summary>
+    public sealed record ProductApiUploadedFile(string FileId, string Name, string ContentType, long Size, string Url);
 
     public interface IProductApiClient
     {
@@ -207,11 +236,21 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
             if (token != null) request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token);
             request.Headers.Add("X-Organization-Id", _product.OrganizationId.ToString());
             request.Headers.Add("X-Product-Id", _product.ProductId.ToString());
-            if (body != null) request.Content = JsonContent.Create(body, options: Json);
+            if (body is ProductApiUpload upload)
+            {
+                var form = new MultipartFormDataContent();
+                var file = new ByteArrayContent(upload.Content);
+                file.Headers.ContentType = new MediaTypeHeaderValue(upload.ContentType);
+                form.Add(file, "file", upload.FileName);
+                if (!string.IsNullOrWhiteSpace(upload.Entity)) form.Add(new StringContent(upload.Entity), "entity");
+                if (!string.IsNullOrWhiteSpace(upload.Field)) form.Add(new StringContent(upload.Field), "field");
+                request.Content = form;
+            }
+            else if (body != null) request.Content = JsonContent.Create(body, options: Json);
             return http.SendAsync(request, ct);
         }
 
-        private static async Task<ApiProblem?> ReadProblemAsync(HttpResponseMessage response, CancellationToken ct)
+        internal static async Task<ApiProblem?> ReadProblemAsync(HttpResponseMessage response, CancellationToken ct)
         {
             try
             {
@@ -222,7 +261,7 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
                     using var doc = JsonDocument.Parse(text);
                     if (doc.RootElement.ValueKind != JsonValueKind.Object) return PlainText(text, response);
                     string? Str(string name) => doc.RootElement.TryGetProperty(name, out var v) && v.ValueKind == JsonValueKind.String ? v.GetString() : null;
-                    return new ApiProblem(Str("title") ?? Str("message"), Str("detail"), (int)response.StatusCode);
+                    return new ApiProblem(Str("title") ?? Str("message"), Str("detail"), (int)response.StatusCode, Errors: ApiProblem.FieldErrors(doc.RootElement));
                 }
                 catch (JsonException)
                 {

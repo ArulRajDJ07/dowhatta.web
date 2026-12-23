@@ -9,6 +9,7 @@
   </PropertyGroup>
 
   <ItemGroup>
+    <PackageReference Include="Azure.Monitor.OpenTelemetry.AspNetCore" Version="1.6.0" />
     <PackageReference Include="Microsoft.AspNetCore.WebUtilities" Version="$(AspNetPackageVersion)" />
   </ItemGroup>
 
@@ -32,6 +33,6 @@
 
   <ItemGroup>
     <!-- Runtime models from dowhatta.api (packages\ local feed, see nuget.config) -->
-    <PackageReference Include="DoWhatta.Platform.DTO" Version="1.0.0-v5.20261213" />
+    <PackageReference Include="DoWhatta.Platform.DTO" Version="1.0.0-v5.20261223" />
   </ItemGroup>
 </Project>

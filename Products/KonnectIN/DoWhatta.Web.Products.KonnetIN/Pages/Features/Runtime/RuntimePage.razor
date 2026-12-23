@@ -6,10 +6,11 @@
 @inject HiggsAppStateService AppStateService
 @inject NavigationManager Nav
 @inject IRuntimeItemActions ItemActions
+@inject IRuntimePageSaver Saver
 
 @* Every published page: the shared loader opens it, Higgs draws it. Nothing here is specific to one page. *@
 <HiggsDynamicPage Model="_load.Page" IsLoading="_load.IsPending" Error="@_load.Error" ErrorTitle="@(_load.Forbidden ? "No access (403)" : null)"
-                  Notice="@_notice" OnSave="Save" DraftKey="@($"{Platform}/{Route}")" OnItemAction="RunItemAction" OnRefresh="Reload" Accent="#E63946">
+                  Notice="@_notice" OnSave="Save" IsSaving="_saving" DraftKey="@($"{Platform}/{Route}")" OnItemAction="RunItemAction" OnRefresh="Reload" Accent="#E63946">
     <ErrorAction>
         @if (_load.Forbidden)
         {
@@ -36,6 +37,7 @@
 
     private RuntimePageLoad _load = RuntimePageLoad.Pending;
     private string? _notice;
+    private bool _saving;
     private int _visit;
     private CancellationTokenSource? _visitCts;
 
@@ -76,12 +78,23 @@
         if (load.Page != null) AppStateService.SetCustomTitle(load.Page.Title);
     }
 
-    private void Save()
+    private async Task Save()
     {
-        var missing = RuntimePageBuilder.MissingRequired(_load.Page!);
-        var invalid = RuntimeFormValues.Read(_load.Page!).Invalid;
-        _notice = missing.Count > 0 ? "Please fill in: " + string.Join(", ", missing)
-            : invalid.Count > 0 ? "Please check: " + string.Join(", ", invalid)
-            : "Looks good. Saving isn't connected to the API yet.";
+        if (_saving || _load.Page is not { } page) return;
+        _saving = true;
+        _notice = null;
+        try
+        {
+            var outcome = await Saver.SaveAsync(page, _load.Save, _load.Values ?? RuntimeTemplateValues.For(null, null, DateTimeOffset.UtcNow), _visitCts?.Token ?? default);
+            _notice = outcome.Notice;
+            if (outcome.NavigateTo is { } next)
+            {
+                // Where the page's routeRules say to go next ("" is the user's landing page), on the same platform.
+                var href = (next.Length == 0 ? "/app" : "/app/" + next) + (Platform == "Portal" ? "?platform=Portal" : "");
+                Nav.NavigateTo(href, replace: outcome.Replace);
+            }
+        }
+        catch (OperationCanceledException) { }
+        finally { _saving = false; }
     }
 }

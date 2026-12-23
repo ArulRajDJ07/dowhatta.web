@@ -123,8 +123,36 @@ namespace Higgs.Blazor.Common
         /// <summary>View for a page the user may only look at; Edit (the default) when they may change it.</summary>
         public HiggsActionType Action { get; set; } = HiggsActionType.Edit;
 
+        /// <summary>
+        /// Decides whether a field shows (its render condition); null shows every field. Checked on every render, so a
+        /// field can appear or hide as other values change.
+        /// </summary>
+        public System.Func<HiggsField, bool>? FieldCondition { get; set; }
+
+        /// <summary>Checks one field's value (null when fine). Once a field shows a message, it is checked again on each change.</summary>
+        public System.Func<HiggsField, string?>? FieldCheck { get; set; }
+
+        /// <summary>Checks again every field that shows a message, so a message goes as soon as the value is fixed.</summary>
+        public void RecheckErrors()
+        {
+            foreach (var field in EditableFields.Where(f => f.ErrorMessage != null))
+                field.ErrorMessage = IsShown(field) ? FieldCheck?.Invoke(field) : null;
+        }
+
+        /// <summary>Removes every field message.</summary>
+        public void ClearErrors()
+        {
+            foreach (var field in EditableFields) field.ErrorMessage = null;
+        }
+
+        /// <summary>True when the field shows now.</summary>
+        public bool IsShown(HiggsField field) => FieldCondition?.Invoke(field) ?? true;
+
+        /// <summary>The editable fields that show now: the ones checked and saved.</summary>
+        public IEnumerable<HiggsField> ShownEditableFields => EditableFields.Where(IsShown);
+
         /// <summary>True when there is something to save and the user may change it.</summary>
-        public bool CanSave => Action != HiggsActionType.View && EditableFields.Any();
+        public bool CanSave => Action != HiggsActionType.View && ShownEditableFields.Any();
 
         // Each editable field's value when the page opened or was last saved.
         private Dictionary<HiggsField, string?> _baseline = new();

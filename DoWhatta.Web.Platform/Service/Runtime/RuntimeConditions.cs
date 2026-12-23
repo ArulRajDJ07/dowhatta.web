@@ -1,0 +1,63 @@
+﻿using System.Globalization;
+using DoWhatta.WorkflowEngine;
+using Higgs.Blazor.Common;
+
+namespace DoWhatta.Web.Platform.Service.Runtime
+{
+    /// <summary>
+    /// Field render conditions (renderConditionExpression), checked by the rule checker (7.3) against the page as it
+    /// stands: Fields (every input's current value by entityFieldName, hidden ones too), Route and Query (the address),
+    /// and User (id). A field with no condition always shows; one whose condition can't be read shows too, so a
+    /// mistake in metadata never hides an input.
+    /// </summary>
+    public static class RuntimeConditions
+    {
+        public static Func<HiggsField, bool>? For(HiggsDynamicPageModel model, RuntimeTemplateValues values)
+        {
+            var fields = model.Sections.SelectMany(s => s.Cells).Select(c => c.Field).OfType<HiggsField>().ToList();
+            if (!fields.Any(f => !string.IsNullOrWhiteSpace(f.RenderConditionExpression))) return null;
+
+            var query = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+            foreach (var kv in values.Query) query[kv.Key] = kv.Value;
+            var route = new Dictionary<string, object?>(query, StringComparer.OrdinalIgnoreCase);
+            foreach (var kv in values.Route) route[kv.Key] = kv.Value;
+            var user = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase) { ["id"] = values.UserId };
+
+            return field =>
+            {
+                if (string.IsNullOrWhiteSpace(field.RenderConditionExpression)) return true;
+                var scopes = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
+                {
+                    ["Fields"] = Current(fields),
+                    ["Route"] = route,
+                    ["Query"] = query,
+                    ["User"] = user,
+                };
+                return !RuleEvaluator.TryEvaluate(field.RenderConditionExpression, scopes, out var shown, out _) || shown;
+            };
+        }
+
+        // Every field's value as the rule checker compares it: typed where it reads as its type, else the text.
+        private static Dictionary<string, object?> Current(IEnumerable<HiggsField> fields)
+        {
+            var current = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+            foreach (var f in fields)
+            {
+                var key = string.IsNullOrWhiteSpace(f.EntityFieldName) ? f.FieldName : f.EntityFieldName;
+                if (string.IsNullOrWhiteSpace(key)) continue;
+                current[key] = RuntimeFormValues.TryConvert(f.FieldType, f.Value, out var typed) ? Plain(typed) : f.Value;
+            }
+            return current;
+        }
+
+        // Dates and times become ISO text so they compare in order; lists become their joined text.
+        private static object? Plain(object? v) => v switch
+        {
+            DateOnly d => d.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
+            DateTime t => t.ToString("yyyy-MM-ddTHH:mm:ss", CultureInfo.InvariantCulture),
+            TimeOnly t => t.ToString("HH:mm:ss", CultureInfo.InvariantCulture),
+            string[] a => string.Join(",", a),
+            _ => v,
+        };
+    }
+}

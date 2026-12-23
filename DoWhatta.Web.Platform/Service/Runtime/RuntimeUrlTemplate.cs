@@ -6,10 +6,19 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     /// <summary>What an OnLoad URL may name: {{Today}}, {{Now}}, {{User.id}}, {{Query.x}} and {{Route.x}}.</summary>
     public sealed record RuntimeTemplateValues(DateTimeOffset Now, string? UserId, IReadOnlyDictionary<string, string> Query)
     {
+        /// <summary>The page's route values ("tasks/{id}" opened as "tasks/7": id = 7): {{Route.x}}, then the query.</summary>
+        public IReadOnlyDictionary<string, string> Route { get; init; } = new Dictionary<string, string>();
+
+        /// <summary>The platform the page was opened on ("Mobile", "Portal"): reloadRuntimeContext loads it again.</summary>
+        public string? Platform { get; init; }
+
+        /// <summary>The user's landing route ({{Runtime.landingRoute}}), for routing after a save.</summary>
+        public string? LandingRoute { get; init; }
+
         /// <summary>The list row a row link or row action is for: {{Row.x}}.</summary>
         public System.Text.Json.JsonElement? Row { get; init; }
 
-        /// <summary>The values for an address such as "/app/tasks/edit?id=7" (route parameters arrive as query values until 6.4).</summary>
+        /// <summary>The values for an address such as "/app/tasks/7?tab=notes": the query here, route values via <see cref="Route"/>.</summary>
         public static RuntimeTemplateValues For(string? currentPath, string? userId, DateTimeOffset now)
         {
             var query = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
@@ -97,6 +106,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             "today" when key == null => TimeZoneInfo.ConvertTime(v.Now, RuntimeDisplayFormat.Zone).ToString("yyyy-MM-dd", CultureInfo.InvariantCulture),
             "now" when key == null => v.Now.UtcDateTime.ToString("yyyy-MM-ddTHH:mm:ssZ", CultureInfo.InvariantCulture),
             "user" when string.Equals(key, "id", StringComparison.OrdinalIgnoreCase) => string.IsNullOrWhiteSpace(v.UserId) ? null : v.UserId,
+            "route" when key != null && v.Route.TryGetValue(key, out var r) && r.Length > 0 => r,
             "query" or "route" when key != null => v.Query.TryGetValue(key, out var q) && q.Length > 0 ? q : null,
             "row" when key != null && v.Row is { } row => RuntimeListRules.Text(RuntimePageBuilder.Lookup(row, key)) is { Length: > 0 } r ? r : null,
             _ => null,

@@ -2,6 +2,8 @@
 @using Microsoft.AspNetCore.Components.Forms
 @using System.IO
 @using Higgs.Blazor.Components
+@using Higgs.Blazor.Common
+@inject IServiceProvider Services
 
 <div class="@(RenderMode == FormBuilderRenderMode.Mobile ? "input-style input-style-1" : "mb-3") @(Field?.CssClass)">
    
@@ -35,8 +37,8 @@
         <div class="@(RenderMode == FormBuilderRenderMode.Mobile ? "file-data text-center p-3 border rounded-s" : "border rounded p-3 text-center")" style="@Field?.Style">
             <InputFile OnChange="HandleFileChanged"
                        multiple="@AllowMultiple"
-                       accept="@AcceptedTypes"
-                       disabled="@(Field?.IsReadOnly ?? false)"
+                       accept="@Accept"
+                       disabled="@(Field?.IsReadOnly == true || Uploading)"
                        class="file-input" />
 
             <p class="@(RenderMode == FormBuilderRenderMode.Mobile ? "upload-file-text color-highlight fw-bold mt-2" : "text-primary fw-bold mt-2")">@ButtonText</p>
@@ -61,11 +63,16 @@
             <div class="upload-overlay">
                 <InputFile OnChange="HandleFileChanged"
                            multiple="@AllowMultiple"
-                           accept="@AcceptedTypes"
+                           accept="@Accept"
                            class="file-hidden"
-                           disabled="@(Field?.IsReadOnly ?? false)" />
+                           disabled="@(Field?.IsReadOnly == true || Uploading)" />
             </div>
         </div>
+
+        @if (Status != null)
+        {
+            <small class="d-block mt-2 @(Uploading ? "text-muted" : "color-green-dark")" role="status">@Status</small>
+        }
 
         @if (FilePreviews.Any())
         {
@@ -113,6 +120,19 @@
     [Parameter] public EventCallback<IReadOnlyList<IBrowserFile>> OnFilesSelected { get; set; }
 
     private IReadOnlyList<IBrowserFile> SelectedFiles = Array.Empty<IBrowserFile>();
+
+    // With an uploader registered, each chosen file is sent at once and the field keeps the returned id(s).
+    private IHiggsFileUploader? Uploader => Services.GetService(typeof(IHiggsFileUploader)) as IHiggsFileUploader;
+    private string? Accept => Uploader is { } u && Field != null ? u.AcceptFor(Field) : AcceptedTypes;
+    private bool Uploading;
+    private string? Status;
+
+    protected override void OnParametersSet()
+    {
+        // A page that opens with a stored file (an id) says so, until another file is chosen.
+        if (Status == null && !Uploading && Uploader != null && !string.IsNullOrWhiteSpace(Field?.Value) && !SelectedFiles.Any())
+            Status = "File attached";
+    }
     private List<FilePreviewModel> FilePreviews = new();
     private bool IsDragging = false;
 
@@ -137,8 +157,33 @@
         await LoadFilePreviews(validFiles);
         await OnFilesSelected.InvokeAsync(validFiles);
 
-        if (Field != null)
+        if (Field == null) return;
+        if (Uploader is not { } uploader)
+        {
             Field.Value = string.Join(", ", validFiles.Select(f => f.Name));
+            return;
+        }
+
+        // Until the upload finishes the field is empty, so a required check (or a save) can't pass with no file.
+        Field.Value = null;
+        if (validFiles.Count == 0) { Status = null; return; }
+        Uploading = true;
+        Status = validFiles.Count == 1 ? "Uploading..." : $"Uploading {validFiles.Count} files...";
+        StateHasChanged();
+        var ids = new List<string>();
+        var errors = new List<string>();
+        foreach (var file in validFiles)
+        {
+            var result = await uploader.UploadAsync(Field, file);
+            if (result.FileId != null) ids.Add(result.FileId);
+            else errors.Add(validFiles.Count == 1 ? result.Error ?? "The upload failed." : $"{file.Name}: {result.Error ?? "the upload failed."}");
+        }
+        Uploading = false;
+        Field.Value = ids.Count > 0 ? string.Join(",", ids) : null;
+        if (ids.Count > 0) Field.ErrorMessage = null;
+        Status = ids.Count == 0 ? null : ids.Count == 1 ? "Uploaded" : $"{ids.Count} files uploaded";
+        ValidationMessage = errors.Count > 0 ? string.Join(" ", errors) : ValidationMessage;
+        await Field.ValueChanged.InvokeAsync(Field.Value);
     }
 
     private async Task LoadFilePreviews(IReadOnlyList<IBrowserFile> files)
@@ -171,8 +216,10 @@
         FilePreviews.Remove(preview);
         SelectedFiles = SelectedFiles.Where(f => f.Name != preview.FileName).ToList();
 
+        // Names only without an uploader; with one, removing a file clears the field (choose again to replace it).
         if (Field != null)
-            Field.Value = string.Join(", ", FilePreviews.Select(f => f.FileName));
+            Field.Value = Uploader == null ? string.Join(", ", FilePreviews.Select(f => f.FileName)) : null;
+        if (Uploader != null) Status = null;
     }
 
     private void OnDragEnter(DragEventArgs e) => IsDragging = true;

@@ -4,12 +4,13 @@
    and where buttons go belong to the product's page. *@
 @using Microsoft.AspNetCore.Components.Routing
 @inject Microsoft.JSInterop.IJSRuntime JS
+@implements IAsyncDisposable
 
 @* Asks before leaving with unsaved changes: in the app, and when closing or reloading the tab. *@
 <NavigationLock ConfirmExternalNavigation="@(Model?.IsDirty == true)" OnBeforeInternalNavigation="ConfirmLeaveAsync" />
 
 @* Choices and inputs report their changes here (change events bubble), so the leave prompt knows the page is edited. *@
-<div class="higgs-dynamic-page" @onchange="KeepDraftAsync" style="@(string.IsNullOrWhiteSpace(Accent) ? null : $"--higgs-accent: {Accent}")">
+<div class="higgs-dynamic-page" @onchange="OnPageChangedAsync" style="@(string.IsNullOrWhiteSpace(Accent) ? null : $"--higgs-accent: {Accent}")">
 @* Text inputs send their value when the user leaves the field, not per keystroke (one round trip per field). *@
 <CascadingValue Name="@HiggsInputUpdate.OnChangeName" Value="true" IsFixed="true">
 <HiggsInnerPage>
@@ -48,8 +49,11 @@
 
             @foreach (var section in Model.Sections)
             {
-                <HiggsDynamicSectionView @key="section" Section="@section" RenderMode="@RenderMode"
-                                         OnItemAction="OnItemAction" OnRefresh="OnRefresh" />
+                @* One failing section shows its own message; the rest of the page keeps working. *@
+                <HiggsSectionErrorBoundary @key="section" SectionTitle="@section.Title">
+                    <HiggsDynamicSectionView Section="@section" RenderMode="@RenderMode" IsShown="@Model.IsShown"
+                                             OnItemAction="OnItemAction" OnRefresh="OnRefresh" />
+                </HiggsSectionErrorBoundary>
             }
 
             @if (!string.IsNullOrWhiteSpace(Notice))
@@ -98,7 +102,7 @@
     [Parameter] public string? DraftKey { get; set; }
 
     private HiggsDynamicPageModel? _draftCheckedFor;
-    private bool _draftKept;
+    private string? _keptUnder; // the key a draft is stored under right now, if any
     private bool _draftRestored;
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
@@ -106,52 +110,72 @@
         if (DraftKey == null || Model == null || IsLoading) return;
         if (!ReferenceEquals(_draftCheckedFor, Model))
         {
+            // Another page (or the same page loaded again): drop a draft left under another key, then look for this one.
             _draftCheckedFor = Model;
             _draftRestored = false;
-            var json = await StorageAsync<string?>("sessionStorage.getItem");
+            if (_keptUnder != null && _keptUnder != DraftKey) await ForgetDraftAsync();
+            var json = await StorageAsync<string?>("sessionStorage.getItem", DraftKey);
             Dictionary<string, string?>? draft = null;
             try { if (!string.IsNullOrEmpty(json)) draft = System.Text.Json.JsonSerializer.Deserialize<Dictionary<string, string?>>(json); }
             catch (System.Text.Json.JsonException) { } // a damaged draft is just ignored
             if (HiggsDraft.Apply(Model, draft) > 0)
             {
-                _draftKept = _draftRestored = true;
+                _keptUnder = DraftKey;
+                _draftRestored = true;
                 StateHasChanged();
             }
             return;
         }
         // Saved (or changed back): nothing left to keep.
-        if (_draftKept && !Model.IsDirty)
+        if (_keptUnder != null && !Model.IsDirty)
         {
-            _draftKept = _draftRestored = false;
-            await StorageAsync<object?>("sessionStorage.removeItem");
+            await ForgetDraftAsync();
+            _draftRestored = false;
             StateHasChanged();
         }
+    }
+
+    // A field changed: re-check messages already shown, and keep the unsaved values.
+    private async Task OnPageChangedAsync()
+    {
+        Model?.RecheckErrors();
+        await KeepDraftAsync();
     }
 
     private async Task KeepDraftAsync()
     {
         if (DraftKey == null || Model == null) return;
         var draft = HiggsDraft.Capture(Model);
-        if (draft.Count > 0)
+        if (draft.Count == 0)
         {
-            _draftKept = true;
-            await StorageAsync<object?>("sessionStorage.setItem", System.Text.Json.JsonSerializer.Serialize(draft));
+            await ForgetDraftAsync();
+            return;
         }
-        else if (_draftKept)
-        {
-            _draftKept = false;
-            await StorageAsync<object?>("sessionStorage.removeItem");
-        }
+        _keptUnder = DraftKey;
+        await StorageAsync<object?>("sessionStorage.setItem", DraftKey, System.Text.Json.JsonSerializer.Serialize(draft));
     }
 
-    // The browser may be gone (a dropped connection) or not there yet (prerendering): drafts are best effort.
-    private async Task<T?> StorageAsync<T>(string call, string? value = null)
+    private async Task ForgetDraftAsync()
     {
-        var args = value == null ? new object?[] { HiggsDraft.KeyPrefix + DraftKey } : new object?[] { HiggsDraft.KeyPrefix + DraftKey, value };
+        if (_keptUnder == null) return;
+        var key = _keptUnder;
+        _keptUnder = null;
+        await StorageAsync<object?>("sessionStorage.removeItem", key);
+    }
+
+    // Leaving the page in the app (after the leave prompt, or after a save) drops the draft. When the connection
+    // is lost instead, the browser can't be reached here, so the draft stays for the reload: that is the point.
+    public async ValueTask DisposeAsync() => await ForgetDraftAsync();
+
+    // The browser may be gone (a dropped connection) or not there yet (prerendering): drafts are best effort.
+    private async Task<T?> StorageAsync<T>(string call, string key, string? value = null)
+    {
+        var args = value == null ? new object?[] { HiggsDraft.KeyPrefix + key } : new object?[] { HiggsDraft.KeyPrefix + key, value };
         try { return await JS.InvokeAsync<T>(call, args); }
         catch (Microsoft.JSInterop.JSException) { return default; }
         catch (Microsoft.JSInterop.JSDisconnectedException) { return default; }
         catch (InvalidOperationException) { return default; }
+        catch (TaskCanceledException) { return default; }
     }
 
     private async Task ConfirmLeaveAsync(LocationChangingContext context)

@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using Higgs.Blazor;
 using Higgs.Blazor.Common;
 
@@ -15,11 +15,12 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         /// times as TimeOnly, switches as bool, multi-choice fields as string[], everything else as string.
         /// Empty fields are null.
         /// </summary>
-        public static RuntimeFormValues Read(HiggsDynamicPageModel model)
+        /// <param name="shownOnly">Only the fields that show now (the default, for saving); false reads hidden ones too.</param>
+        public static RuntimeFormValues Read(HiggsDynamicPageModel model, bool shownOnly = true)
         {
             var values = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
             var invalid = new List<string>();
-            foreach (var field in model.EditableFields)
+            foreach (var field in shownOnly ? model.ShownEditableFields : model.EditableFields)
             {
                 var key = string.IsNullOrWhiteSpace(field.EntityFieldName) ? field.FieldName : field.EntityFieldName;
                 if (string.IsNullOrWhiteSpace(key)) continue;
