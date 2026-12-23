@@ -39,6 +39,9 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
             // 7.5: Save runs the page's OnSave steps and sends it as its saveConfigJson says.
             services.AddScoped<Runtime.IRuntimePageSaver, Runtime.RuntimePageSaver>();
             services.AddScoped<Runtime.IRuntimeSessionValues, Runtime.RuntimeSessionValues>();
+            // 7.7: onboarding saves to the Platform API before sign-in, then signs in with the token it returns.
+            services.AddScoped<Runtime.IRuntimePlatformApi, Runtime.RuntimePlatformApi>();
+            services.AddScoped<Runtime.IRuntimeSignIn, Runtime.RuntimeSignIn>();
             // 6.5: file fields upload to api/product/files and keep the fileId.
             services.AddScoped<Higgs.Blazor.Common.IHiggsFileUploader, Runtime.RuntimeFileUploader>();
             // Dates and times on pages are shown in this zone (an IANA or Windows id); India Standard Time by default.

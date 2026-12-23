@@ -119,12 +119,19 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         private readonly IProductApiClient _api;
         private readonly IProductContext _product;
         private readonly IRuntimeSessionValues _session;
+        private readonly IRuntimePlatformApi? _platformApi;
+        private readonly IRuntimeSignIn? _signIn;
+        private readonly IRuntimeSession? _runtime;
 
-        public RuntimePageSaver(IProductApiClient api, IProductContext product, IRuntimeSessionValues? session = null)
+        public RuntimePageSaver(IProductApiClient api, IProductContext product, IRuntimeSessionValues? session = null,
+            IRuntimePlatformApi? platformApi = null, IRuntimeSignIn? signIn = null, IRuntimeSession? runtime = null)
         {
             _api = api;
             _product = product;
             _session = session ?? new RuntimeSessionValues();
+            _platformApi = platformApi;
+            _signIn = signIn;
+            _runtime = runtime;
         }
 
         public async Task<RuntimeSaveOutcome> SaveAsync(HiggsDynamicPageModel page, RuntimeSavePlan? plan, RuntimeTemplateValues values, CancellationToken cancellationToken = default)
@@ -147,15 +154,23 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                         break;
                     case "save":
                         if (!plan.CanSend) return new RuntimeSaveOutcome(false, "Saving isn't set up for this page yet.");
-                        if (!string.Equals(plan.Mode, "internal", StringComparison.OrdinalIgnoreCase))
+                        var external = !string.Equals(plan.Mode, "internal", StringComparison.OrdinalIgnoreCase);
+                        if (external && (!string.Equals(plan.Api, "platform", StringComparison.OrdinalIgnoreCase) || _platformApi == null))
                             return new RuntimeSaveOutcome(false, $"This page saves to the {plan.Api ?? "external"} API, which the app can't reach yet.");
-                        var sent = await SendAsync(page, plan, values, cancellationToken);
+                        var sent = await SendAsync(page, plan, values, external, cancellationToken);
                         if (!sent.Saved) return sent;
                         result = sent.Result;
                         saved = true;
                         break;
                     case "setvalue":
                         SetValue(step, Scopes(page, values, _product, result, _session.All));
+                        break;
+                    case "reloadruntimecontext":
+                        // After onboarding's OTP verify: sign in with the token pair setValue kept, then load the signed-in
+                        // app so {{Runtime.landingRoute}} is the new user's home page.
+                        if (await SignInAndReloadAsync(values) is not { } reloaded)
+                            return Done(page, plan, saved, result) with { Notice = "You're verified, but we couldn't sign you in. Please sign in from the login page." };
+                        values = reloaded;
                         break;
                     case "evaluaterouting":
                         if (Route(plan.RouteRules, Scopes(page, values, _product, result, _session.All)) is { } next)
@@ -170,6 +185,26 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 }
             }
             return Done(page, plan, saved, result) with { NavigateTo = navigateTo, Replace = replace };
+        }
+
+        private async Task<RuntimeTemplateValues?> SignInAndReloadAsync(RuntimeTemplateValues values)
+        {
+            var session = _session.All;
+            var token = session.TryGetValue("Token", out var t) ? t : null;
+            if (!string.IsNullOrWhiteSpace(token))
+            {
+                if (_signIn == null) return null;
+                var refresh = session.TryGetValue("RefreshToken", out var r) ? r : null;
+                var ok = await _signIn.SignInAsync(token, refresh, session.TryGetValue("PhoneNumber", out var p) ? p : null);
+                // The tokens now live where every other sign-in keeps them; flow values don't hold on to them.
+                _session.Remove("Token");
+                _session.Remove("RefreshToken");
+                if (!ok) return null;
+            }
+            if (_runtime == null) return values;
+            _runtime.Reset();
+            var view = await _runtime.EnsureLoadedAsync(values.Platform ?? "Mobile");
+            return view == null ? null : values with { LandingRoute = view.LandingRoute, UserId = view.Context.UserContext.UserId };
         }
 
         // {"action":"setValue","target":"Session.PhoneNumber","value":"{{Fields.PhoneNumber}}"}: only Session values are kept.
@@ -248,14 +283,17 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             };
         }
 
-        private async Task<RuntimeSaveOutcome> SendAsync(HiggsDynamicPageModel page, RuntimeSavePlan plan, RuntimeTemplateValues values, CancellationToken ct)
+        private async Task<RuntimeSaveOutcome> SendAsync(HiggsDynamicPageModel page, RuntimeSavePlan plan, RuntimeTemplateValues values, bool external, CancellationToken ct)
         {
             var url = RuntimeUrlTemplate.Resolve(plan.Url!, values, out var missing);
             if (url == null || url.Contains("://") || url.StartsWith("//"))
                 return new RuntimeSaveOutcome(false, missing != null ? $"This page can't be saved: {missing} is missing from the address." : "Saving isn't set up correctly for this page.");
 
-            var payload = Payload(page, plan, values, _product);
-            var response = await _api.SendAsync<JsonElement>(new HttpMethod(plan.Method), _api.WithProduct(url.TrimStart('/')), payload, ct);
+            var payload = Payload(page, plan, values, _product, _session.All);
+            var method = new HttpMethod(plan.Method);
+            var response = external
+                ? await _platformApi!.SendAsync(method, url, payload, ct)
+                : await _api.SendAsync<JsonElement>(method, _api.WithProduct(url.TrimStart('/')), payload, ct);
             if (response.Succeeded) return new RuntimeSaveOutcome(true, null, response.Value.ValueKind == JsonValueKind.Undefined ? null : response.Value);
 
             var matched = RuntimeValidation.FromServer(page, response.Problem?.Errors, out var unmatched);
@@ -271,7 +309,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         /// its keys. A map source is a field name ("PhoneNumber", the v5 onboarding pages) or a template: a source that is
         /// only "{{Fields.X}}" keeps the value's type, others are filled in as text from Fields, Route, Query, User and Product.
         /// </summary>
-        public static Dictionary<string, object?> Payload(HiggsDynamicPageModel page, RuntimeSavePlan plan, RuntimeTemplateValues values, IProductContext? product = null)
+        public static Dictionary<string, object?> Payload(HiggsDynamicPageModel page, RuntimeSavePlan plan, RuntimeTemplateValues values, IProductContext? product = null,
+            IReadOnlyDictionary<string, string?>? session = null)
         {
             var fields = RuntimeFormValues.Read(page).Values;
             if (plan.PayloadMap.Count == 0) return new Dictionary<string, object?>(fields, StringComparer.OrdinalIgnoreCase);
@@ -283,6 +322,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                     byName[f.FieldName] = v;
 
             var scopes = Scopes(byName, values, product);
+            scopes["Session"] = (session ?? new Dictionary<string, string?>()).ToDictionary(kv => kv.Key, kv => (object?)kv.Value, StringComparer.OrdinalIgnoreCase);
             var body = new Dictionary<string, object?>();
             foreach (var (key, source) in plan.PayloadMap)
             {

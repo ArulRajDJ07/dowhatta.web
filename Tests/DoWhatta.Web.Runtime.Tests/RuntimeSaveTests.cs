@@ -245,7 +245,7 @@ public class RuntimeSaveTests
         Assert.True(outcome.Saved);
         Assert.Equal("42", session.All["LastId"]);
         Assert.Equal("home/apartment-partner", outcome.NavigateTo);
-        Assert.Equal("reloadRuntimeContext", RuntimeSavePlan.StepName(Assert.Single(outcome.Remaining)));   // 7.7
+        Assert.Empty(outcome.Remaining);                                                         // reloadRuntimeContext runs too (7.7)
     }
 
     [Fact]
