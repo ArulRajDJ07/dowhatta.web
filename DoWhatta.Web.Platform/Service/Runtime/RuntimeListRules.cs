@@ -9,7 +9,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     /// {"events":{"OnLoad":[…],"OnRowClick":[{"action":"navigate","route":"tasks/detail?id={{Row.id}}"}]},
     ///  "rowActions":[{"key":"done","label":"Mark done","httpMethod":"PATCH","url":"/api/product/partnertask/{{Row.id}}/status",
     ///                 "body":{"status":"Completed"},"confirm":"Mark this task done?","hideWhen":{"status":"Completed"}}],
-    ///  "list":{"search":true}}
+    ///  "list":{"search":true,"emptyText":"No tasks today"}}
     /// </code>
     /// {{Row.x}} is the row's own value (any {{…}} OnLoad allows works too). A row whose values a rule needs but
     /// doesn't have gets no link or no button for it. Nothing here is specific to one product.
@@ -22,6 +22,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         public List<RowAction> Actions { get; private init; } = new();
         /// <summary>Show a search box: true / false from metadata, or null to decide by list length.</summary>
         public bool? Search { get; private init; }
+        /// <summary>What an empty list says, from metadata ("list.emptyText"), or null for the default.</summary>
+        public string? EmptyText { get; private init; }
 
         public sealed record RowAction(string Key, string Label, string Method, string Url, JsonElement? Body, string? Confirm, Dictionary<string, string> HideWhen);
 
@@ -56,7 +58,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 }
 
                 bool? search = RuntimePageBuilder.Lookup(root, "list.search") is { ValueKind: JsonValueKind.True or JsonValueKind.False } s ? s.GetBoolean() : null;
-                return new RuntimeListRules { RowRoute = route, Actions = actions, Search = search };
+                var empty = RuntimePageBuilder.Lookup(root, "list.emptyText") is { ValueKind: JsonValueKind.String } e && !string.IsNullOrWhiteSpace(e.GetString()) ? e.GetString()!.Trim() : null;
+                return new RuntimeListRules { RowRoute = route, Actions = actions, Search = search, EmptyText = empty };
             }
             catch (JsonException) { return None; }
         }

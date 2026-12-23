@@ -569,6 +569,21 @@ public class RuntimePageTests
         Assert.All(list.ItemActions, a => Assert.Empty(a));
         Assert.True(list.Searchable); // 6 rows
     }
+
+    [Fact]
+    public async Task An_empty_list_says_what_the_metadata_asks_or_names_its_records_in_words()
+    {
+        var x = Loader(ViewWithWorkflow("tasks", """{"events":{"OnLoad":[{"action":"callApi","url":"/api/product/partnertask/mine","bindAs":"list"}]},"list":{"emptyText":"No task locations today"}}"""));
+        x.Api.Bodies["api/product/partnertask/mine"] = "[]";
+        var list = Assert.Single((await x.Loader.LoadAsync("tasks", "Mobile", true, "/app/tasks")).Page!.Sections);
+        Assert.Equal("No task locations today", list.EmptyText);
+
+        Assert.Equal("No partner tasks yet", RuntimePageBuilder.DefaultEmptyText("PartnerTask"));
+        Assert.Equal("No field partners yet", RuntimePageBuilder.DefaultEmptyText("FieldPartner"));
+        Assert.Equal("No apartments yet", RuntimePageBuilder.DefaultEmptyText("Apartments"));
+        Assert.Equal("No categories yet", RuntimePageBuilder.DefaultEmptyText("Category"));
+        Assert.Equal("No records yet", RuntimePageBuilder.DefaultEmptyText(null));
+    }
     private sealed class FakeApi : IProductApiClient
     {
         public ProductApiStatus Status = ProductApiStatus.Ok;
