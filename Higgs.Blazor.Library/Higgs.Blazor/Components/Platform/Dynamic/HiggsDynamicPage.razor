@@ -340,6 +340,19 @@
     .higgs-tab { flex: 0 0 auto; border: 1px solid rgba(0,0,0,.1); background: #fff; color: inherit; border-radius: 10px; padding: 7px 14px; font-size: 13px; font-weight: 600; }
     .higgs-tab-active { background: var(--higgs-tab-active-bg, #1f1f1f); border-color: var(--higgs-tab-active-bg, #1f1f1f); color: var(--higgs-tab-active-color, #fff); }
     .higgs-tab-count { margin-left: 6px; font-size: 11px; opacity: .7; }
+    .higgs-heat-month { font-size: 14px; font-weight: 700; margin: 4px 0 8px; }
+    .higgs-heat-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 14px; }
+    .higgs-heat-weekday { text-align: center; font-size: 11px; opacity: .55; }
+    .higgs-heat { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; aspect-ratio: 1; min-height: 34px; border-radius: 8px; font-size: 11px; line-height: 1.1; }
+    .higgs-heat-day { opacity: .75; }
+    .higgs-heat-count { font-weight: 700; font-size: 13px; }
+    .higgs-heat-0 { background: var(--higgs-heat-0, rgba(127,127,127,.12)); color: inherit; }
+    .higgs-heat-1 { background: var(--higgs-heat-1, #fde2c8); color: #3a2410; }
+    .higgs-heat-2 { background: var(--higgs-heat-2, #f9b98a); color: #3a2410; }
+    .higgs-heat-3 { background: var(--higgs-heat-3, #ef7f5a); color: #fff; }
+    .higgs-heat-4 { background: var(--higgs-heat-4, #d62f3a); color: #fff; }
+    .higgs-heat-legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 11px; opacity: .8; }
+    .higgs-heat-swatch { display: inline-block; width: 16px; min-height: 16px; aspect-ratio: auto; height: 16px; border-radius: 4px; }
     .higgs-detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(0,0,0,.06); }
     .higgs-detail-row:last-child { border-bottom: 0; }
     .higgs-detail-label { opacity: .6; font-size: 14px; }
