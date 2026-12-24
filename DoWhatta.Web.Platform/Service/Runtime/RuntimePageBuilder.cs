@@ -61,10 +61,23 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 foreach (var field in model.Sections.SelectMany(s => s.Cells).Select(c => c.Field).OfType<HiggsField>())
                     field.IsReadOnly = true;
             }
+            model.Stepped = FormSteps(match.Page.WorkflowJson);
             model.FieldCheck = RuntimeValidation.Check;
             model.FieldCondition = RuntimeConditions.For(model, values ?? RuntimeTemplateValues.For(null, null, DateTimeOffset.UtcNow));
             model.MarkClean();
             return model;
+        }
+
+        /// <summary>A page whose workflowJson says {"form":{"steps":true}} is filled one section at a time.</summary>
+        public static bool FormSteps(string? workflowJson)
+        {
+            if (string.IsNullOrWhiteSpace(workflowJson)) return false;
+            try
+            {
+                using var doc = JsonDocument.Parse(workflowJson);
+                return doc.RootElement.ValueKind == JsonValueKind.Object && Lookup(doc.RootElement, "form.steps") is { ValueKind: JsonValueKind.True };
+            }
+            catch (JsonException) { return false; }
         }
 
         private static HiggsDynamicSection BuildSection(SectionDto section, RuntimeSectionData? bound, string platform, bool canEdit, RuntimeTemplateValues values)

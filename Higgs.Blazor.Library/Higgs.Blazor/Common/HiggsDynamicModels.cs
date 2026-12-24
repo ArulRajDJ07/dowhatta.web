@@ -152,6 +152,12 @@ namespace Higgs.Blazor.Common
         public IEnumerable<HiggsField> EditableFields
             => Sections.SelectMany(s => s.Cells).Select(c => c.Field).OfType<HiggsField>().Where(f => !f.IsReadOnly);
 
+        /// <summary>
+        /// Fill the form one section at a time, with the steps shown above it and Continue under it (Save on the last step).
+        /// Only for a page that can be saved and has more than one section.
+        /// </summary>
+        public bool Stepped { get; set; }
+
         /// <summary>View for a page the user may only look at; Edit (the default) when they may change it.</summary>
         public HiggsActionType Action { get; set; } = HiggsActionType.Edit;
 

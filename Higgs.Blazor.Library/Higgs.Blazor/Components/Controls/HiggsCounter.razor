@@ -1,0 +1,48 @@
+@using System.Globalization
+
+@* A whole number with − and + buttons either side, e.g. "Total households  − 120 +". The field's value is the number
+   as text. It never goes below Min (0 unless set), and above Max when one is set; the number can also be typed. *@
+<div class="higgs-counter mb-4">
+    <label class="color-highlight font-12 font-600 mb-1 d-block @(Field?.IsRequired == true ? "is-required" : "")" for="@_id">@Label</label>
+    <div class="higgs-counter-box">
+        <button type="button" class="higgs-counter-btn" aria-label="@($"Less {Label}")" disabled="@(ReadOnly || Current <= Min)" @onclick="() => Set(Current - 1)">−</button>
+        <input id="@_id" class="higgs-counter-value" type="number" inputmode="numeric" min="@Min" max="@Max" readonly="@ReadOnly"
+               value="@(Field?.Value ?? "")" @onchange="Typed" />
+        <button type="button" class="higgs-counter-btn" aria-label="@($"More {Label}")" disabled="@(ReadOnly || (Max != null && Current >= Max))" @onclick="() => Set(Current + 1)">+</button>
+    </div>
+    @if (!string.IsNullOrWhiteSpace(Field?.ErrorMessage))
+    {
+        <p class="color-red-dark font-11 mt-1 mb-0" role="alert">@Field.ErrorMessage</p>
+    }
+</div>
+
+@code {
+    [Parameter] public HiggsField? Field { get; set; }
+    [Parameter] public int Min { get; set; }
+    [Parameter] public int? Max { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+
+    private readonly string _id = "counter_" + Guid.NewGuid().ToString("N")[..8];
+    private string? Label => !string.IsNullOrWhiteSpace(Field?.DisplayName) ? Field.DisplayName : Field?.FieldName;
+    private bool ReadOnly => Field?.IsReadOnly ?? false;
+
+    /// <summary>The value as a number; a missing or unreadable value counts as Min.</summary>
+    public int Current => int.TryParse(Field?.Value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) ? n : Min;
+
+    /// <summary>The number kept within Min and Max.</summary>
+    public static int Clamp(int value, int min, int? max) => Math.Max(min, max is { } m ? Math.Min(value, m) : value);
+
+    private async Task Set(int value)
+    {
+        if (Field == null || ReadOnly) return;
+        Field.Value = Clamp(value, Min, Max).ToString(CultureInfo.InvariantCulture);
+        await ValueChanged.InvokeAsync(Field.Value);
+    }
+
+    private async Task Typed(ChangeEventArgs e)
+    {
+        if (Field == null) return;
+        if (string.IsNullOrWhiteSpace(e.Value?.ToString())) { Field.Value = null; await ValueChanged.InvokeAsync(null); return; }
+        if (int.TryParse(e.Value?.ToString(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n)) await Set(n);
+    }
+}

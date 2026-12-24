@@ -51,7 +51,14 @@
                 <div class="content mb-2 font-12" role="status">We kept what you typed before the connection dropped. Check it and save.</div>
             }
 
-            @foreach (var section in Model.Sections)
+            @if (IsStepped)
+            {
+                <div class="content mb-3">
+                    <HiggsSteps Labels="@Model.Sections.Select(s => s.Title).ToList()" Current="@StepIndex" />
+                </div>
+            }
+
+            @foreach (var section in IsStepped ? new List<HiggsDynamicSection> { Model.Sections[StepIndex] } : Model.Sections)
             {
                 @* One failing section shows its own message; the rest of the page keeps working. *@
                 <HiggsSectionErrorBoundary @key="section" SectionTitle="@section.Title">
@@ -64,11 +71,25 @@
             {
                 <div class="content mb-2" role="status">@Notice</div>
             }
-            @if (Model.CanSave)
+            @if (IsStepped && StepIndex < Model.Sections.Count - 1)
+            {
+                <div class="content">
+                    <button type="button" class="btn btn-full btn-m rounded-s bg-highlight color-white font-700 w-100" @onclick="NextStep">@ContinueText</button>
+                    @if (StepIndex > 0)
+                    {
+                        <button type="button" class="btn btn-full btn-m rounded-s w-100 mt-2 higgs-step-back" @onclick="PreviousStep">Back</button>
+                    }
+                </div>
+            }
+            else if (Model.CanSave)
             {
                 <div class="content">
                     <button type="button" class="btn btn-full btn-m rounded-s bg-highlight color-white font-700 w-100"
-                            disabled="@IsSaving" @onclick="OnSave">@(IsSaving ? "Saving…" : SaveText)</button>
+                            disabled="@IsSaving" @onclick="SaveAsync">@(IsSaving ? "Saving…" : SaveText)</button>
+                    @if (IsStepped && StepIndex > 0)
+                    {
+                        <button type="button" class="btn btn-full btn-m rounded-s w-100 mt-2 higgs-step-back" disabled="@IsSaving" @onclick="PreviousStep">Back</button>
+                    }
                 </div>
             }
         }
@@ -104,6 +125,42 @@
     /// dropped connection or reload doesn't lose what was typed. The kept values go once the page is saved.
     /// </summary>
     [Parameter] public string? DraftKey { get; set; }
+
+    /// <summary>The button that moves a stepped form on to its next step.</summary>
+    [Parameter] public string ContinueText { get; set; } = "Continue";
+
+    // A stepped form: which section shows now, kept per model so a reloaded page starts again at the first step.
+    private int _step;
+    private HiggsDynamicPageModel? _stepFor;
+    private bool IsStepped => Model is { Stepped: true, CanSave: true } && Model.Sections.Count > 1;
+    private int StepIndex
+    {
+        get
+        {
+            if (!ReferenceEquals(_stepFor, Model)) { _stepFor = Model; _step = 0; }
+            return Math.Clamp(_step, 0, Math.Max(0, (Model?.Sections.Count ?? 1) - 1));
+        }
+    }
+
+    /// <summary>Checks the fields of the step shown now; moves on only when none has a message.</summary>
+    private void NextStep()
+    {
+        if (Model == null) return;
+        var fields = Model.Sections[StepIndex].Cells.Select(c => c.Field).OfType<HiggsField>().Where(f => !f.IsReadOnly && Model.IsShown(f)).ToList();
+        foreach (var f in fields) f.ErrorMessage = Model.FieldCheck?.Invoke(f);
+        if (fields.All(f => f.ErrorMessage == null)) _step = StepIndex + 1;
+    }
+
+    private void PreviousStep() => _step = Math.Max(0, StepIndex - 1);
+
+    /// <summary>Saves; a stepped form then goes back to the first step that has a message, so it can be seen.</summary>
+    private async Task SaveAsync()
+    {
+        await OnSave.InvokeAsync();
+        if (!IsStepped || Model == null) return;
+        var first = Model.Sections.FindIndex(s => s.Cells.Any(c => c.Field?.ErrorMessage != null));
+        if (first >= 0) _step = first;
+    }
 
     private HiggsDynamicPageModel? _draftCheckedFor;
     private string? _keptUnder; // the key a draft is stored under right now, if any
@@ -251,6 +308,20 @@
     .higgs-avatar img { width: 100%; height: 100%; object-fit: cover; }
     .higgs-profile-name { font-size: 20px; font-weight: 700; }
     .higgs-profile-subtitle { font-size: 14px; opacity: .65; }
+    .higgs-steps { display: flex; list-style: none; padding: 0; margin: 0; }
+    .higgs-step { flex: 1; display: flex; flex-direction: column; align-items: center; position: relative; font-size: 12px; text-align: center; }
+    .higgs-step + .higgs-step::before { content: ""; position: absolute; top: 15px; right: 50%; width: 100%; height: 2px; background: rgba(0,0,0,.12); z-index: 0; }
+    .higgs-step-done + .higgs-step::before, .higgs-step-current::before { background: var(--higgs-accent, #E63946) !important; }
+    .higgs-step-dot { position: relative; z-index: 1; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 700; background: #fff; border: 2px solid rgba(0,0,0,.15); color: rgba(0,0,0,.5); }
+    .higgs-step-done .higgs-step-dot, .higgs-step-current .higgs-step-dot { background: var(--higgs-accent, #E63946); border-color: var(--higgs-accent, #E63946); color: #fff; }
+    .higgs-step-label { margin-top: 6px; opacity: .65; }
+    .higgs-step-current .higgs-step-label { opacity: 1; font-weight: 600; }
+    .higgs-step-back { background: transparent; border: 1px solid rgba(0,0,0,.12); color: inherit; }
+    .higgs-counter-box { display: flex; align-items: center; border: 1px solid rgba(0,0,0,.12); border-radius: 10px; overflow: hidden; }
+    .higgs-counter-btn { width: 48px; height: 44px; border: 0; background: rgba(0,0,0,.04); font-size: 20px; line-height: 1; color: inherit; }
+    .higgs-counter-btn:disabled { opacity: .35; }
+    .higgs-counter-value { flex: 1; min-width: 0; height: 44px; border: 0; text-align: center; font-size: 16px; font-weight: 600; background: transparent; -moz-appearance: textfield; }
+    .higgs-counter-value::-webkit-outer-spin-button, .higgs-counter-value::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
     .higgs-tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 2px; }
     .higgs-tab { flex: 0 0 auto; border: 1px solid rgba(0,0,0,.1); background: #fff; color: inherit; border-radius: 10px; padding: 7px 14px; font-size: 13px; font-weight: 600; }
     .higgs-tab-active { background: var(--higgs-tab-active-bg, #1f1f1f); border-color: var(--higgs-tab-active-bg, #1f1f1f); color: var(--higgs-tab-active-color, #fff); }

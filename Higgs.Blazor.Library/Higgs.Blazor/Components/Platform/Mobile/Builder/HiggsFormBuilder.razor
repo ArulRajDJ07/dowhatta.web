@@ -167,10 +167,13 @@
                 <HiggsTexBox Field="@Field" HasIcon="true" IconCss="fa fa-percent" RenderMode="@RenderMode" />
                 break;
 
+            case HiggsFieldType.Stepper:
+                <HiggsCounter Field="@Field" />
+                break;
+
             case HiggsFieldType.Rating:
             case HiggsFieldType.Slider:
             case HiggsFieldType.Range:
-            case HiggsFieldType.Stepper:
             case HiggsFieldType.ProgressBar:
             case HiggsFieldType.Spinner:
                 <HiggsTexBox Field="@Field"
