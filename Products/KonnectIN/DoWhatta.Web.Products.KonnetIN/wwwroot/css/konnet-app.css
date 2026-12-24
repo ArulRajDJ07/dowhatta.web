@@ -63,3 +63,9 @@
 /* A card's buttons (e.g. Start on the next task): soft red, as on the old Konnet home. */
 .higgs-dynamic-page .higgs-item-card .btn.bg-highlight { background: #FFE8E8 !important; color: var(--konnet-red) !important; border: 0; border-radius: 10px; padding: 8px 18px; }
 .higgs-dynamic-page .higgs-action-tile-note { font-size: 12px; color: var(--konnet-muted); opacity: 1; }
+
+/* Tablet and desktop: tiles sit in one row of four, as on the deck's Admin dashboard; phones keep two. */
+@media (min-width: 768px) {
+    .higgs-dynamic-page .higgs-tiles-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .higgs-dynamic-page .higgs-action-tile { min-height: 96px; }
+}
