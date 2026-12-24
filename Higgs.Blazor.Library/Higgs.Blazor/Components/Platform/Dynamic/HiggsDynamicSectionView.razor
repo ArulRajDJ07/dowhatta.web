@@ -55,12 +55,19 @@
         <div class="content higgs-cards">
             @Heading
             @MapView
-            @if (!string.IsNullOrWhiteSpace(Section.Error) || Section.Items.Count == 0 || !Shown.Any())
+            @if (!string.IsNullOrWhiteSpace(Section.Error) || Section.Items.Count == 0)
             {
                 <div class="card card-style higgs-item-card"><div class="content">@Content</div></div>
             }
+            else if (!Shown.Any())
+            {
+                @Tabs
+                @SearchBox
+                <div class="card card-style higgs-item-card"><div class="content"><p class="text-center py-3 mb-0">@NothingShown</p></div></div>
+            }
             else
             {
+                @Tabs
                 @SearchBox
                 @foreach (var i in ShownList)
                 {
@@ -143,14 +150,25 @@
         => string.IsNullOrWhiteSpace(v.Text) || v.Text == "\u2014" ? v.Placeholder ?? v.Text : v.Text;
 
     private string _search = "";
+    private int _tab;
+
+    // The chosen tab's items, or every item when the list has no tabs.
+    private IEnumerable<int> InTab => Section.Tabs.Count == 0
+        ? Enumerable.Range(0, Section.Items.Count)
+        : Section.Tabs[Math.Min(_tab, Section.Tabs.Count - 1)].Items.Where(i => i >= 0 && i < Section.Items.Count);
+
+    // What an empty tab or search says.
+    private string NothingShown => string.IsNullOrWhiteSpace(_search)
+        ? $"Nothing in {Section.Tabs.ElementAtOrDefault(_tab)?.Label ?? "this list"}"
+        : $"Nothing matches \"{_search.Trim()}\"";
     private bool _refreshing;
     private string? _busyAction;
 
     [Parameter] public EventCallback<HiggsItemAction> OnItemAction { get; set; }
     [Parameter] public EventCallback OnRefresh { get; set; }
 
-    // The items to show (by index), after the search box.
-    private IEnumerable<int> Shown => Enumerable.Range(0, Section.Items.Count).Where(i =>
+    // The items to show (by index), after the tabs and the search box.
+    private IEnumerable<int> Shown => InTab.Where(i =>
         string.IsNullOrWhiteSpace(_search)
         || Section.Items[i].Any(c => (c.Value?.Text ?? c.Field?.Value ?? "").Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase)));
 
@@ -256,6 +274,14 @@
         </div>
     };
 
+    private RenderFragment Tabs => @<text>
+        @if (Section.Tabs.Count > 0 && Section.Items.Count > 0)
+        {
+            <HiggsTabs Labels="@Section.Tabs.Select(t => t.Label).ToList()" Counts="@Section.Tabs.Select(t => t.Items.Count).ToList()"
+                       Selected="@_tab" SelectedChanged="@((int i) => _tab = i)" />
+        }
+    </text>;
+
     private RenderFragment SearchBox => @<text>
         @if (Section.Searchable && Section.Items.Count > 0)
         {
@@ -291,11 +317,13 @@
         }
         else if (!Shown.Any())
         {
+            @Tabs
             @SearchBox
-            <p class="text-center py-3 mb-0">Nothing matches "@_search.Trim()"</p>
+            <p class="text-center py-3 mb-0">@NothingShown</p>
         }
         else if (Section.Template == HiggsSectionTemplate.Table)
         {
+            @Tabs
             @SearchBox
             <div class="table-responsive">
                 <table class="table table-borderless mb-0">
@@ -328,6 +356,7 @@
         }
         else
         {
+            @Tabs
             @SearchBox
             var list = ShownList;
             @if (Virtualized)

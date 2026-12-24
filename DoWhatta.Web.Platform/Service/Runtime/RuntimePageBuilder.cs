@@ -98,6 +98,13 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                         result.ItemActions.Add(canEdit && r.ValueKind == JsonValueKind.Object ? rules.ActionsFor(r, values) : new());
                     }
                     result.Searchable = rules.Search ?? result.Items.Count > 5;
+                    // Tabs from the metadata, each holding the rows (by index) that match it.
+                    var rowList = rows.EnumerateArray().ToList();
+                    result.Tabs = rules.Tabs.Select(t => new HiggsListTab
+                    {
+                        Label = t.Label,
+                        Items = Enumerable.Range(0, rowList.Count).Where(i => rowList[i].ValueKind == JsonValueKind.Object && t.Matches(rowList[i], DateTime.Today)).ToList(),
+                    }).ToList();
                 }
                 result.Refreshable = bound != null && rules.Refresh != false;
                 if (rules.ViewAllRoute != null && Href(rules.ViewAllRoute, platform) is { } all) { result.LinkHref = all; result.LinkLabel = rules.ViewAllLabel; }

@@ -107,6 +107,9 @@ namespace Higgs.Blazor.Common
         /// <summary>For a list: each item's buttons, by item index.</summary>
         public List<List<HiggsItemAction>> ItemActions { get; set; } = new();
 
+        /// <summary>For a list: tabs above it that each show some of the items, e.g. Today · Upcoming · Completed; empty for none.</summary>
+        public List<HiggsListTab> Tabs { get; set; } = new();
+
         /// <summary>For a list: show a search box that filters the items.</summary>
         public bool Searchable { get; set; }
 
@@ -116,6 +119,13 @@ namespace Higgs.Blazor.Common
         /// <summary>A link beside the title, e.g. "View all" to the full list; null for none.</summary>
         public string? LinkLabel { get; set; }
         public string? LinkHref { get; set; }
+    }
+
+    /// <summary>One tab over a list: its label and the items (by index) it shows.</summary>
+    public class HiggsListTab
+    {
+        public string Label { get; set; } = string.Empty;
+        public List<int> Items { get; set; } = new();
     }
 
     /// <summary>A button on one list item: the request it sends, already filled in for that item.</summary>

@@ -1,0 +1,26 @@
+@inherits ComponentBase
+
+@* A row of pill tabs, e.g. Today · Upcoming · Completed. The chosen one is filled; the colours come from the theme
+   (--higgs-tab-active-bg / --higgs-tab-active-color), so a product can restyle them without changing this control. *@
+@if (Labels.Count > 0)
+{
+    <div class="higgs-tabs" role="tablist">
+        @for (var i = 0; i < Labels.Count; i++)
+        {
+            var index = i;
+            <button type="button" role="tab" aria-selected="@(index == Selected ? "true" : "false")"
+                    class="higgs-tab @(index == Selected ? "higgs-tab-active" : null)"
+                    @onclick="() => Choose(index)">@Labels[index]@if (Counts != null && index < Counts.Count) {<span class="higgs-tab-count">@Counts[index]</span>}</button>
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public IReadOnlyList<string> Labels { get; set; } = Array.Empty<string>();
+    /// <summary>Optional: how many items each tab holds, shown beside its label.</summary>
+    [Parameter] public IReadOnlyList<int>? Counts { get; set; }
+    [Parameter] public int Selected { get; set; }
+    [Parameter] public EventCallback<int> SelectedChanged { get; set; }
+
+    private Task Choose(int index) => index == Selected ? Task.CompletedTask : SelectedChanged.InvokeAsync(index);
+}

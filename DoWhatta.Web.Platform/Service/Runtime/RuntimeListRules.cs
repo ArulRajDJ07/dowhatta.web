@@ -33,6 +33,58 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         public string? ViewAllRoute { get; private init; }
         public string? ViewAllLabel { get; private init; }
 
+        /// <summary>
+        /// Tabs over the list ("list.tabs"), each showing the rows that match it, e.g.
+        /// [{"label":"Today","field":"scheduledDate","date":"today","except":{"status":"Completed"}},
+        ///  {"label":"Upcoming","field":"scheduledDate","date":"upcoming","except":{"status":"Completed"}},
+        ///  {"label":"Completed","field":"status","values":["Completed"]}].
+        /// "values": the field is one of these (case ignored). "date": the field's date is "today", "upcoming" (after today)
+        /// or "past" (before today). "except": leave out rows with these values. A tab with none of these shows every row.
+        /// </summary>
+        public List<ListTab> Tabs { get; private init; } = new();
+
+        public sealed record ListTab(string Label, string? Field, HashSet<string>? Values, string? Date, Dictionary<string, string> Except)
+        {
+            /// <summary>Whether this row belongs in the tab; today is the day the date is compared with.</summary>
+            public bool Matches(JsonElement row, DateTime today)
+            {
+                if (Except.Any(e => string.Equals(Text(RuntimePageBuilder.Lookup(row, e.Key)), e.Value, StringComparison.OrdinalIgnoreCase))) return false;
+                if (Field == null) return true;
+                var value = Text(RuntimePageBuilder.Lookup(row, Field));
+                if (Values != null && (value == null || !Values.Contains(value.Trim()))) return false;
+                if (Date != null)
+                {
+                    if (!DateTime.TryParse(value, System.Globalization.CultureInfo.InvariantCulture, System.Globalization.DateTimeStyles.None, out var when)) return false;
+                    var day = when.Date;
+                    return Date switch { "today" => day == today.Date, "upcoming" => day > today.Date, "past" => day < today.Date, _ => false };
+                }
+                return true;
+            }
+        }
+
+        private static readonly HashSet<string> DateTabs = new(StringComparer.OrdinalIgnoreCase) { "today", "upcoming", "past" };
+
+        private static List<ListTab> ParseTabs(JsonElement root)
+        {
+            var tabs = new List<ListTab>();
+            if (RuntimePageBuilder.Lookup(root, "list.tabs") is not { ValueKind: JsonValueKind.Array } list) return tabs;
+            foreach (var t in list.EnumerateArray())
+            {
+                if (Str(t, "label") is not { } label || string.IsNullOrWhiteSpace(label)) continue;
+                HashSet<string>? values = null;
+                if (RuntimePageBuilder.Lookup(t, "values") is { ValueKind: JsonValueKind.Array } vs)
+                    values = new HashSet<string>(vs.EnumerateArray().Select(v => Text(v)?.Trim()).OfType<string>(), StringComparer.OrdinalIgnoreCase);
+                var date = Str(t, "date") is { } d && DateTabs.Contains(d) ? d.ToLowerInvariant() : null;
+                var except = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+                if (RuntimePageBuilder.Lookup(t, "except") is { ValueKind: JsonValueKind.Object } ex)
+                    foreach (var p in ex.EnumerateObject()) except[p.Name] = Text(p.Value) ?? "";
+                var field = Str(t, "field");
+                // A field with nothing to test it against means nothing; the tab then shows every row (but for except).
+                tabs.Add(new ListTab(label.Trim(), values != null || date != null ? field : null, values, date, except));
+            }
+            return tabs;
+        }
+
         public sealed record RowAction(string Key, string Label, string Method, string Url, JsonElement? Body, string? Confirm, Dictionary<string, string> HideWhen, string? Style = null);
 
         public static readonly RuntimeListRules None = new();
@@ -72,7 +124,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 var viewRoute = viewAll is { ValueKind: JsonValueKind.Object } va ? Str(va, "route") : null;
                 var viewLabel = viewAll is { ValueKind: JsonValueKind.Object } vl ? Str(vl, "label") : null;
                 var empty = RuntimePageBuilder.Lookup(root, "list.emptyText") is { ValueKind: JsonValueKind.String } e && !string.IsNullOrWhiteSpace(e.GetString()) ? e.GetString()!.Trim() : null;
-                return new RuntimeListRules { RowRoute = route, Actions = actions, Search = search, EmptyText = empty, Refresh = refresh, ViewAllRoute = viewRoute, ViewAllLabel = viewRoute == null ? null : viewLabel ?? "View all" };
+                var tabs = ParseTabs(root);
+                return new RuntimeListRules { RowRoute = route, Tabs = tabs, Actions = actions, Search = search, EmptyText = empty, Refresh = refresh, ViewAllRoute = viewRoute, ViewAllLabel = viewRoute == null ? null : viewLabel ?? "View all" };
             }
             catch (JsonException) { return None; }
         }
