@@ -1,0 +1,70 @@
+@using Microsoft.JSInterop
+@using System.Globalization
+@inherits HiggsComponent
+
+@if (Visible)
+{
+    <div class="higgs-location-picker mb-2">
+        <p class="font-12 font-600 mb-1">@Field.FieldName</p>
+        <button type="button" class="btn btn-full btn-s rounded-s border-highlight color-highlight font-600 w-100" @onclick="UseMyLocation" disabled="@_busy">
+            @(_busy ? "Finding you…" : HasPosition ? "Update from my location" : "Use my current location")
+        </button>
+        @if (_error is not null)
+        {
+            <p class="font-12 color-red-dark mt-1 mb-0">@_error</p>
+        }
+        @if (HasPosition)
+        {
+            <div class="mt-2">
+                <HiggsMap @key="@Field.Value" Height="160px" BorderRadius="12px" Zoom="16" Interactive="false" Latitude="@_lat" Longitude="@_lng"
+                          Markers="@(new List<HiggsMapMarker> { new() { Latitude = _lat, Longitude = _lng, Title = Field.FieldName } })" />
+                <p class="font-11 opacity-60 mb-0 mt-1">@_lat.ToString("0.0000", CultureInfo.InvariantCulture), @_lng.ToString("0.0000", CultureInfo.InvariantCulture). Your device location is used once, now, and saved with this form only.</p>
+            </div>
+        }
+        @if (!string.IsNullOrEmpty(Field.ErrorMessage))
+        {
+            <p class="font-12 color-red-dark mt-1 mb-0">@Field.ErrorMessage</p>
+        }
+    </div>
+}
+
+@code {
+    [Inject] private IJSRuntime JS { get; set; } = default!;
+
+    /// <summary>The field; its Value holds "latitude,longitude" (invariant culture) or is empty.</summary>
+    [Parameter, EditorRequired] public HiggsField Field { get; set; } = default!;
+
+    private double _lat, _lng;
+    private bool _busy;
+    private string? _error;
+
+    private bool HasPosition => TryParse(Field.Value, out _lat, out _lng);
+
+    /// <summary>Reads "12.97,77.59"; false for anything else, out of range, or 0,0.</summary>
+    public static bool TryParse(string? text, out double lat, out double lng)
+    {
+        lat = lng = 0;
+        var bits = (text ?? "").Split(',', StringSplitOptions.TrimEntries);
+        return bits.Length == 2
+            && double.TryParse(bits[0], NumberStyles.Float, CultureInfo.InvariantCulture, out lat)
+            && double.TryParse(bits[1], NumberStyles.Float, CultureInfo.InvariantCulture, out lng)
+            && lat is >= -90 and <= 90 && lng is >= -180 and <= 180 && !(lat == 0 && lng == 0);
+    }
+
+    private async Task UseMyLocation()
+    {
+        _busy = true; _error = null;
+        try
+        {
+            await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Higgs.Blazor/js/higgs-location.js");
+            var result = await module.InvokeAsync<LocationResult>("getCurrentPosition");
+            if (!result.Ok) { _error = result.Error; return; }
+            Field.Value = string.Create(CultureInfo.InvariantCulture, $"{Math.Round(result.Lat, 6)},{Math.Round(result.Lng, 6)}");
+            Field.ErrorMessage = null;
+            await Field.ValueChanged.InvokeAsync(Field.Value);
+        }
+        finally { _busy = false; }
+    }
+
+    private sealed record LocationResult(bool Ok, double Lat, double Lng, double Accuracy, string? Error);
+}
