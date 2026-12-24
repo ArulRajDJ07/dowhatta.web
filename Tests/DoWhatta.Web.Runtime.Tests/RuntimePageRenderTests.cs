@@ -84,6 +84,7 @@ public class RuntimePageRenderTests
     [InlineData(6, HiggsSectionTemplate.Highlight)]
     [InlineData(7, HiggsSectionTemplate.Tiles)]
     [InlineData(8, HiggsSectionTemplate.Cards)]
+    [InlineData(9, HiggsSectionTemplate.Profile)]
     [InlineData(99, HiggsSectionTemplate.Card)]
     public void Layout_template_numbers_map_to_higgs_templates(int? number, HiggsSectionTemplate expected)
         => Assert.Equal(expected, RuntimePageBuilder.TemplateOf(number));

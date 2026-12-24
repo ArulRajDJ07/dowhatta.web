@@ -1,0 +1,21 @@
+@* Where a form is in its steps: numbered dots joined by a line, each with its label under it, e.g.
+   Basic info — Contact — Event rules. Steps before the current one show as done; the colour is the theme's accent. *@
+@if (Labels.Count > 1)
+{
+    <ol class="higgs-steps" aria-label="Steps">
+        @for (var i = 0; i < Labels.Count; i++)
+        {
+            var state = i < Current ? "done" : i == Current ? "current" : "next";
+            <li class="higgs-step higgs-step-@state" aria-current="@(i == Current ? "step" : null)">
+                <span class="higgs-step-dot">@(i < Current ? "✓" : (i + 1).ToString())</span>
+                <span class="higgs-step-label">@Labels[i]</span>
+            </li>
+        }
+    </ol>
+}
+
+@code {
+    [Parameter] public IReadOnlyList<string> Labels { get; set; } = Array.Empty<string>();
+    /// <summary>The step shown now, counted from 0.</summary>
+    [Parameter] public int Current { get; set; }
+}

@@ -54,6 +54,23 @@ public class RuntimeHomeSectionsTests
     }
 
     [Fact]
+    public void A_profile_shows_initials_name_and_detail_rows()
+    {
+        using var doc = JsonDocument.Parse("""{"fullName":"Ramesh Kumar","mobileNumber":"9990000099","city":"Chennai","vehicleType":""}""");
+        var page = new PageDto { Name = "Profile", Route = "profile", Sections = new() {
+            new SectionDto { SectionId = 1, Name = "Profile", LayoutTemplate = 9, Description = "Field Partner", IsVisible = true, Fields = new() {
+                Field(1, "Name", "FullName", "Label"), Field(2, "Mobile", "MobileNumber", "Label"), Field(3, "City", "City", "Label"), Field(4, "Vehicle", "VehicleType", "Label") } } } };
+        var model = RuntimePageBuilder.Build(new RuntimePageRef(new FeatureDto { Name = "Home", Pages = new() { page } }, page), "1", "Mobile",
+            new Dictionary<long, RuntimeSectionData> { [1] = new(false, doc.RootElement.Clone()) }, canEdit: false);
+        var html = RuntimePageRenderTests.Render(model).GetAwaiter().GetResult();
+        Assert.Contains(">RK<", html.Replace(" ", ""));
+        Assert.Contains("higgs-profile-name mb-0\">Ramesh Kumar", html);
+        Assert.Contains("Chennai", html);
+        Assert.Equal(3, System.Text.RegularExpressions.Regex.Matches(html, "class=\"higgs-detail-row\"").Count);
+        Assert.Equal("?", Higgs.Blazor.Components.Controls.HiggsProfileHeader.Initials(null));
+    }
+
+    [Fact]
     public void The_greeting_takes_the_page_title_s_place()
     {
         var (_, html) = Build();

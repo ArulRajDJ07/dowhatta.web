@@ -61,10 +61,23 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 foreach (var field in model.Sections.SelectMany(s => s.Cells).Select(c => c.Field).OfType<HiggsField>())
                     field.IsReadOnly = true;
             }
+            model.Stepped = FormSteps(match.Page.WorkflowJson);
             model.FieldCheck = RuntimeValidation.Check;
             model.FieldCondition = RuntimeConditions.For(model, values ?? RuntimeTemplateValues.For(null, null, DateTimeOffset.UtcNow));
             model.MarkClean();
             return model;
+        }
+
+        /// <summary>A page whose workflowJson says {"form":{"steps":true}} is filled one section at a time.</summary>
+        public static bool FormSteps(string? workflowJson)
+        {
+            if (string.IsNullOrWhiteSpace(workflowJson)) return false;
+            try
+            {
+                using var doc = JsonDocument.Parse(workflowJson);
+                return doc.RootElement.ValueKind == JsonValueKind.Object && Lookup(doc.RootElement, "form.steps") is { ValueKind: JsonValueKind.True };
+            }
+            catch (JsonException) { return false; }
         }
 
         private static HiggsDynamicSection BuildSection(SectionDto section, RuntimeSectionData? bound, string platform, bool canEdit, RuntimeTemplateValues values)
@@ -98,6 +111,13 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                         result.ItemActions.Add(canEdit && r.ValueKind == JsonValueKind.Object ? rules.ActionsFor(r, values) : new());
                     }
                     result.Searchable = rules.Search ?? result.Items.Count > 5;
+                    // Tabs from the metadata, each holding the rows (by index) that match it.
+                    var rowList = rows.EnumerateArray().ToList();
+                    result.Tabs = rules.Tabs.Select(t => new HiggsListTab
+                    {
+                        Label = t.Label,
+                        Items = Enumerable.Range(0, rowList.Count).Where(i => rowList[i].ValueKind == JsonValueKind.Object && t.Matches(rowList[i], DateTime.Today)).ToList(),
+                    }).ToList();
                 }
                 result.Refreshable = bound != null && rules.Refresh != false;
                 if (rules.ViewAllRoute != null && Href(rules.ViewAllRoute, platform) is { } all) { result.LinkHref = all; result.LinkLabel = rules.ViewAllLabel; }

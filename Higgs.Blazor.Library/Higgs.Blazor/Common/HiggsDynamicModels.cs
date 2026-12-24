@@ -49,6 +49,8 @@ namespace Higgs.Blazor.Common
         Tiles = 7,
         /// <summary>A list with each record on its own card: the first value as its title, the rest on one line, a status as a badge.</summary>
         Cards = 8,
+        /// <summary>A person: the first value as the name under a round picture of their initials, the description under it, the other values as label and value rows.</summary>
+        Profile = 9,
     }
 
     /// <summary>One place in a section's grid: an editable field or a read-only value.</summary>
@@ -105,6 +107,9 @@ namespace Higgs.Blazor.Common
         /// <summary>For a list: each item's buttons, by item index.</summary>
         public List<List<HiggsItemAction>> ItemActions { get; set; } = new();
 
+        /// <summary>For a list: tabs above it that each show some of the items, e.g. Today · Upcoming · Completed; empty for none.</summary>
+        public List<HiggsListTab> Tabs { get; set; } = new();
+
         /// <summary>For a list: show a search box that filters the items.</summary>
         public bool Searchable { get; set; }
 
@@ -114,6 +119,13 @@ namespace Higgs.Blazor.Common
         /// <summary>A link beside the title, e.g. "View all" to the full list; null for none.</summary>
         public string? LinkLabel { get; set; }
         public string? LinkHref { get; set; }
+    }
+
+    /// <summary>One tab over a list: its label and the items (by index) it shows.</summary>
+    public class HiggsListTab
+    {
+        public string Label { get; set; } = string.Empty;
+        public List<int> Items { get; set; } = new();
     }
 
     /// <summary>A button on one list item: the request it sends, already filled in for that item.</summary>
@@ -139,6 +151,12 @@ namespace Higgs.Blazor.Common
         /// <summary>The editable fields on the page, in order.</summary>
         public IEnumerable<HiggsField> EditableFields
             => Sections.SelectMany(s => s.Cells).Select(c => c.Field).OfType<HiggsField>().Where(f => !f.IsReadOnly);
+
+        /// <summary>
+        /// Fill the form one section at a time, with the steps shown above it and Continue under it (Save on the last step).
+        /// Only for a page that can be saved and has more than one section.
+        /// </summary>
+        public bool Stepped { get; set; }
 
         /// <summary>View for a page the user may only look at; Edit (the default) when they may change it.</summary>
         public HiggsActionType Action { get; set; } = HiggsActionType.Edit;

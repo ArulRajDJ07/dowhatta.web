@@ -1,0 +1,16 @@
+@inherits ComponentBase
+
+@* Label and value rows, one under the other (a profile's details, a booking summary). *@
+<div class="higgs-detail-list">
+    @foreach (var (label, value) in Rows)
+    {
+        <div class="higgs-detail-row">
+            <span class="higgs-detail-label">@label</span>
+            <span class="higgs-detail-value">@(string.IsNullOrWhiteSpace(value) ? "—" : value)</span>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public IEnumerable<(string Label, string? Value)> Rows { get; set; } = [];
+}
