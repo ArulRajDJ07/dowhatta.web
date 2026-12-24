@@ -78,7 +78,7 @@ namespace Higgs.Blazor.Components.Platform.Mobile
             await EnsureLeafletLoadedAsync();
 
             _module = await JS.InvokeAsync<IJSObjectReference>(
-                "import", "./_content/Higgs.Blazor/js/higgs-map.js");
+                "import", "./_content/theappstars.Higgs/js/higgs-map.js");
 
             var markerPayload = BuildMarkerPayload(Markers);
             var provider = Provider

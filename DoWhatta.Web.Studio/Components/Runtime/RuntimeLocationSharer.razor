@@ -35,7 +35,7 @@
                 if (status.Status is ProductApiStatus.Forbidden or ProductApiStatus.NotFound or ProductApiStatus.Unauthorized) return;   // not for this user
                 if (status.Value is { Sharing: true, OnATask: true })
                 {
-                    await using var module = await JS.InvokeAsync<IJSObjectReference>("import", ct, "./_content/Higgs.Blazor/js/higgs-location.js");
+                    await using var module = await JS.InvokeAsync<IJSObjectReference>("import", ct, "./_content/theappstars.Higgs/js/higgs-location.js");
                     var at = await module.InvokeAsync<Position>("getCurrentPosition", ct);
                     if (at.Ok)
                         await Api.SendAsync<object>(HttpMethod.Put, plan.ReportUrl, new { latitude = at.Lat, longitude = at.Lng, accuracyMeters = at.Accuracy }, ct);

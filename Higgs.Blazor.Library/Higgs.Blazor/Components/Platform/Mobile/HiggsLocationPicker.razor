@@ -56,7 +56,7 @@
         _busy = true; _error = null;
         try
         {
-            await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/Higgs.Blazor/js/higgs-location.js");
+            await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/theappstars.Higgs/js/higgs-location.js");
             var result = await module.InvokeAsync<LocationResult>("getCurrentPosition");
             if (!result.Ok) { _error = result.Error; return; }
             Field.Value = string.Create(CultureInfo.InvariantCulture, $"{Math.Round(result.Lat, 6)},{Math.Round(result.Lng, 6)}");
