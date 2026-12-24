@@ -27,6 +27,30 @@ namespace DoWhatta.Web.Platform.Service.Runtime
 
         public string AcceptFor(HiggsField field) => string.Join(",", Limits(field).Extensions);
 
+        /// <summary>True when validationRulesJson says {"multiple":true}: the field keeps several ids, comma-separated.</summary>
+        public bool AllowsMultiple(HiggsField field) => Rule(field, "multiple")?.ToLowerInvariant() is "true" or "1";
+
+        /// <summary>{"maxFiles":10} in validationRulesJson; 10 (the most the server takes for apartment photos) when missing.</summary>
+        public int MaxFiles(HiggsField field) => !AllowsMultiple(field) ? 1 : int.TryParse(Rule(field, "maxFiles"), NumberStyles.Integer, CultureInfo.InvariantCulture, out var n) && n > 0 ? Math.Min(n, 50) : 10;
+
+        /// <summary>The entity the file belongs to ({"entity":"Apartments"}), sent with the upload so the server knows what it is for.</summary>
+        public static string? EntityOf(HiggsField field) => Rule(field, "entity");
+
+        private static string? Rule(HiggsField field, string name)
+        {
+            if (string.IsNullOrWhiteSpace(field.ValidationRulesJson)) return null;
+            try
+            {
+                using var doc = JsonDocument.Parse(field.ValidationRulesJson);
+                if (doc.RootElement.ValueKind != JsonValueKind.Object) return null;
+                foreach (var p in doc.RootElement.EnumerateObject())
+                    if (p.Name.Equals(name, StringComparison.OrdinalIgnoreCase))
+                        return p.Value.ValueKind switch { JsonValueKind.True => "true", JsonValueKind.False => "false", JsonValueKind.String => p.Value.GetString()?.Trim(), JsonValueKind.Number => p.Value.GetRawText(), _ => null };
+            }
+            catch (JsonException) { }
+            return null;
+        }
+
         public async Task<HiggsUploadResult> UploadAsync(HiggsField field, IBrowserFile file, CancellationToken cancellationToken = default)
         {
             var (extensions, maxBytes) = Limits(field);
@@ -49,7 +73,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 return HiggsUploadResult.Failed("We couldn't read that file. Please choose it again.");
             }
 
-            var upload = new ProductApiUpload(bytes, Path.GetFileName(file.Name)!, TypeByExtension[ext], Field: Key(field));
+            var upload = new ProductApiUpload(bytes, Path.GetFileName(file.Name)!, TypeByExtension[ext], Entity: EntityOf(field), Field: Key(field));
             var result = await _api.SendAsync<ProductApiUploadedFile>(HttpMethod.Post, "api/product/files", upload, cancellationToken);
             return result.Succeeded && !string.IsNullOrWhiteSpace(result.Value?.FileId)
                 ? new HiggsUploadResult(result.Value!.FileId, null)

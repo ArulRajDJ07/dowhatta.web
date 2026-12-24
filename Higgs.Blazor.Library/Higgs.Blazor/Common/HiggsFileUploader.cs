@@ -14,6 +14,21 @@ namespace Higgs.Blazor.Common
         string AcceptFor(HiggsField field);
 
         Task<HiggsUploadResult> UploadAsync(HiggsField field, IBrowserFile file, CancellationToken cancellationToken = default);
+
+        /// <summary>True when the field keeps several files (its ids joined with commas), e.g. the photos of an apartment.</summary>
+        bool AllowsMultiple(HiggsField field) => false;
+
+        /// <summary>The most files a multi-file field keeps.</summary>
+        int MaxFiles(HiggsField field) => 1;
+    }
+
+    /// <summary>
+    /// Opens an uploaded file for display (a thumbnail on a card). Register one in DI; with none, cards show no pictures.
+    /// </summary>
+    public interface IHiggsFileImages
+    {
+        /// <summary>A data: URL for the image with this file id, or null when it can't be shown (not found, not allowed, not an image).</summary>
+        Task<string?> DataUrlAsync(string fileId, CancellationToken cancellationToken = default);
     }
 
     /// <summary>The stored file's id, or a message for the user.</summary>

@@ -44,6 +44,8 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
             services.AddScoped<Runtime.IRuntimeSignIn, Runtime.RuntimeSignIn>();
             // 6.5: file fields upload to api/product/files and keep the fileId.
             services.AddScoped<Higgs.Blazor.Common.IHiggsFileUploader, Runtime.RuntimeFileUploader>();
+            // Pictures of uploaded files (a photo on a card) are read back from the same endpoint.
+            services.AddScoped<Higgs.Blazor.Common.IHiggsFileImages, Runtime.RuntimeFileImages>();
             // Dates and times on pages are shown in this zone (an IANA or Windows id); India Standard Time by default.
             if (Runtime.RuntimeDisplayFormat.FindZone(configuration["DoWhattaRuntime:DisplayTimeZone"]) is { } zone)
                 Runtime.RuntimeDisplayFormat.Zone = zone;

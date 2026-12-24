@@ -1,0 +1,37 @@
+@using System.Threading
+@using Higgs.Blazor.Common
+@inject IServiceProvider Services
+@implements IDisposable
+
+@* The picture of one uploaded file, as a small square (a thumbnail on a card). It is loaded through IHiggsFileImages when
+   the component appears and shows nothing until then, or when there is no such service or the file can't be shown. *@
+@if (_url != null)
+{
+    <img src="@_url" alt="@Alt" class="higgs-file-image @CssClass" loading="lazy"
+         style="width:@(Size)px;height:@(Size)px;object-fit:cover;border-radius:10px;flex:none" />
+}
+
+@code {
+    [Parameter] public string? FileId { get; set; }
+    [Parameter] public string Alt { get; set; } = "";
+    [Parameter] public int Size { get; set; } = 56;
+    [Parameter] public string? CssClass { get; set; }
+
+    private string? _url;
+    private string? _loaded;
+    private CancellationTokenSource? _cts;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        if (_loaded == FileId) return;
+        _loaded = FileId;
+        _url = null;
+        if (string.IsNullOrWhiteSpace(FileId) || Services.GetService(typeof(IHiggsFileImages)) is not IHiggsFileImages images) return;
+        _cts?.Cancel();
+        _cts = new CancellationTokenSource();
+        try { _url = await images.DataUrlAsync(FileId, _cts.Token); }
+        catch (OperationCanceledException) { }
+    }
+
+    public void Dispose() { _cts?.Cancel(); _cts?.Dispose(); }
+}

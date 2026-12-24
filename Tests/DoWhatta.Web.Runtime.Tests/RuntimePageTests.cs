@@ -112,6 +112,29 @@ public class RuntimePageTests
         Assert.Equal("soon", Value(s, "When").Text);
     }
 
+    [Fact]
+    public void A_photos_field_shows_its_count_and_keeps_the_file_ids_for_the_card_picture()
+    {
+        var one = new string('a', 32);
+        var two = new string('b', 32);
+        var page = new PageDto
+        {
+            Sections = new() { new SectionDto { SectionId = 1, IsVisible = true, Fields = new()
+            {
+                new FieldDto { FieldId = 1, Name = "Photos", FieldType = "ImageUpload", EntityFieldName = "photos", IsActive = true, IsReadOnly = true },
+            } } }
+        };
+        var data = new Dictionary<long, RuntimeSectionData> { [1] = new(false, Parse($$"""{"photos":"{{one}},{{two}}"}""")) };
+        var s = RuntimePageBuilder.Build(new RuntimePageRef(new FeatureDto(), page), null, "Mobile", data).Sections[0];
+        Assert.Equal("2 photos", Value(s, "Photos").Text);
+        Assert.Equal($"{one},{two}", Value(s, "Photos").FileIds);
+
+        var none = new Dictionary<long, RuntimeSectionData> { [1] = new(false, Parse("""{"photos":null}""")) };
+        var empty = RuntimePageBuilder.Build(new RuntimePageRef(new FeatureDto(), page), null, "Mobile", none).Sections[0];
+        Assert.Null(Value(empty, "Photos").FileIds);
+        Assert.Equal(RuntimeDisplayFormat.Empty, Value(empty, "Photos").Text);
+    }
+
     [Theory]
     [InlineData("tasks", "Mobile", "/app/tasks")]
     [InlineData("/admin/dashboard/", "Portal", "/app/admin/dashboard?platform=Portal")]
