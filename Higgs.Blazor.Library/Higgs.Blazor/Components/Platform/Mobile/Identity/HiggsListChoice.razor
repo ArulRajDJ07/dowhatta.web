@@ -1,0 +1,105 @@
+@using Higgs.Blazor
+@using Higgs.Blazor.Models
+@inherits HiggsComponent
+
+@* A full-screen choice of plain rows (e.g. cities); a row marked FreeText shows a box to type one's own value. Made
+   from the Field Partner city screen, for any choice. *@
+<div class="city-selection-wrapper">
+    <div class="selection-header">
+        <h1 class="selection-title">@Title</h1>
+        <p class="selection-description">@Description</p>
+    </div>
+
+    <div class="city-selection-container @GetProductClass()">
+        <div class="city-selection-content">
+            <div class="city-options">
+                @foreach (var option in Options ?? new())
+                {
+                    <div class="city-card @GetCardClass() @(IsSelected(option) ? "selected" : "")" @onclick="() => Select(option)">
+                        <div class="city-card-content">
+                            <div class="city-text">
+                                <h3 class="city-title">
+                                    @option.Text
+                                    @if (!string.IsNullOrWhiteSpace(option.Description))
+                                    {
+                                        @(" ")<span class="city-subtitle">@option.Description</span>
+                                    }
+                                </h3>
+                            </div>
+                            <div class="city-radio">
+                                <input type="radio" name="@Name" aria-label="@option.Text" checked="@IsSelected(option)" @onclick:stopPropagation="true" @onclick="() => Select(option)" />
+                            </div>
+                        </div>
+                        @if (option.FreeText && IsSelected(option))
+                        {
+                            <div class="custom-city-input" @onclick:stopPropagation="true">
+                                <input type="text" class="city-input" placeholder="@option.Placeholder" aria-label="@option.Text"
+                                       @bind="_typed" @bind:event="oninput" />
+                            </div>
+                        }
+                    </div>
+                }
+            </div>
+
+            @if (!string.IsNullOrEmpty(Error))
+            {
+                <p class="choice-error">@Error</p>
+            }
+
+            <div class="action-section">
+                <button class="btn-primary @GetButtonClass()" @onclick="Next" disabled="@(!IsValid() || IsBusy)">
+                    @ButtonText
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; }
+    [Parameter] public string Description { get; set; }
+    [Parameter] public List<HiggsChoiceOption> Options { get; set; }
+    [Parameter] public string Value { get; set; }
+    [Parameter] public string ButtonText { get; set; } = "Next";
+    [Parameter] public string Name { get; set; } = "choice";
+    [Parameter] public string Error { get; set; }
+    [Parameter] public bool IsBusy { get; set; }
+    [Parameter] public Product ProductType { get; set; } = Product.Konnect;
+    /// <summary>Next was pressed, with the chosen value (or the text typed for a FreeText row).</summary>
+    [Parameter] public EventCallback<string> OnSubmit { get; set; }
+
+    private HiggsChoiceOption _selected;
+    private string _typed;
+
+    protected override void OnInitialized()
+    {
+        if (string.IsNullOrEmpty(Value)) return;
+        _selected = Options?.FirstOrDefault(o => o.Value == Value);
+        if (_selected == null && Options?.FirstOrDefault(o => o.FreeText) is { } own)
+        {
+            // A value of one's own typed earlier.
+            _selected = own;
+            _typed = Value;
+        }
+    }
+
+    private bool IsSelected(HiggsChoiceOption option) => _selected == option;
+
+    private void Select(HiggsChoiceOption option)
+    {
+        if (_selected != option && !option.FreeText) _typed = null;
+        _selected = option;
+    }
+
+    private bool IsValid() => _selected != null && (!_selected.FreeText || !string.IsNullOrWhiteSpace(_typed));
+
+    private async Task Next()
+    {
+        if (!IsValid()) return;
+        await OnSubmit.InvokeAsync(_selected.FreeText ? _typed.Trim() : _selected.Value);
+    }
+
+    private string GetProductClass() => ProductType == Product.Konnect ? "konnect-theme" : "default-theme";
+    private string GetButtonClass() => ProductType == Product.Konnect ? "btn-konnect" : "btn-default";
+    private string GetCardClass() => ProductType == Product.Konnect ? "konnect-card" : "default-card";
+}

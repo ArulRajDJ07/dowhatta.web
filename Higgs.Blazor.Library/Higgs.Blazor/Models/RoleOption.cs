@@ -17,5 +17,7 @@ namespace Higgs.Blazor.Models
         public string IconPath { get; set; }
         public string IconClass { get; set; }
         public bool IsEnabled { get; set; } = true;
+        /// <summary>The value kept when this card is chosen, for roles that come from metadata (no <see cref="Role"/>).</summary>
+        public string Value { get; set; }
     }
 }

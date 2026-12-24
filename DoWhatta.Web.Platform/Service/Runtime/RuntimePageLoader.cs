@@ -21,6 +21,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         /// <summary>The address, user and clock values the page was opened with, for templates in the save.</summary>
         public RuntimeTemplateValues? Values { get; init; }
 
+        /// <summary>How the page draws as a full-screen flow step (workflowJson "screen"); null for an ordinary page.</summary>
+        public RuntimeScreen? Screen { get; init; }
+
         public static readonly RuntimePageLoad Pending = new();
         public bool IsPending => Page == null && Error == null && RedirectTo == null;
     }
@@ -53,10 +56,12 @@ namespace DoWhatta.Web.Platform.Service.Runtime
 
         private readonly TimeProvider _time;
         private readonly RuntimeSignInOptions _signIn;
+        private readonly IRuntimeSessionValues? _flow;
 
         public RuntimePageLoader(IProductApiClient api, IRuntimeSession session, IPublicRuntime publicRuntime, TimeProvider? time = null,
-            RuntimeSignInOptions? signIn = null)
+            RuntimeSignInOptions? signIn = null, IRuntimeSessionValues? flow = null)
         {
+            _flow = flow;
             _signIn = signIn ?? new RuntimeSignInOptions();
             _api = api;
             _session = session;
@@ -80,9 +85,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 if (failure.Kind == RuntimeFailureKind.SignedOut && await _public.GetAsync(platform) is { } pub
                     && pub.MatchPage(_signIn.SignInFromPublicPages ? RuntimeRoutes.Normalize(route) ?? pub.LandingRoute : route, out var publicRouteValues) is { } open && pub.CanOpen(open))
                 {
-                    var publicValues = RuntimeTemplateValues.For(currentPath, null, _time.GetUtcNow()) with { Route = publicRouteValues, LandingRoute = pub.LandingRoute, Platform = platform };
+                    var publicValues = RuntimeTemplateValues.For(currentPath, null, _time.GetUtcNow()) with { Route = publicRouteValues, LandingRoute = pub.LandingRoute, Platform = platform, Session = FlowValues() };
                     return new(RuntimePageBuilder.Build(open, pub.Snapshot.Version, platform, canEdit: pub.Can(open, RuntimeAccess.Edit), values: publicValues))
-                    { Save = RuntimeSavePlan.For(open.Page), Values = publicValues };
+                    { Save = RuntimeSavePlan.For(open.Page), Values = publicValues, Screen = RuntimeScreen.Parse(open.Page.WorkflowJson) };
                 }
                 // With no sign-in page at "/", going there would come straight back: say so instead.
                 return new(RedirectTo: _signIn.SignInFromPublicPages && failure.Kind == RuntimeFailureKind.SignedOut
@@ -108,10 +113,10 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 return RuntimePageLoad.NoAccess();
 
             var canEdit = view.Can(match, RuntimeAccess.Edit);
-            var values = RuntimeTemplateValues.For(currentPath, view.Context.UserContext.UserId, _time.GetUtcNow()) with { Route = routeValues, LandingRoute = view.LandingRoute, Platform = platform };
+            var values = RuntimeTemplateValues.For(currentPath, view.Context.UserContext.UserId, _time.GetUtcNow()) with { Route = routeValues, LandingRoute = view.LandingRoute, Platform = platform, Session = FlowValues() };
             var data = await LoadDataAsync(match, values, cancellationToken);
             return new(RuntimePageBuilder.Build(match, version, platform, data, canEdit, values), Notice: notice)
-            { Save = canEdit ? RuntimeSavePlan.For(match.Page) : null, Values = values };
+            { Save = canEdit ? RuntimeSavePlan.For(match.Page) : null, Values = values, Screen = RuntimeScreen.Parse(match.Page.WorkflowJson) };
         }
 
         /// <summary>
@@ -155,6 +160,10 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             }
             return data;
         }
+
+        // A copy of the flow's values as the page opens, for render conditions.
+        private IReadOnlyDictionary<string, string?> FlowValues()
+            => _flow == null ? new Dictionary<string, string?>() : new Dictionary<string, string?>(_flow.All, StringComparer.OrdinalIgnoreCase);
 
         // The body, or null when the call failed. Only Product API paths are called.
         private async Task<JsonElement?> GetAsync(string url, CancellationToken cancellationToken)

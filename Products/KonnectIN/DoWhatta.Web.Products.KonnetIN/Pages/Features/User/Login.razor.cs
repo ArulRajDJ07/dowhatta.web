@@ -20,6 +20,7 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
     public partial class Login : HiggsPageActionBase<UserResponse>
     {
         [Inject] protected DoWhatta.Web.Platform.Service.Runtime.IRuntimeSession RuntimeSession { get; set; } = default!;
+        [Inject] protected DoWhatta.Web.Platform.Service.Runtime.IPublicRuntime PublicRuntime { get; set; } = default!;
         [Inject] protected Higgs.Blazor.Foundation.Authentication.SignIn.ISignInService SignIn { get; set; } = default!;
         [Inject] protected Microsoft.Extensions.Logging.ILogger<Login> Logger { get; set; } = default!;
 
@@ -326,6 +327,15 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
             var (identityStage, updatedState) = args;
 
             AppState = updatedState;
+
+            // "Register" opens the product's published sign-up flow (the page whose screen has "start": true) when it
+            // has one; otherwise the sign-up below.
+            if (identityStage == IdentityStage.Register
+                && DoWhatta.Web.Platform.Service.Runtime.RuntimeScreen.StartRoute(await PublicRuntime.GetAsync("Mobile")) is { } start)
+            {
+                PageNavigator.NavigateTo("/app/" + start, forceLoad: false);
+                return;
+            }
             IsLogin = IsPassword = IsRegister = IsVerify = IsSetPassword = IsLocation = IsGetStarted = IsRoleSelection = false;
 
             switch (identityStage)

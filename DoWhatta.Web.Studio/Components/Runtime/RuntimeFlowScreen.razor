@@ -1,0 +1,196 @@
+@using Higgs.Blazor
+@using Higgs.Blazor.Common
+@using Higgs.Blazor.Models
+@using Higgs.Blazor.Theme
+@using Higgs.Blazor.Components.Platform.Mobile.Identity
+@using DoWhatta.Web.Platform.Service.Runtime
+@inject ThemeService Theme
+@inject IRuntimeSessionValues Flow
+@inject IRuntimePlatformApi PlatformApi
+@inject IJSRuntime JS
+@inject DoWhatta.Web.Studio.Modules.ProductModule Module
+
+@* A published page drawn as one full-screen step of a flow (sign-up, onboarding) from its workflowJson "screen",
+   with the Higgs sign-up screens: slides, cards, mobile, OTP, documents, done. The page's own fields, save and
+   routeRules do the work (OnSubmit runs RuntimePage's save). Nothing here is specific to one product or flow. *@
+@switch (Screen.Kind)
+{
+    case "slides":
+        <div class="w-100">
+            <HiggsCarousel Slides="@Slides()"
+                           LogoUrl="@(Screen.Logo is { } logo ? Theme.url(logo) : null)"
+                           ShowLogo="@(Screen.Logo != null)"
+                           LogoHeight="60"
+                           LogoWidth="280"
+                           CustomContainerClass="@SlidesClass"
+                           CustomButtonClass="@SlidesButtonClass"
+                           CustomLogoClass="@SlidesLogoClass"
+                           OnGetStartedAction="@(_ => Submit())" />
+        </div>
+        break;
+
+    case "choice" when Screen.AutoSubmit:
+        @* Cards that move on at a tap (e.g. roles): the role screen, with its own back arrow. *@
+        <div class="w-100">
+            <HiggsRoleSelection Roles="@Roles()"
+                                ProductType="@Module.MobileStyle"
+                                HeaderTitle="@RuntimeScreen.Markup(Text(Screen.Title))"
+                                HeaderDescription="@RuntimeScreen.Markup(Text(Screen.Description))"
+                                BackgroundImage="@Background"
+                                ShowBackButton="@Screen.Back"
+                                OnOptionSelected="@(option => Choose(option.Value))"
+                                OnBackClicked="Back" />
+        </div>
+        @if (Error is { } roleError)
+        {
+            <div class="flow-screen-error" role="alert">@roleError</div>
+        }
+        break;
+
+    default:
+        <HiggsOnboardingFrame HeaderTitle="@Text(Screen.HeaderFor(SessionValue("RoleKey")))"
+                              BackgroundImage="@Background"
+                              ShowBackButton="@(Screen.Back && Screen.Kind != "complete")"
+                              Step="@Screen.Step"
+                              Steps="@Screen.Steps"
+                              ProductType="@Module.MobileStyle"
+                              OnBack="Back">
+            @switch (Screen.Kind)
+            {
+                case "mobile":
+                    <HiggsMobileEntry MobileNumber="@Input?.Value"
+                                      CountryCode="@(Screen.CountryCode ?? "")"
+                                      ProductType="@Module.MobileStyle"
+                                      Title="@Text(Screen.Title)"
+                                      Description="@Text(Screen.Description)"
+                                      Label="@(Input?.DisplayName ?? "Mobile Number")"
+                                      ButtonText="@(Screen.SubmitText ?? "Next")"
+                                      Note="@Text(Screen.Note)"
+                                      Error="@Error"
+                                      IsBusy="IsSaving"
+                                      OnSubmit="Choose" />
+                    break;
+                case "otp":
+                    <HiggsOTPVerification MobileNumber="@Text(Screen.Phone)"
+                                          CountryCode="@(Screen.CountryCode ?? "")"
+                                          ProductType="@Module.MobileStyle"
+                                          ResendTimeoutSeconds="@(Screen.Resend?.Seconds ?? 30)"
+                                          Title="@Text(Screen.Title)"
+                                          Description="@Text(Screen.Description)"
+                                          ButtonText="@(Screen.SubmitText ?? "Verify")"
+                                          Note="@Text(Screen.Note)"
+                                          Error="@(_resendError ?? Error)"
+                                          IsBusy="IsSaving"
+                                          OnVerify="Choose"
+                                          OnResend="Resend" />
+                    break;
+                case "choice":
+                    var options = Input == null ? new List<HiggsChoiceOption>() : RuntimeScreen.ChoicesFor(Input);
+                    @if (options.Any(o => !string.IsNullOrWhiteSpace(o.Icon)))
+                    {
+                        <HiggsCardChoice Title="@Text(Screen.Title)" Description="@Text(Screen.Description)" Options="@options"
+                                         Value="@Input?.Value" Name="@Input?.EntityFieldName" ButtonText="@(Screen.SubmitText ?? "Next")"
+                                         Error="@Error" IsBusy="IsSaving" ProductType="@Module.MobileStyle" OnSubmit="Choose" />
+                    }
+                    else
+                    {
+                        <HiggsListChoice Title="@Text(Screen.Title)" Description="@Text(Screen.Description)" Options="@options"
+                                         Value="@Input?.Value" Name="@Input?.EntityFieldName" ButtonText="@(Screen.SubmitText ?? "Next")"
+                                         Error="@Error" IsBusy="IsSaving" ProductType="@Module.MobileStyle" OnSubmit="Choose" />
+                    }
+                    break;
+                case "documents":
+                    <HiggsDocumentCards Title="@Text(Screen.Title)" Description="@Text(Screen.Description)" Items="@Documents()"
+                                        Note="@Text(Screen.Note)" ButtonText="@(Screen.SubmitText ?? "Next")"
+                                        Error="@Error" IsBusy="IsSaving" ProductType="@Module.MobileStyle" OnSubmit="Submit" />
+                    break;
+                case "complete":
+                    <HiggsRegistrationComplete ProductType="@Module.MobileStyle"
+                                               Title="@Text(Screen.Title)"
+                                               DescriptionMarkup="@RuntimeScreen.Markup(Text(Screen.Description))"
+                                               ButtonText="@(Screen.SubmitText ?? "Done")"
+                                               OnContinue="Submit" />
+                    break;
+            }
+        </HiggsOnboardingFrame>
+        break;
+}
+
+@code {
+    [Parameter, EditorRequired] public RuntimeScreen Screen { get; set; } = default!;
+    [Parameter, EditorRequired] public HiggsDynamicPageModel Page { get; set; } = default!;
+    /// <summary>Why the last save didn't go through (the page's notice), shown in the step.</summary>
+    [Parameter] public string? Notice { get; set; }
+    [Parameter] public bool IsSaving { get; set; }
+    /// <summary>Runs the page's save (its OnSave steps and routeRules).</summary>
+    [Parameter] public EventCallback OnSubmit { get; set; }
+
+    private string? _resendError;
+
+    // The product's slide styles from its theme (konnect-custom.css for the Konnect style), as the sign-in page uses them.
+    private bool KonnectStyle => Module.MobileStyle == Product.Konnect;
+    private string SlidesClass => KonnectStyle ? "konnect-getstarted" : "";
+    private string SlidesButtonClass => KonnectStyle ? "btn-getstarted" : "";
+    private string SlidesLogoClass => KonnectStyle ? "konnect-logo" : "";
+
+    private string? Background => Screen.Background is { } b ? Theme.backgroundImage(b) : null;
+
+    /// <summary>The fields that show now, in order; the step's input is the first.</summary>
+    private List<HiggsField> Fields => Page.ShownEditableFields.ToList();
+    private HiggsField? Input => Fields.FirstOrDefault();
+
+    /// <summary>A field's problem (validation or the server), else the page's notice.</summary>
+    private string? Error => Page.ShownEditableFields.Select(f => f.ErrorMessage).FirstOrDefault(m => !string.IsNullOrWhiteSpace(m)) ?? Notice;
+
+    private string? SessionValue(string name) => Flow.All.TryGetValue(name, out var v) ? v : null;
+    private string Text(string? text) => RuntimeScreen.Fill(text, Flow.All) ?? "";
+
+    private List<GetStartedSlide> Slides() => Screen.Slides.Select((s, i) => new GetStartedSlide
+    {
+        Order = i,
+        Title = RuntimeScreen.Markup(s.Title, s.Highlight),
+        Description = RuntimeScreen.Markup(s.Description),
+        BackgroundImage = s.Image is { } img ? Theme.backgroundImage(img) : null,
+        ButtonText = s.ButtonText,
+        IsActive = true,
+    }).ToList();
+
+    private List<RoleOption> Roles() => (Input == null ? new List<HiggsChoiceOption>() : RuntimeScreen.ChoicesFor(Input))
+        .Select(o => new RoleOption { Value = o.Value, Title = o.Text, Description = o.Description, IconClass = string.IsNullOrWhiteSpace(o.Icon) ? null : o.Icon + " fa-2x" })
+        .ToList();
+
+    private List<HiggsDocumentItem> Documents() => Fields.Where(f => f.FieldType == HiggsFieldType.FileUpload).Select(RuntimeScreen.DocumentFor).ToList();
+
+    /// <summary>The step's value (a number, a code, a choice) goes into its field, then the page saves.</summary>
+    private async Task Choose(string? value)
+    {
+        if (Input is { } field)
+        {
+            field.Value = value;
+            field.ErrorMessage = null;
+        }
+        await Submit();
+    }
+
+    private async Task Submit()
+    {
+        _resendError = null;
+        if (!IsSaving) await OnSubmit.InvokeAsync();
+    }
+
+    /// <summary>Sends the code again with the screen's resend call.</summary>
+    private async Task Resend()
+    {
+        _resendError = null;
+        if (Screen.Resend is not { } resend || !string.Equals(resend.Api, "platform", StringComparison.OrdinalIgnoreCase)) return;
+        var body = RuntimeScreen.FillPayload(resend.Payload, Flow.All);
+        var result = await PlatformApi.SendAsync(new HttpMethod(resend.Method), resend.Url, body);
+        if (!result.Succeeded) _resendError = result.Message ?? "We couldn't send the code again. Please try again.";
+    }
+
+    private async Task Back()
+    {
+        try { await JS.InvokeVoidAsync("history.back"); }
+        catch (JSDisconnectedException) { }
+    }
+}

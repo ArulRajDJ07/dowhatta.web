@@ -1,0 +1,80 @@
+@using Higgs.Blazor
+@using Higgs.Blazor.Models
+@inherits HiggsComponent
+
+@* A full-screen choice of cards with an icon and an optional line under the name (e.g. vehicles), then Next. Made
+   from the Field Partner vehicle screen, for any choice. *@
+<div class="vehicle-selection-wrapper">
+    <div class="selection-header">
+        <h1 class="selection-title">@Title</h1>
+        <p class="selection-description">@Description</p>
+    </div>
+
+    <div class="vehicle-selection-container @GetProductClass()">
+        <div class="vehicle-selection-content">
+            <div class="vehicle-options">
+                @foreach (var option in Options ?? new())
+                {
+                    <div class="vehicle-card @GetCardClass() @(IsSelected(option) ? "selected" : "")" @onclick="() => Select(option)">
+                        <div class="vehicle-card-content">
+                            <div class="vehicle-icon">
+                                <i class="@option.Icon"></i>
+                            </div>
+                            <div class="vehicle-text">
+                                <h3 class="vehicle-title">@option.Text</h3>
+                                @if (!string.IsNullOrWhiteSpace(option.Description))
+                                {
+                                    <p class="vehicle-requirement">@option.Description</p>
+                                }
+                            </div>
+                            <div class="vehicle-radio">
+                                <input type="radio" name="@Name" aria-label="@option.Text" checked="@IsSelected(option)" @onclick:stopPropagation="true" @onclick="() => Select(option)" />
+                            </div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            @if (!string.IsNullOrEmpty(Error))
+            {
+                <p class="choice-error">@Error</p>
+            }
+
+            <div class="action-section">
+                <button class="btn-primary @GetButtonClass()" @onclick="Next" disabled="@(string.IsNullOrEmpty(_selected) || IsBusy)">
+                    @ButtonText
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; }
+    [Parameter] public string Description { get; set; }
+    [Parameter] public List<HiggsChoiceOption> Options { get; set; }
+    [Parameter] public string Value { get; set; }
+    [Parameter] public string ButtonText { get; set; } = "Next";
+    [Parameter] public string Name { get; set; } = "choice";
+    [Parameter] public string Error { get; set; }
+    [Parameter] public bool IsBusy { get; set; }
+    [Parameter] public Product ProductType { get; set; } = Product.Konnect;
+    /// <summary>Next was pressed, with the chosen value.</summary>
+    [Parameter] public EventCallback<string> OnSubmit { get; set; }
+
+    private string _selected;
+
+    protected override void OnInitialized() => _selected = Value;
+
+    private bool IsSelected(HiggsChoiceOption option) => _selected == option.Value;
+    private void Select(HiggsChoiceOption option) => _selected = option.Value;
+
+    private async Task Next()
+    {
+        if (!string.IsNullOrEmpty(_selected)) await OnSubmit.InvokeAsync(_selected);
+    }
+
+    private string GetProductClass() => ProductType == Product.Konnect ? "konnect-theme" : "default-theme";
+    private string GetButtonClass() => ProductType == Product.Konnect ? "btn-konnect" : "btn-default";
+    private string GetCardClass() => ProductType == Product.Konnect ? "konnect-card" : "default-card";
+}
