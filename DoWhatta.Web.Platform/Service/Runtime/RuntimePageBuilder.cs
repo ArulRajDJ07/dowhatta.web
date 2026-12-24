@@ -112,11 +112,12 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                     }
                     result.Searchable = rules.Search ?? result.Items.Count > 5;
                     // Tabs from the metadata, each holding the rows (by index) that match it.
+                    var today = TimeZoneInfo.ConvertTime(values.Now, RuntimeDisplayFormat.Zone).Date;
                     var rowList = rows.EnumerateArray().ToList();
                     result.Tabs = rules.Tabs.Select(t => new HiggsListTab
                     {
                         Label = t.Label,
-                        Items = Enumerable.Range(0, rowList.Count).Where(i => rowList[i].ValueKind == JsonValueKind.Object && t.Matches(rowList[i], DateTime.Today)).ToList(),
+                        Items = Enumerable.Range(0, rowList.Count).Where(i => rowList[i].ValueKind == JsonValueKind.Object && t.Matches(rowList[i], today)).ToList(),
                     }).ToList();
                 }
                 result.Refreshable = bound != null && rules.Refresh != false;
@@ -131,6 +132,14 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                         return ValueCell(f, bound?.Node, platform);
                     if (bound?.Node is { } record && Lookup(record, f.EntityFieldName) is { } value)
                         f.Value = InputValue(f.FieldType, value);
+                    else if (f.Value?.Contains("{{") == true)
+                    {
+                        // A default that names a value, e.g. "{{Query.apartmentId}}" for a form opened from a list; empty when there is none.
+                        // Kept only when it fits the field (a number for a number, one of the choices for a choice), so a
+                        // hand-edited address can't put a value in the form that the user never picked.
+                        f.Value = AddressDefault(f.FieldType, f.OptionsJson, RuntimeUrlTemplate.Fill(f.Value, values, escape: false, out _));
+                        f.ValueFromAddress = f.Value != null;
+                    }
                     return new HiggsDynamicCell { Row = f.Row ?? 0, Width = f.Width ?? 12, Field = f };
                 }).ToList();
                 // A record drawn as one card (Cards) takes its workflow's row link and row buttons, as a list row does.
@@ -227,6 +236,40 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         }
 
         /// <summary>A loaded value as an input holds it: dates as the browser's date inputs expect, lists comma-joined.</summary>
+        /// <summary>
+        /// A default filled from the address (e.g. "{{Query.apartmentId}}"), or null when it doesn't fit the field: a number
+        /// field takes a number, a date field a date, and a choice with its options in metadata one of those options.
+        /// (A choice whose options load from an API is checked by the drop-down once they have loaded.)
+        /// </summary>
+        public static string? AddressDefault(HiggsFieldType type, string? optionsJson, string? value)
+        {
+            if (string.IsNullOrWhiteSpace(value)) return null;
+            value = value.Trim();
+            switch (type)
+            {
+                case HiggsFieldType.Number or HiggsFieldType.Currency or HiggsFieldType.Percentage or HiggsFieldType.Stepper
+                    or HiggsFieldType.Rating or HiggsFieldType.Slider:
+                    return decimal.TryParse(value, NumberStyles.Number, CultureInfo.InvariantCulture, out _) ? value : null;
+                case HiggsFieldType.Date or HiggsFieldType.DateTime:
+                    return DateTime.TryParse(value, CultureInfo.InvariantCulture, DateTimeStyles.None, out _) ? value : null;
+                case HiggsFieldType.Boolean or HiggsFieldType.ToggleSwitch:
+                    return bool.TryParse(value, out _) ? value.ToLowerInvariant() : null;
+            }
+            if (type is HiggsFieldType.DropDown or HiggsFieldType.RadioButton or HiggsFieldType.CheckBoxSingleSelect or HiggsFieldType.ChipList
+                && !string.IsNullOrWhiteSpace(optionsJson))
+            {
+                try
+                {
+                    using var doc = JsonDocument.Parse(optionsJson);
+                    if (doc.RootElement.ValueKind == JsonValueKind.Array && doc.RootElement.GetArrayLength() > 0)
+                        return doc.RootElement.EnumerateArray().Any(o => o.ValueKind == JsonValueKind.Object
+                            && o.TryGetProperty("Value", out var v) && string.Equals(v.ToString(), value, StringComparison.OrdinalIgnoreCase)) ? value : null;
+                }
+                catch (JsonException) { return null; }
+            }
+            return value;
+        }
+
         public static string? InputValue(HiggsFieldType type, JsonElement value)
         {
             switch (value.ValueKind)

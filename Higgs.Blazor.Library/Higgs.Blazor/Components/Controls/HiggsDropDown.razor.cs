@@ -59,6 +59,7 @@ namespace Higgs.Blazor.Components.Controls
                         await LoadOptionsAsync();
                     break;
             }
+            DropUnmatchedAddressValue();
         }
 
         private List<HiggsDropDownItem> ParseOptions()
@@ -72,6 +73,21 @@ namespace Higgs.Blazor.Components.Controls
                 catch { }
             }
             return new();
+        }
+
+        // A value taken from the page address that isn't one of the choices is dropped, so the list shows "Select…" and a
+        // required check stops the save instead of sending an id the user never picked. Values the user chose or a saved
+        // record has are left alone.
+        private void DropUnmatchedAddressValue()
+        {
+            if (Field is not { ValueFromAddress: true } || Options is not { Count: > 0 }) return;
+            if (DropDownType is HiggsDropDownType.MultiSelect or HiggsDropDownType.Tag) return;
+            var current = Value?.ToString();
+            if (string.IsNullOrEmpty(current)) return;
+            Field.ValueFromAddress = false;
+            if (Options.Any(o => string.Equals(o.Value?.ToString(), current, StringComparison.OrdinalIgnoreCase))) return;
+            Value = default;
+            Field.Value = null;
         }
 
         private async Task LoadOptionsAsync()

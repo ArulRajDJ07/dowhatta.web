@@ -46,6 +46,10 @@ namespace Higgs.Blazor.Common
         /// <summary>What's wrong with the value, shown under the field; null when it's fine or not checked yet.</summary>
         public string? ErrorMessage { get; set; }
 
+        /// <summary>The value came from the page address (a default such as "{{Query.id}}"), not from the user or a saved record: a
+        /// drop-down drops it when it isn't one of its choices.</summary>
+        public bool ValueFromAddress { get; set; }
+
         // Event callbacks for reactive binding
         public EventCallback<string?> ValueChanged { get; set; }
         public EventCallback<HiggsField> FieldChanged { get; set; }
