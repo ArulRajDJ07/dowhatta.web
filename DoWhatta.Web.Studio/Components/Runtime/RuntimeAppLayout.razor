@@ -4,6 +4,8 @@
 @using Higgs.Blazor.Components.Platform.Basic
 @using Higgs.Blazor.Components.Platform.Mobile
 @using Higgs.Blazor.Components.Platform.Mobile.Layout
+@using Higgs.Blazor.Components.Controls
+@using Higgs.Blazor.Common
 @inject HiggsAppStateService AppStateService
 @inject NavigationManager Navigation
 @inject ThemeService ThemeService
@@ -41,6 +43,16 @@
                          OnGoBack="GoBack"
                          OnSetLocation="SetLocation"
                          OnNotificationClick="HandleNotificationClick" />
+            @if (Module.DesktopSideMenu && RailItems() is { Count: > 0 } railItems)
+            {
+                @* Wide screens only (the control hides itself below 1024px): the whole menu down the left side. *@
+                <HiggsSideRail Title="@_productName" Subtitle="@_userName" LogoUrl="@Module.HeaderLogoUrl(ThemeService)"
+                               Items="@railItems">
+                    <Bottom>
+                        <a class="higgs-side-rail-link" href="/signout"><i class="fas fa-sign-out-alt" aria-hidden="true"></i><span>Sign out</span></a>
+                    </Bottom>
+                </HiggsSideRail>
+            }
         }
     </Header>
 
@@ -175,11 +187,13 @@
     private const int FooterSlots = 5;
     private const string MoreKey = "#more";
     private List<RuntimeMenuItem> _footer = new();
+    private List<RuntimeMenuItem> _links = new(); // every menu entry, for the desktop side menu
     private List<RuntimeMenuGroup> _sideGroups = new();
 
     private void SplitMenu(RuntimeMenu menu)
     {
         var links = menu.Links.ToList();
+        _links = links;
         var inFooter = links.Count <= FooterSlots ? links.Count : FooterSlots - 1;
         _footer = links.Take(inFooter).ToList();
         var shown = _footer.Select(l => l.Id).ToHashSet();
@@ -187,6 +201,17 @@
             .Select(g => g with { Items = g.Items.SelectMany(i => i.SelfAndDescendants()).Where(i => i.Route != null && !shown.Contains(i.Id)).ToList() })
             .Where(g => g.Items.Count > 0)
             .ToList();
+    }
+
+    // The desktop side menu: the Portal menu on a page opened with ?platform=Portal (its links keep that), else the
+    // same entries as the footer and side menu.
+    private List<HiggsSideRailItem> RailItems()
+    {
+        var portal = Navigation.Uri.Contains("platform=Portal", StringComparison.OrdinalIgnoreCase);
+        var portalLinks = portal ? RuntimeSession.ViewOf("Portal")?.Menu?.Links.ToList() : null;
+        if (portalLinks is { Count: > 0 })
+            return portalLinks.Select(l => new HiggsSideRailItem(l.Name, IconOf(l), Href(l) + "?platform=Portal", IsCurrent(l))).ToList();
+        return _links.Select(l => new HiggsSideRailItem(l.Name, IconOf(l), Href(l), IsCurrent(l))).ToList();
     }
 
     private static string Href(RuntimeMenuItem item) => "/app/" + item.Route;
