@@ -36,7 +36,7 @@
     {
         <div class="@(RenderMode == FormBuilderRenderMode.Mobile ? "file-data text-center p-3 border rounded-s" : "border rounded p-3 text-center")" style="@Field?.Style">
             <InputFile OnChange="HandleFileChanged"
-                       multiple="@AllowMultiple"
+                       multiple="@Multi"
                        accept="@Accept"
                        disabled="@(Field?.IsReadOnly == true || Uploading)"
                        class="file-input" />
@@ -62,7 +62,7 @@
 
             <div class="upload-overlay">
                 <InputFile OnChange="HandleFileChanged"
-                           multiple="@AllowMultiple"
+                           multiple="@Multi"
                            accept="@Accept"
                            class="file-hidden"
                            disabled="@(Field?.IsReadOnly == true || Uploading)" />
@@ -131,7 +131,7 @@
     {
         // A page that opens with a stored file (an id) says so, until another file is chosen.
         if (Status == null && !Uploading && Uploader != null && !string.IsNullOrWhiteSpace(Field?.Value) && !SelectedFiles.Any())
-            Status = "File attached";
+            Status = Multi ? $"{StoredIds.Count} file(s) added" : "File attached";
     }
     private List<FilePreviewModel> FilePreviews = new();
     private bool IsDragging = false;
@@ -141,8 +141,63 @@
     private string CurrentFileLabel =>
         SelectedFiles.Any() ? string.Join(", ", SelectedFiles.Select(f => f.Name)) : "No file selected";
 
+    // A field that keeps several files (its uploader says so, or AllowMultiple is set).
+    private bool Multi => AllowMultiple || (Field != null && Uploader?.AllowsMultiple(Field) == true);
+    private int MaxFiles => Field != null && Uploader is { } u ? Math.Max(1, u.MaxFiles(Field)) : 10;
+
+    private List<string> StoredIds => (Field?.Value ?? string.Empty).Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).ToList();
+
+    // Each pick adds to the files already kept (up to MaxFiles); a file can be removed again from its thumbnail.
+    private async Task HandleMultipleChanged(InputFileChangeEventArgs e, IHiggsFileUploader uploader)
+    {
+        ValidationMessage = string.Empty;
+        var ids = StoredIds;
+        var picked = e.GetMultipleFiles(int.MaxValue);
+        var errors = new List<string>();
+        var tooBig = picked.Where(f => f.Size > MaxFileSize).ToList();
+        if (tooBig.Count > 0) errors.Add($"Some files exceed the 5 MB limit: {string.Join(", ", tooBig.Select(f => f.Name))}");
+        var room = Math.Max(0, MaxFiles - ids.Count);
+        var chosen = picked.Where(f => f.Size <= MaxFileSize).ToList();
+        if (chosen.Count > room)
+        {
+            errors.Add(room == 0 ? $"You can add up to {MaxFiles} files." : $"You can add up to {MaxFiles} files; the first {room} were added.");
+            chosen = chosen.Take(room).ToList();
+        }
+        if (chosen.Count > 0 && Field != null)
+        {
+            Uploading = true;
+            Status = chosen.Count == 1 ? "Uploading..." : $"Uploading {chosen.Count} files...";
+            StateHasChanged();
+            foreach (var file in chosen)
+            {
+                var result = await uploader.UploadAsync(Field, file);
+                if (result.FileId == null) { errors.Add($"{file.Name}: {result.Error ?? "the upload failed."}"); continue; }
+                ids.Add(result.FileId);
+                var preview = new FilePreviewModel { FileName = file.Name, FileSize = $"{file.Size / 1024.0:F1} KB", IsImage = file.ContentType.StartsWith("image/"), FileId = result.FileId };
+                if (preview.IsImage)
+                {
+                    using var stream = file.OpenReadStream(MaxFileSize);
+                    using var ms = new MemoryStream();
+                    await stream.CopyToAsync(ms);
+                    preview.PreviewUrl = $"data:{file.ContentType};base64,{Convert.ToBase64String(ms.ToArray())}";
+                }
+                FilePreviews.Add(preview);
+            }
+            Uploading = false;
+        }
+        if (Field != null)
+        {
+            Field.Value = ids.Count > 0 ? string.Join(",", ids) : null;
+            if (ids.Count > 0) Field.ErrorMessage = null;
+        }
+        Status = ids.Count == 0 ? null : ids.Count == 1 ? "1 file added" : $"{ids.Count} files added";
+        ValidationMessage = string.Join(" ", errors);
+        if (Field != null) await Field.ValueChanged.InvokeAsync(Field.Value);
+    }
+
     private async Task HandleFileChanged(InputFileChangeEventArgs e)
     {
+        if (Multi && Uploader is { } multiUploader) { await HandleMultipleChanged(e, multiUploader); return; }
         ValidationMessage = string.Empty;
         SelectedFiles = e.GetMultipleFiles();
 
@@ -214,6 +269,14 @@
     private void RemoveFile(FilePreviewModel preview)
     {
         FilePreviews.Remove(preview);
+        if (Multi && Uploader != null && preview.FileId != null && Field != null)
+        {
+            var left = StoredIds.Where(id => id != preview.FileId).ToList();
+            Field.Value = left.Count > 0 ? string.Join(",", left) : null;
+            Status = left.Count == 0 ? null : left.Count == 1 ? "1 file added" : $"{left.Count} files added";
+            _ = Field.ValueChanged.InvokeAsync(Field.Value);
+            return;
+        }
         SelectedFiles = SelectedFiles.Where(f => f.Name != preview.FileName).ToList();
 
         // Names only without an uploader; with one, removing a file clears the field (choose again to replace it).
@@ -232,5 +295,6 @@
         public string FileSize { get; set; } = string.Empty;
         public bool IsImage { get; set; }
         public string? PreviewUrl { get; set; }
+        public string? FileId { get; set; }
     }
 }
