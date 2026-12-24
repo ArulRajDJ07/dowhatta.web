@@ -80,6 +80,9 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
     /// </summary>
     public sealed record ProductApiUpload(byte[] Content, string FileName, string ContentType, string? Entity = null, string? Field = null);
 
+    /// <summary>A file read back with GET api/product/files/{id}: ask for it with GetAsync&lt;ProductApiFileContent&gt;.</summary>
+    public sealed record ProductApiFileContent(byte[] Content, string ContentType);
+
     /// <summary>What POST api/product/files returns.</summary>
     public sealed record ProductApiUploadedFile(string FileId, string Name, string ContentType, long Size, string Url);
 
@@ -195,6 +198,11 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
                 {
                     if (response.StatusCode == HttpStatusCode.NoContent || response.Content.Headers.ContentLength == 0)
                         return new(ProductApiStatus.Ok, default, code);
+                    if (typeof(TResponse) == typeof(ProductApiFileContent))
+                    {
+                        var bytes = await response.Content.ReadAsByteArrayAsync(cancellationToken);
+                        return new(ProductApiStatus.Ok, (TResponse)(object)new ProductApiFileContent(bytes, response.Content.Headers.ContentType?.MediaType ?? "application/octet-stream"), code);
+                    }
                     var value = await response.Content.ReadFromJsonAsync<TResponse>(Json, cancellationToken);
                     return new(ProductApiStatus.Ok, value, code);
                 }

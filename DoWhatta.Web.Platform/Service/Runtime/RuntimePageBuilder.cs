@@ -185,6 +185,14 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             {
                 var raw = record is { } r ? Lookup(r, f.EntityFieldName) : null;
                 value.Text = record != null ? RuntimeDisplayFormat.Format(f, raw) : null;
+                // A file or image field holds file ids: they go to the picture, and the text says how many.
+                if (f.FieldType is HiggsFieldType.FileUpload or HiggsFieldType.ImageUpload or HiggsFieldType.Image && record != null)
+                {
+                    var ids = (value.Text ?? "").Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).Where(t => t != RuntimeDisplayFormat.Empty).ToList();
+                    value.FileIds = ids.Count > 0 ? string.Join(",", ids) : null;
+                    var noun = f.FieldType == HiggsFieldType.FileUpload ? "file" : "photo";
+                    value.Text = ids.Count == 0 ? RuntimeDisplayFormat.Empty : $"{ids.Count} {noun}{(ids.Count == 1 ? "" : "s")}";
+                }
                 var isNumber = double.TryParse(value.Text, NumberStyles.Any, CultureInfo.InvariantCulture, out var number);
                 // Only a count the API sends as a number is drawn big; digits in text (a mobile number, a PIN code) stay text.
                 value.IsStat = isNumber && raw is { ValueKind: JsonValueKind.Number } && f.FieldType == HiggsFieldType.Label;

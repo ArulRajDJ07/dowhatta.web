@@ -29,12 +29,18 @@
     /// <summary>success, warning, danger, info, or null (see HiggsStatusBadge).</summary>
     [Parameter] public string? StatusTone { get; set; }
     [Parameter] public string? Href { get; set; }
+    /// <summary>The id of an uploaded picture shown at the left of the card (see IHiggsFileImages); none shows no picture.</summary>
+    [Parameter] public string? PhotoFileId { get; set; }
     /// <summary>Under the content, e.g. the record's buttons.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
     private bool HasStatus => !string.IsNullOrWhiteSpace(StatusText);
 
     private RenderFragment Body => @<div class="d-flex align-items-center gap-2">
+        @if (!string.IsNullOrWhiteSpace(PhotoFileId))
+        {
+            <HiggsFileImage FileId="@PhotoFileId" Alt="@Title" />
+        }
         <div class="flex-grow-1 min-w-0">
             <p class="higgs-item-card-title mb-0">
                 @if (HasStatus)

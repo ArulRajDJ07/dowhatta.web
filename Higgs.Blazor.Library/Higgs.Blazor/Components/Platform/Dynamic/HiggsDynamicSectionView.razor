@@ -253,9 +253,11 @@
     {
         var values = cells.Select(c => c.Value).OfType<HiggsDisplayValue>().ToList();
         var status = values.FirstOrDefault(v => v.Tone != null);
-        var rest = values.Where(v => v != status && v.FieldType is not (HiggsFieldType.Button or HiggsFieldType.Link or HiggsFieldType.ProgressBar)).ToList();
+        var photo = values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v.FileIds));
+        var photoId = photo?.FileIds!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
+        var rest = values.Where(v => v != status && v != photo && v.FieldType is not (HiggsFieldType.Button or HiggsFieldType.Link or HiggsFieldType.ProgressBar)).ToList();
         var meta = string.Join(" • ", rest.Skip(1).Select(v => v.Text).Where(t => !string.IsNullOrWhiteSpace(t) && t != "\u2014"));
-        <HiggsItemCard Label="@label" Title="@rest.FirstOrDefault()?.Text" Meta="@meta" StatusText="@status?.Text" StatusTone="@status?.Tone" Href="@HrefOf(i)">
+        <HiggsItemCard Label="@label" Title="@rest.FirstOrDefault()?.Text" Meta="@meta" StatusText="@status?.Text" StatusTone="@status?.Tone" Href="@HrefOf(i)" PhotoFileId="@photoId">
             @ItemButtons(i)
         </HiggsItemCard>
     };

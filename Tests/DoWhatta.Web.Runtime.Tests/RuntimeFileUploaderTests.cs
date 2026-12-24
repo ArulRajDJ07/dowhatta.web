@@ -86,6 +86,29 @@ public class RuntimeFileUploaderTests
         Assert.Equal((long)(mb * 1024 * 1024), maxBytes);
     }
 
+    [Theory]
+    [InlineData(null, false, 1, null)]
+    [InlineData("""{"multiple":true}""", true, 10, null)]
+    [InlineData("""{"multiple":true,"maxFiles":4,"entity":"Apartments"}""", true, 4, "Apartments")]
+    [InlineData("""{"multiple":false,"maxFiles":4}""", false, 1, null)]
+    [InlineData("not json", false, 1, null)]
+    public void A_field_can_keep_several_files_and_name_its_entity(string? rules, bool multiple, int max, string? entity)
+    {
+        var uploader = new RuntimeFileUploader(new FakeApi());
+        Assert.Equal(multiple, uploader.AllowsMultiple(Field(rules)));
+        Assert.Equal(max, uploader.MaxFiles(Field(rules)));
+        Assert.Equal(entity, RuntimeFileUploader.EntityOf(Field(rules)));
+    }
+
+    [Fact]
+    public async Task The_upload_names_the_entity_so_the_server_can_tell_apartment_photos_from_documents()
+    {
+        var api = new FakeApi();
+        await new RuntimeFileUploader(api).UploadAsync(Field("""{"entity":"Apartments"}"""), new FakeFile("front.jpg", 100));
+        var upload = Assert.IsType<ProductApiUpload>(Assert.Single(api.Sent).Body);
+        Assert.Equal(("Apartments", "IdProofFileId"), (upload.Entity, upload.Field));
+    }
+
     [Fact]
     public async Task The_servers_message_reaches_the_user()
     {

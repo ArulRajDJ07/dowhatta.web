@@ -25,6 +25,8 @@ namespace Higgs.Blazor.Common
         public string? Tone { get; set; }
         /// <summary>The field's placeholder; a Greeting shows it when the value is missing. Other section types show a dash.</summary>
         public string? Placeholder { get; set; }
+        /// <summary>For a file or image field: the ids of the uploaded files, comma-separated (Text says how many).</summary>
+        public string? FileIds { get; set; }
     }
 
     /// <summary>
