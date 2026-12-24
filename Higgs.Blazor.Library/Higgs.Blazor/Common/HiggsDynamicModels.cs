@@ -49,6 +49,8 @@ namespace Higgs.Blazor.Common
         Tiles = 7,
         /// <summary>A list with each record on its own card: the first value as its title, the rest on one line, a status as a badge.</summary>
         Cards = 8,
+        /// <summary>A person: the first value as the name under a round picture of their initials, the description under it, the other values as label and value rows.</summary>
+        Profile = 9,
     }
 
     /// <summary>One place in a section's grid: an editable field or a read-only value.</summary>

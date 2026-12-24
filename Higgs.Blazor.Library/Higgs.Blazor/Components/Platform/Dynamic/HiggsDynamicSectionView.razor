@@ -75,6 +75,22 @@
             @ItemCard(Section.Cells, 0, Section.Title)
         </div>
         break;
+    case HiggsSectionTemplate.Profile when !Section.IsList && string.IsNullOrWhiteSpace(Section.Error):
+        var person = Section.Cells.Select(c => c.Value).OfType<HiggsDisplayValue>().ToList();
+        var who = person.FirstOrDefault(v => v.FieldType is not (HiggsFieldType.Button or HiggsFieldType.Link));
+        <div class="content higgs-profile">
+            <HiggsProfileHeader Name="@who?.Text" Subtitle="@Section.Description" />
+            <div class="card card-style higgs-profile-card">
+                <div class="content">
+                    <HiggsDetailList Rows="@person.Where(v => v != who && v.FieldType is not (HiggsFieldType.Button or HiggsFieldType.Link)).Select(v => (v.Label ?? "", (string?)v.Text))" />
+                </div>
+            </div>
+            @foreach (var b in person.Where(v => v.FieldType is HiggsFieldType.Button or HiggsFieldType.Link))
+            {
+                @Display(b)
+            }
+        </div>
+        break;
     case HiggsSectionTemplate.Collapsible:
         <details class="card card-style" open>
             <summary class="content mb-0 font-16 font-700">@Section.Title</summary>
