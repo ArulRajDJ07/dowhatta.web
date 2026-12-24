@@ -99,7 +99,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                     }
                     result.Searchable = rules.Search ?? result.Items.Count > 5;
                 }
-                result.Refreshable = bound != null;
+                result.Refreshable = bound != null && rules.Refresh != false;
+                if (rules.ViewAllRoute != null && Href(rules.ViewAllRoute, platform) is { } all) { result.LinkHref = all; result.LinkLabel = rules.ViewAllLabel; }
             }
             else
             {
@@ -138,6 +139,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             if (f.FieldType is HiggsFieldType.Button or HiggsFieldType.Link)
             {
                 value.Href = Href(f.Value, platform);
+                // The tile icon: the field's placeholder names it (an icon word or class), else it is guessed from the route.
+                value.Icon = RuntimeIcons.Resolve(f.Placeholder, f.Value, f.DisplayName);
             }
             else
             {
@@ -147,8 +150,37 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 // Only a count the API sends as a number is drawn big; digits in text (a mobile number, a PIN code) stay text.
                 value.IsStat = isNumber && raw is { ValueKind: JsonValueKind.Number } && f.FieldType == HiggsFieldType.Label;
                 value.Percent = isNumber && f.FieldType == HiggsFieldType.ProgressBar ? number : 0;
+                value.Tone = ToneOf(f, raw);
+                // A value the record doesn't have shows the field's placeholder, e.g. a greeting's "there" before a name is known.
+                if (record != null && (raw is null or { ValueKind: JsonValueKind.Null } || (raw is { ValueKind: JsonValueKind.String } s && string.IsNullOrWhiteSpace(s.GetString()))) && !string.IsNullOrWhiteSpace(f.Placeholder)) value.Text = f.Placeholder;
             }
             return new HiggsDynamicCell { Row = f.Row ?? 0, Width = f.Width ?? 12, Value = value };
+        }
+
+        /// <summary>
+        /// The status colour of a value: the field's option for it (matched by value or text, any case) names it as
+        /// "style" or "tone", e.g. [{"Value":"Pending","Style":"warning"}]. Null when the field has no such option.
+        /// </summary>
+        public static string? ToneOf(HiggsField f, JsonElement? raw)
+        {
+            if (raw is not { ValueKind: JsonValueKind.String or JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False } v) return null;
+            if (f.Parameters?.TryGetValue(RuntimeFieldMapper.MetadataOptionsKey, out var o) != true || o is not string json || string.IsNullOrWhiteSpace(json)) return null;
+            var text = v.ValueKind == JsonValueKind.String ? v.GetString() : v.ToString();
+            try
+            {
+                using var doc = JsonDocument.Parse(json);
+                if (doc.RootElement.ValueKind != JsonValueKind.Array) return null;
+                foreach (var option in doc.RootElement.EnumerateArray())
+                {
+                    if (option.ValueKind != JsonValueKind.Object) continue;
+                    var matches = new[] { "value", "text" }.Any(k => Lookup(option, k) is { } m && string.Equals(m.ValueKind == JsonValueKind.String ? m.GetString() : m.ToString(), text, StringComparison.OrdinalIgnoreCase));
+                    if (!matches) continue;
+                    var tone = Lookup(option, "style") ?? Lookup(option, "tone");
+                    return tone is { ValueKind: JsonValueKind.String } t && !string.IsNullOrWhiteSpace(t.GetString()) ? t.GetString()!.Trim() : null;
+                }
+            }
+            catch (JsonException) { }
+            return null;
         }
 
         /// <summary>A loaded value as an input holds it: dates as the browser's date inputs expect, lists comma-joined.</summary>

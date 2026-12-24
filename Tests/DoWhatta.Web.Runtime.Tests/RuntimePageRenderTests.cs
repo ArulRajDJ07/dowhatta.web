@@ -35,6 +35,8 @@ public class RuntimePageRenderTests
         return RuntimePageBuilder.Build(match, "6", "Mobile");
     }
 
+    internal static Task<string> Render(HiggsDynamicPageModel model) => RenderAsync(model);
+
     private static async Task<string> RenderAsync(HiggsDynamicPageModel model)
     {
         var services = new ServiceCollection();
@@ -78,6 +80,10 @@ public class RuntimePageRenderTests
     [InlineData(2, HiggsSectionTemplate.Plain)]
     [InlineData(3, HiggsSectionTemplate.Table)]
     [InlineData(4, HiggsSectionTemplate.Collapsible)]
+    [InlineData(5, HiggsSectionTemplate.Greeting)]
+    [InlineData(6, HiggsSectionTemplate.Highlight)]
+    [InlineData(7, HiggsSectionTemplate.Tiles)]
+    [InlineData(8, HiggsSectionTemplate.Cards)]
     [InlineData(99, HiggsSectionTemplate.Card)]
     public void Layout_template_numbers_map_to_higgs_templates(int? number, HiggsSectionTemplate expected)
         => Assert.Equal(expected, RuntimePageBuilder.TemplateOf(number));

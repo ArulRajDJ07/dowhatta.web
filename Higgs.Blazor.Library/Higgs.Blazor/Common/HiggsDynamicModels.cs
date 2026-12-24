@@ -19,6 +19,10 @@ namespace Higgs.Blazor.Common
         public double Percent { get; set; }
         /// <summary>For Button and Link: where it goes; null when the metadata names no page.</summary>
         public string? Href { get; set; }
+        /// <summary>For Button and Link: a Font Awesome class for the icon drawn with it (a tile), or null.</summary>
+        public string? Icon { get; set; }
+        /// <summary>The colour of this value as a status: success, warning, danger, info, or null for none.</summary>
+        public string? Tone { get; set; }
     }
 
     /// <summary>
@@ -35,6 +39,14 @@ namespace Higgs.Blazor.Common
         Table = 3,
         /// <summary>A card whose content opens and closes from its title.</summary>
         Collapsible = 4,
+        /// <summary>A greeting with no card: the first value large after its label (e.g. "Hi, Ramesh"), the description under it. Drawn in place of the page title when it is the first section.</summary>
+        Greeting = 5,
+        /// <summary>A card that stands out: two counts read as a fraction ("6 / 10 Tasks") and a progress value as a ring.</summary>
+        Highlight = 6,
+        /// <summary>Buttons as icon tiles, two to a row.</summary>
+        Tiles = 7,
+        /// <summary>A list with each record on its own card: the first value as its title, the rest on one line, a status as a badge.</summary>
+        Cards = 8,
     }
 
     /// <summary>One place in a section's grid: an editable field or a read-only value.</summary>
@@ -96,6 +108,10 @@ namespace Higgs.Blazor.Common
 
         /// <summary>For a list whose items come from the API: show a refresh button.</summary>
         public bool Refreshable { get; set; }
+
+        /// <summary>A link beside the title, e.g. "View all" to the full list; null for none.</summary>
+        public string? LinkLabel { get; set; }
+        public string? LinkHref { get; set; }
     }
 
     /// <summary>A button on one list item: the request it sends, already filled in for that item.</summary>

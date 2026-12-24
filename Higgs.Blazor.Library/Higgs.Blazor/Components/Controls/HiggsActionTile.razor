@@ -1,0 +1,23 @@
+@inherits ComponentBase
+
+@* A tile with an icon over its title that opens a page; a tile with nowhere to go is drawn disabled. *@
+@if (Href != null)
+{
+    <a href="@Href" class="higgs-action-tile">@Body</a>
+}
+else
+{
+    <div class="higgs-action-tile higgs-action-tile-disabled" aria-disabled="true">@Body</div>
+}
+
+@code {
+    [Parameter] public string Title { get; set; } = string.Empty;
+    /// <summary>A Font Awesome class, e.g. "fas fa-tasks".</summary>
+    [Parameter] public string? Icon { get; set; }
+    [Parameter] public string? Href { get; set; }
+
+    private RenderFragment Body => @<text>
+        <span class="higgs-action-tile-icon" aria-hidden="true"><i class="@(Icon ?? "fas fa-th-large")"></i></span>
+        <span class="higgs-action-tile-title">@Title</span>
+    </text>;
+}
