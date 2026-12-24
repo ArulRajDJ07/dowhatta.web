@@ -5,10 +5,10 @@
 <div class="higgs-counter mb-4">
     <label class="color-highlight font-12 font-600 mb-1 d-block @(Field?.IsRequired == true ? "is-required" : "")" for="@_id">@Label</label>
     <div class="higgs-counter-box">
-        <button type="button" class="higgs-counter-btn" aria-label="@($"Less {Label}")" disabled="@(ReadOnly || Current <= Min)" @onclick="() => Set(Current - 1)">−</button>
+        <button type="button" class="higgs-counter-btn" aria-label="@($"Less {Label}")" disabled="@(ReadOnly || Current <= Min)" @onclick="() => Step(-1)">−</button>
         <input id="@_id" class="higgs-counter-value" type="number" inputmode="numeric" min="@Min" max="@Max" readonly="@ReadOnly"
                value="@(Field?.Value ?? "")" @onchange="Typed" />
-        <button type="button" class="higgs-counter-btn" aria-label="@($"More {Label}")" disabled="@(ReadOnly || (Max != null && Current >= Max))" @onclick="() => Set(Current + 1)">+</button>
+        <button type="button" class="higgs-counter-btn" aria-label="@($"More {Label}")" disabled="@(ReadOnly || (Max != null && Current >= Max))" @onclick="() => Step(1)">+</button>
     </div>
     @if (!string.IsNullOrWhiteSpace(Field?.ErrorMessage))
     {
@@ -21,6 +21,8 @@
     [Parameter] public int Min { get; set; }
     [Parameter] public int? Max { get; set; }
     [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    /// <summary>From the page: tells it a value changed, since the buttons send no change event of their own.</summary>
+    [CascadingParameter(Name = HiggsInputUpdate.FieldChangedName)] public EventCallback FieldChanged { get; set; }
 
     private readonly string _id = "counter_" + Guid.NewGuid().ToString("N")[..8];
     private string? Label => !string.IsNullOrWhiteSpace(Field?.DisplayName) ? Field.DisplayName : Field?.FieldName;
@@ -37,6 +39,13 @@
         if (Field == null || ReadOnly) return;
         Field.Value = Clamp(value, Min, Max).ToString(CultureInfo.InvariantCulture);
         await ValueChanged.InvokeAsync(Field.Value);
+    }
+
+    // A button press: the new value, then the page is told (a typed number already sends a change event).
+    private async Task Step(int by)
+    {
+        await Set(Current + by);
+        await FieldChanged.InvokeAsync();
     }
 
     private async Task Typed(ChangeEventArgs e)
