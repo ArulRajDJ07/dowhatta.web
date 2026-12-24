@@ -70,9 +70,12 @@
     .higgs-dynamic-page .higgs-action-tile { min-height: 96px; }
 }
 
-/* Inner pages (the header shows the page's title): the title block under it is hidden, keeping a little space. Pages
-   whose header shows only the logo (home pages) keep their title. */
-body:has(.konnect-inner-title) .higgs-dynamic-page .page-content > .content.mt-0.mb-3:has(> h1) { visibility: hidden; height: 14px; overflow: hidden; margin-bottom: 0 !important; }
+/* Inner pages on a phone with the plain header (back arrow and the page's title): the title block under it is hidden, keeping a
+   little space. Pages whose header shows the logo (home pages and inner pages with the logo header) keep their title, and so
+   does every page on a wide screen, where the top bar replaces that header. */
+@media (max-width: 1023.98px) {
+    body:has(.konnect-inner-title) .higgs-dynamic-page .page-content > .content.mt-0.mb-3:has(> h1) { visibility: hidden; height: 14px; overflow: hidden; margin-bottom: 0 !important; }
+}
 
 /* Selected tabs in Konnet red. */
 .higgs-dynamic-page { --higgs-tab-active-bg: var(--konnet-red); --higgs-tab-active-color: #fff; }
@@ -125,3 +128,13 @@ body:has(.konnect-inner-title) .higgs-dynamic-page .page-content > .content.mt-0
 .konnet-panel .higgs-cards input[type=search], .konnet-panel .higgs-cards .higgs-tabs { margin-left: 16px; margin-right: 16px; width: auto; }
 .page-content:has(.konnet-admin) { min-height: 100vh; }
 .konnet-activity .card .row p.font-14 { color: var(--konnet-ink) !important; opacity: 1 !important; }
+
+/* A list's "Add" button beside its title (list.viewAll with style "button"), as the deck's red Add Field Partner. */
+.higgs-dynamic-page .higgs-section-link-button { background: var(--konnet-red) !important; color: #fff !important; border: 0; border-radius: 8px; padding: 7px 14px; font-size: 13px; font-weight: 600; text-decoration: none; }
+.higgs-dynamic-page .higgs-section-link-button:hover { filter: brightness(.95); }
+
+/* Wide screens: the top bar and the side menu take the Konnet red; the page title is the big heading as on the deck. */
+.higgs-top-bar, .higgs-side-rail { --higgs-accent: var(--konnet-red); }
+@media (min-width: 1024px) {
+    .higgs-dynamic-page .page-content > .content.mt-0.mb-3 > h1 { font-size: 26px; font-weight: 700; }
+}

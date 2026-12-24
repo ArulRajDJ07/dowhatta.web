@@ -1,0 +1,104 @@
+@inherits ComponentBase
+
+@* A bar across the top of a wide screen (1024px and up), as on a desktop admin portal: a few links on the left, then the
+   notifications bell and the person's picture on the right. The picture opens a small menu with the name and a sign-out
+   link. Below that width it is not shown, and it hides the phone-style header so only one bar shows. Off unless a layout
+   draws it (see ProductModule.DesktopTopBar). With a HiggsSideRail it starts to the right of the rail. The highlight uses
+   the theme's accent (--higgs-accent). *@
+<header class="higgs-top-bar">
+    <nav class="higgs-top-bar-links" aria-label="Main">
+        @foreach (var item in Items)
+        {
+            <a class="higgs-top-bar-link @(item.IsActive ? "higgs-top-bar-active" : null)" href="@item.Href" aria-current="@(item.IsActive ? "page" : null)">
+                @if (!string.IsNullOrWhiteSpace(item.Icon))
+                {
+                    <i class="@item.Icon" aria-hidden="true"></i>
+                }
+                <span>@item.Name</span>
+            </a>
+        }
+    </nav>
+    <div class="higgs-top-bar-end">
+        @if (OnNotificationClick.HasDelegate)
+        {
+            <button type="button" class="higgs-top-bar-icon" aria-label="Notifications" @onclick="() => OnNotificationClick.InvokeAsync()">
+                <i class="fas fa-bell" aria-hidden="true"></i>
+                @if (NotificationCount > 0)
+                {
+                    <span class="higgs-top-bar-badge">@NotificationCount</span>
+                }
+            </button>
+        }
+        <div class="higgs-top-bar-account">
+            <button type="button" class="higgs-top-bar-avatar" aria-label="Account" aria-haspopup="menu" aria-expanded="@_open.ToString().ToLowerInvariant()" @onclick="Toggle">
+                <HiggsAvatar FileId="@AvatarFileId" Initials="@AvatarInitials" Alt="@AccountName" Size="36" />
+            </button>
+            @if (_open)
+            {
+                <button type="button" class="higgs-top-bar-backdrop" aria-label="Close" tabindex="-1" @onclick="Close"></button>
+                <div class="higgs-top-bar-menu" role="menu">
+                    @if (!string.IsNullOrWhiteSpace(AccountName))
+                    {
+                        <div class="higgs-top-bar-menu-name">@AccountName</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(AccountSubtitle))
+                    {
+                        <div class="higgs-top-bar-menu-sub">@AccountSubtitle</div>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(SignOutHref))
+                    {
+                        <a role="menuitem" class="higgs-top-bar-menu-link" href="@SignOutHref"><i class="fas fa-sign-out-alt" aria-hidden="true"></i><span>Sign out</span></a>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+</header>
+
+<style>
+    .higgs-top-bar { display: none; }
+    @@media (min-width: 1024px) {
+        .higgs-top-bar { display: flex; align-items: center; justify-content: space-between; position: fixed; top: 0; left: 0; right: 0; height: 60px; z-index: 1000;
+                         box-sizing: border-box; padding: 0 24px; background: #fff; border-bottom: 1px solid #F2F2F7; }
+        #page:has(.higgs-side-rail) .higgs-top-bar { left: 240px; }
+        /* The phone-style header (back arrow, logo, bell) gives way to this bar. */
+        #page:has(.higgs-top-bar) .konnect-header { display: none !important; }
+        .higgs-top-bar-links { display: flex; align-items: center; gap: 6px; height: 100%; }
+        .higgs-top-bar-link { display: inline-flex; align-items: center; gap: 8px; height: 100%; padding: 0 12px; box-sizing: border-box; color: inherit; font-size: 13px; font-weight: 500;
+                              text-decoration: none; border-bottom: 2px solid transparent; }
+        .higgs-top-bar-link i { opacity: .7; font-size: 13px; }
+        .higgs-top-bar-link:hover { background: rgba(0,0,0,.03); }
+        .higgs-top-bar-active { color: var(--higgs-accent, #E63946); border-bottom-color: var(--higgs-accent, #E63946); font-weight: 600; }
+        .higgs-top-bar-active i { opacity: 1; }
+        .higgs-top-bar-end { display: flex; align-items: center; gap: 14px; }
+        .higgs-top-bar-icon, .higgs-top-bar-avatar { position: relative; display: inline-flex; align-items: center; justify-content: center; border: 0; background: transparent; padding: 0; cursor: pointer; color: inherit; }
+        .higgs-top-bar-icon { width: 36px; height: 36px; border-radius: 50%; font-size: 17px; }
+        .higgs-top-bar-icon:hover { background: #F2F2F7; }
+        .higgs-top-bar-badge { position: absolute; top: 2px; right: 0; min-width: 16px; height: 16px; padding: 0 4px; box-sizing: border-box; border-radius: 8px; background: var(--higgs-accent, #E63946);
+                               color: #fff; font-size: 10px; font-weight: 700; line-height: 16px; text-align: center; }
+        .higgs-top-bar-account { position: relative; }
+        .higgs-top-bar-backdrop { position: fixed; inset: 0; z-index: 1; border: 0; background: transparent; cursor: default; }
+        .higgs-top-bar-menu { position: absolute; z-index: 2; top: 44px; right: 0; min-width: 190px; padding: 10px; background: #fff; border-radius: 12px; box-shadow: 0 6px 24px rgba(20,20,40,.18); }
+        .higgs-top-bar-menu-name { font-size: 14px; font-weight: 700; padding: 2px 6px; }
+        .higgs-top-bar-menu-sub { font-size: 12px; opacity: .6; padding: 0 6px 8px; }
+        .higgs-top-bar-menu-link { display: flex; align-items: center; gap: 10px; padding: 8px 6px; border-radius: 8px; color: inherit; font-size: 13px; text-decoration: none; }
+        .higgs-top-bar-menu-link:hover { background: rgba(0,0,0,.04); }
+    }
+</style>
+
+@code {
+    [Parameter] public IReadOnlyList<HiggsTopBarItem> Items { get; set; } = Array.Empty<HiggsTopBarItem>();
+    [Parameter] public int NotificationCount { get; set; }
+    /// <summary>The bell shows only when something handles it.</summary>
+    [Parameter] public EventCallback OnNotificationClick { get; set; }
+    [Parameter] public string? AvatarFileId { get; set; }
+    [Parameter] public string? AvatarInitials { get; set; }
+    [Parameter] public string? AccountName { get; set; }
+    [Parameter] public string? AccountSubtitle { get; set; }
+    /// <summary>Where "Sign out" goes in the account menu; none hides that entry.</summary>
+    [Parameter] public string? SignOutHref { get; set; }
+
+    private bool _open;
+    private void Toggle() => _open = !_open;
+    private void Close() => _open = false;
+}

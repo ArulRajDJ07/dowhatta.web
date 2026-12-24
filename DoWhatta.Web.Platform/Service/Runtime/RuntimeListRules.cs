@@ -12,6 +12,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     ///                 "style":"success"}],
     ///  "list":{"search":true,"emptyText":"No tasks today","refresh":false,"viewAll":{"label":"View all","route":"tasks"}}}
     /// </code>
+    /// "list.viewAll.style":"button" draws that link as a button (an "Add" button beside the title); without it, a plain link.
     /// "style" is optional: "success" (green) or "danger" (red), drawn in the theme's colours; anything else is the usual button.
     /// {{Row.x}} is the row's own value (any {{…}} OnLoad allows works too). A row whose values a rule needs but
     /// doesn't have gets no link or no button for it. Nothing here is specific to one product.
@@ -32,6 +33,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         /// <summary>A link beside the list's title to its full page ("list.viewAll": {"label","route"}); the label defaults to "View all".</summary>
         public string? ViewAllRoute { get; private init; }
         public string? ViewAllLabel { get; private init; }
+        /// <summary>True when "list.viewAll.style" is "button": the link is drawn as a button (e.g. "Add Field Partner"). Off by default.</summary>
+        public bool ViewAllAsButton { get; private init; }
 
         /// <summary>
         /// Tabs over the list ("list.tabs"), each showing the rows that match it, e.g.
@@ -123,9 +126,10 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 var viewAll = RuntimePageBuilder.Lookup(root, "list.viewAll");
                 var viewRoute = viewAll is { ValueKind: JsonValueKind.Object } va ? Str(va, "route") : null;
                 var viewLabel = viewAll is { ValueKind: JsonValueKind.Object } vl ? Str(vl, "label") : null;
+                var viewButton = viewAll is { ValueKind: JsonValueKind.Object } vs && string.Equals(Str(vs, "style"), "button", StringComparison.OrdinalIgnoreCase);
                 var empty = RuntimePageBuilder.Lookup(root, "list.emptyText") is { ValueKind: JsonValueKind.String } e && !string.IsNullOrWhiteSpace(e.GetString()) ? e.GetString()!.Trim() : null;
                 var tabs = ParseTabs(root);
-                return new RuntimeListRules { RowRoute = route, Tabs = tabs, Actions = actions, Search = search, EmptyText = empty, Refresh = refresh, ViewAllRoute = viewRoute, ViewAllLabel = viewRoute == null ? null : viewLabel ?? "View all" };
+                return new RuntimeListRules { RowRoute = route, Tabs = tabs, Actions = actions, Search = search, EmptyText = empty, Refresh = refresh, ViewAllRoute = viewRoute, ViewAllLabel = viewRoute == null ? null : viewLabel ?? "View all", ViewAllAsButton = viewRoute != null && viewButton };
             }
             catch (JsonException) { return None; }
         }

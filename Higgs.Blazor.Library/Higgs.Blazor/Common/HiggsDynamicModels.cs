@@ -121,6 +121,8 @@ namespace Higgs.Blazor.Common
         /// <summary>A link beside the title, e.g. "View all" to the full list; null for none.</summary>
         public string? LinkLabel { get; set; }
         public string? LinkHref { get; set; }
+        /// <summary>Draw the link as a button (metadata "list.viewAll.style": "button"), e.g. an Add button beside the title. Off by default.</summary>
+        public bool LinkAsButton { get; set; }
 
         /// <summary>Extra CSS classes for the section, from metadata ("section.cssClass"), so a product can style one section; null for none.</summary>
         public string? CssClass { get; set; }
@@ -134,6 +136,9 @@ namespace Higgs.Blazor.Common
 
     /// <summary>One link in a <c>HiggsSideRail</c>: its label, icon class, address and whether it is the page shown now.</summary>
     public sealed record HiggsSideRailItem(string Name, string? Icon, string Href, bool IsActive);
+
+    /// <summary>One link in the top bar of a wide screen (see HiggsTopBar).</summary>
+    public sealed record HiggsTopBarItem(string Name, string? Icon, string Href, bool IsActive);
 
     /// <summary>One tab over a list: its label and the items (by index) it shows.</summary>
     public class HiggsListTab

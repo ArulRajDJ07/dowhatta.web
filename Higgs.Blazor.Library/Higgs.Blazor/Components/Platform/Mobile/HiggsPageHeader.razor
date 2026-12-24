@@ -23,7 +23,48 @@
                 @if (ShowAccountButton)
                 {
                     <div class="header-icon" title="Account" role="button" aria-label="Account menu" @onclick="() => OnMenuClick.InvokeAsync()">
-                        <i class="fas fa-user-circle"></i>
+                        @if (HasAvatar)
+                        {
+                            <HiggsAvatar FileId="@AvatarFileId" Initials="@AvatarInitials" Size="34" />
+                        }
+                        else
+                        {
+                            <i class="fas fa-user-circle"></i>
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+    else if (ProductType == Product.Konnect && !IsDashboardPage && InnerPagesShowLogo)
+    {
+        <!-- Konnet Inner Page Header with the logo: Back Arrow + Logo ... Bell + Profile photo (the page title shows under it) -->
+        <div class="konnect-header konnect-inner-logo-header">
+            <div class="konnect-back-btn" title="Go Back" role="button" aria-label="Go back" @onclick="() => OnGoBack.InvokeAsync()">
+                <i class="fas fa-arrow-left"></i>
+            </div>
+            <div class="header-logo-section">
+                <img src="@KonnectLogoPath" alt="KONNET" class="konnet-logo-image" />
+            </div>
+            <div style="display:flex;align-items:center;gap:18px;">
+                <div class="header-icon notification-icon" title="Notifications" @onclick="() => OnNotificationClick.InvokeAsync()">
+                    @if (NotificationCount > 0)
+                    {
+                        <div class="notification-badge">@NotificationCount</div>
+                    }
+                    <i class="fas fa-bell"></i>
+                </div>
+                @if (ShowAccountButton)
+                {
+                    <div class="header-icon" title="Account" role="button" aria-label="Account menu" @onclick="() => OnMenuClick.InvokeAsync()">
+                        @if (HasAvatar)
+                        {
+                            <HiggsAvatar FileId="@AvatarFileId" Initials="@AvatarInitials" Size="34" />
+                        }
+                        else
+                        {
+                            <i class="fas fa-user-circle"></i>
+                        }
                     </div>
                 }
             </div>
@@ -93,6 +134,17 @@
     [Parameter] public EventCallback OnMenuClick { get; set; }
     /// <summary>Konnet dashboard header: show an account button (next to the bell) that raises OnMenuClick.</summary>
     [Parameter] public bool ShowAccountButton { get; set; }
+    /// <summary>
+    /// The person's picture in the account button, in place of the plain icon: the uploaded photo (a file id, see
+    /// IHiggsFileImages) over their initials. Without either, the icon stays. Off unless set.
+    /// </summary>
+    [Parameter] public string? AvatarFileId { get; set; }
+    [Parameter] public string? AvatarInitials { get; set; }
+    /// <summary>
+    /// Konnet inner pages: show the logo, bell and picture (as the dashboard does) with the back arrow, instead of the back
+    /// arrow and the page title. The page then shows its own title under the header. Off unless set.
+    /// </summary>
+    [Parameter] public bool InnerPagesShowLogo { get; set; }
     [Parameter] public EventCallback OnGoBack { get; set; }
     [Parameter] public EventCallback OnSetLocation { get; set; }
     [Parameter] public EventCallback OnNotificationClick { get; set; }
@@ -105,6 +157,8 @@
         TextAlignment == HeaderTextAlignment.Center
             ? "header header-fixed header-logo-center"
             : "header header-fixed header-logo-app";
+
+    private bool HasAvatar => !string.IsNullOrWhiteSpace(AvatarFileId) || !string.IsNullOrWhiteSpace(AvatarInitials);
 
     private string NavigationIcon => IsDashboardPage ? "fa-bars" : "fa-arrow-left";
     private string IconTitle => IsDashboardPage ? "Menu" : "Go Back";
@@ -204,6 +258,8 @@
         justify-content: flex-start;
         gap: 0;
     }
+
+    .konnect-inner-logo-header { justify-content: flex-start; gap: 0; }
 
     .konnect-back-btn {
         width: 40px;
