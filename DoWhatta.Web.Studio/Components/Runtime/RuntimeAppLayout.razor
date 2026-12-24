@@ -43,11 +43,11 @@
                          OnGoBack="GoBack"
                          OnSetLocation="SetLocation"
                          OnNotificationClick="HandleNotificationClick" />
-            @if (Module.DesktopSideMenu && _links.Count > 0)
+            @if (Module.DesktopSideMenu && RailItems() is { Count: > 0 } railItems)
             {
                 @* Wide screens only (the control hides itself below 1024px): the whole menu down the left side. *@
                 <HiggsSideRail Title="@_productName" Subtitle="@_userName" LogoUrl="@Module.HeaderLogoUrl(ThemeService)"
-                               Items="@(_links.Select(l => new HiggsSideRailItem(l.Name, IconOf(l), Href(l), IsCurrent(l))).ToList())">
+                               Items="@railItems">
                     <Bottom>
                         <a class="higgs-side-rail-link" href="/signout"><i class="fas fa-sign-out-alt" aria-hidden="true"></i><span>Sign out</span></a>
                     </Bottom>
@@ -201,6 +201,17 @@
             .Select(g => g with { Items = g.Items.SelectMany(i => i.SelfAndDescendants()).Where(i => i.Route != null && !shown.Contains(i.Id)).ToList() })
             .Where(g => g.Items.Count > 0)
             .ToList();
+    }
+
+    // The desktop side menu: the Portal menu on a page opened with ?platform=Portal (its links keep that), else the
+    // same entries as the footer and side menu.
+    private List<HiggsSideRailItem> RailItems()
+    {
+        var portal = Navigation.Uri.Contains("platform=Portal", StringComparison.OrdinalIgnoreCase);
+        var portalLinks = portal ? RuntimeSession.ViewOf("Portal")?.Menu?.Links.ToList() : null;
+        if (portalLinks is { Count: > 0 })
+            return portalLinks.Select(l => new HiggsSideRailItem(l.Name, IconOf(l), Href(l) + "?platform=Portal", IsCurrent(l))).ToList();
+        return _links.Select(l => new HiggsSideRailItem(l.Name, IconOf(l), Href(l), IsCurrent(l))).ToList();
     }
 
     private static string Href(RuntimeMenuItem item) => "/app/" + item.Route;
