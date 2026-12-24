@@ -233,6 +233,12 @@
     flex: 1;
 }
 
+/* Rounded like the country code box beside it; the theme squares every input (framework.css: border-radius: 0 !important). */
+.mobile-input-group input,
+.password-input-group input {
+    border-radius: 8px !important;
+}
+
 /* Password Input Group with Icon and Toggle */
 .password-input-group {
     position: relative;
