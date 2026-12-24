@@ -148,6 +148,7 @@ public class RuntimeAdminHeaderTests
         Assert.True(button.LinkAsButton);
         var html = await RuntimePageRenderTests.Render(PartnerList("{\"label\":\"Add Field Partner\",\"route\":\"field-partners/add\",\"style\":\"button\"}", Rows));
         Assert.Contains("higgs-section-link higgs-section-link-button", html);
+        Assert.DoesNotContain("color-highlight\">Add Field Partner", html);   // white text on the red button, not red on red
         Assert.Contains("Add Field Partner", html);
         Assert.DoesNotContain("higgs-section-link higgs-section-link-button", await RuntimePageRenderTests.Render(PartnerList("{\"label\":\"x\",\"route\":\"y\"}", Rows)));
     }
