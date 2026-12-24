@@ -141,9 +141,11 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             }
             else
             {
-                value.Text = record is { } r ? RuntimeDisplayFormat.Format(f, Lookup(r, f.EntityFieldName)) : null;
+                var raw = record is { } r ? Lookup(r, f.EntityFieldName) : null;
+                value.Text = record != null ? RuntimeDisplayFormat.Format(f, raw) : null;
                 var isNumber = double.TryParse(value.Text, NumberStyles.Any, CultureInfo.InvariantCulture, out var number);
-                value.IsStat = isNumber && f.FieldType == HiggsFieldType.Label;
+                // Only a count the API sends as a number is drawn big; digits in text (a mobile number, a PIN code) stay text.
+                value.IsStat = isNumber && raw is { ValueKind: JsonValueKind.Number } && f.FieldType == HiggsFieldType.Label;
                 value.Percent = isNumber && f.FieldType == HiggsFieldType.ProgressBar ? number : 0;
             }
             return new HiggsDynamicCell { Row = f.Row ?? 0, Width = f.Width ?? 12, Value = value };

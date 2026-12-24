@@ -213,6 +213,10 @@
     /* The theme squares every input (framework.css: input { border-radius: 0 !important }); a one-of-many choice keeps its round look so it doesn't read as a checkbox. */
     .higgs-dynamic-page .higgs-choice-list .form-check-input[type=radio] { border-radius: 50% !important; }
 
+    /* Row actions with a style: the theme's success and error colours (higgs-variables.css); a product theme can override them. */
+    .higgs-dynamic-page .higgs-action-success { background-color: var(--higgs-success, #10b981) !important; color: #fff !important; }
+    .higgs-dynamic-page .higgs-action-danger { background-color: var(--higgs-danger, var(--higgs-error, #ef4444)) !important; color: #fff !important; }
+
     /* The product's own accent colour (Accent) in place of the theme's highlight. */
     .higgs-dynamic-page[style] .bg-highlight { background-color: var(--higgs-accent) !important; }
     .higgs-dynamic-page[style] .color-highlight { color: var(--higgs-accent) !important; }
