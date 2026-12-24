@@ -430,6 +430,8 @@
                 @foreach (var cell in row)
                 {
                     if (cell.Field != null && IsShown?.Invoke(cell.Field) == false) continue;
+                    // A choice with CssClass "higgs-actions" is drawn by the page as its buttons, not here.
+                    if (cell.Field != null && HiggsDynamicPage.IsActionChoice(cell.Field)) continue;
                     <div class="@cell.ColumnClass mb-2">
                         @if (cell.Field != null)
                         {
