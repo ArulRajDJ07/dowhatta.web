@@ -119,6 +119,15 @@ namespace Higgs.Blazor.Common
         /// <summary>A link beside the title, e.g. "View all" to the full list; null for none.</summary>
         public string? LinkLabel { get; set; }
         public string? LinkHref { get; set; }
+
+        /// <summary>Extra CSS classes for the section, from metadata ("section.cssClass"), so a product can style one section; null for none.</summary>
+        public string? CssClass { get; set; }
+
+        /// <summary>On wide screens, half the page width (metadata "section.width": "half"), so two sections sit side by side.</summary>
+        public bool Half { get; set; }
+
+        /// <summary>With <see cref="Half"/>, how many rows of half sections it spans beside it ("section.rows"); 1 by default.</summary>
+        public int Rows { get; set; } = 1;
     }
 
     /// <summary>One link in a <c>HiggsSideRail</c>: its label, icon class, address and whether it is the page shown now.</summary>
