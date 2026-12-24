@@ -28,4 +28,18 @@ public class RuntimeFormDefaultsTests
     [InlineData("Pending", "/app/promote/book?apartmentId=10", "Pending")]
     public void A_default_is_filled_from_the_address(string value, string path, string? expected)
         => Assert.Equal(expected, DefaultFor(value, path));
+
+    private const string Slots = """[{"Text":"10:00 AM","Value":"10:00 AM"},{"Text":"3:00 PM","Value":"3:00 PM"}]""";
+
+    [Theory]
+    [InlineData(Higgs.Blazor.HiggsFieldType.Number, null, "12", "12")]
+    [InlineData(Higgs.Blazor.HiggsFieldType.Number, null, "abc", null)]
+    [InlineData(Higgs.Blazor.HiggsFieldType.Date, null, "2026-12-31", "2026-12-31")]
+    [InlineData(Higgs.Blazor.HiggsFieldType.Date, null, "soon", null)]
+    [InlineData(Higgs.Blazor.HiggsFieldType.RadioButton, Slots, "3:00 PM", "3:00 PM")]
+    [InlineData(Higgs.Blazor.HiggsFieldType.RadioButton, Slots, "9:00 PM", null)]
+    [InlineData(Higgs.Blazor.HiggsFieldType.DropDown, null, "99999", "99999")] // options load later; the drop-down checks them
+    [InlineData(Higgs.Blazor.HiggsFieldType.TextBox, null, " ", null)]
+    public void An_address_default_is_kept_only_when_it_fits_the_field(Higgs.Blazor.HiggsFieldType type, string? options, string value, string? expected)
+        => Assert.Equal(expected, RuntimePageBuilder.AddressDefault(type, options, value));
 }
