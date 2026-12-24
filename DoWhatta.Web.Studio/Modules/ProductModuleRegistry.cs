@@ -25,7 +25,8 @@ public sealed record ProductModule(
     string? Accent = null,
     string? HeaderLogo = null,
     Higgs.Blazor.Product MobileStyle = Higgs.Blazor.Product.Konnect,
-    string? RetiredPages = null)
+    string? RetiredPages = null,
+    string? Stylesheet = null)
 {
     public const string DefaultThemeColor = "#667eea";
     public const string DefaultIconPath = "_content/Higgs.Blazor.Theme/img/theappstars-favicon.png";
@@ -36,6 +37,12 @@ public sealed record ProductModule(
 
     /// <summary>Buttons and highlights on published pages: <see cref="Accent"/>, else the installed app's theme colour.</summary>
     public string AccentColor => string.IsNullOrWhiteSpace(Accent) ? ThemeColor : Accent;
+
+    /// <summary>
+    /// The product's own look for published pages (colours, fonts, cards, badges), a stylesheet from its project such as
+    /// "_content/DoWhatta.Web.Products.KonnetIN/css/konnet-app.css"; null keeps the shared look. Loaded after the theme.
+    /// </summary>
+    public string? StylesheetUrl => string.IsNullOrWhiteSpace(Stylesheet) ? null : "/" + Stylesheet.Trim().TrimStart('/');
 
     /// <summary>The product's key under DoWhattaRuntime:RetiredPages (its code unless set).</summary>
     public string RetiredPagesKey => string.IsNullOrWhiteSpace(RetiredPages) ? Code : RetiredPages;
@@ -82,7 +89,8 @@ public static class ProductModuleRegistry
             typeof(DoWhatta.Web.Products.KonnetIN.Layout.KonnetINMainLayout), ThemeProduct.KonnetIn,
             ThemeColor: "#C8102E", BackgroundColor: "#FFF5F7",
             IconPath: "_content/DoWhatta.Web.Products.KonnetIN/img/konnet-app-icon.svg", IconType: "image/svg+xml", IconSizes: "any",
-            Accent: "#E63946", HeaderLogo: "images/pictures/Konnent_Logo.png", RetiredPages: "KonnectIN"),
+            Accent: "#E63946", HeaderLogo: "images/pictures/Konnent_Logo.png", RetiredPages: "KonnectIN",
+            Stylesheet: "_content/DoWhatta.Web.Products.KonnetIN/css/konnet-app.css"),
         new("Studio", "DoWhatta Studio", "Studio",
             typeof(DoWhatta.Web.Products.Studio.Layout.StudioLayout), ThemeProduct.appstudio),
         new("StudioMobile", "DoWhatta Studio Mobile", "Studio",

@@ -10,7 +10,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     ///  "rowActions":[{"key":"done","label":"Mark done","httpMethod":"PATCH","url":"/api/product/partnertask/{{Row.id}}/status",
     ///                 "body":{"status":"Completed"},"confirm":"Mark this task done?","hideWhen":{"status":"Completed"},
     ///                 "style":"success"}],
-    ///  "list":{"search":true,"emptyText":"No tasks today"}}
+    ///  "list":{"search":true,"emptyText":"No tasks today","refresh":false,"viewAll":{"label":"View all","route":"tasks"}}}
     /// </code>
     /// "style" is optional: "success" (green) or "danger" (red), drawn in the theme's colours; anything else is the usual button.
     /// {{Row.x}} is the row's own value (any {{…}} OnLoad allows works too). A row whose values a rule needs but
@@ -27,6 +27,11 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         public bool? Search { get; private init; }
         /// <summary>What an empty list says, from metadata ("list.emptyText"), or null for the default.</summary>
         public string? EmptyText { get; private init; }
+        /// <summary>Show the Refresh button: true / false from metadata ("list.refresh"), or null for the default (shown for loaded lists).</summary>
+        public bool? Refresh { get; private init; }
+        /// <summary>A link beside the list's title to its full page ("list.viewAll": {"label","route"}); the label defaults to "View all".</summary>
+        public string? ViewAllRoute { get; private init; }
+        public string? ViewAllLabel { get; private init; }
 
         public sealed record RowAction(string Key, string Label, string Method, string Url, JsonElement? Body, string? Confirm, Dictionary<string, string> HideWhen, string? Style = null);
 
@@ -62,8 +67,12 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 }
 
                 bool? search = RuntimePageBuilder.Lookup(root, "list.search") is { ValueKind: JsonValueKind.True or JsonValueKind.False } s ? s.GetBoolean() : null;
+                bool? refresh = RuntimePageBuilder.Lookup(root, "list.refresh") is { ValueKind: JsonValueKind.True or JsonValueKind.False } rf ? rf.GetBoolean() : null;
+                var viewAll = RuntimePageBuilder.Lookup(root, "list.viewAll");
+                var viewRoute = viewAll is { ValueKind: JsonValueKind.Object } va ? Str(va, "route") : null;
+                var viewLabel = viewAll is { ValueKind: JsonValueKind.Object } vl ? Str(vl, "label") : null;
                 var empty = RuntimePageBuilder.Lookup(root, "list.emptyText") is { ValueKind: JsonValueKind.String } e && !string.IsNullOrWhiteSpace(e.GetString()) ? e.GetString()!.Trim() : null;
-                return new RuntimeListRules { RowRoute = route, Actions = actions, Search = search, EmptyText = empty };
+                return new RuntimeListRules { RowRoute = route, Actions = actions, Search = search, EmptyText = empty, Refresh = refresh, ViewAllRoute = viewRoute, ViewAllLabel = viewRoute == null ? null : viewLabel ?? "View all" };
             }
             catch (JsonException) { return None; }
         }

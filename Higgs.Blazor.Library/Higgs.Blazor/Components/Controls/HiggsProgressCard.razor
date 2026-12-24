@@ -1,0 +1,47 @@
+@inherits ComponentBase
+
+@* A card that stands out: a label, a figure ("6 / 10 Tasks") and, when Percent is set, a progress ring. *@
+<div class="card card-style higgs-highlight">
+    <div class="content d-flex align-items-center gap-3">
+        <div class="flex-grow-1">
+            @if (!string.IsNullOrWhiteSpace(Title))
+            {
+                <p class="higgs-highlight-title mb-1">@Title</p>
+            }
+            @if (!string.IsNullOrWhiteSpace(Value))
+            {
+                <p class="higgs-highlight-figure mb-0">
+                    <span class="higgs-highlight-number">@Value</span>
+                    @if (!string.IsNullOrWhiteSpace(Total))
+                    {
+                        <span class="higgs-highlight-number"> / @Total</span>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Unit))
+                    {
+                        <span class="higgs-highlight-unit">@Unit</span>
+                    }
+                </p>
+            }
+            @ChildContent
+        </div>
+        @if (Percent is { } p)
+        {
+            <HiggsProgressRing Percent="@p" Label="@(PercentLabel ?? Title)" />
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    /// <summary>The main number, e.g. "6".</summary>
+    [Parameter] public string? Value { get; set; }
+    /// <summary>Out of, e.g. "10"; shown as "6 / 10" when set.</summary>
+    [Parameter] public string? Total { get; set; }
+    /// <summary>After the figure, e.g. "Tasks".</summary>
+    [Parameter] public string? Unit { get; set; }
+    /// <summary>0-100 for the ring; no ring when null.</summary>
+    [Parameter] public double? Percent { get; set; }
+    [Parameter] public string? PercentLabel { get; set; }
+    /// <summary>Extra lines under the figure.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

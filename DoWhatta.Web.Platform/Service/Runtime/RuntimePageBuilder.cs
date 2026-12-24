@@ -99,7 +99,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                     }
                     result.Searchable = rules.Search ?? result.Items.Count > 5;
                 }
-                result.Refreshable = bound != null;
+                result.Refreshable = bound != null && rules.Refresh != false;
+                if (rules.ViewAllRoute != null && Href(rules.ViewAllRoute, platform) is { } all) { result.LinkHref = all; result.LinkLabel = rules.ViewAllLabel; }
             }
             else
             {
@@ -112,6 +113,14 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                         f.Value = InputValue(f.FieldType, value);
                     return new HiggsDynamicCell { Row = f.Row ?? 0, Width = f.Width ?? 12, Field = f };
                 }).ToList();
+                // A record drawn as one card (Cards) takes its workflow's row link and row buttons, as a list row does.
+                if (result.Template == HiggsSectionTemplate.Cards && bound?.Node is { ValueKind: JsonValueKind.Object } one)
+                {
+                    var rules = RuntimeListRules.Parse(section.WorkflowJson);
+                    var href = rules.RowHref(one, values);
+                    result.ItemHrefs.Add(href != null && string.Equals(platform, "Portal", StringComparison.OrdinalIgnoreCase) ? href + (href.Contains('?') ? "&" : "?") + "platform=Portal" : href);
+                    result.ItemActions.Add(canEdit ? rules.ActionsFor(one, values) : new());
+                }
             }
             return result;
         }
@@ -138,6 +147,10 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             if (f.FieldType is HiggsFieldType.Button or HiggsFieldType.Link)
             {
                 value.Href = Href(f.Value, platform);
+                // A tile's note from the record, e.g. tooltip "{todayProgress.total} today" -> "3 today"; none without data.
+                if (record is { } data && !string.IsNullOrWhiteSpace(f.Tooltip) && f.Tooltip.Contains('{')) value.Text = FillNote(f.Tooltip, data);
+                // The tile icon: the field's placeholder names it (an icon word or class), else it is guessed from the route.
+                value.Icon = RuntimeIcons.Resolve(f.Placeholder, f.Value, f.DisplayName);
             }
             else
             {
@@ -147,8 +160,50 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 // Only a count the API sends as a number is drawn big; digits in text (a mobile number, a PIN code) stay text.
                 value.IsStat = isNumber && raw is { ValueKind: JsonValueKind.Number } && f.FieldType == HiggsFieldType.Label;
                 value.Percent = isNumber && f.FieldType == HiggsFieldType.ProgressBar ? number : 0;
+                value.Tone = ToneOf(f, raw);
+                // Kept for section types that show it in place of a missing value (a greeting's "there"); other types still show a dash.
+                value.Placeholder = string.IsNullOrWhiteSpace(f.Placeholder) ? null : f.Placeholder;
             }
             return new HiggsDynamicCell { Row = f.Row ?? 0, Width = f.Width ?? 12, Value = value };
+        }
+
+        /// <summary>
+        /// The status colour of a value: the field's option for it (matched by value or text, any case) names it as
+        /// "style" or "tone", e.g. [{"Value":"Pending","Style":"warning"}]. Null when the field has no such option.
+        /// </summary>
+        public static string? ToneOf(HiggsField f, JsonElement? raw)
+        {
+            if (raw is not { ValueKind: JsonValueKind.String or JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False } v) return null;
+            if (f.Parameters?.TryGetValue(RuntimeFieldMapper.MetadataOptionsKey, out var o) != true || o is not string json || string.IsNullOrWhiteSpace(json)) return null;
+            var text = v.ValueKind == JsonValueKind.String ? v.GetString() : v.ToString();
+            try
+            {
+                using var doc = JsonDocument.Parse(json);
+                if (doc.RootElement.ValueKind != JsonValueKind.Array) return null;
+                foreach (var option in doc.RootElement.EnumerateArray())
+                {
+                    if (option.ValueKind != JsonValueKind.Object) continue;
+                    var matches = new[] { "value", "text" }.Any(k => Lookup(option, k) is { } m && string.Equals(m.ValueKind == JsonValueKind.String ? m.GetString() : m.ToString(), text, StringComparison.OrdinalIgnoreCase));
+                    if (!matches) continue;
+                    var tone = Lookup(option, "style") ?? Lookup(option, "tone");
+                    return tone is { ValueKind: JsonValueKind.String } t && !string.IsNullOrWhiteSpace(t.GetString()) ? t.GetString()!.Trim() : null;
+                }
+            }
+            catch (JsonException) { }
+            return null;
+        }
+
+        /// <summary>A note with {path} parts filled from the record; null when a part has no value.</summary>
+        public static string? FillNote(string template, JsonElement record)
+        {
+            var missing = false;
+            var text = System.Text.RegularExpressions.Regex.Replace(template, @"\{([A-Za-z0-9_.]+)\}", m =>
+            {
+                var v = Lookup(record, m.Groups[1].Value);
+                if (v is not { ValueKind: JsonValueKind.String or JsonValueKind.Number } found) { missing = true; return ""; }
+                return found.ValueKind == JsonValueKind.String ? found.GetString() ?? "" : found.ToString();
+            });
+            return missing ? null : text;
         }
 
         /// <summary>A loaded value as an input holds it: dates as the browser's date inputs expect, lists comma-joined.</summary>

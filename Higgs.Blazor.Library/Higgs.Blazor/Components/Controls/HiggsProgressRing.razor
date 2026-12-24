@@ -1,0 +1,31 @@
+@inherits ComponentBase
+@using System.Globalization
+
+@* A percentage as a ring with the number in the middle. The colours come from the theme: the track is
+   --higgs-ring-track and the arc --higgs-ring-color (the product's accent when not set). *@
+<div class="higgs-progress-ring" role="progressbar" aria-label="@Label" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@Shown"
+     style="width:@(Size)px;height:@(Size)px">
+    <svg viewBox="0 0 120 120" width="@Size" height="@Size" aria-hidden="true">
+        <circle class="higgs-progress-ring-track" cx="60" cy="60" r="@Radius" fill="none" stroke-width="@Thickness" />
+        <circle class="higgs-progress-ring-arc" cx="60" cy="60" r="@Radius" fill="none" stroke-width="@Thickness" stroke-linecap="round"
+                stroke-dasharray="@Num(Circumference)" stroke-dashoffset="@Num(Circumference * (1 - Clamped / 100))" transform="rotate(-90 60 60)" />
+    </svg>
+    <span class="higgs-progress-ring-text">@Shown%</span>
+</div>
+
+@code {
+    /// <summary>0-100; values outside are clamped.</summary>
+    [Parameter] public double Percent { get; set; }
+    /// <summary>Read by screen readers.</summary>
+    [Parameter] public string? Label { get; set; }
+    /// <summary>Width and height in pixels.</summary>
+    [Parameter] public int Size { get; set; } = 84;
+    /// <summary>The ring's thickness, out of the 120-wide drawing.</summary>
+    [Parameter] public int Thickness { get; set; } = 12;
+
+    private double Clamped => Math.Clamp(double.IsNaN(Percent) ? 0 : Percent, 0, 100);
+    private string Shown => Clamped.ToString("0", CultureInfo.InvariantCulture);
+    private double Radius => 60 - Thickness / 2.0 - 2;
+    private double Circumference => 2 * Math.PI * Radius;
+    private static string Num(double d) => d.ToString("0.##", CultureInfo.InvariantCulture);
+}

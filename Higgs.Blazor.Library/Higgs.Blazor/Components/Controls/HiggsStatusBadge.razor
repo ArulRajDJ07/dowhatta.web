@@ -1,0 +1,25 @@
+@inherits ComponentBase
+
+@* A short status in a pill with a dot, e.g. "Pending". Tone picks the colour from the theme: success, warning,
+   danger or info; anything else is neutral. *@
+@if (!string.IsNullOrWhiteSpace(Text))
+{
+    <span class="higgs-status-badge higgs-tone-@ToneClass">
+        <span class="higgs-status-dot" aria-hidden="true"></span>@Text
+    </span>
+}
+
+@code {
+    [Parameter] public string? Text { get; set; }
+    /// <summary>success, warning, danger, info, or null for neutral.</summary>
+    [Parameter] public string? Tone { get; set; }
+
+    /// <summary>The tone as its class suffix; unknown tones are neutral.</summary>
+    public static string ToneOf(string? tone) => tone?.Trim().ToLowerInvariant() switch
+    {
+        "success" or "warning" or "danger" or "info" => tone.Trim().ToLowerInvariant(),
+        _ => "neutral",
+    };
+
+    private string ToneClass => ToneOf(Tone);
+}
