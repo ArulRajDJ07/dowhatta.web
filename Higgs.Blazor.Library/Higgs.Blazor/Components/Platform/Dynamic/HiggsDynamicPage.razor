@@ -322,6 +322,14 @@
     .higgs-counter-btn:disabled { opacity: .35; }
     .higgs-counter-value { flex: 1; min-width: 0; height: 44px; border: 0; text-align: center; font-size: 16px; font-weight: 600; background: transparent; -moz-appearance: textfield; }
     .higgs-counter-value::-webkit-outer-spin-button, .higgs-counter-value::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    /* A choice field with CssClass "higgs-chips": its options as a row of chips instead of a list. */
+    .higgs-chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-start; }
+    .higgs-chips > legend { flex: 0 0 100%; }
+    .higgs-chips .form-check { display: block; flex: 0 0 auto; width: auto; padding: 0; margin: 0; min-height: 0; }
+    .higgs-chips .form-check-input { position: absolute; opacity: 0; pointer-events: none; }
+    .higgs-chips .form-check-label { display: inline-block; padding: 8px 14px; border: 1px solid rgba(0,0,0,.12); border-radius: 10px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .higgs-chips .form-check-input:checked + .form-check-label { background: var(--higgs-accent, #E63946); border-color: var(--higgs-accent, #E63946); color: #fff; }
+    .higgs-chips .form-check-input:focus-visible + .form-check-label { outline: 2px solid var(--higgs-accent, #E63946); outline-offset: 2px; }
     .higgs-tabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 12px; padding-bottom: 2px; }
     .higgs-tab { flex: 0 0 auto; border: 1px solid rgba(0,0,0,.1); background: #fff; color: inherit; border-radius: 10px; padding: 7px 14px; font-size: 13px; font-weight: 600; }
     .higgs-tab-active { background: var(--higgs-tab-active-bg, #1f1f1f); border-color: var(--higgs-tab-active-bg, #1f1f1f); color: var(--higgs-tab-active-color, #fff); }

@@ -112,11 +112,12 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                     }
                     result.Searchable = rules.Search ?? result.Items.Count > 5;
                     // Tabs from the metadata, each holding the rows (by index) that match it.
+                    var today = TimeZoneInfo.ConvertTime(values.Now, RuntimeDisplayFormat.Zone).Date;
                     var rowList = rows.EnumerateArray().ToList();
                     result.Tabs = rules.Tabs.Select(t => new HiggsListTab
                     {
                         Label = t.Label,
-                        Items = Enumerable.Range(0, rowList.Count).Where(i => rowList[i].ValueKind == JsonValueKind.Object && t.Matches(rowList[i], DateTime.Today)).ToList(),
+                        Items = Enumerable.Range(0, rowList.Count).Where(i => rowList[i].ValueKind == JsonValueKind.Object && t.Matches(rowList[i], today)).ToList(),
                     }).ToList();
                 }
                 result.Refreshable = bound != null && rules.Refresh != false;
@@ -131,6 +132,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                         return ValueCell(f, bound?.Node, platform);
                     if (bound?.Node is { } record && Lookup(record, f.EntityFieldName) is { } value)
                         f.Value = InputValue(f.FieldType, value);
+                    else if (f.Value?.Contains("{{") == true)
+                        // A default that names a value, e.g. "{{Query.apartmentId}}" for a form opened from a list; empty when there is none.
+                        f.Value = RuntimeUrlTemplate.Fill(f.Value, values, escape: false, out _);
                     return new HiggsDynamicCell { Row = f.Row ?? 0, Width = f.Width ?? 12, Field = f };
                 }).ToList();
                 // A record drawn as one card (Cards) takes its workflow's row link and row buttons, as a list row does.

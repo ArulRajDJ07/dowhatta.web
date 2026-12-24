@@ -2,7 +2,7 @@
 
 @* Choices shown all at once: radio buttons (one choice) or checkboxes (one or many). The field's value is the chosen
    option value, or the chosen values joined with commas. Options come from the field (OptionsJson) or OnLoadOptions. *@
-<fieldset class="higgs-choice-list mb-4" disabled="@(Field?.IsReadOnly ?? false)">
+<fieldset class="higgs-choice-list mb-4 @Field?.CssClass" disabled="@(Field?.IsReadOnly ?? false)">
     <legend class="color-highlight font-12 font-600 mb-1 @(Field?.IsRequired == true ? "is-required" : "")">@Label</legend>
     @if (_loading)
     {
