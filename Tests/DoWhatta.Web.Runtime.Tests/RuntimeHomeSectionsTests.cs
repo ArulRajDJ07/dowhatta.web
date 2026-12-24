@@ -91,6 +91,15 @@ public class RuntimeHomeSectionsTests
         Assert.Contains("higgs-action-tile-disabled", html);
     }
 
+    [Theory]
+    [InlineData("{todayProgress.total} today", "3 today")]
+    [InlineData("{missing} added", null)]
+    public void A_tile_note_is_filled_from_the_record(string template, string? expected)
+    {
+        using var doc = JsonDocument.Parse(Home);
+        Assert.Equal(expected, RuntimePageBuilder.FillNote(template, doc.RootElement));
+    }
+
     [Fact]
     public void Cards_show_each_task_with_its_status_badge_and_no_refresh()
     {

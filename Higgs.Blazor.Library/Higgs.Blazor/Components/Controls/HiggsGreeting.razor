@@ -1,0 +1,15 @@
+@inherits ComponentBase
+
+@* A large greeting with a line under it, e.g. "Hi, Ramesh" over "Field Partner". *@
+<div class="content higgs-greeting">
+    <h1 class="higgs-greeting-title mb-0">@Title</h1>
+    @if (!string.IsNullOrWhiteSpace(Subtitle))
+    {
+        <p class="higgs-greeting-subtitle mb-0">@Subtitle</p>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+}

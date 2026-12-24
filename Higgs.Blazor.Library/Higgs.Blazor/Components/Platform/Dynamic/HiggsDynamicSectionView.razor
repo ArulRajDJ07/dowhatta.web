@@ -18,48 +18,20 @@
         break;
     case HiggsSectionTemplate.Greeting when !Section.IsList && string.IsNullOrWhiteSpace(Section.Error):
         var greet = Section.Cells.Select(c => c.Value).FirstOrDefault(v => v != null);
-        <div class="content higgs-greeting">
-            <h1 class="higgs-greeting-title mb-0">@(greet == null ? Section.Title : $"{greet.Label} {GreetingName(greet)}".Trim())</h1>
-            @if (!string.IsNullOrWhiteSpace(Section.Description))
-            {
-                <p class="higgs-greeting-subtitle mb-0">@Section.Description</p>
-            }
-        </div>
+        <HiggsGreeting Title="@(greet == null ? Section.Title : $"{greet.Label} {GreetingName(greet)}".Trim())" Subtitle="@Section.Description" />
         break;
     case HiggsSectionTemplate.Highlight when !Section.IsList && string.IsNullOrWhiteSpace(Section.Error):
         var values = Section.Cells.Select(c => c.Value).OfType<HiggsDisplayValue>().ToList();
         var stats = values.Where(v => v.IsStat).Take(2).ToList();
-        var rings = values.Where(v => v.FieldType == HiggsFieldType.ProgressBar).ToList();
-        <div class="card card-style higgs-highlight">
-            <div class="content d-flex align-items-center gap-3">
-                <div class="flex-grow-1">
-                    @if (!string.IsNullOrWhiteSpace(Section.Title))
-                    {
-                        <p class="higgs-highlight-title mb-1">@Section.Title</p>
-                    }
-                    @if (stats.Count > 0)
-                    {
-                        <p class="higgs-highlight-figure mb-0">
-                            <span class="higgs-highlight-number">@stats[0].Text</span>
-                            @if (stats.Count > 1)
-                            {
-                                <span class="higgs-highlight-number"> / @stats[1].Text</span>
-                            }
-                            <span class="higgs-highlight-unit">@stats[^1].Label</span>
-                        </p>
-                    }
-                    @foreach (var v in values.Except(stats).Except(rings))
-                    {
-                        <p class="higgs-highlight-note mb-0">@Display(v)</p>
-                    }
-                    @Description
-                </div>
-                @foreach (var ring in rings)
-                {
-                    <HiggsProgressRing Percent="@ring.Percent" Label="@ring.Label" />
-                }
-            </div>
-        </div>
+        var ring = values.FirstOrDefault(v => v.FieldType == HiggsFieldType.ProgressBar);
+        <HiggsProgressCard Title="@Section.Title" Value="@stats.FirstOrDefault()?.Text" Total="@(stats.Count > 1 ? stats[1].Text : null)"
+                           Unit="@stats.LastOrDefault()?.Label" Percent="@ring?.Percent" PercentLabel="@ring?.Label">
+            @foreach (var v in values.Except(stats).Where(v => v != ring))
+            {
+                <div class="higgs-highlight-note">@Display(v)</div>
+            }
+            @Description
+        </HiggsProgressCard>
         break;
     case HiggsSectionTemplate.Tiles when !Section.IsList && string.IsNullOrWhiteSpace(Section.Error):
         <div class="content higgs-tiles">
@@ -69,7 +41,7 @@
                 {
                     if (v.FieldType is HiggsFieldType.Button or HiggsFieldType.Link)
                     {
-                        <HiggsActionTile Title="@v.Label" Icon="@v.Icon" Href="@v.Href" />
+                        <HiggsActionTile Title="@v.Label" Icon="@v.Icon" Href="@v.Href" Note="@v.Text" />
                     }
                     else
                     {
@@ -92,7 +64,7 @@
                 @SearchBox
                 @foreach (var i in ShownList)
                 {
-                    @ItemCard(i)
+                    @ItemCard(Section.Items[i], i, null)
                 }
             }
         </div>
@@ -100,15 +72,7 @@
     case HiggsSectionTemplate.Cards when string.IsNullOrWhiteSpace(Section.Error):
         @* One record as a single card: the section title as a small label over it. *@
         <div class="content higgs-cards">
-            <div class="card card-style higgs-item-card">
-                <div class="content">
-                    @if (!string.IsNullOrWhiteSpace(Section.Title))
-                    {
-                        <p class="higgs-item-card-label mb-1">@Section.Title</p>
-                    }
-                    @ItemCardBody(Section.Cells.Select(c => c.Value).OfType<HiggsDisplayValue>().ToList())
-                </div>
-            </div>
+            @ItemCard(Section.Cells, 0, Section.Title)
         </div>
         break;
     case HiggsSectionTemplate.Collapsible:
@@ -249,57 +213,17 @@
         </div>
     };
 
-    // One record of a Cards list on its own card: the first value as its title (with the status dot), the other
-    // values on one line, and a value with a status colour as a badge.
-    private RenderFragment ItemCard(int i) => __builder =>
+    // One record as a HiggsItemCard: the first value as its title, the other values on one line, the value with a
+    // status colour as a badge, and the record's link and buttons (by index).
+    private RenderFragment ItemCard(IEnumerable<HiggsDynamicCell> cells, int i, string? label) => __builder =>
     {
-        var values = Section.Items[i].Select(c => c.Value).OfType<HiggsDisplayValue>().ToList();
-        var href = HrefOf(i);
-        <div class="card card-style higgs-item-card">
-            <div class="content">
-                @if (href != null)
-                {
-                    <a href="@href" class="d-block color-theme" style="text-decoration:none">@ItemCardBody(values)</a>
-                }
-                else
-                {
-                    @ItemCardBody(values)
-                }
-                @ItemButtons(i)
-            </div>
-        </div>
-    };
-
-    // A card's content from its values: the first as the title, the rest on one line, the one with a status colour as a badge.
-    private static RenderFragment ItemCardBody(List<HiggsDisplayValue> values)
-    {
+        var values = cells.Select(c => c.Value).OfType<HiggsDisplayValue>().ToList();
         var status = values.FirstOrDefault(v => v.Tone != null);
         var rest = values.Where(v => v != status && v.FieldType is not (HiggsFieldType.Button or HiggsFieldType.Link or HiggsFieldType.ProgressBar)).ToList();
-        var meta = string.Join(" • ", rest.Skip(1).Select(v => v.Text).Where(t => !string.IsNullOrWhiteSpace(t) && t != "—"));
-        return ItemCardBody(status, rest.FirstOrDefault(), meta);
-    }
-
-    private static RenderFragment ItemCardBody(HiggsDisplayValue? status, HiggsDisplayValue? title, string meta) => __builder =>
-    {
-            <div class="d-flex align-items-center gap-2">
-                <div class="flex-grow-1 min-w-0">
-                    <p class="higgs-item-card-title mb-0">
-                        @if (status != null)
-                        {
-                            <span class="higgs-status-dot higgs-tone-@HiggsStatusBadge.ToneOf(status.Tone)" aria-hidden="true"></span>
-                        }
-                        @(title?.Text ?? "—")
-                    </p>
-                    @if (meta.Length > 0)
-                    {
-                        <p class="higgs-item-card-meta mb-0">@meta</p>
-                    }
-                </div>
-                @if (status != null)
-                {
-                    <HiggsStatusBadge Text="@status.Text" Tone="@status.Tone" />
-                }
-            </div>
+        var meta = string.Join(" • ", rest.Skip(1).Select(v => v.Text).Where(t => !string.IsNullOrWhiteSpace(t) && t != "\u2014"));
+        <HiggsItemCard Label="@label" Title="@rest.FirstOrDefault()?.Text" Meta="@meta" StatusText="@status?.Text" StatusTone="@status?.Tone" Href="@HrefOf(i)">
+            @ItemButtons(i)
+        </HiggsItemCard>
     };
 
     private RenderFragment ItemButtons(int i) => __builder =>

@@ -113,6 +113,14 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                         f.Value = InputValue(f.FieldType, value);
                     return new HiggsDynamicCell { Row = f.Row ?? 0, Width = f.Width ?? 12, Field = f };
                 }).ToList();
+                // A record drawn as one card (Cards) takes its workflow's row link and row buttons, as a list row does.
+                if (result.Template == HiggsSectionTemplate.Cards && bound?.Node is { ValueKind: JsonValueKind.Object } one)
+                {
+                    var rules = RuntimeListRules.Parse(section.WorkflowJson);
+                    var href = rules.RowHref(one, values);
+                    result.ItemHrefs.Add(href != null && string.Equals(platform, "Portal", StringComparison.OrdinalIgnoreCase) ? href + (href.Contains('?') ? "&" : "?") + "platform=Portal" : href);
+                    result.ItemActions.Add(canEdit ? rules.ActionsFor(one, values) : new());
+                }
             }
             return result;
         }
@@ -139,6 +147,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             if (f.FieldType is HiggsFieldType.Button or HiggsFieldType.Link)
             {
                 value.Href = Href(f.Value, platform);
+                // A tile's note from the record, e.g. tooltip "{todayProgress.total} today" -> "3 today"; none without data.
+                if (record is { } data && !string.IsNullOrWhiteSpace(f.Tooltip) && f.Tooltip.Contains('{')) value.Text = FillNote(f.Tooltip, data);
                 // The tile icon: the field's placeholder names it (an icon word or class), else it is guessed from the route.
                 value.Icon = RuntimeIcons.Resolve(f.Placeholder, f.Value, f.DisplayName);
             }
@@ -181,6 +191,19 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             }
             catch (JsonException) { }
             return null;
+        }
+
+        /// <summary>A note with {path} parts filled from the record; null when a part has no value.</summary>
+        public static string? FillNote(string template, JsonElement record)
+        {
+            var missing = false;
+            var text = System.Text.RegularExpressions.Regex.Replace(template, @"\{([A-Za-z0-9_.]+)\}", m =>
+            {
+                var v = Lookup(record, m.Groups[1].Value);
+                if (v is not { ValueKind: JsonValueKind.String or JsonValueKind.Number } found) { missing = true; return ""; }
+                return found.ValueKind == JsonValueKind.String ? found.GetString() ?? "" : found.ToString();
+            });
+            return missing ? null : text;
         }
 
         /// <summary>A loaded value as an input holds it: dates as the browser's date inputs expect, lists comma-joined.</summary>

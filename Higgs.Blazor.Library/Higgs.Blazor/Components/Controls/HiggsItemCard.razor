@@ -1,0 +1,56 @@
+@inherits ComponentBase
+
+@* One record on its own card: an optional small label, a title with a status dot, a line of details, a status badge
+   on the right, and buttons under it. A card with Href opens that page when tapped. *@
+<div class="card card-style higgs-item-card">
+    <div class="content">
+        @if (!string.IsNullOrWhiteSpace(Label))
+        {
+            <p class="higgs-item-card-label mb-1">@Label</p>
+        }
+        @if (Href != null)
+        {
+            <a href="@Href" class="d-block color-theme" style="text-decoration:none">@Body</a>
+        }
+        else
+        {
+            @Body
+        }
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Title { get; set; }
+    /// <summary>One line under the title, e.g. "Banner Installation • 10:00 AM".</summary>
+    [Parameter] public string? Meta { get; set; }
+    [Parameter] public string? StatusText { get; set; }
+    /// <summary>success, warning, danger, info, or null (see HiggsStatusBadge).</summary>
+    [Parameter] public string? StatusTone { get; set; }
+    [Parameter] public string? Href { get; set; }
+    /// <summary>Under the content, e.g. the record's buttons.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private bool HasStatus => !string.IsNullOrWhiteSpace(StatusText);
+
+    private RenderFragment Body => @<div class="d-flex align-items-center gap-2">
+        <div class="flex-grow-1 min-w-0">
+            <p class="higgs-item-card-title mb-0">
+                @if (HasStatus)
+                {
+                    <span class="higgs-status-dot higgs-tone-@HiggsStatusBadge.ToneOf(StatusTone)" aria-hidden="true"></span>
+                }
+                @(string.IsNullOrWhiteSpace(Title) ? "—" : Title)
+            </p>
+            @if (!string.IsNullOrWhiteSpace(Meta))
+            {
+                <p class="higgs-item-card-meta mb-0">@Meta</p>
+            }
+        </div>
+        @if (HasStatus)
+        {
+            <HiggsStatusBadge Text="@StatusText" Tone="@StatusTone" />
+        }
+    </div>;
+}

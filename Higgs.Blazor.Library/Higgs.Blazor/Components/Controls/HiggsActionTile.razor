@@ -15,9 +15,15 @@ else
     /// <summary>A Font Awesome class, e.g. "fas fa-tasks".</summary>
     [Parameter] public string? Icon { get; set; }
     [Parameter] public string? Href { get; set; }
+    /// <summary>A short line under the title, e.g. "3 today"; nothing when null.</summary>
+    [Parameter] public string? Note { get; set; }
 
     private RenderFragment Body => @<text>
         <span class="higgs-action-tile-icon" aria-hidden="true"><i class="@(Icon ?? "fas fa-th-large")"></i></span>
         <span class="higgs-action-tile-title">@Title</span>
+        @if (!string.IsNullOrWhiteSpace(Note))
+        {
+            <span class="higgs-action-tile-note">@Note</span>
+        }
     </text>;
 }
