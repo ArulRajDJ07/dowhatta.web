@@ -53,6 +53,8 @@ namespace Higgs.Blazor.Common
         Cards = 8,
         /// <summary>A person: the first value as the name under a round picture of their initials, the description under it, the other values as label and value rows.</summary>
         Profile = 9,
+        /// <summary>A list drawn as a calendar heatmap: each row's first value is a date (yyyy-MM-dd), the second a count, the optional third the words for the day.</summary>
+        Heatmap = 10,
     }
 
     /// <summary>One place in a section's grid: an editable field or a read-only value.</summary>

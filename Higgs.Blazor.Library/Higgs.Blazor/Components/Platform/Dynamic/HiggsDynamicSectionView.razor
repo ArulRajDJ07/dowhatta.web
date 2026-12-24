@@ -98,6 +98,14 @@
             }
         </div>
         break;
+    case HiggsSectionTemplate.Heatmap when Section.IsList && string.IsNullOrWhiteSpace(Section.Error) && Section.Items.Count > 0:
+        <div class="card card-style higgs-heatmap-card">
+            <div class="content">
+                @Heading
+                <HiggsHeatmap Days="@HeatDays" />
+            </div>
+        </div>
+        break;
     case HiggsSectionTemplate.Collapsible:
         <details class="card card-style" open>
             <summary class="content mb-0 font-16 font-700">@Section.Title</summary>
@@ -148,6 +156,10 @@
     // The greeting's name: the value, else the field's placeholder when the record has none.
     private static string? GreetingName(HiggsDisplayValue v)
         => string.IsNullOrWhiteSpace(v.Text) || v.Text == "\u2014" ? v.Placeholder ?? v.Text : v.Text;
+
+    // The days of a Heatmap list: each row's date, count and optional words.
+    private IReadOnlyList<HiggsHeatmap.HeatDay> HeatDays => HiggsHeatmap.ParseRows(
+        Section.Items.Select(row => (IReadOnlyList<string?>)row.Select(c => c.Value?.Text).ToList()));
 
     private string _search = "";
     private int _tab;
@@ -418,6 +430,8 @@
                 @foreach (var cell in row)
                 {
                     if (cell.Field != null && IsShown?.Invoke(cell.Field) == false) continue;
+                    // A choice with CssClass "higgs-actions" is drawn by the page as its buttons, not here.
+                    if (cell.Field != null && HiggsDynamicPage.IsActionChoice(cell.Field)) continue;
                     <div class="@cell.ColumnClass mb-2">
                         @if (cell.Field != null)
                         {

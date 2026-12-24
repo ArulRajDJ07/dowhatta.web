@@ -15,8 +15,10 @@ const _instances = {};
  * @param {string} tileUrl    - tile layer URL template (pass empty string for default OSM)
  * @param {Array}  markers    - array of { lat, lng, title, subtitle, color }
  * @param {boolean} interactive - whether the user can pan/zoom
+ * @param {string} attribution - HTML credit for the tile provider (shown bottom-right)
+ * @param {number} maxZoom    - highest zoom the provider serves
  */
-export function initMap(elementId, lat, lng, zoom, tileUrl, markers, interactive) {
+export function initMap(elementId, lat, lng, zoom, tileUrl, markers, interactive, attribution, maxZoom) {
     destroyMap(elementId);
 
     const el = document.getElementById(elementId);
@@ -32,14 +34,14 @@ export function initMap(elementId, lat, lng, zoom, tileUrl, markers, interactive
         keyboard:          false,
     }).setView([lat, lng], zoom);
 
-    // Tile layer — fall back to OpenStreetMap (free, no key)
+    // Tile layer — the provider comes from the host (HiggsMapTileProvider); OpenStreetMap when none is given.
     const tiles = tileUrl && tileUrl.length > 0
         ? tileUrl
-        : 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+        : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 
     L.tileLayer(tiles, {
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',
-        maxZoom: 19,
+        attribution: attribution || '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        maxZoom: maxZoom || 19,
     }).addTo(map);
 
     _instances[elementId] = map;

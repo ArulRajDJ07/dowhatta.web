@@ -1,0 +1,58 @@
+@using System.Text.Json.Serialization
+@using DoWhatta.Web.Platform.Service.ProductApi
+@using DoWhatta.Web.Platform.Service.Runtime
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IRuntimeSession RuntimeSession
+@inject IProductApiClient Api
+@inject IJSRuntime JS
+
+@code {
+    // Headless. Hosted by the app shell. While the app is open and the user has switched sharing on and has a task under
+    // way, sends the device position every minute or so. Does nothing for products with no locationSharing page.
+    private const string Platform = "Mobile";
+    private CancellationTokenSource? _stop;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        var view = await RuntimeSession.EnsureLoadedAsync(Platform);
+        var page = view?.FindPage("location");
+        if (view is null || page is null || !view.CanOpen(page)) return;
+        if (RuntimeLocationSharing.From(page.Page) is not { } plan) return;
+        _stop = new CancellationTokenSource();
+        _ = Loop(plan, _stop.Token);
+    }
+
+    private async Task Loop(RuntimeLocationSharing plan, CancellationToken ct)
+    {
+        try
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromSeconds(plan.EverySeconds));
+            do
+            {
+                var status = await Api.GetAsync<Status>(plan.StatusUrl, ct);
+                if (status.Status is ProductApiStatus.Forbidden or ProductApiStatus.NotFound or ProductApiStatus.Unauthorized) return;   // not for this user
+                if (status.Value is { Sharing: true, OnATask: true })
+                {
+                    await using var module = await JS.InvokeAsync<IJSObjectReference>("import", ct, "./_content/theappstars.Higgs/js/higgs-location.js");
+                    var at = await module.InvokeAsync<Position>("getCurrentPosition", ct);
+                    if (at.Ok)
+                        await Api.SendAsync<object>(HttpMethod.Put, plan.ReportUrl, new { latitude = at.Lat, longitude = at.Lng, accuracyMeters = at.Accuracy }, ct);
+                }
+            } while (await timer.WaitForNextTickAsync(ct));
+        }
+        catch (OperationCanceledException) { }
+        catch (JSDisconnectedException) { }
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _stop?.Cancel();
+        _stop?.Dispose();
+        return ValueTask.CompletedTask;
+    }
+
+    private sealed record Status([property: JsonPropertyName("sharing")] bool Sharing, [property: JsonPropertyName("onATask")] bool OnATask);
+    private sealed record Position(bool Ok, double Lat, double Lng, double Accuracy, string? Error);
+}

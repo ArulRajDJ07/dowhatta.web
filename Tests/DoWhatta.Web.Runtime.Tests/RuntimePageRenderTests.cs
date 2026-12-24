@@ -131,6 +131,27 @@ public class RuntimePageRenderTests
             Sections = { new HiggsDynamicSection { Cells = { new HiggsDynamicCell { Field = new HiggsField { FieldName = "Colour", DisplayName = "Colour", FieldType = type, Value = value, OptionsJson = options } } } } }
         };
 
+    [Fact]
+    public async Task A_choice_with_the_higgs_actions_class_is_drawn_as_buttons_in_place_of_Save()
+    {
+        var model = OneField(HiggsFieldType.RadioButton, options: """[{"Text":"Accept","Value":"Accept"},{"Text":"Negotiate","Value":"Negotiate"},{"Text":"Reject","Value":"Reject"}]""");
+        model.Sections[0].Cells[0].Field!.CssClass = "higgs-actions";
+        var html = await RenderAsync(model);
+        foreach (var label in new[] { "Accept", "Negotiate", "Reject" })
+            Assert.Matches(new Regex(@"<button[^>]*higgs-action-choice-btn[^>]*>" + label + "</button>"), html);
+        Assert.DoesNotContain("type=\"radio\"", html);
+        Assert.DoesNotMatch(new Regex(@">\s*Save\s*</button>"), html);
+    }
+
+    [Fact]
+    public async Task A_choice_without_the_class_still_gets_the_Save_button()
+    {
+        var html = await RenderAsync(OneField(HiggsFieldType.RadioButton));
+        Assert.Contains("type=\"radio\"", html);
+        Assert.Matches(new Regex(@">\s*Save\s*</button>"), html);
+        Assert.DoesNotMatch(new Regex("<button[^>]*higgs-action-choice-btn"), html);
+    }
+
     [Theory]
     [InlineData(HiggsFieldType.RadioButton, "radio")]
     [InlineData(HiggsFieldType.CheckBoxSingleSelect, "checkbox")]
