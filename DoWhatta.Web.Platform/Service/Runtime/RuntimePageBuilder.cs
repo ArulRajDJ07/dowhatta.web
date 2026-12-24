@@ -151,8 +151,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 value.IsStat = isNumber && raw is { ValueKind: JsonValueKind.Number } && f.FieldType == HiggsFieldType.Label;
                 value.Percent = isNumber && f.FieldType == HiggsFieldType.ProgressBar ? number : 0;
                 value.Tone = ToneOf(f, raw);
-                // A value the record doesn't have shows the field's placeholder, e.g. a greeting's "there" before a name is known.
-                if (record != null && (raw is null or { ValueKind: JsonValueKind.Null } || (raw is { ValueKind: JsonValueKind.String } s && string.IsNullOrWhiteSpace(s.GetString()))) && !string.IsNullOrWhiteSpace(f.Placeholder)) value.Text = f.Placeholder;
+                // Kept for section types that show it in place of a missing value (a greeting's "there"); other types still show a dash.
+                value.Placeholder = string.IsNullOrWhiteSpace(f.Placeholder) ? null : f.Placeholder;
             }
             return new HiggsDynamicCell { Row = f.Row ?? 0, Width = f.Width ?? 12, Value = value };
         }

@@ -65,8 +65,10 @@ public class RuntimeHomeSectionsTests
     [Fact]
     public void A_missing_name_shows_the_placeholder()
     {
-        var (_, html) = Build(Home.Replace("\"Ramesh Kumar\"", "\"\""));
+        var (model, html) = Build(Home.Replace("\"Ramesh Kumar\"", "\"\""));
         Assert.Contains("Hi, there", html);
+        // Only the greeting uses it: the value itself still reads as missing, as on every other section type.
+        Assert.Equal("\u2014", model.Sections[0].Cells[0].Value!.Text);
     }
 
     [Fact]

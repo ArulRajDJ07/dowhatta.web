@@ -23,6 +23,8 @@ namespace Higgs.Blazor.Common
         public string? Icon { get; set; }
         /// <summary>The colour of this value as a status: success, warning, danger, info, or null for none.</summary>
         public string? Tone { get; set; }
+        /// <summary>The field's placeholder; a Greeting shows it when the value is missing. Other section types show a dash.</summary>
+        public string? Placeholder { get; set; }
     }
 
     /// <summary>
