@@ -1,0 +1,99 @@
+@inherits ComponentBase
+@using System.Globalization
+
+@* A calendar heatmap: one grid per month (Monday first), each day shaded by how many there are on it, with the count in
+   the day so the number is readable without the colour. The shades come from the theme (--higgs-heat-0 … --higgs-heat-4),
+   so a product can recolour it without changing this control. *@
+<div class="higgs-heatmap">
+    @foreach (var month in Months)
+    {
+        <p class="higgs-heat-month">@month.First.ToString("MMMM yyyy", CultureInfo.InvariantCulture)</p>
+        <div class="higgs-heat-grid" role="grid" aria-label="@month.First.ToString("MMMM yyyy", CultureInfo.InvariantCulture)">
+            @foreach (var name in WeekdayNames)
+            {
+                <span class="higgs-heat-weekday" aria-hidden="true">@name</span>
+            }
+            @for (var i = 0; i < LeadingBlanks(month.First); i++)
+            {
+                <span class="higgs-heat-blank" aria-hidden="true"></span>
+            }
+            @foreach (var d in month.Days)
+            {
+                var text = $"{d.Date.ToString("d MMM", CultureInfo.InvariantCulture)}: {(string.IsNullOrWhiteSpace(d.Label) ? Plural(d.Count) : d.Label)}";
+                <span class="higgs-heat higgs-heat-@Level(d.Count)" role="gridcell" title="@text" aria-label="@text">
+                    <span class="higgs-heat-day">@d.Date.Day</span>
+                    @if (d.Count > 0)
+                    {
+                        <span class="higgs-heat-count">@d.Count</span>
+                    }
+                </span>
+            }
+        </div>
+    }
+    <div class="higgs-heat-legend" aria-hidden="true">
+        <span>@LessText</span>
+        @for (var l = 0; l <= 4; l++)
+        {
+            <span class="higgs-heat higgs-heat-@l higgs-heat-swatch"></span>
+        }
+        <span>@MoreText</span>
+    </div>
+</div>
+
+@code {
+    /// <summary>The days to draw. Days of one month need not be complete or sorted; months with no day are not drawn.</summary>
+    [Parameter] public IReadOnlyList<HeatDay> Days { get; set; } = Array.Empty<HeatDay>();
+    [Parameter] public string LessText { get; set; } = "Fewer";
+    [Parameter] public string MoreText { get; set; } = "More";
+    /// <summary>What a day's count is called when the day has no text of its own, e.g. "booking" gives "2 bookings".</summary>
+    [Parameter] public string Noun { get; set; } = "booking";
+
+    private static readonly string[] WeekdayNames = { "M", "T", "W", "T", "F", "S", "S" };
+
+    /// <summary>One day: its date, its count and, optionally, the words for it ("2 bookings").</summary>
+    public sealed record HeatDay(DateTime Date, int Count, string? Label = null);
+
+    public sealed record HeatMonth(DateTime First, IReadOnlyList<HeatDay> Days);
+
+    private IEnumerable<HeatMonth> Months => MonthsOf(Days);
+
+    private int Max => Days.Count == 0 ? 0 : Days.Max(d => d.Count);
+
+    private int Level(int count) => Shade(count, Max);
+
+    private string Plural(int count) => count == 0 ? $"no {Noun}s" : count == 1 ? $"1 {Noun}" : $"{count} {Noun}s";
+
+    /// <summary>
+    /// The shade 0-4 of a day: 0 only for none; the rest split evenly up to the busiest day, so one booking is always
+    /// visible (level 1) and the busiest day is always the darkest (level 4).
+    /// </summary>
+    public static int Shade(int count, int max)
+        => count <= 0 || max <= 0 ? 0 : Math.Clamp((int)Math.Ceiling(4.0 * count / max), 1, 4);
+
+    /// <summary>Days grouped by calendar month, in date order, each month's days in date order.</summary>
+    public static IEnumerable<HeatMonth> MonthsOf(IEnumerable<HeatDay> days)
+        => days.GroupBy(d => new DateTime(d.Date.Year, d.Date.Month, 1))
+               .OrderBy(g => g.Key)
+               .Select(g => new HeatMonth(g.Key, g.OrderBy(d => d.Date).ToList()));
+
+    /// <summary>Empty cells before the 1st so it lands under its weekday, Monday first.</summary>
+    public static int LeadingBlanks(DateTime first) => ((int)first.DayOfWeek + 6) % 7;
+
+    /// <summary>
+    /// Days from a list section's rows: each row's first value is the date (yyyy-MM-dd), the second the count, the third
+    /// (optional) the words for it. A row whose date or count is not understood is left out.
+    /// </summary>
+    public static List<HeatDay> ParseRows(IEnumerable<IReadOnlyList<string?>> rows)
+    {
+        var days = new List<HeatDay>();
+        foreach (var r in rows)
+        {
+            if (r.Count < 2) continue;
+            if (!DateTime.TryParseExact((r[0] ?? "").Trim(), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var date)) continue;
+            if (!int.TryParse((r[1] ?? "").Replace(",", "").Trim(), NumberStyles.Integer, CultureInfo.InvariantCulture, out var count) || count < 0) continue;
+            var label = r.Count > 2 && !string.IsNullOrWhiteSpace(r[2]) && r[2] != "\u2014" ? r[2] : null;
+            days.Add(new HeatDay(date, count, label));
+        }
+        return days;
+    }
+}
