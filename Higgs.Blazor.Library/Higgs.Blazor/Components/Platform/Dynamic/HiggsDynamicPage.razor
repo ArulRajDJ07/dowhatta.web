@@ -13,6 +13,7 @@
 <div class="higgs-dynamic-page" @onchange="OnPageChangedAsync" style="@(string.IsNullOrWhiteSpace(Accent) ? null : $"--higgs-accent: {Accent}")">
 @* Text inputs send their value when the user leaves the field, not per keystroke (one round trip per field). *@
 <CascadingValue Name="@HiggsInputUpdate.OnChangeName" Value="true" IsFixed="true">
+<CascadingValue Name="@HiggsInputUpdate.FieldChangedName" Value="@_fieldChanged" IsFixed="true">
 <HiggsInnerPage>
     <Body>
         @if (IsLoading)
@@ -96,9 +97,14 @@
     </Body>
 </HiggsInnerPage>
 </CascadingValue>
+</CascadingValue>
 </div>
 
 @code {
+    // Given to controls whose value changes without a change event (the counter's buttons), so the page reacts as to one.
+    private EventCallback _fieldChanged;
+    protected override void OnInitialized() => _fieldChanged = EventCallback.Factory.Create(this, OnPageChangedAsync);
+
     [Parameter] public HiggsDynamicPageModel? Model { get; set; }
     [Parameter] public bool IsLoading { get; set; }
     [Parameter] public bool IsSaving { get; set; }
