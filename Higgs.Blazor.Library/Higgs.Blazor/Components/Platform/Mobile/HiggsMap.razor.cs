@@ -16,6 +16,7 @@ namespace Higgs.Blazor.Components.Platform.Mobile
         // ── Injected services ────────────────────────────────────────────────────
 
         [Inject] private IJSRuntime JS { get; set; } = default!;
+        [Inject] private IServiceProvider Services { get; set; } = default!;
 
         // ── Parameters ───────────────────────────────────────────────────────────
 
@@ -46,10 +47,13 @@ namespace Higgs.Blazor.Components.Platform.Mobile
         [Parameter] public bool Interactive { get; set; } = true;
 
         /// <summary>
-        /// Optional tile server URL template. Leave empty to use OpenStreetMap (free, no API key).
-        /// Example: <c>https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png</c>
+        /// Optional tile server URL template for this map only. Leave empty to use <see cref="Provider"/>, else the
+        /// <see cref="HiggsMapTileProvider"/> registered in the host's services, else OpenStreetMap.
         /// </summary>
         [Parameter] public string TileUrl { get; set; } = string.Empty;
+
+        /// <summary>Tile provider for this map. Normally left unset so that every map follows the host's registration.</summary>
+        [Parameter] public HiggsMapTileProvider? Provider { get; set; }
 
         /// <summary>Collection of pins to display on the map.</summary>
         [Parameter] public List<HiggsMapMarker> Markers { get; set; } = new();
@@ -74,13 +78,17 @@ namespace Higgs.Blazor.Components.Platform.Mobile
             await EnsureLeafletLoadedAsync();
 
             _module = await JS.InvokeAsync<IJSObjectReference>(
-                "import", "./_content/Higgs.Blazor/js/higgs-map.js");
+                "import", "./_content/theappstars.Higgs/js/higgs-map.js");
 
             var markerPayload = BuildMarkerPayload(Markers);
+            var provider = Provider
+                ?? Services.GetService(typeof(HiggsMapTileProvider)) as HiggsMapTileProvider
+                ?? HiggsMapTileProvider.OpenStreetMap;
+            var tiles = string.IsNullOrWhiteSpace(TileUrl) ? provider.UrlTemplate : TileUrl;
 
             await _module.InvokeVoidAsync(
                 "initMap",
-                _mapId, Latitude, Longitude, Zoom, TileUrl, markerPayload, Interactive);
+                _mapId, Latitude, Longitude, Zoom, tiles, markerPayload, Interactive, provider.Attribution, provider.MaxZoom);
 
             _initialised = true;
         }

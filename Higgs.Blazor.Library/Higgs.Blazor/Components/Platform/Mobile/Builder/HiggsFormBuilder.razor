@@ -203,6 +203,9 @@
             // ==============================
             case HiggsFieldType.Button:
             case HiggsFieldType.IconButton:
+            case HiggsFieldType.Map when !Field.IsReadOnly:
+                <HiggsLocationPicker Field="@Field" />
+                break;
             case HiggsFieldType.Link:
             case HiggsFieldType.Map:
             case HiggsFieldType.QRCode:

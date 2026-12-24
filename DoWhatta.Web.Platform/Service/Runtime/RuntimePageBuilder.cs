@@ -24,12 +24,13 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     /// - a list, when its OnLoad call binds a list, or when it has no call and every field is a read-only input
     ///   (the fields then name the columns);
     /// - a record of read-only values, when its OnLoad call binds one object;
-    /// - otherwise a form: inputs through HiggsFormBuilder, display fields (Label, Button, ProgressBar, Map) as values.
+    /// - otherwise a form: inputs through HiggsFormBuilder, display fields (Label, Button, ProgressBar, read-only Map) as values; an editable Map is the location picker.
     /// </summary>
     public static class RuntimePageBuilder
     {
-        private static bool IsDisplay(HiggsFieldType type)
-            => type is HiggsFieldType.Label or HiggsFieldType.Button or HiggsFieldType.Link or HiggsFieldType.ProgressBar or HiggsFieldType.Map;
+        private static bool IsDisplay(HiggsFieldType type, bool readOnly = true)
+            => type is HiggsFieldType.Label or HiggsFieldType.Button or HiggsFieldType.Link or HiggsFieldType.ProgressBar
+               || (type is HiggsFieldType.Map && readOnly);   // an editable Map is the location picker, an input
 
         /// <summary>The page's visible sections in display order.</summary>
         public static IEnumerable<SectionDto> Sections(PageDto page) => page.Sections.Where(s => s.IsVisible).OrderBy(s => s.DisplayOrder);
@@ -110,7 +111,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             var result = new HiggsDynamicSection { SectionId = section.SectionId, Title = section.Name ?? "", Description = section.Description, Template = TemplateOf(section.LayoutTemplate), Error = bound?.Error };
             (result.CssClass, result.Half, result.Rows) = SectionLayout(section.WorkflowJson);
 
-            var columnsOnly = bound == null && fields.Count > 0 && fields.All(f => f.IsReadOnly && !IsDisplay(f.FieldType));
+            var columnsOnly = bound == null && fields.Count > 0 && fields.All(f => f.IsReadOnly && !IsDisplay(f.FieldType, f.IsReadOnly));
             if (bound is { IsList: true } || columnsOnly)
             {
                 result.IsList = true;
@@ -153,7 +154,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 // A record (one loaded object) fills its inputs, so it can be edited; read-only fields show as values.
                 result.Cells = fields.Select(f =>
                 {
-                    if (IsDisplay(f.FieldType) || (bound != null && f.IsReadOnly))
+                    if (IsDisplay(f.FieldType, f.IsReadOnly) || (bound != null && f.IsReadOnly))
                         return ValueCell(f, bound?.Node, platform);
                     if (bound?.Node is { } record && Lookup(record, f.EntityFieldName) is { } value)
                         f.Value = InputValue(f.FieldType, value);
