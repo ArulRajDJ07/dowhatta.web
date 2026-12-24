@@ -61,11 +61,25 @@
 
             @foreach (var section in IsStepped ? new List<HiggsDynamicSection> { Model.Sections[StepIndex] } : Model.Sections)
             {
-                @* One failing section shows its own message; the rest of the page keeps working. *@
-                <HiggsSectionErrorBoundary @key="section" SectionTitle="@section.Title">
-                    <HiggsDynamicSectionView Section="@section" RenderMode="@RenderMode" IsShown="@Model.IsShown"
-                                             OnItemAction="OnItemAction" OnRefresh="OnRefresh" />
-                </HiggsSectionErrorBoundary>
+                @* One failing section shows its own message; the rest of the page keeps working. A section with a class or a
+                   width from its metadata gets a wrapper that carries them; any other section is drawn as before. *@
+                @if (section.CssClass != null || section.Half)
+                {
+                    <div class="higgs-section @section.CssClass @(section.Half ? "higgs-section-half" : null)"
+                         style="@(section.Half && section.Rows > 1 ? $"--higgs-section-rows: {section.Rows}" : null)">
+                        <HiggsSectionErrorBoundary @key="section" SectionTitle="@section.Title">
+                            <HiggsDynamicSectionView Section="@section" RenderMode="@RenderMode" IsShown="@Model.IsShown"
+                                                     OnItemAction="OnItemAction" OnRefresh="OnRefresh" />
+                        </HiggsSectionErrorBoundary>
+                    </div>
+                }
+                else
+                {
+                    <HiggsSectionErrorBoundary @key="section" SectionTitle="@section.Title">
+                        <HiggsDynamicSectionView Section="@section" RenderMode="@RenderMode" IsShown="@Model.IsShown"
+                                                 OnItemAction="OnItemAction" OnRefresh="OnRefresh" />
+                    </HiggsSectionErrorBoundary>
+                }
             }
 
             @if (!string.IsNullOrWhiteSpace(Notice))
@@ -257,6 +271,16 @@
 }
 
 <style>
+    /* Half-width sections (metadata "section.width": "half"): on wide screens the page becomes a two-column grid where
+       they sit side by side and everything else keeps the full width. Pages without one are unchanged. */
+    @@media (min-width: 1024px) {
+        .higgs-dynamic-page .page-content:has(> .higgs-section-half) {
+            display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-auto-flow: row dense; align-items: start;
+        }
+        .higgs-dynamic-page .page-content:has(> .higgs-section-half) > * { grid-column: 1 / -1; }
+        .higgs-dynamic-page .page-content > .higgs-section-half { grid-column: auto; grid-row: span var(--higgs-section-rows, 1); min-width: 0; }
+    }
+
     /* The theme hides a field's label until it is focused, and draws "(required)" over the control. On a metadata
        page every label shows above its control, with a star when the field is required. */
     .higgs-dynamic-page .input-style { display: flex; flex-direction: column; }

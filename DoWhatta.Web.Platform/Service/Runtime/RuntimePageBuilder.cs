@@ -80,10 +80,35 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             catch (JsonException) { return false; }
         }
 
+        /// <summary>
+        /// How a section sits on the page, from its workflowJson:
+        /// {"section":{"cssClass":"konnet-stat-tiles","width":"half","rows":2}}. cssClass: extra classes a product's CSS can
+        /// style (letters, digits, "-" and "_" only; anything else is dropped). width "half": half the page on wide screens,
+        /// so two such sections sit side by side; rows: how many half sections it runs beside (1 to 6). Nothing here is
+        /// specific to one product; a section without "section" is drawn as before.
+        /// </summary>
+        public static (string? CssClass, bool Half, int Rows) SectionLayout(string? workflowJson)
+        {
+            if (string.IsNullOrWhiteSpace(workflowJson)) return (null, false, 1);
+            try
+            {
+                using var doc = JsonDocument.Parse(workflowJson);
+                if (doc.RootElement.ValueKind != JsonValueKind.Object || Lookup(doc.RootElement, "section") is not { ValueKind: JsonValueKind.Object } s)
+                    return (null, false, 1);
+                var classes = Str(s, "cssClass")?.Split(' ', StringSplitOptions.RemoveEmptyEntries)
+                    .Where(c => c.Length <= 60 && c.All(ch => char.IsAsciiLetterOrDigit(ch) || ch is '-' or '_')).ToList();
+                var half = string.Equals(Str(s, "width"), "half", StringComparison.OrdinalIgnoreCase);
+                var rows = Lookup(s, "rows") is { ValueKind: JsonValueKind.Number } r && r.TryGetInt32(out var n) ? Math.Clamp(n, 1, 6) : 1;
+                return (classes is { Count: > 0 } ? string.Join(' ', classes) : null, half, half ? rows : 1);
+            }
+            catch (JsonException) { return (null, false, 1); }
+        }
+
         private static HiggsDynamicSection BuildSection(SectionDto section, RuntimeSectionData? bound, string platform, bool canEdit, RuntimeTemplateValues values)
         {
             var fields = section.Fields.Where(f => f.IsVisible && f.IsActive).ToHiggsFields(section.SectionId);
             var result = new HiggsDynamicSection { SectionId = section.SectionId, Title = section.Name ?? "", Description = section.Description, Template = TemplateOf(section.LayoutTemplate), Error = bound?.Error };
+            (result.CssClass, result.Half, result.Rows) = SectionLayout(section.WorkflowJson);
 
             var columnsOnly = bound == null && fields.Count > 0 && fields.All(f => f.IsReadOnly && !IsDisplay(f.FieldType));
             if (bound is { IsList: true } || columnsOnly)

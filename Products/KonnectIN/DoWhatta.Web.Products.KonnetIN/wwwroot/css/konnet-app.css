@@ -69,3 +69,59 @@
     .higgs-dynamic-page .higgs-tiles-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     .higgs-dynamic-page .higgs-action-tile { min-height: 96px; }
 }
+
+/* Inner pages (the header shows the page's title): the title block under it is hidden, keeping a little space. Pages
+   whose header shows only the logo (home pages) keep their title. */
+body:has(.konnect-inner-title) .higgs-dynamic-page .page-content > .content.mt-0.mb-3:has(> h1) { visibility: hidden; height: 14px; overflow: hidden; margin-bottom: 0 !important; }
+
+/* Selected tabs in Konnet red. */
+.higgs-dynamic-page { --higgs-tab-active-bg: var(--konnet-red); --higgs-tab-active-color: #fff; }
+
+/* ---------- Admin (sections whose metadata gives them the class "konnet-admin"), as on the deck ---------- */
+/* A light tinted page with white cards, and the deck's smaller type. */
+.page-content:has(.konnet-admin), .page-content:has(.konnet-admin) .higgs-dynamic-page { background-color: #F6F4F7; }
+.konnet-admin .higgs-greeting-title { font-size: 22px; }
+.konnet-admin .higgs-cards h2, .konnet-admin h2 { font-size: 16px; font-weight: 600; }
+.konnet-admin .higgs-item-card { border: 0; border-radius: 12px; box-shadow: 0 1px 6px rgba(20, 20, 40, .06); margin-bottom: 10px; }
+.konnet-admin .higgs-item-card .content { margin: 12px 14px; }
+.konnet-admin .higgs-item-card-title { font-size: 15px; }
+.konnet-admin .higgs-item-card-meta { font-size: 13px; }
+.konnet-admin .higgs-status-badge { font-size: 12px; padding: 3px 9px; }
+.konnet-admin input[type=search] { background: #fff; border-color: #E6E3EA; font-size: 14px; }
+.konnet-admin .btn.btn-xs { background: #fff; }
+
+/* Partner tiles: white cards, a small coloured icon beside the label, the count large under them, a chevron. */
+.konnet-stat-tiles .higgs-tiles-grid { gap: 10px; }
+.konnet-stat-tiles .higgs-action-tile { display: grid; grid-template-columns: 34px minmax(0, 1fr) 10px; grid-template-areas: "icon title go" "note note note";
+    align-items: center; justify-items: start; gap: 10px 10px; min-height: 0; padding: 14px; text-align: left;
+    background: #fff; border-radius: 12px; box-shadow: 0 1px 6px rgba(20, 20, 40, .06); }
+.konnet-stat-tiles .higgs-action-tile::after { content: "\203A"; grid-area: go; color: #B0ACB8; font-size: 20px; line-height: 1; }
+.konnet-stat-tiles .higgs-action-tile-icon { grid-area: icon; width: 34px; height: 34px; border-radius: 9px; box-shadow: none; color: #fff !important; background: #3B82F6; font-size: 15px; }
+.konnet-stat-tiles .higgs-tiles-grid > :nth-child(4n+2) .higgs-action-tile-icon { background: #F2711C; }
+.konnet-stat-tiles .higgs-tiles-grid > :nth-child(4n+3) .higgs-action-tile-icon { background: #2EAD4B; }
+.konnet-stat-tiles .higgs-tiles-grid > :nth-child(4n+4) .higgs-action-tile-icon { background: #E8432B; }
+.konnet-stat-tiles .higgs-action-tile-title { grid-area: title; font-size: 14px; font-weight: 500; line-height: 1.25; }
+.konnet-stat-tiles .higgs-action-tile-note { grid-area: note; font-size: 26px; font-weight: 600; color: var(--konnet-ink); line-height: 1; }
+
+/* Approve Partners: compact rows, the name and details on the left, Approve and Reject on the right. */
+.konnet-approve-rows .higgs-item-card .content { display: flex; align-items: center; gap: 12px; }
+.konnet-approve-rows .higgs-item-card .content > :first-child { flex: 1 1 auto; min-width: 0; }
+.konnet-approve-rows .higgs-item-card .content > .d-flex.flex-wrap { margin-top: 0 !important; flex: 0 0 auto; flex-wrap: nowrap !important; gap: 6px !important; }
+.konnet-approve-rows .higgs-item-card .btn { padding: 5px 12px !important; font-size: 12px !important; line-height: 1.4 !important; height: auto !important; border-radius: 7px !important; }
+
+/* Field partner activity: a light card, the numbers in a row and a thin progress bar. */
+.konnet-activity .card { border: 0; border-radius: 12px; box-shadow: 0 1px 6px rgba(20, 20, 40, .06); background: #fff; }
+.konnet-activity .card > .content { margin: 14px 16px; }
+.konnet-activity .card .row > [class*=col] p.font-14 { font-size: 22px !important; font-weight: 600; color: var(--konnet-ink) !important; opacity: 1; }
+.konnet-activity .progress { height: 6px !important; background: #E8EEF8; border-radius: 6px; }
+.konnet-activity .progress-bar { height: 100%; background: #3B82F6 !important; border-radius: 6px; }
+.konnet-activity .card > .content > .d-flex:first-child { margin-bottom: 12px !important; }
+
+/* Panels (class "konnet-panel"): the list on one white card, its rows split by thin lines, as the deck's Approve Partners. */
+.konnet-panel .higgs-cards { background: #fff; border-radius: 12px; box-shadow: 0 1px 6px rgba(20, 20, 40, .06); padding: 14px 0 4px; }
+.konnet-panel .higgs-cards > .d-flex:first-child { padding: 0 16px; }
+.konnet-panel .higgs-cards .higgs-item-card { box-shadow: none; border-radius: 0; margin: 0; border-top: 1px solid #F0EEF3; background: transparent; }
+.konnet-panel .higgs-cards .higgs-item-card .content { margin: 10px 16px; }
+.konnet-panel .higgs-cards input[type=search], .konnet-panel .higgs-cards .higgs-tabs { margin-left: 16px; margin-right: 16px; width: auto; }
+.page-content:has(.konnet-admin) { min-height: 100vh; }
+.konnet-activity .card .row p.font-14 { color: var(--konnet-ink) !important; opacity: 1 !important; }
