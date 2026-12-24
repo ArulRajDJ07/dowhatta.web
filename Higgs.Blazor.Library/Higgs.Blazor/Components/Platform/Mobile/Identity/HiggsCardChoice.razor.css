@@ -146,7 +146,8 @@
     font-size: 16px;
     font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s;
+    /* Not "all": the theme's blue .btn-primary would fade into the brand colour on every render. */
+    transition: transform 0.3s, opacity 0.3s;
 }
 
 .btn-primary:disabled {

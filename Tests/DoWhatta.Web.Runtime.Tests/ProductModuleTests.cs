@@ -29,6 +29,7 @@ public class ProductModuleTests
 
         Assert.Equal("/" + ProductModule.DefaultIconPath, module.HeaderLogoUrl(theme));
         Assert.Equal(ProductModule.DefaultThemeColor, module.AccentColor);
+        Assert.Equal("#ffffff", module.SurfaceColor);
         Assert.Equal("/_content/Acme/logo.svg", (module with { HeaderLogo = "_content/Acme/logo.svg" }).HeaderLogoUrl(theme));
     }
 
@@ -38,7 +39,9 @@ public class ProductModuleTests
         var konnet = ProductModuleRegistry.Resolve("KonnetIn");
 
         Assert.True(konnet.HasOwnAssembly);
-        Assert.Equal("#E63946", konnet.AccentColor);
+        // The sign-up screens' brown and cream panel, so every published page matches them.
+        Assert.Equal("#8B2500", konnet.AccentColor);
+        Assert.Equal("#FFF9F5", konnet.SurfaceColor);
         Assert.Equal("KonnectIN", konnet.RetiredPagesKey);
         Assert.Equal(Higgs.Blazor.Product.Konnect, konnet.MobileStyle);
         Assert.EndsWith("images/pictures/Konnent_Logo.png", konnet.HeaderLogoUrl(new Higgs.Blazor.Theme.ThemeService()));

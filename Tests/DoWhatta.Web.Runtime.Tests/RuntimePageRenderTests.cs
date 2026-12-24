@@ -112,7 +112,7 @@ public class RuntimePageRenderTests
         section.Items = new() { section.Columns.Select(c => new HiggsDynamicCell { Width = 3, Value = new HiggsDisplayValue { Label = c, Text = "value of " + c } }).ToList() };
         var html = await RenderAsync(model);
         Assert.Contains(expected, html);
-        Assert.Equal(template is HiggsSectionTemplate.Plain, !html.Contains("card-style"));
+        Assert.Equal(template is HiggsSectionTemplate.Plain, !Regex.IsMatch(html, "class=\"[^\"]*\\bcard-style\\b")); // markup, not the page's style block
         Assert.All(section.Columns, c => Assert.Contains("value of " + c, html));
     }
 

@@ -19,6 +19,13 @@
 
 <HiggsTheme />
 
+@* The product's colours for the whole shell (header, footer and every page), the same as its sign-up screens:
+   the accent of its buttons and the panel colour behind its cards (ProductModule.AccentColor / SurfaceColor). *@
+<style>
+    :root { --higgs-accent: @Module.AccentColor; --higgs-surface: @Module.SurfaceColor; }
+    body, .page-content { background-color: var(--higgs-surface) !important; }
+</style>
+
 <HiggsMasterPage Type="@HiggsMainPageType.Custom">
 
     <!-- HEADER -->

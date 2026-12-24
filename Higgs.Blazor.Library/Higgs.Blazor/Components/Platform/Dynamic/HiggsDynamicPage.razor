@@ -205,7 +205,7 @@
     /* A switch's name reads like every other field label. */
     .higgs-dynamic-page .ios-switch { margin-top: 0 !important; }
     .higgs-dynamic-page .d-flex:has(.ios-switch) { margin-bottom: 1.5rem; }
-    .higgs-dynamic-page .d-flex:has(.ios-switch) h5 { font-size: 12px; line-height: 1.5; letter-spacing: normal; color: var(--higgs-accent, inherit); }
+    .higgs-dynamic-page .d-flex:has(.ios-switch) h5 { font-size: 14px; font-weight: 600; line-height: 1.5; letter-spacing: normal; color: var(--higgs-ink, inherit) !important; }
     .higgs-dynamic-page .higgs-choice-list legend { float: none; width: auto; line-height: 1.5; }
     .higgs-dynamic-page .higgs-choice-list .is-required::after { content: " *"; }
     .higgs-dynamic-page .higgs-choice-list .form-check { min-height: 32px; display: flex; align-items: center; gap: 8px; padding-left: 0; }
@@ -216,6 +216,54 @@
     /* Row actions with a style: the theme's success and error colours (higgs-variables.css); a product theme can override them. */
     .higgs-dynamic-page .higgs-action-success { background-color: var(--higgs-success, #10b981) !important; color: #fff !important; }
     .higgs-dynamic-page .higgs-action-danger { background-color: var(--higgs-danger, var(--higgs-error, #ef4444)) !important; color: #fff !important; }
+
+    /* The look of the sign-up screens on every metadata page, for every product: dark titles and labels, white
+       rounded cards on the product's panel colour, boxed rounded inputs, and full-width rounded buttons in the
+       product's accent. Colours come from the product (--higgs-accent, --higgs-surface); the rest is shared. */
+    .higgs-dynamic-page { --higgs-ink: #2C2C2C; --higgs-ink-muted: #666; --higgs-line: #E5E5E5;
+                          --higgs-accent-soft: color-mix(in srgb, var(--higgs-accent, #8B2500) 6%, #fff); }
+    .higgs-dynamic-page h1, .higgs-dynamic-page h2, .higgs-dynamic-page summary { color: var(--higgs-ink); }
+    .higgs-dynamic-page h1 { letter-spacing: -0.2px; }
+    .higgs-dynamic-page h1 + p { color: var(--higgs-ink-muted); opacity: 1 !important; font-size: 13px !important; margin-top: 4px; }
+    .higgs-dynamic-page .card.card-style { background: #fff; border: 0; border-radius: 16px !important; box-shadow: 0 4px 16px rgba(0, 0, 0, 0.06) !important; }
+    .higgs-dynamic-page .card.card-style h2 { font-size: 17px !important; font-weight: 700 !important; }
+
+    /* Labels and values read like the sign-up cards: a dark label over the value, grey for the small print. */
+    .higgs-dynamic-page .input-style > label, .higgs-dynamic-page .input-style > label.color-highlight { color: var(--higgs-ink) !important; font-size: 14px; }
+    .higgs-dynamic-page p.font-12.font-600 { color: var(--higgs-ink-muted); }
+    .higgs-dynamic-page p.font-14.color-theme, .higgs-dynamic-page .font-26.color-theme { color: var(--higgs-ink) !important; }
+    .higgs-dynamic-page .text-center.py-3 > p:first-child { color: var(--higgs-ink-muted); }
+
+    /* Inputs: a white rounded box with a light border that turns the accent colour when typing (the city input of the sign-up). */
+    .higgs-dynamic-page .input-style > input.form-control, .higgs-dynamic-page .input-style > textarea.form-control,
+    .higgs-dynamic-page .input-style > select, .higgs-dynamic-page input[type=search].form-control {
+        background: #fff !important; border: 2px solid var(--higgs-line) !important; border-radius: 12px !important;
+        padding: 12px 16px !important; height: auto !important; line-height: 1.4; font-size: 15px; margin-top: 6px; }
+    .higgs-dynamic-page .input-style > input.form-control:focus, .higgs-dynamic-page .input-style > textarea.form-control:focus,
+    .higgs-dynamic-page .input-style > select:focus, .higgs-dynamic-page input[type=search].form-control:focus {
+        border-color: var(--higgs-accent, #8B2500) !important; box-shadow: 0 0 0 3px color-mix(in srgb, var(--higgs-accent, #8B2500) 12%, transparent) !important; outline: none; }
+    .higgs-dynamic-page .input-style > textarea.form-control { height: 104px !important; }
+    .higgs-dynamic-page .input-style { margin-bottom: 18px !important; }
+    .higgs-dynamic-page .input-style.has-icon > i:first-child { top: 50px; left: 16px; margin-top: -8px; z-index: 2; color: var(--higgs-ink-muted); }
+    .higgs-dynamic-page .input-style.has-icon > input.form-control { padding-left: 44px !important; }
+    .higgs-dynamic-page .input-style > i.valid, .higgs-dynamic-page .input-style > i.invalid { top: auto; bottom: 16px; right: 14px; }
+
+    /* Buttons: rounded like the sign-up buttons; the page's Save is the full-width one. */
+    .higgs-dynamic-page .btn { border-radius: 12px !important; font-weight: 600; transition: transform 0.2s, opacity 0.2s; }
+    .higgs-dynamic-page .btn.btn-m.btn-full { padding: 16px !important; font-size: 16px !important; height: auto; line-height: 1.2; }
+    .higgs-dynamic-page .btn:disabled { opacity: 0.5; }
+    .higgs-dynamic-page .btn.border-highlight { border-width: 2px !important; border-style: solid; background: #fff; }
+
+    /* One-of-many and many choices as cards, the selected one in the accent colour (the vehicle and city cards). */
+    .higgs-dynamic-page .higgs-choice-list .form-check { background: #fff; border: 2px solid var(--higgs-line); border-radius: 16px;
+        padding: 10px 16px; margin-bottom: 8px; min-height: 48px; }
+    .higgs-dynamic-page .higgs-choice-list .form-check:has(input:checked) { border-color: var(--higgs-accent, #8B2500); background: var(--higgs-accent-soft); }
+    .higgs-dynamic-page .higgs-choice-list .form-check-input { accent-color: var(--higgs-accent, #8B2500); }
+    .higgs-dynamic-page .higgs-choice-list .form-check-label { font-size: 15px; font-weight: 600; color: var(--higgs-ink); }
+    .higgs-dynamic-page .higgs-choice-list legend, .higgs-dynamic-page[style] .higgs-choice-list legend.color-highlight { color: var(--higgs-ink) !important; font-size: 14px !important; font-weight: 600; margin-bottom: 8px; }
+
+    .higgs-dynamic-page .progress { border-radius: 8px; background: var(--higgs-line); }
+    .higgs-dynamic-page .divider { background-color: var(--higgs-line); }
 
     /* The product's own accent colour (Accent) in place of the theme's highlight. */
     .higgs-dynamic-page[style] .bg-highlight { background-color: var(--higgs-accent) !important; }
