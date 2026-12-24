@@ -27,6 +27,10 @@ namespace Higgs.Blazor.Common
         public string? Placeholder { get; set; }
         /// <summary>For a file or image field: the ids of the uploaded files, comma-separated (Text says how many).</summary>
         public string? FileIds { get; set; }
+        /// <summary>The field this value shows (its entityFieldName, else its name), so a render condition can read it as {{Fields.Key}}.</summary>
+        public string? Key { get; set; }
+        /// <summary>The loaded value as text, before formatting (null when there is no record or no value).</summary>
+        public string? Raw { get; set; }
     }
 
     /// <summary>

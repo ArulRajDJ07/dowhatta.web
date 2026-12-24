@@ -113,4 +113,47 @@ public class RuntimeSessionConditionTests
         var (page, licence) = Documents(null);
         Assert.False(page.IsShown(licence));
     }
+
+    // Campaign Details: a read-only "Access" loaded from the API decides which reply inputs show.
+    private static (Func<HiggsField, bool> shown, HiggsField decision, HiggsField message) Reply(string? access, string? inputAccess = null)
+    {
+        var decision = new HiggsField { EntityFieldName = "Decision", FieldName = "Your answer", RenderConditionExpression = "{{Fields.Access}} == 'Can reply'" };
+        var message = new HiggsField { EntityFieldName = "Message", FieldName = "Message", RenderConditionExpression = "{{Fields.Access}} != 'View only'" };
+        var model = new HiggsDynamicPageModel
+        {
+            Sections =
+            {
+                new HiggsDynamicSection { Cells = { new HiggsDynamicCell { Value = new HiggsDisplayValue { Label = "Your access", Key = "Access", Raw = access, Text = access } } } },
+                new HiggsDynamicSection { Cells = { new HiggsDynamicCell { Field = message }, new HiggsDynamicCell { Field = decision } } },
+            },
+        };
+        if (inputAccess != null) model.Sections[1].Cells.Add(new HiggsDynamicCell { Field = new HiggsField { EntityFieldName = "Access", Value = inputAccess } });
+        return (RuntimeConditions.For(model, RuntimeTemplateValues.For(null, "u-1", DateTimeOffset.UtcNow))!, decision, message);
+    }
+
+    [Theory]
+    [InlineData("Can reply", true, true)]
+    [InlineData("Can comment", false, true)]
+    [InlineData("View only", false, false)]
+    public void A_read_only_value_loaded_with_the_page_can_decide_a_condition(string access, bool decisionShown, bool messageShown)
+    {
+        var (shown, decision, message) = Reply(access);
+        Assert.Equal(decisionShown, shown(decision));
+        Assert.Equal(messageShown, shown(message));
+    }
+
+    [Fact]
+    public void An_input_wins_over_a_shown_value_of_the_same_name()
+    {
+        var (shown, decision, _) = Reply("View only", inputAccess: "Can reply");
+        Assert.True(shown(decision));
+    }
+
+    [Fact]
+    public void A_value_with_nothing_loaded_is_left_out_so_the_condition_reads_as_before()
+    {
+        var (shown, decision, message) = Reply(null);
+        Assert.False(shown(decision));   // nothing to compare: "==" is false, as before this change
+        Assert.True(shown(message));
+    }
 }
