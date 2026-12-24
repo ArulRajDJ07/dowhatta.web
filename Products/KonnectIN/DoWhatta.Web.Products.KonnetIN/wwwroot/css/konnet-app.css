@@ -70,8 +70,9 @@
     .higgs-dynamic-page .higgs-action-tile { min-height: 96px; }
 }
 
-/* Inner pages: the header already shows the page's title, so the title block under it is left out. */
-.higgs-dynamic-page .page-content > .content.mt-0.mb-3:has(> h1) { display: none; }
+/* Inner pages (the header shows the page's title): the title block under it is hidden, keeping a little space. Pages
+   whose header shows only the logo (home pages) keep their title. */
+body:has(.konnect-inner-title) .higgs-dynamic-page .page-content > .content.mt-0.mb-3:has(> h1) { visibility: hidden; height: 14px; overflow: hidden; margin-bottom: 0 !important; }
 
 /* Selected tabs in Konnet red. */
 .higgs-dynamic-page { --higgs-tab-active-bg: var(--konnet-red); --higgs-tab-active-color: #fff; }
@@ -122,6 +123,5 @@
 .konnet-panel .higgs-cards .higgs-item-card { box-shadow: none; border-radius: 0; margin: 0; border-top: 1px solid #F0EEF3; background: transparent; }
 .konnet-panel .higgs-cards .higgs-item-card .content { margin: 10px 16px; }
 .konnet-panel .higgs-cards input[type=search], .konnet-panel .higgs-cards .higgs-tabs { margin-left: 16px; margin-right: 16px; width: auto; }
-.higgs-dynamic-page .page-content:has(> .content.mt-0.mb-3 > h1) { padding-top: 16px; }
 .page-content:has(.konnet-admin) { min-height: 100vh; }
 .konnet-activity .card .row p.font-14 { color: var(--konnet-ink) !important; opacity: 1 !important; }
