@@ -121,6 +121,9 @@ namespace Higgs.Blazor.Common
         public string? LinkHref { get; set; }
     }
 
+    /// <summary>One link in a <c>HiggsSideRail</c>: its label, icon class, address and whether it is the page shown now.</summary>
+    public sealed record HiggsSideRailItem(string Name, string? Icon, string Href, bool IsActive);
+
     /// <summary>One tab over a list: its label and the items (by index) it shows.</summary>
     public class HiggsListTab
     {

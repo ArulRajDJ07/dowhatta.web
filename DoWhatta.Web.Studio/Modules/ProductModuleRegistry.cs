@@ -26,7 +26,8 @@ public sealed record ProductModule(
     string? HeaderLogo = null,
     Higgs.Blazor.Product MobileStyle = Higgs.Blazor.Product.Konnect,
     string? RetiredPages = null,
-    string? Stylesheet = null)
+    string? Stylesheet = null,
+    bool DesktopSideMenu = false)
 {
     public const string DefaultThemeColor = "#667eea";
     public const string DefaultIconPath = "_content/Higgs.Blazor.Theme/img/theappstars-favicon.png";
@@ -43,6 +44,9 @@ public sealed record ProductModule(
     /// "_content/DoWhatta.Web.Products.KonnetIN/css/konnet-app.css"; null keeps the shared look. Loaded after the theme.
     /// </summary>
     public string? StylesheetUrl => string.IsNullOrWhiteSpace(Stylesheet) ? null : "/" + Stylesheet.Trim().TrimStart('/');
+
+    // DesktopSideMenu: on a wide screen (1024px and up) the menu stays open down the left side (HiggsSideRail) instead
+    // of the footer bar. Off unless the product turns it on, so other products look as before; phones never change.
 
     /// <summary>The product's key under DoWhattaRuntime:RetiredPages (its code unless set).</summary>
     public string RetiredPagesKey => string.IsNullOrWhiteSpace(RetiredPages) ? Code : RetiredPages;
@@ -90,7 +94,7 @@ public static class ProductModuleRegistry
             ThemeColor: "#C8102E", BackgroundColor: "#FFF5F7",
             IconPath: "_content/DoWhatta.Web.Products.KonnetIN/img/konnet-app-icon.svg", IconType: "image/svg+xml", IconSizes: "any",
             Accent: "#E63946", HeaderLogo: "images/pictures/Konnent_Logo.png", RetiredPages: "KonnectIN",
-            Stylesheet: "_content/DoWhatta.Web.Products.KonnetIN/css/konnet-app.css"),
+            Stylesheet: "_content/DoWhatta.Web.Products.KonnetIN/css/konnet-app.css", DesktopSideMenu: true),
         new("Studio", "DoWhatta Studio", "Studio",
             typeof(DoWhatta.Web.Products.Studio.Layout.StudioLayout), ThemeProduct.appstudio),
         new("StudioMobile", "DoWhatta Studio Mobile", "Studio",

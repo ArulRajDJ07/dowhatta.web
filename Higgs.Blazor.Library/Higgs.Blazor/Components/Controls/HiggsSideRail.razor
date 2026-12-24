@@ -1,0 +1,71 @@
+@inherits ComponentBase
+
+@* A menu that stays open down the left side on a wide screen (1024px and up), as on a desktop admin portal: the logo
+   and title on top, then one link per item, the current one highlighted. Below that width it is not shown, so a phone
+   keeps its own header, footer and side menu. While it shows, the page moves right to make room and the footer bar
+   is hidden. The highlight uses the theme's accent (--higgs-accent). *@
+<nav class="higgs-side-rail" aria-label="@(Title ?? "Menu")">
+    <div class="higgs-side-rail-head">
+        @if (!string.IsNullOrWhiteSpace(LogoUrl))
+        {
+            <img class="higgs-side-rail-logo" src="@LogoUrl" alt="@Title" />
+        }
+        else if (!string.IsNullOrWhiteSpace(Title))
+        {
+            <span class="higgs-side-rail-title">@Title</span>
+        }
+        @if (!string.IsNullOrWhiteSpace(Subtitle))
+        {
+            <span class="higgs-side-rail-subtitle">@Subtitle</span>
+        }
+    </div>
+    <ul class="higgs-side-rail-list">
+        @foreach (var item in Items)
+        {
+            <li>
+                <a class="higgs-side-rail-link @(item.IsActive ? "higgs-side-rail-active" : null)" href="@item.Href" aria-current="@(item.IsActive ? "page" : null)">
+                    @if (!string.IsNullOrWhiteSpace(item.Icon))
+                    {
+                        <i class="@item.Icon" aria-hidden="true"></i>
+                    }
+                    <span>@item.Name</span>
+                </a>
+            </li>
+        }
+    </ul>
+    @if (Bottom != null)
+    {
+        <div class="higgs-side-rail-bottom">@Bottom</div>
+    }
+</nav>
+
+<style>
+    .higgs-side-rail { display: none; }
+    @@media (min-width: 1024px) {
+        .higgs-side-rail { display: flex; flex-direction: column; position: fixed; top: 0; left: 0; bottom: 0; width: 240px; z-index: 1001;
+                           background: #fff; border-right: 1px solid rgba(0,0,0,.08); padding: 20px 12px; overflow-y: auto; }
+        .higgs-side-rail-head { display: flex; flex-direction: column; gap: 2px; padding: 0 8px 18px; }
+        .higgs-side-rail-logo { max-width: 150px; max-height: 40px; object-fit: contain; }
+        .higgs-side-rail-title { font-size: 18px; font-weight: 700; }
+        .higgs-side-rail-subtitle { font-size: 12px; opacity: .6; }
+        .higgs-side-rail-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+        .higgs-side-rail-link { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 10px; color: inherit; font-size: 14px; font-weight: 500; text-decoration: none; }
+        .higgs-side-rail-link i { width: 18px; text-align: center; opacity: .7; }
+        .higgs-side-rail-link:hover { background: rgba(0,0,0,.04); }
+        .higgs-side-rail-active { background: color-mix(in srgb, var(--higgs-accent, #E63946) 12%, transparent); color: var(--higgs-accent, #E63946); font-weight: 700; }
+        .higgs-side-rail-active i { opacity: 1; }
+        .higgs-side-rail-bottom { margin-top: auto; padding-top: 12px; }
+        #page:has(.higgs-side-rail) { padding-left: 240px; }
+        #page:has(.higgs-side-rail) > :first-child { left: 240px !important; right: 0; width: auto !important; }
+        #page:has(.higgs-side-rail) #footer-menu { display: none !important; }
+    }
+</style>
+
+@code {
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public string? LogoUrl { get; set; }
+    [Parameter] public IReadOnlyList<HiggsSideRailItem> Items { get; set; } = Array.Empty<HiggsSideRailItem>();
+    /// <summary>Shown at the bottom of the rail, e.g. a sign-out link.</summary>
+    [Parameter] public RenderFragment? Bottom { get; set; }
+}
