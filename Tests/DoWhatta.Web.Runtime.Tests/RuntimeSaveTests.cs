@@ -187,6 +187,17 @@ public class RuntimeSaveTests
     }
 
     [Fact]
+    public void A_read_only_contact_number_is_not_sent()
+    {
+        var (page, plan) = AddApartment("""{"mode":"internal","url":"/api/product/apartments/{{Route.id}}","httpMethod":"PUT"}""");
+        Fill(page);
+        page.EditableFields.First(f => f.EntityFieldName == "ContactNumber").IsReadOnly = true;
+        var body = RuntimePageSaver.Payload(page, plan!, Values() with { Route = new Dictionary<string, string> { ["id"] = "7" } }, new FakeProduct());
+        Assert.DoesNotContain("contactNumber", body.Keys, StringComparer.OrdinalIgnoreCase);
+        Assert.Contains("apartmentName", body.Keys, StringComparer.OrdinalIgnoreCase);
+    }
+
+    [Fact]
     public void A_section_save_config_is_used_when_the_page_has_none()
     {
         var snapshot = JsonSerializer.Deserialize<ApplicationContextSnapshotDto>(
