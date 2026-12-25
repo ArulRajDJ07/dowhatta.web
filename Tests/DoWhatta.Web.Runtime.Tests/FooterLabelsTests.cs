@@ -45,9 +45,10 @@ public class FooterLabelsTests
     }
 
     [Fact]
-    public void Every_product_shows_footer_words_unless_it_turns_them_off()
+    public void Every_product_shows_footer_words_but_Konnet_which_shows_icons_only()
     {
-        Assert.All(ProductModuleRegistry.All, m => Assert.True(m.FooterLabels, m.Code));
+        Assert.All(ProductModuleRegistry.All.Where(m => !string.Equals(m.Code, "KonnetIn", StringComparison.OrdinalIgnoreCase)), m => Assert.True(m.FooterLabels, m.Code));
+        Assert.False(ProductModuleRegistry.Resolve("KonnetIn").FooterLabels);
         Assert.True(ProductModuleRegistry.Default.FooterLabels);
     }
 

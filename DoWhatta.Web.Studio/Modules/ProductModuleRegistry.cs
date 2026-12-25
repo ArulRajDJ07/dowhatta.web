@@ -105,7 +105,7 @@ public static class ProductModuleRegistry
             IconPath: "_content/DoWhatta.Web.Products.KonnetIN/img/konnet-app-icon.svg", IconType: "image/svg+xml", IconSizes: "any",
             Accent: "#E63946", HeaderLogo: "images/pictures/Konnent_Logo.png", RetiredPages: "KonnectIN",
             Stylesheet: "_content/DoWhatta.Web.Products.KonnetIN/css/konnet-app.css", DesktopSideMenu: true,
-            DesktopTopBar: true, ProfileAvatar: true, InnerHeaderLogo: true),
+            DesktopTopBar: true, ProfileAvatar: true, InnerHeaderLogo: true, FooterLabels: false),
         new("Studio", "DoWhatta Studio", "Studio",
             typeof(DoWhatta.Web.Products.Studio.Layout.StudioLayout), ThemeProduct.appstudio),
         new("StudioMobile", "DoWhatta Studio Mobile", "Studio",
