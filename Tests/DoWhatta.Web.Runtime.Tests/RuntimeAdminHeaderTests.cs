@@ -162,6 +162,16 @@ public class RuntimeAdminHeaderTests
         Assert.Null(Photo(1));
     }
 
+    [Fact]
+    public async Task A_partner_with_no_photo_is_titled_by_name_not_by_a_dash()
+    {
+        var html = await RuntimePageRenderTests.Render(PartnerList("{\"label\":\"Add\",\"route\":\"field-partners/add\"}", Rows));
+        Assert.Contains("Meena Iyer", html);
+        Assert.Contains("Ravi Kumar", html);
+        Assert.DoesNotContain("\u2014", html);   // the empty photo is not the card's title
+        Assert.DoesNotContain("0 photos", html);
+    }
+
     private sealed class Api(Func<ProductApiResult<RuntimeProfileInfo>> reply) : IProductApiClient
     {
         public int Calls;

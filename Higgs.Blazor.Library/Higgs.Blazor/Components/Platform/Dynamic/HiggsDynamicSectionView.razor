@@ -260,14 +260,16 @@
     };
 
     // One record as a HiggsItemCard: the first value as its title, the other values on one line, the value with a
-    // status colour as a badge, and the record's link and buttons (by index).
+    // status colour as a badge, and the record's link and buttons (by index). A photo or file value is never the title or a
+    // meta part: with files it is the picture, without (a partner with no photo yet) it is left out, not shown as a dash.
     private RenderFragment ItemCard(IEnumerable<HiggsDynamicCell> cells, int i, string? label) => __builder =>
     {
         var values = cells.Select(c => c.Value).OfType<HiggsDisplayValue>().ToList();
         var status = values.FirstOrDefault(v => v.Tone != null);
         var photo = values.FirstOrDefault(v => !string.IsNullOrWhiteSpace(v.FileIds));
         var photoId = photo?.FileIds!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
-        var rest = values.Where(v => v != status && v != photo && v.FieldType is not (HiggsFieldType.Button or HiggsFieldType.Link or HiggsFieldType.ProgressBar)).ToList();
+        var rest = values.Where(v => v != status && v != photo
+            && v.FieldType is not (HiggsFieldType.Button or HiggsFieldType.Link or HiggsFieldType.ProgressBar or HiggsFieldType.Image or HiggsFieldType.ImageUpload or HiggsFieldType.FileUpload)).ToList();
         var meta = string.Join(" • ", rest.Skip(1).Select(v => v.Text).Where(t => !string.IsNullOrWhiteSpace(t) && t != "\u2014"));
         <HiggsItemCard Label="@label" Title="@rest.FirstOrDefault()?.Text" Meta="@meta" StatusText="@status?.Text" StatusTone="@status?.Tone" Href="@HrefOf(i)" PhotoFileId="@photoId">
             @ItemButtons(i)
