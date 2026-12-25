@@ -33,6 +33,10 @@
     [Parameter] public string? PhotoFileId { get; set; }
     /// <summary>Detail lines under the title, each with an optional Font Awesome icon name, e.g. ("map-marker-alt", "12 Park Street"); none by default.</summary>
     [Parameter] public IReadOnlyList<HiggsItemLine>? Lines { get; set; }
+    /// <summary>A 0–100 value drawn as a thin bar with its percentage under the details, e.g. a partner's tasks done today; none by default.</summary>
+    [Parameter] public double? Progress { get; set; }
+    /// <summary>What the bar measures, for screen readers; "Progress" by default.</summary>
+    [Parameter] public string? ProgressLabel { get; set; }
     /// <summary>Under the content, e.g. the record's buttons.</summary>
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
@@ -69,6 +73,16 @@
                         </li>
                     }
                 </ul>
+            }
+            @if (Progress is { } progress)
+            {
+                var pct = Math.Clamp(progress, 0, 100).ToString("0", System.Globalization.CultureInfo.InvariantCulture);
+                <div class="higgs-item-card-progress d-flex align-items-center gap-2">
+                    <div class="progress flex-grow-1" role="progressbar" aria-label="@(ProgressLabel ?? "Progress")" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@pct">
+                        <div class="progress-bar bg-highlight" style="width:@(pct)%"></div>
+                    </div>
+                    <span class="higgs-item-card-progress-value">@pct%</span>
+                </div>
             }
         </div>
         @if (HasStatus)

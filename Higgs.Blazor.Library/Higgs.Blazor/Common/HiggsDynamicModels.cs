@@ -19,6 +19,10 @@ namespace Higgs.Blazor.Common
         public double Percent { get; set; }
         /// <summary>For Button and Link: where it goes; null when the metadata names no page.</summary>
         public string? Href { get; set; }
+        /// <summary>For a tile: which way its number moved, "up", "down" or "flat" (metadata optionsJson "trend": a path in the record); null for none.</summary>
+        public string? Trend { get; set; }
+        /// <summary>For a tile with a trend: the change to show beside the arrow, e.g. "+3" (optionsJson "trendText"); null for the arrow alone.</summary>
+        public string? TrendText { get; set; }
         /// <summary>For Button and Link: a Font Awesome class for the icon drawn with it (a tile), or null.</summary>
         public string? Icon { get; set; }
         /// <summary>The colour of this value as a status: success, warning, danger, info, or null for none.</summary>

@@ -373,6 +373,9 @@
                               background: #fff; color: var(--higgs-accent, currentColor); font-size: 20px; }
     .higgs-action-tile-title { font-size: 14px; font-weight: 600; }
     .higgs-action-tile-note { font-size: 12px; opacity: .7; margin-top: -6px; }
+    .higgs-action-tile-trend { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; font-size: 11px; font-weight: 600; vertical-align: middle; }
+    .higgs-action-tile-trend.higgs-trend-up { color: #2E7D32; }
+    .higgs-action-tile-trend.higgs-trend-down { color: #C62828; }
     .higgs-profile-header { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 8px 0 18px; }
     .higgs-avatar { border-radius: 50%; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--higgs-accent-soft, #EEE); color: var(--higgs-accent, #333); font-weight: 700; margin-bottom: 12px; }
     .higgs-avatar img { width: 100%; height: 100%; object-fit: cover; }
@@ -412,6 +415,9 @@
     .higgs-item-card-lines { margin-top: 4px; font-size: 12px; opacity: .8; }
     .higgs-item-card-line { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
     .higgs-item-card-line > i { width: 14px; text-align: center; flex: 0 0 auto; }
+    .higgs-item-card-progress { margin-top: 6px; }
+    .higgs-item-card-progress .progress { height: 6px; }
+    .higgs-item-card-progress-value { font-size: 11px; font-weight: 600; min-width: 32px; text-align: right; }
     .higgs-heat-month { font-size: 14px; font-weight: 700; margin: 4px 0 8px; }
     .higgs-heat-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; margin-bottom: 14px; }
     .higgs-heat-weekday { text-align: center; font-size: 11px; opacity: .55; }

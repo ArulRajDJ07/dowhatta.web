@@ -1,5 +1,6 @@
 using System.Text.Json;
 using DoWhatta.Web.Platform.Service.Runtime;
+using Higgs.Blazor;
 using Higgs.Blazor.Common;
 using Xunit;
 
@@ -85,4 +86,49 @@ public class RuntimeListFiltersTests
         Assert.Contains("12 Lake Road • Outdoor", html);
     }
 
+    [Fact]
+    public async Task A_progress_value_on_a_card_draws_as_a_bar_with_its_percentage()
+    {
+        var section = Tasks();
+        section.Items[0].Add(new HiggsDynamicCell { Value = new HiggsDisplayValue { Label = "Done", FieldType = HiggsFieldType.ProgressBar, Text = "60", Percent = 60 } });
+        var html = await RuntimePageRenderTests.Render(new HiggsDynamicPageModel { Title = "Partners", Sections = new() { section } });
+        Assert.Contains("aria-label=\"Done\"", html);
+        Assert.Contains("aria-valuenow=\"60\"", html);
+        Assert.Contains("higgs-item-card-progress-value\">60%</span>", html);
+        // The second card holds no progress value, so only one bar is drawn.
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "<div class=\"higgs-item-card-progress "));
+    }
+    [Theory]
+    [InlineData("""{"t":{"direction":"up","change":3}}""", "up", "+3")]
+    [InlineData("""{"t":{"direction":"down","change":-2}}""", "down", "-2")]
+    [InlineData("""{"t":{"direction":"flat","change":0}}""", "flat", "0")]
+    [InlineData("""{"t":{"direction":"sideways","change":1}}""", null, null)]
+    [InlineData("""{"t":{}}""", null, null)]
+    public void A_tile_trend_is_read_from_the_record(string record, string? trend, string? text)
+    {
+        using var doc = JsonDocument.Parse(record);
+        var (t, x) = RuntimePageBuilder.TileTrend("""{"trend":"t.direction","trendText":"t.change"}""", doc.RootElement);
+        Assert.Equal(trend, t);
+        Assert.Equal(text, x);
+        Assert.Equal((null, null), RuntimePageBuilder.TileTrend(null, doc.RootElement));
+        Assert.Equal((null, null), RuntimePageBuilder.TileTrend("[1]", doc.RootElement));
+    }
+
+    [Fact]
+    public async Task A_tile_draws_its_trend_arrow_and_a_tile_without_one_draws_as_before()
+    {
+        var tiles = new HiggsDynamicSection
+        {
+            Title = "Partners", Template = HiggsSectionTemplate.Tiles,
+            Cells = new()
+            {
+                new HiggsDynamicCell { Value = new HiggsDisplayValue { Label = "Field Partners", FieldType = HiggsFieldType.Button, Href = "/app/field-partners", Text = "12", Trend = "up", TrendText = "+3" } },
+                new HiggsDynamicCell { Value = new HiggsDisplayValue { Label = "Brands", FieldType = HiggsFieldType.Button, Href = "/app/brands", Text = "4" } },
+            },
+        };
+        var html = await RuntimePageRenderTests.Render(new HiggsDynamicPageModel { Title = "Home", Sections = new() { tiles } });
+        Assert.Contains("higgs-action-tile-trend higgs-trend-up", html);
+        Assert.Contains("<span class=\"visually-hidden\">Up +3</span>", html);
+        Assert.Contains("<span class=\"higgs-action-tile-note\">4</span>", html);
+    }
 }

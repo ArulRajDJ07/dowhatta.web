@@ -41,7 +41,7 @@
                 {
                     if (v.FieldType is HiggsFieldType.Button or HiggsFieldType.Link)
                     {
-                        <HiggsActionTile Title="@v.Label" Icon="@v.Icon" Href="@v.Href" Note="@v.Text" />
+                        <HiggsActionTile Title="@v.Label" Icon="@v.Icon" Href="@v.Href" Note="@v.Text" Trend="@v.Trend" TrendText="@v.TrendText" />
                     }
                     else
                     {
@@ -289,7 +289,9 @@
                 .Where(t => !string.IsNullOrWhiteSpace(t) && t != "\u2014"))))
             .Where(l => l.Text.Length > 0).ToList();
         var meta = string.Join(" • ", rest.Skip(1).Where(v => !inLines.Contains(v.Key ?? "")).Select(v => v.Text).Where(t => !string.IsNullOrWhiteSpace(t) && t != "\u2014"));
-        <HiggsItemCard Label="@label" Title="@rest.FirstOrDefault()?.Text" Meta="@meta" Lines="@lines" StatusText="@status?.Text" StatusTone="@status?.Tone" Href="@HrefOf(i)" PhotoFileId="@photoId">
+        // A progress value (a ProgressBar field the record holds) is drawn as a thin bar on the card.
+        var bar = values.FirstOrDefault(v => v.FieldType == HiggsFieldType.ProgressBar && v.Text != null && v.Text != "\u2014");
+        <HiggsItemCard Label="@label" Title="@rest.FirstOrDefault()?.Text" Meta="@meta" Lines="@lines" Progress="@(bar?.Percent)" ProgressLabel="@bar?.Label" StatusText="@status?.Text" StatusTone="@status?.Tone" Href="@HrefOf(i)" PhotoFileId="@photoId">
             @ItemButtons(i)
         </HiggsItemCard>
     };
