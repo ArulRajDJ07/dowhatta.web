@@ -77,7 +77,7 @@
             @if (Progress is { } progress)
             {
                 var pct = Math.Clamp(progress, 0, 100).ToString("0", System.Globalization.CultureInfo.InvariantCulture);
-                <div class="higgs-item-card-progress d-flex align-items-center gap-2">
+                <div class="higgs-item-card-progress">
                     <div class="progress flex-grow-1" role="progressbar" aria-label="@(ProgressLabel ?? "Progress")" aria-valuemin="0" aria-valuemax="100" aria-valuenow="@pct">
                         <div class="progress-bar bg-highlight" style="width:@(pct)%"></div>
                     </div>
