@@ -6,7 +6,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
 {
     /// <summary>
     /// Field render conditions (renderConditionExpression), checked by the rule checker (7.3) against the page as it
-    /// stands: Fields (every input's current value by entityFieldName, hidden ones too), Route and Query (the address),
+    /// stands: Fields (every input's current value by entityFieldName, hidden ones too, and the read-only values loaded with the page), Route and Query (the address),
     /// User (id) and Session (the flow's values from earlier steps, e.g. {{Session.VehicleType}} == 'Bike'). A field with no condition always shows; one whose condition can't be read shows too, so a
     /// mistake in metadata never hides an input.
     /// </summary>
@@ -16,6 +16,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         {
             var fields = model.Sections.SelectMany(s => s.Cells).Select(c => c.Field).OfType<HiggsField>().ToList();
             if (!fields.Any(f => !string.IsNullOrWhiteSpace(f.RenderConditionExpression))) return null;
+            // Read-only values loaded with the page (e.g. a record's "Access") count as Fields too; an input of the same name wins.
+            var loaded = model.Sections.SelectMany(s => s.Cells).Select(c => c.Value).OfType<HiggsDisplayValue>()
+                .Where(v => !string.IsNullOrWhiteSpace(v.Key) && v.Raw != null).ToList();
 
             var query = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
             foreach (var kv in values.Query) query[kv.Key] = kv.Value;
@@ -29,7 +32,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 if (string.IsNullOrWhiteSpace(field.RenderConditionExpression)) return true;
                 var scopes = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
                 {
-                    ["Fields"] = Current(fields),
+                    ["Fields"] = Current(fields, loaded),
                     ["Route"] = route,
                     ["Query"] = query,
                     ["User"] = user,
@@ -40,9 +43,10 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         }
 
         // Every field's value as the rule checker compares it: typed where it reads as its type, else the text.
-        private static Dictionary<string, object?> Current(IEnumerable<HiggsField> fields)
+        private static Dictionary<string, object?> Current(IEnumerable<HiggsField> fields, IEnumerable<HiggsDisplayValue> shown)
         {
             var current = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase);
+            foreach (var v in shown) current[v.Key!] = v.Raw;
             foreach (var f in fields)
             {
                 var key = string.IsNullOrWhiteSpace(f.EntityFieldName) ? f.FieldName : f.EntityFieldName;

@@ -198,7 +198,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
 
         private static HiggsDynamicCell ValueCell(HiggsField f, JsonElement? record, string platform)
         {
-            var value = new HiggsDisplayValue { Label = f.DisplayName, FieldType = f.FieldType };
+            var value = new HiggsDisplayValue { Label = f.DisplayName, FieldType = f.FieldType, Key = string.IsNullOrWhiteSpace(f.EntityFieldName) ? f.FieldName : f.EntityFieldName };
             if (f.FieldType is HiggsFieldType.Button or HiggsFieldType.Link)
             {
                 value.Href = Href(f.Value, platform);
@@ -210,6 +210,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             else
             {
                 var raw = record is { } r ? Lookup(r, f.EntityFieldName) : null;
+                value.Raw = raw is { ValueKind: JsonValueKind.String } text ? text.GetString()
+                    : raw is { ValueKind: JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False } plain ? plain.GetRawText() : null;
                 value.Text = record != null ? RuntimeDisplayFormat.Format(f, raw) : null;
                 // A file or image field holds file ids: they go to the picture, and the text says how many.
                 if (f.FieldType is HiggsFieldType.FileUpload or HiggsFieldType.ImageUpload or HiggsFieldType.Image && record != null)
