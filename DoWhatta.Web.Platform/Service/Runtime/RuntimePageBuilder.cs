@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text.Json;
 using DoWhatta.Platform.DTO.Runtime.Models;
 using Higgs.Blazor;
@@ -146,7 +146,23 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                         Label = t.Label,
                         Items = Enumerable.Range(0, rowList.Count).Where(i => rowList[i].ValueKind == JsonValueKind.Object && t.Matches(rowList[i], today)).ToList(),
                     }).ToList();
+                    // Drop-down filters: the values each field holds in these rows, in first-seen order, with the rows holding each.
+                    result.Filters = rules.Filters.Select(fl =>
+                    {
+                        var options = new List<HiggsListFilterOption>();
+                        for (var i = 0; i < rowList.Count; i++)
+                        {
+                            if (rowList[i].ValueKind != JsonValueKind.Object) continue;
+                            var text = RuntimeListRules.Text(Lookup(rowList[i], fl.Field))?.Trim();
+                            if (string.IsNullOrEmpty(text)) continue;
+                            var option = options.FirstOrDefault(o => string.Equals(o.Value, text, StringComparison.OrdinalIgnoreCase));
+                            if (option == null) options.Add(option = new HiggsListFilterOption { Value = text });
+                            option.Items.Add(i);
+                        }
+                        return new HiggsListFilter { Label = fl.Label, Options = options };
+                    }).Where(fl => fl.Options.Count > 1).ToList();
                 }
+                result.Lines = rules.Lines.Select(l => new HiggsCardLine(l.Fields, l.Icon)).ToList();
                 result.Refreshable = bound != null && rules.Refresh != false;
                 if (rules.ViewAllRoute != null && Href(rules.ViewAllRoute, platform) is { } all) { result.LinkHref = all; result.LinkLabel = rules.ViewAllLabel; result.LinkAsButton = rules.ViewAllAsButton; }
             }
@@ -205,6 +221,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 value.Href = Href(f.Value, platform);
                 // A tile's note from the record, e.g. tooltip "{todayProgress.total} today" -> "3 today"; none without data.
                 if (record is { } data && !string.IsNullOrWhiteSpace(f.Tooltip) && f.Tooltip.Contains('{')) value.Text = FillNote(f.Tooltip, data);
+                // A trend arrow beside the note, e.g. optionsJson {"trend":"fieldPartnerTrend.direction","trendText":"fieldPartnerTrend.change"}.
+                if (record is { } trendData) (value.Trend, value.TrendText) = TileTrend(f.OptionsJson, trendData);
                 // The tile icon: the field's placeholder names it (an icon word or class), else it is guessed from the route.
                 value.Icon = RuntimeIcons.Resolve(f.Placeholder, f.Value, f.DisplayName);
             }
@@ -257,6 +275,30 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             }
             catch (JsonException) { }
             return null;
+        }
+
+        private static readonly HashSet<string> TrendWays = new(StringComparer.OrdinalIgnoreCase) { "up", "down", "flat" };
+
+        /// <summary>
+        /// A tile's trend from its optionsJson: {"trend":"path to up|down|flat","trendText":"path to the change"}. The direction is
+        /// null unless the record holds one of the three words; a positive number as the change gets a "+". (null, null) without it.
+        /// </summary>
+        public static (string? Trend, string? Text) TileTrend(string? optionsJson, JsonElement record)
+        {
+            if (string.IsNullOrWhiteSpace(optionsJson) || !optionsJson.TrimStart().StartsWith('{')) return (null, null);
+            try
+            {
+                using var doc = JsonDocument.Parse(optionsJson);
+                if (Str(doc.RootElement, "trend") is not { } path || Lookup(record, path) is not { ValueKind: JsonValueKind.String } way
+                    || way.GetString()?.Trim() is not { } w || !TrendWays.Contains(w)) return (null, null);
+                string? text = null;
+                if (Str(doc.RootElement, "trendText") is { } textPath && Lookup(record, textPath) is { } t)
+                    text = t.ValueKind == JsonValueKind.Number && t.TryGetDecimal(out var n)
+                        ? (n > 0 ? "+" : "") + n.ToString(System.Globalization.CultureInfo.InvariantCulture)
+                        : t.ValueKind == JsonValueKind.String ? t.GetString() : null;
+                return (w.ToLowerInvariant(), string.IsNullOrWhiteSpace(text) ? null : text.Trim());
+            }
+            catch (JsonException) { return (null, null); }
         }
 
         /// <summary>A note with {path} parts filled from the record; null when a part has no value.</summary>

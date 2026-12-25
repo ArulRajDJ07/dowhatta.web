@@ -17,13 +17,27 @@ else
     [Parameter] public string? Href { get; set; }
     /// <summary>A short line under the title, e.g. "3 today"; nothing when null.</summary>
     [Parameter] public string? Note { get; set; }
+    /// <summary>An arrow beside the note: "up", "down" or "flat"; none when null.</summary>
+    [Parameter] public string? Trend { get; set; }
+    /// <summary>The change beside the arrow, e.g. "+3"; the arrow alone when null.</summary>
+    [Parameter] public string? TrendText { get; set; }
+
+    private string TrendIcon => Trend switch { "up" => "fas fa-arrow-up", "down" => "fas fa-arrow-down", _ => "fas fa-minus" };
+    private string TrendWords => Trend switch { "up" => "Up", "down" => "Down", _ => "No change" } + (TrendText != null ? " " + TrendText : "");
 
     private RenderFragment Body => @<text>
         <span class="higgs-action-tile-icon" aria-hidden="true"><i class="@(Icon ?? "fas fa-th-large")"></i></span>
         <span class="higgs-action-tile-title">@Title</span>
         @if (!string.IsNullOrWhiteSpace(Note))
         {
-            <span class="higgs-action-tile-note">@Note</span>
+            if (Trend is "up" or "down" or "flat")
+            {
+                <span class="higgs-action-tile-note">@Note<span class="higgs-action-tile-trend higgs-trend-@Trend" title="@TrendWords"><i class="@TrendIcon" aria-hidden="true"></i><span class="visually-hidden">@TrendWords</span>@if (TrendText != null) {<span aria-hidden="true">@TrendText</span>}</span></span>
+            }
+            else
+            {
+                <span class="higgs-action-tile-note">@Note</span>
+            }
         }
     </text>;
 }

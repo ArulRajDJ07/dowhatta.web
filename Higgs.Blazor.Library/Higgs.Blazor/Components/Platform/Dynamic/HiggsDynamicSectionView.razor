@@ -1,4 +1,4 @@
-﻿@namespace Higgs.Blazor.Components.Platform.Dynamic
+@namespace Higgs.Blazor.Components.Platform.Dynamic
 @using System.Globalization
 @inject NavigationManager Nav
 @inject Microsoft.JSInterop.IJSRuntime JS
@@ -41,7 +41,7 @@
                 {
                     if (v.FieldType is HiggsFieldType.Button or HiggsFieldType.Link)
                     {
-                        <HiggsActionTile Title="@v.Label" Icon="@v.Icon" Href="@v.Href" Note="@v.Text" />
+                        <HiggsActionTile Title="@v.Label" Icon="@v.Icon" Href="@v.Href" Note="@v.Text" Trend="@v.Trend" TrendText="@v.TrendText" />
                     }
                     else
                     {
@@ -163,6 +163,8 @@
 
     private string _search = "";
     private int _tab;
+    // The value chosen in each drop-down filter (by filter index); a filter missing here shows every value.
+    private readonly Dictionary<int, string> _filter = new();
 
     // The chosen tab's items, or every item when the list has no tabs.
     private IEnumerable<int> InTab => Section.Tabs.Count == 0
@@ -170,7 +172,7 @@
         : Section.Tabs[Math.Min(_tab, Section.Tabs.Count - 1)].Items.Where(i => i >= 0 && i < Section.Items.Count);
 
     // What an empty tab or search says.
-    private string NothingShown => string.IsNullOrWhiteSpace(_search)
+    private string NothingShown => _filter.Count > 0 && string.IsNullOrWhiteSpace(_search) ? "Nothing matches these filters" : string.IsNullOrWhiteSpace(_search)
         ? $"Nothing in {Section.Tabs.ElementAtOrDefault(_tab)?.Label ?? "this list"}"
         : $"Nothing matches \"{_search.Trim()}\"";
     private bool _refreshing;
@@ -180,9 +182,18 @@
     [Parameter] public EventCallback OnRefresh { get; set; }
 
     // The items to show (by index), after the tabs and the search box.
-    private IEnumerable<int> Shown => InTab.Where(i =>
+    private IEnumerable<int> Shown => InTab.Where(InFilters).Where(i =>
         string.IsNullOrWhiteSpace(_search)
         || Section.Items[i].Any(c => (c.Value?.Text ?? c.Field?.Value ?? "").Contains(_search.Trim(), StringComparison.OrdinalIgnoreCase)));
+
+    // Whether an item holds the value chosen in every drop-down filter.
+    private bool InFilters(int i) => _filter.All(f => f.Key < Section.Filters.Count
+        && Section.Filters[f.Key].Options.FirstOrDefault(o => o.Value == f.Value) is { } o && o.Items.Contains(i));
+
+    private void SetFilter(int index, string? value)
+    {
+        if (string.IsNullOrEmpty(value)) _filter.Remove(index); else _filter[index] = value;
+    }
 
     private void Open(string? href) { if (href != null) Nav.NavigateTo(href); }
 
@@ -270,8 +281,17 @@
         var photoId = photo?.FileIds!.Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries).FirstOrDefault();
         var rest = values.Where(v => v != status && v != photo
             && v.FieldType is not (HiggsFieldType.Button or HiggsFieldType.Link or HiggsFieldType.ProgressBar or HiggsFieldType.Image or HiggsFieldType.ImageUpload or HiggsFieldType.FileUpload)).ToList();
-        var meta = string.Join(" • ", rest.Skip(1).Select(v => v.Text).Where(t => !string.IsNullOrWhiteSpace(t) && t != "\u2014"));
-        <HiggsItemCard Label="@label" Title="@rest.FirstOrDefault()?.Text" Meta="@meta" StatusText="@status?.Text" StatusTone="@status?.Tone" Href="@HrefOf(i)" PhotoFileId="@photoId">
+        // With "list.lines", the values those lines name go on them (one line each, with its icon); the others stay on the meta line.
+        var inLines = Section.Lines.SelectMany(l => l.Keys).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var lines = Section.Lines
+            .Select(l => new HiggsItemLine(l.Icon, string.Join(" • ", l.Keys
+                .Select(k => rest.Skip(1).FirstOrDefault(v => string.Equals(v.Key, k, StringComparison.OrdinalIgnoreCase))?.Text)
+                .Where(t => !string.IsNullOrWhiteSpace(t) && t != "\u2014"))))
+            .Where(l => l.Text.Length > 0).ToList();
+        var meta = string.Join(" • ", rest.Skip(1).Where(v => !inLines.Contains(v.Key ?? "")).Select(v => v.Text).Where(t => !string.IsNullOrWhiteSpace(t) && t != "\u2014"));
+        // A progress value (a ProgressBar field the record holds) is drawn as a thin bar on the card.
+        var bar = values.FirstOrDefault(v => v.FieldType == HiggsFieldType.ProgressBar && v.Text != null && v.Text != "\u2014");
+        <HiggsItemCard Label="@label" Title="@rest.FirstOrDefault()?.Text" Meta="@meta" Lines="@lines" Progress="@(bar?.Percent)" ProgressLabel="@bar?.Label" StatusText="@status?.Text" StatusTone="@status?.Tone" Href="@HrefOf(i)" PhotoFileId="@photoId">
             @ItemButtons(i)
         </HiggsItemCard>
     };
@@ -295,6 +315,24 @@
         {
             <HiggsTabs Labels="@Section.Tabs.Select(t => t.Label).ToList()" Counts="@Section.Tabs.Select(t => t.Items.Count).ToList()"
                        Selected="@_tab" SelectedChanged="@((int i) => _tab = i)" />
+        }
+        @if (Section.Filters.Count > 0 && Section.Items.Count > 0)
+        {
+            <div class="higgs-list-filters d-flex flex-wrap gap-2 mb-3">
+                @for (var f = 0; f < Section.Filters.Count; f++)
+                {
+                    var index = f;
+                    var filter = Section.Filters[index];
+                    <select class="form-select higgs-list-filter @(_filter.ContainsKey(index) ? "higgs-list-filter-on" : null)" aria-label="@($"Filter by {filter.Label}")"
+                            value="@(_filter.GetValueOrDefault(index) ?? "")" @onchange="@(e => SetFilter(index, e.Value?.ToString()))">
+                        <option value="">@filter.Label: All</option>
+                        @foreach (var o in filter.Options)
+                        {
+                            <option value="@o.Value">@o.Value</option>
+                        }
+                    </select>
+                }
+            </div>
         }
     </text>;
 
