@@ -222,7 +222,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 // A tile's note from the record, e.g. tooltip "{todayProgress.total} today" -> "3 today"; none without data.
                 if (record is { } data && !string.IsNullOrWhiteSpace(f.Tooltip) && f.Tooltip.Contains('{')) value.Text = FillNote(f.Tooltip, data);
                 // A trend arrow beside the note, e.g. optionsJson {"trend":"fieldPartnerTrend.direction","trendText":"fieldPartnerTrend.change"}.
-                if (record is { } trendData) (value.Trend, value.TrendText) = TileTrend(f.OptionsJson, trendData);
+                // The metadata's own optionsJson: the field's OptionsJson holds only choices, so the trend keys are not there.
+                if (record is { } trendData) (value.Trend, value.TrendText) = TileTrend(f.Parameters?.TryGetValue(RuntimeFieldMapper.MetadataOptionsKey, out var raw) == true ? raw as string : null, trendData);
                 // The tile icon: the field's placeholder names it (an icon word or class), else it is guessed from the route.
                 value.Icon = RuntimeIcons.Resolve(f.Placeholder, f.Value, f.DisplayName);
             }

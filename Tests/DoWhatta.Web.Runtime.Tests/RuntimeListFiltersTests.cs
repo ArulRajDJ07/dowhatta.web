@@ -96,7 +96,7 @@ public class RuntimeListFiltersTests
         Assert.Contains("aria-valuenow=\"60\"", html);
         Assert.Contains("higgs-item-card-progress-value\">60%</span>", html);
         // The second card holds no progress value, so only one bar is drawn.
-        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "<div class=\"higgs-item-card-progress "));
+        Assert.Single(System.Text.RegularExpressions.Regex.Matches(html, "<div class=\"higgs-item-card-progress\">"));
     }
     [Theory]
     [InlineData("""{"t":{"direction":"up","change":3}}""", "up", "+3")]

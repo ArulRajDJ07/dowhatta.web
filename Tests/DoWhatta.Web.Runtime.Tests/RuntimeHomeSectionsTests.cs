@@ -141,4 +141,28 @@ public class RuntimeHomeSectionsTests
         using var doc = JsonDocument.Parse($"\"{status}\"");
         Assert.Equal(tone, RuntimePageBuilder.ToneOf(f, doc.RootElement));
     }
+
+    [Fact]
+    public void A_tile_takes_its_trend_from_the_field_s_own_optionsJson_through_the_page_builder()
+    {
+        using var doc = JsonDocument.Parse("""{"counts":{"fieldPartnerCount":9},"fieldPartnerTrend":{"direction":"up","change":7}}""");
+        var page = new PageDto { Name = "Admin", Route = "admin/dashboard", Sections = new() {
+            Section(1, "Partners", 7, null,
+                Field(11, "Field Partners", "FieldPartnersTile", "Button", placeholder: "fas fa-motorcycle", value: "field-partners",
+                      options: """{"trend":"fieldPartnerTrend.direction","trendText":"fieldPartnerTrend.change"}""").Tip("{counts.fieldPartnerCount}"),
+                Field(12, "Brands", "BrandsTile", "Button", value: "brands").Tip("{counts.fieldPartnerCount}")) } };
+        var feature = new FeatureDto { Name = "Admin", Pages = new() { page } };
+        var model = RuntimePageBuilder.Build(new RuntimePageRef(feature, page), "12", "Mobile",
+            new Dictionary<long, RuntimeSectionData> { [1] = new(false, doc.RootElement.Clone()) }, canEdit: false);
+        var tiles = model.Sections[0].Cells.Select(c => c.Value!).ToList();
+        Assert.Equal(("up", "+7"), (tiles[0].Trend, tiles[0].TrendText));
+        Assert.Null(tiles[1].Trend);
+        var html = RuntimePageRenderTests.Render(model).GetAwaiter().GetResult();
+        Assert.Contains("higgs-trend-up", html);
+    }
+}
+
+internal static class FieldDtoTip
+{
+    public static FieldDto Tip(this FieldDto f, string tooltip) { f.Tooltip = tooltip; return f; }
 }
