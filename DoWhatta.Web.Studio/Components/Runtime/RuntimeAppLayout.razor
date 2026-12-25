@@ -185,6 +185,7 @@
         AppStateService.OnHeaderVisibilityChanged += HandleHeaderVisibilityChanged;
         RuntimeSession.Changed += HandleSessionChanged;
         Navigation.LocationChanged += OnLocationChanged; // highlight the current entry
+        Profile.Forgotten += HandleProfileForgotten; // a saved page may have changed the picture
     }
 
     private void HandleHeaderVisibilityChanged(bool visible) => InvokeAsync(StateHasChanged);
@@ -197,6 +198,7 @@
         AppStateService.OnHeaderVisibilityChanged -= HandleHeaderVisibilityChanged;
         RuntimeSession.Changed -= HandleSessionChanged;
         Navigation.LocationChanged -= OnLocationChanged;
+        Profile.Forgotten -= HandleProfileForgotten;
     }
 
     /// <summary>Product, user and menu from the runtime session; the configured product name until it has loaded.</summary>
@@ -207,6 +209,13 @@
         _userName = FirstText(view?.Context.UserContext?.DisplayName);
         SplitMenu(view?.Menu ?? RuntimeMenu.Empty);
         if (Module.ProfileAvatar && view != null && !_profileAsked) { _profileAsked = true; _ = LoadProfileAsync(); }
+    }
+
+    private void HandleProfileForgotten()
+    {
+        if (!Module.ProfileAvatar) return;
+        _profileAsked = true;
+        _ = InvokeAsync(LoadProfileAsync);
     }
 
     // The profile picture comes from the Product API; until it arrives (or when there is none) the header shows initials.

@@ -15,6 +15,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         public static List<HiggsMapMarker> For(JsonElement rows, HiggsField map, IReadOnlyList<HiggsField> others)
         {
             var pins = new List<HiggsMapMarker>();
+            // One record (e.g. a partner's position, bound as a list) is one pin; anything else but a list of rows is none.
+            if (rows.ValueKind == JsonValueKind.Object) rows = JsonDocument.Parse("[" + rows.GetRawText() + "]").RootElement;
             if (rows.ValueKind != JsonValueKind.Array) return pins;
             foreach (var row in rows.EnumerateArray())
             {

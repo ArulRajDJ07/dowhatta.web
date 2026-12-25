@@ -206,4 +206,19 @@ public class RuntimeAdminHeaderTests
         Assert.Null(await failing.GetAsync());
         Assert.Equal(2, down.Calls);
     }
+
+    [Fact]
+    public async Task Forget_drops_the_kept_profile_and_tells_the_header()
+    {
+        var now = new DateTime(2026, 12, 25, 10, 0, 0, DateTimeKind.Utc);
+        var api = new Api(() => new(ProductApiStatus.Ok, new RuntimeProfileInfo("Admin", "new-photo")));
+        var profile = new RuntimeProfile(api, () => now);
+        var told = 0;
+        profile.Forgotten += () => told++;
+        await profile.GetAsync();
+        profile.Forget();
+        await profile.GetAsync();
+        Assert.Equal(1, told);
+        Assert.Equal(2, api.Calls);
+    }
 }

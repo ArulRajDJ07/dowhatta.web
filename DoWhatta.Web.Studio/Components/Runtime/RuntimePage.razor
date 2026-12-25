@@ -9,6 +9,7 @@
 @inject NavigationManager Nav
 @inject IRuntimeItemActions ItemActions
 @inject IRuntimePageSaver Saver
+@inject IRuntimeProfile Profile
 @inject DoWhatta.Web.Studio.Modules.ProductModule Module
 
 @* Every published page of every product: the shared loader opens it, Higgs draws it, the product module (ProductModuleRegistry) brands it. Nothing here is specific to one page or product. *@
@@ -115,6 +116,7 @@ else
             var outcome = await Saver.SaveAsync(page, _load.Save, _load.Values ?? RuntimeTemplateValues.For(null, null, DateTimeOffset.UtcNow), _visitCts?.Token ?? default);
             _notice = outcome.Notice;
             _screenError = outcome.Saved || outcome.NavigateTo != null ? null : outcome.Notice;
+            if (outcome.Saved) Profile.Forget();   // the save may have changed the name or picture in the header
             if (outcome.NavigateTo is { } next)
             {
                 // Where the page's routeRules say to go next ("" is the user's landing page), on the same platform.
