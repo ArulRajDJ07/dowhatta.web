@@ -76,6 +76,59 @@ public class RuntimeConditionsTests
     }
 }
 
+/// <summary>A label or link with a render condition is left out while the condition is false (e.g. a notice the API only sends sometimes).</summary>
+public class RuntimeDisplayConditionTests
+{
+    private static readonly JsonSerializerOptions Json = new(JsonSerializerDefaults.Web);
+
+    // Add Apartment's first section loads a draft; it holds a notice (label) and a link shown only when the draft has a notice.
+    private static HiggsDynamicPageModel AddApartment(string draft)
+    {
+        var snapshot = JsonSerializer.Deserialize<ApplicationContextSnapshotDto>(
+            File.ReadAllText(Path.Combine(AppContext.BaseDirectory, "Fixtures", "snapshot.org1.json")), Json)!;
+        var (feature, page) = snapshot.Features.SelectMany(f => f.Pages.Select(p => (f, p))).First(x => x.p.Route == "apartments/add");
+        var first = page.Sections.OrderBy(s => s.DisplayOrder).First();
+        first.Fields.Add(new FieldDto { FieldId = 9001, Name = "Profile notice", EntityFieldName = "ProfileNotice", FieldType = "Label", IsReadOnly = true, IsVisible = true, IsActive = true, RenderConditionExpression = "Fields.ProfileNotice" });
+        first.Fields.Add(new FieldDto { FieldId = 9002, Name = "Finish your profile", EntityFieldName = "FinishProfile", FieldType = "Link", Value = "onboarding/profile", IsReadOnly = true, IsVisible = true, IsActive = true, RenderConditionExpression = "Fields.ProfileNotice" });
+        using var doc = JsonDocument.Parse(draft);
+        return RuntimePageBuilder.Build(new RuntimePageRef(feature, page), "6", "Mobile",
+            page.Sections.Where(s => s.SectionId == first.SectionId || s.Name == "Contact")   // both sections load the draft
+                .ToDictionary(s => s.SectionId, s => new RuntimeSectionData(false, doc.RootElement.Clone())),
+            values: RuntimeTemplateValues.For(null, "u-1", DateTimeOffset.UtcNow));
+    }
+
+    private static List<HiggsDisplayValue> Shown(HiggsDynamicPageModel m)
+        => m.Sections.SelectMany(s => s.Cells).Select(c => c.Value).OfType<HiggsDisplayValue>().ToList();
+
+    [Fact]
+    public void The_notice_and_its_link_show_when_the_draft_has_a_notice()
+    {
+        var page = AddApartment("""{"contactNumber":"9876543210","profileNotice":"Finish your profile."}""");
+        var shown = Shown(page);
+        Assert.Contains(shown, v => v.Key == "ProfileNotice" && v.Text == "Finish your profile.");
+        Assert.Contains(shown, v => v.Key == "FinishProfile" && v.Href == "/app/onboarding/profile");
+    }
+
+    [Theory]
+    [InlineData("""{"contactNumber":null,"profileNotice":null}""")]
+    [InlineData("""{"contactNumber":"9876543210"}""")]
+    [InlineData("""{"profileNotice":""}""")]
+    public void They_are_left_out_when_the_draft_has_none(string draft)
+    {
+        var page = AddApartment(draft);
+        Assert.DoesNotContain(Shown(page), v => v.Key is "ProfileNotice" or "FinishProfile");
+    }
+
+    [Fact]
+    public void The_contact_number_is_filled_in_from_the_draft_and_stays_editable()
+    {
+        var page = AddApartment("""{"contactNumber":"9876543210"}""");
+        var contact = page.EditableFields.First(f => f.EntityFieldName == "ContactNumber");
+        Assert.Equal("9876543210", contact.Value);
+        Assert.False(contact.IsReadOnly);
+    }
+}
+
 /// <summary>Render conditions that read a value an earlier step of the flow kept ({{Session.x}}).</summary>
 public class RuntimeSessionConditionTests
 {

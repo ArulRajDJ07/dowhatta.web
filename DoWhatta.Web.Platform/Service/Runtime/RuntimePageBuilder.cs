@@ -65,6 +65,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             model.Stepped = FormSteps(match.Page.WorkflowJson);
             model.FieldCheck = RuntimeValidation.Check;
             model.FieldCondition = RuntimeConditions.For(model, values ?? RuntimeTemplateValues.For(null, null, DateTimeOffset.UtcNow));
+            RuntimeConditions.DropHiddenDisplayValues(model, values ?? RuntimeTemplateValues.For(null, null, DateTimeOffset.UtcNow));
             model.MarkClean();
             return model;
         }
@@ -198,7 +199,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
 
         private static HiggsDynamicCell ValueCell(HiggsField f, JsonElement? record, string platform)
         {
-            var value = new HiggsDisplayValue { Label = f.DisplayName, FieldType = f.FieldType, Key = string.IsNullOrWhiteSpace(f.EntityFieldName) ? f.FieldName : f.EntityFieldName };
+            var value = new HiggsDisplayValue { Label = f.DisplayName, FieldType = f.FieldType, Key = string.IsNullOrWhiteSpace(f.EntityFieldName) ? f.FieldName : f.EntityFieldName, RenderConditionExpression = f.RenderConditionExpression };
             if (f.FieldType is HiggsFieldType.Button or HiggsFieldType.Link)
             {
                 value.Href = Href(f.Value, platform);
