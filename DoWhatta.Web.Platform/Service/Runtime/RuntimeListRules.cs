@@ -65,6 +65,49 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             }
         }
 
+        /// <summary>
+        /// Drop-down filters above the list ("list.filters"), e.g. [{"label":"Type","field":"taskType"},{"label":"Partner","field":"assignedTo"}].
+        /// Each offers the values its field holds in the loaded rows, plus "All"; a filter without a label or field is skipped. Off by default.
+        /// </summary>
+        public List<ListFilter> Filters { get; private init; } = new();
+
+        public sealed record ListFilter(string Label, string Field);
+
+        /// <summary>
+        /// Detail lines on each list card ("list.lines"), under the title in place of the single line of values, e.g.
+        /// [{"fields":["address"],"icon":"map-marker-alt"},{"fields":["scheduledDate","taskType"],"icon":"calendar-alt"}].
+        /// "fields" are the section's field keys (entity field names), joined on one line; "icon" is a Font Awesome name. Off by default.
+        /// </summary>
+        public List<CardLine> Lines { get; private init; } = new();
+
+        public sealed record CardLine(List<string> Fields, string? Icon);
+
+        private static List<ListFilter> ParseFilters(JsonElement root)
+        {
+            var filters = new List<ListFilter>();
+            if (RuntimePageBuilder.Lookup(root, "list.filters") is not { ValueKind: JsonValueKind.Array } list) return filters;
+            foreach (var f in list.EnumerateArray())
+                if (Str(f, "label") is { } label && !string.IsNullOrWhiteSpace(label) && Str(f, "field") is { } field && !string.IsNullOrWhiteSpace(field))
+                    filters.Add(new ListFilter(label.Trim(), field.Trim()));
+            return filters;
+        }
+
+        private static List<CardLine> ParseLines(JsonElement root)
+        {
+            var lines = new List<CardLine>();
+            if (RuntimePageBuilder.Lookup(root, "list.lines") is not { ValueKind: JsonValueKind.Array } list) return lines;
+            foreach (var l in list.EnumerateArray())
+            {
+                if (RuntimePageBuilder.Lookup(l, "fields") is not { ValueKind: JsonValueKind.Array } fs) continue;
+                var fields = fs.EnumerateArray().Select(v => Text(v)?.Trim()).Where(v => !string.IsNullOrEmpty(v)).Select(v => v!).ToList();
+                if (fields.Count == 0) continue;
+                // Only a plain icon name, so metadata can't add other classes: letters, digits and dashes.
+                var icon = Str(l, "icon") is { } i && i.Length <= 40 && i.All(ch => char.IsAsciiLetterOrDigit(ch) || ch == '-') ? i.ToLowerInvariant() : null;
+                lines.Add(new CardLine(fields, icon));
+            }
+            return lines;
+        }
+
         private static readonly HashSet<string> DateTabs = new(StringComparer.OrdinalIgnoreCase) { "today", "upcoming", "past" };
 
         private static List<ListTab> ParseTabs(JsonElement root)
@@ -129,7 +172,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 var viewButton = viewAll is { ValueKind: JsonValueKind.Object } vs && string.Equals(Str(vs, "style"), "button", StringComparison.OrdinalIgnoreCase);
                 var empty = RuntimePageBuilder.Lookup(root, "list.emptyText") is { ValueKind: JsonValueKind.String } e && !string.IsNullOrWhiteSpace(e.GetString()) ? e.GetString()!.Trim() : null;
                 var tabs = ParseTabs(root);
-                return new RuntimeListRules { RowRoute = route, Tabs = tabs, Actions = actions, Search = search, EmptyText = empty, Refresh = refresh, ViewAllRoute = viewRoute, ViewAllLabel = viewRoute == null ? null : viewLabel ?? "View all", ViewAllAsButton = viewRoute != null && viewButton };
+                return new RuntimeListRules { RowRoute = route, Tabs = tabs, Filters = ParseFilters(root), Lines = ParseLines(root), Actions = actions, Search = search, EmptyText = empty, Refresh = refresh, ViewAllRoute = viewRoute, ViewAllLabel = viewRoute == null ? null : viewLabel ?? "View all", ViewAllAsButton = viewRoute != null && viewButton };
             }
             catch (JsonException) { return None; }
         }

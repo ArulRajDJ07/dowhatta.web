@@ -1,4 +1,4 @@
-﻿using System.Collections.Generic;
+using System.Collections.Generic;
 using System.Linq;
 
 namespace Higgs.Blazor.Common
@@ -118,6 +118,13 @@ namespace Higgs.Blazor.Common
         /// <summary>For a list: tabs above it that each show some of the items, e.g. Today · Upcoming · Completed; empty for none.</summary>
         public List<HiggsListTab> Tabs { get; set; } = new();
 
+        /// <summary>For a list: drop-down filters above it, each offering the values one field holds (metadata "list.filters"); empty for none.</summary>
+        public List<HiggsListFilter> Filters { get; set; } = new();
+
+        /// <summary>For a list: detail lines on each card under its title, each naming the value keys it joins and an icon
+        /// (metadata "list.lines"); empty keeps the single line of values.</summary>
+        public List<HiggsCardLine> Lines { get; set; } = new();
+
         /// <summary>For a list: show a search box that filters the items.</summary>
         public bool Searchable { get; set; }
 
@@ -152,6 +159,25 @@ namespace Higgs.Blazor.Common
         public string Label { get; set; } = string.Empty;
         public List<int> Items { get; set; } = new();
     }
+
+    /// <summary>A drop-down filter over a list: its label and, for each value it offers, the items (by index) holding it.</summary>
+    public class HiggsListFilter
+    {
+        public string Label { get; set; } = string.Empty;
+        public List<HiggsListFilterOption> Options { get; set; } = new();
+    }
+
+    public class HiggsListFilterOption
+    {
+        public string Value { get; set; } = string.Empty;
+        public List<int> Items { get; set; } = new();
+    }
+
+    /// <summary>One detail line on a list card: the value keys it joins and its Font Awesome icon name (null for none).</summary>
+    public sealed record HiggsCardLine(List<string> Keys, string? Icon);
+
+    /// <summary>A detail line as a card shows it: its icon name (null for none) and its text.</summary>
+    public sealed record HiggsItemLine(string? Icon, string Text);
 
     /// <summary>A button on one list item: the request it sends, already filled in for that item.</summary>
     public class HiggsItemAction

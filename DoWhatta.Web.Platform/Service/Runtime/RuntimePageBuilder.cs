@@ -1,4 +1,4 @@
-﻿using System.Globalization;
+using System.Globalization;
 using System.Text.Json;
 using DoWhatta.Platform.DTO.Runtime.Models;
 using Higgs.Blazor;
@@ -145,7 +145,23 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                         Label = t.Label,
                         Items = Enumerable.Range(0, rowList.Count).Where(i => rowList[i].ValueKind == JsonValueKind.Object && t.Matches(rowList[i], today)).ToList(),
                     }).ToList();
+                    // Drop-down filters: the values each field holds in these rows, in first-seen order, with the rows holding each.
+                    result.Filters = rules.Filters.Select(fl =>
+                    {
+                        var options = new List<HiggsListFilterOption>();
+                        for (var i = 0; i < rowList.Count; i++)
+                        {
+                            if (rowList[i].ValueKind != JsonValueKind.Object) continue;
+                            var text = RuntimeListRules.Text(Lookup(rowList[i], fl.Field))?.Trim();
+                            if (string.IsNullOrEmpty(text)) continue;
+                            var option = options.FirstOrDefault(o => string.Equals(o.Value, text, StringComparison.OrdinalIgnoreCase));
+                            if (option == null) options.Add(option = new HiggsListFilterOption { Value = text });
+                            option.Items.Add(i);
+                        }
+                        return new HiggsListFilter { Label = fl.Label, Options = options };
+                    }).Where(fl => fl.Options.Count > 1).ToList();
                 }
+                result.Lines = rules.Lines.Select(l => new HiggsCardLine(l.Fields, l.Icon)).ToList();
                 result.Refreshable = bound != null && rules.Refresh != false;
                 if (rules.ViewAllRoute != null && Href(rules.ViewAllRoute, platform) is { } all) { result.LinkHref = all; result.LinkLabel = rules.ViewAllLabel; result.LinkAsButton = rules.ViewAllAsButton; }
             }
