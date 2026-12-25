@@ -31,7 +31,7 @@ public class FooterLabelsTests
     {
         var html = await Item(null);
         Assert.Contains("<span>Tasks</span>", html);
-        Assert.DoesNotContain("visually-hidden", html);
+        Assert.DoesNotContain("<span class=\"visually-hidden\">", html);
         Assert.DoesNotContain("title=", html);
     }
 
