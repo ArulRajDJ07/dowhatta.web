@@ -263,8 +263,8 @@ body:has(.higgs-dynamic-page) .konnect-footer-item.active-nav span { font-weight
 .higgs-dynamic-page .higgs-tiles:not(.konnet-stat-tiles .higgs-tiles) .higgs-action-tile-note { font-size: 11px !important; }
 .higgs-dynamic-page .higgs-tiles-grid { gap: 10px !important; }
 
-/* Tabs: the selected one dark, the others white with a hairline, as on the deck's My Tasks. */
-body .higgs-dynamic-page { --higgs-tab-active-bg: #1F1D24; --higgs-tab-active-color: #fff; }
+/* Tabs: the selected one in the logo red, the others white with a hairline. */
+body .higgs-dynamic-page { --higgs-tab-active-bg: var(--konnet-red); --higgs-tab-active-color: #fff; }
 
 /* Switches: green when on. */
 .higgs-dynamic-page .form-check-input:checked, .higgs-dynamic-page input[type=checkbox].ios-input:checked + label, .higgs-dynamic-page .form-switch .form-check-input:checked { background-color: #34A853 !important; border-color: #34A853 !important; }
@@ -493,3 +493,12 @@ body .higgs-dynamic-page .higgs-section .higgs-cards a.btn.higgs-section-link-bu
 
 .higgs-dynamic-page .konnet-stat-tiles a.higgs-action-tile { min-height: 108px !important; height: auto !important; aspect-ratio: auto !important; align-content: space-between !important; }
 .higgs-dynamic-page .konnet-stat-tiles a.higgs-action-tile::before { top: auto !important; left: auto !important; right: 4px !important; bottom: 2px !important; width: 58px !important; height: 58px !important; opacity: .2 !important; }
+
+/* List filters: white rounded drop-downs like the tabs; one with a value chosen turns the logo red. */
+.higgs-dynamic-page .higgs-list-filter { height: 40px; border-radius: 10px !important; border: 1px solid #EADFE6 !important; background-color: #fff !important; font-size: 13px !important; color: var(--konnet-text, #1F1D24) !important; padding: 0 32px 0 12px !important; }
+.higgs-dynamic-page .higgs-list-filter.higgs-list-filter-on { border-color: var(--konnet-red) !important; background-color: #FDECEE !important; color: var(--konnet-red) !important; font-weight: 500; }
+
+/* Detail lines on a card (address, place, date and type), each with a small red icon. */
+.higgs-dynamic-page .higgs-item-card-lines { font-size: 12.5px; opacity: 1; color: var(--konnet-soft, #625C6B); margin-top: 6px; }
+.higgs-dynamic-page .higgs-item-card-line { margin-top: 3px; }
+.higgs-dynamic-page .higgs-item-card-line > i { color: var(--konnet-red); font-size: 11px; }
