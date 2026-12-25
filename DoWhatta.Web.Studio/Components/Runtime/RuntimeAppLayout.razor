@@ -11,6 +11,7 @@
 @inject ThemeService ThemeService
 @inject DoWhatta.Web.Platform.Service.Runtime.IRuntimeSession RuntimeSession
 @inject DoWhatta.Web.Platform.Service.Product.IProductContext ProductContext
+@inject DoWhatta.Web.Platform.Service.Runtime.IRuntimeProfile Profile
 @implements IDisposable
 @using DoWhatta.Web.Platform.Service.Runtime
 @inject RetiredPages RetiredPages
@@ -41,9 +42,20 @@
                          LogoUrl="@Module.HeaderLogoUrl(ThemeService)"
                          OnMenuClick="ToggleSidebar"
                          ShowAccountButton="true"
+                         AvatarFileId="@(Module.ProfileAvatar ? _photoFileId : null)"
+                         AvatarInitials="@(Module.ProfileAvatar ? AvatarInitials : null)"
+                         InnerPagesShowLogo="@Module.InnerHeaderLogo"
                          OnGoBack="GoBack"
                          OnSetLocation="SetLocation"
                          OnNotificationClick="HandleNotificationClick" />
+            @if (Module.DesktopTopBar && RailItems() is { Count: > 0 } topItems)
+            {
+                @* Wide screens only: a few links, the bell and the person's picture across the top, in place of the phone header. *@
+                <HiggsTopBar Items="@topItems.Take(TopBarLinks).Select(i => new HiggsTopBarItem(i.Name, i.Icon, i.Href, i.IsActive)).ToList()"
+                             NotificationCount="@_notificationCount" OnNotificationClick="HandleNotificationClick"
+                             AvatarFileId="@_photoFileId" AvatarInitials="@AvatarInitials"
+                             AccountName="@_userName" AccountSubtitle="@_productName" SignOutHref="/signout" />
+            }
             @if (Module.DesktopSideMenu && RailItems() is { Count: > 0 } railItems)
             {
                 @* Wide screens only (the control hides itself below 1024px): the whole menu down the left side. *@
@@ -127,9 +139,16 @@
     private string _productName = "";
     private string _userName = "";
     private int _notificationCount = 0; // set from a notifications service when there is one
+    private string? _photoFileId;          // the signed-in user's profile picture (ProductModule.ProfileAvatar)
+    private string _profileName = "";
+    private bool _profileAsked;
+    private const int TopBarLinks = 4;     // how many menu entries the desktop top bar shows (the side menu has them all)
     #endregion
 
     #region Computed Properties
+
+    // Letters for the avatar when there is no photo: the profile's name, else the session's.
+    private string AvatarInitials => HiggsAvatar.InitialsOf(FirstText(_profileName, _userName));
 
     // The user's start page (their landing route from the metadata) shows the dashboard header.
     private bool IsDashboardPage
@@ -182,6 +201,21 @@
         _productName = FirstText(view?.Context.ProductContext?.Name, view?.Snapshot.ProductName, ProductContext.ProductName, Module.DisplayName);
         _userName = FirstText(view?.Context.UserContext?.DisplayName);
         SplitMenu(view?.Menu ?? RuntimeMenu.Empty);
+        if (Module.ProfileAvatar && view != null && !_profileAsked) { _profileAsked = true; _ = LoadProfileAsync(); }
+    }
+
+    // The profile picture comes from the Product API; until it arrives (or when there is none) the header shows initials.
+    private async Task LoadProfileAsync()
+    {
+        try
+        {
+            var profile = await Profile.GetAsync();
+            if (profile == null) { _profileAsked = false; return; }   // not signed in yet or unreachable: ask again with the next session change
+            _photoFileId = string.IsNullOrWhiteSpace(profile.PhotoFileId) ? null : profile.PhotoFileId;
+            _profileName = profile.DisplayName ?? "";
+            await InvokeAsync(StateHasChanged);
+        }
+        catch (Exception) { _profileAsked = false; }
     }
 
     // Footer: up to FooterSlots entries (one slot goes to "More" when there are others); side menu: the rest, by category.

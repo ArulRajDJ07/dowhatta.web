@@ -8,7 +8,7 @@
 @if (_url != null)
 {
     <img src="@_url" alt="@Alt" class="higgs-file-image @CssClass" loading="lazy"
-         style="width:@(Size)px;height:@(Size)px;object-fit:cover;border-radius:10px;flex:none" />
+         style="width:@(Size)px;height:@(Size)px;object-fit:cover;border-radius:@(Round ? "50%" : "10px");flex:none" />
 }
 
 @code {
@@ -16,6 +16,8 @@
     [Parameter] public string Alt { get; set; } = "";
     [Parameter] public int Size { get; set; } = 56;
     [Parameter] public string? CssClass { get; set; }
+    /// <summary>A circle instead of rounded corners (a profile photo).</summary>
+    [Parameter] public bool Round { get; set; }
 
     private string? _url;
     private string? _loaded;

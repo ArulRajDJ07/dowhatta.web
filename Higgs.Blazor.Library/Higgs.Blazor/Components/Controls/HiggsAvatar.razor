@@ -1,0 +1,41 @@
+@* A person's picture as a circle: the uploaded photo (a file id, loaded through IHiggsFileImages like a card picture) over
+   their initials. The initials show while the photo loads and when there is none, so the circle is never empty. *@
+<span class="higgs-avatar @CssClass" style="width:@(Size)px;height:@(Size)px;font-size:@(Size * 2 / 5)px" aria-hidden="@(string.IsNullOrWhiteSpace(Alt) ? "true" : null)" title="@Alt">
+    @if (string.IsNullOrWhiteSpace(Initials))
+    {
+        <i class="fas fa-user" aria-hidden="true"></i>
+    }
+    else
+    {
+        <span class="higgs-avatar-initials">@Initials</span>
+    }
+    @if (!string.IsNullOrWhiteSpace(FileId))
+    {
+        <span class="higgs-avatar-photo"><HiggsFileImage FileId="@FileId" Alt="@Alt" Size="@Size" Round="true" /></span>
+    }
+</span>
+
+<style>
+    .higgs-avatar { position: relative; display: inline-flex; align-items: center; justify-content: center; flex: none; border-radius: 50%; overflow: hidden;
+                    background: color-mix(in srgb, var(--higgs-accent, #E63946) 14%, #fff); color: var(--higgs-accent, #E63946); font-weight: 700; line-height: 1; user-select: none; }
+    .higgs-avatar-photo { position: absolute; inset: 0; display: block; }
+    .higgs-avatar-photo img { display: block; }
+</style>
+
+@code {
+    [Parameter] public string? FileId { get; set; }
+    /// <summary>One or two letters shown without a photo; see <see cref="InitialsOf"/>. Empty shows a person icon.</summary>
+    [Parameter] public string? Initials { get; set; }
+    [Parameter] public int Size { get; set; } = 36;
+    [Parameter] public string? Alt { get; set; }
+    [Parameter] public string? CssClass { get; set; }
+
+    /// <summary>The first letters of the first and last word of a name, in capitals: "Anil Kumar Sharma" gives "AS", "admin" gives "A", blank gives "".</summary>
+    public static string InitialsOf(string? name)
+    {
+        var words = (name ?? string.Empty).Split(new[] { ' ', '\t', '.', '_', '-', '@' }, StringSplitOptions.RemoveEmptyEntries)
+            .Select(w => w.FirstOrDefault(char.IsLetter)).Where(c => c != default).ToList();
+        if (words.Count == 0) return string.Empty;
+        return (words.Count == 1 ? words[0].ToString() : $"{words[0]}{words[^1]}").ToUpperInvariant();
+    }
+}

@@ -147,7 +147,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                     }).ToList();
                 }
                 result.Refreshable = bound != null && rules.Refresh != false;
-                if (rules.ViewAllRoute != null && Href(rules.ViewAllRoute, platform) is { } all) { result.LinkHref = all; result.LinkLabel = rules.ViewAllLabel; }
+                if (rules.ViewAllRoute != null && Href(rules.ViewAllRoute, platform) is { } all) { result.LinkHref = all; result.LinkLabel = rules.ViewAllLabel; result.LinkAsButton = rules.ViewAllAsButton; }
             }
             else
             {

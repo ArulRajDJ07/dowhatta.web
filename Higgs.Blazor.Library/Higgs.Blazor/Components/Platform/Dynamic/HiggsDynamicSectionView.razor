@@ -141,7 +141,7 @@
                 <h2 class="font-16 font-700 mb-0 flex-grow-1">@Section.Title</h2>
                 @if (Section.LinkHref != null)
                 {
-                    <a href="@Section.LinkHref" class="higgs-section-link font-13 font-600 color-highlight">@Section.LinkLabel</a>
+                    <a href="@Section.LinkHref" class="higgs-section-link @(Section.LinkAsButton ? "higgs-section-link-button btn btn-xs rounded-s bg-highlight color-white" : "color-highlight") font-13 font-600">@Section.LinkLabel</a>
                 }
                 @if (Section.Refreshable)
                 {
