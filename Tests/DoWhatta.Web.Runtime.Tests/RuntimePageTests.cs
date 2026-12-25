@@ -264,6 +264,32 @@ public class RuntimePageTests
         Assert.Equal(120m, RuntimeFormValues.Read(model).Values["visitors"]);
     }
 
+    // View and edit apartment: the API saves ticked lists as comma-separated text, so the edit form reads it back as ticks.
+    [Fact]
+    public void Ticked_lists_saved_as_comma_text_come_back_as_ticks_in_the_edit_form()
+    {
+        var page = new PageDto
+        {
+            Sections = new() { new SectionDto { SectionId = 1, IsVisible = true, Fields = new()
+            {
+                new FieldDto { FieldId = 1, Name = "Events", FieldType = "CheckBoxMultiSelect", EntityFieldName = "supportedEventTypes", IsActive = true },
+                new FieldDto { FieldId = 2, Name = "Amenities", FieldType = "MultiSelect", EntityFieldName = "availableAmenities", IsActive = true },
+                new FieldDto { FieldId = 3, Name = "Households", FieldType = "Number", EntityFieldName = "totalHouseholds", IsActive = true },
+            } } }
+        };
+        var data = new Dictionary<long, RuntimeSectionData>
+        {
+            [1] = new(false, Parse("""{"supportedEventTypes":"Weekend Event,Festival Event","availableAmenities":"Gym,Lift","totalHouseholds":120}"""))
+        };
+        var model = RuntimePageBuilder.Build(new RuntimePageRef(new FeatureDto(), page), null, "Mobile", data);
+        var values = RuntimeFormValues.Read(model).Values;
+
+        Assert.Equal(new[] { "Weekend Event", "Festival Event" }, (string[])values["supportedEventTypes"]!);
+        Assert.Equal(new[] { "Gym", "Lift" }, (string[])values["availableAmenities"]!);
+        Assert.Equal(120m, values["totalHouseholds"]);
+        Assert.False(model.IsDirty);
+    }
+
 
     // ---- view-only pages (5.6)
 

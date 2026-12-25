@@ -172,6 +172,20 @@ public class RuntimeSaveTests
         Assert.Empty(api.Sent);
     }
 
+    // The edit page of Konnet's View and edit apartment (konnet/apartment-edit/01-apartment-edit.sql): PUT to the apartment in the address.
+    [Fact]
+    public void The_edit_page_saves_with_a_PUT_to_the_apartment_in_the_address()
+    {
+        var (page, plan) = AddApartment("""{"mode":"internal","url":"/api/product/apartments/{{Route.id}}","httpMethod":"PUT","successMessage":"Apartment saved"}""");
+        Fill(page);
+        var values = Values() with { Route = new Dictionary<string, string> { ["id"] = "7" } };
+
+        Assert.Equal("PUT", plan!.Method);
+        Assert.Equal("Apartment saved", plan.SuccessMessage);
+        Assert.Equal("/api/product/apartments/7", RuntimeUrlTemplate.Resolve(plan.Url!, values, out _));
+        Assert.Equal("Green Park", RuntimePageSaver.Payload(page, plan, values, new FakeProduct())["apartmentName"]);
+    }
+
     [Fact]
     public void A_section_save_config_is_used_when_the_page_has_none()
     {
