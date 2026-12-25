@@ -16,6 +16,27 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         {
             var fields = model.Sections.SelectMany(s => s.Cells).Select(c => c.Field).OfType<HiggsField>().ToList();
             if (!fields.Any(f => !string.IsNullOrWhiteSpace(f.RenderConditionExpression))) return null;
+            var shows = Evaluator(model, values, fields);
+            return field => shows(field.RenderConditionExpression);
+        }
+
+        /// <summary>
+        /// A label or link (a read-only value, not an input) with a render condition is left out of the page while the
+        /// condition is false, e.g. a notice that only shows when the API sent one: "Fields.ProfileNotice". Decided once, when the
+        /// page is built, from the values loaded with it. A condition that can't be read keeps the value.
+        /// </summary>
+        public static void DropHiddenDisplayValues(HiggsDynamicPageModel model, RuntimeTemplateValues values)
+        {
+            var conditional = model.Sections.SelectMany(s => s.Cells).Select(c => c.Value).OfType<HiggsDisplayValue>()
+                .Any(v => !string.IsNullOrWhiteSpace(v.RenderConditionExpression));
+            if (!conditional) return;
+            var shows = Evaluator(model, values, model.Sections.SelectMany(s => s.Cells).Select(c => c.Field).OfType<HiggsField>().ToList());
+            foreach (var section in model.Sections)
+                section.Cells.RemoveAll(c => c.Value is { } v && !shows(v.RenderConditionExpression));
+        }
+
+        private static Func<string?, bool> Evaluator(HiggsDynamicPageModel model, RuntimeTemplateValues values, List<HiggsField> fields)
+        {
             // Read-only values loaded with the page (e.g. a record's "Access") count as Fields too; an input of the same name wins.
             var loaded = model.Sections.SelectMany(s => s.Cells).Select(c => c.Value).OfType<HiggsDisplayValue>()
                 .Where(v => !string.IsNullOrWhiteSpace(v.Key) && v.Raw != null).ToList();
@@ -27,9 +48,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             var user = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase) { ["id"] = values.UserId };
             var session = values.Session.ToDictionary(kv => kv.Key, kv => (object?)kv.Value, StringComparer.OrdinalIgnoreCase);
 
-            return field =>
+            return expression =>
             {
-                if (string.IsNullOrWhiteSpace(field.RenderConditionExpression)) return true;
+                if (string.IsNullOrWhiteSpace(expression)) return true;
                 var scopes = new Dictionary<string, object?>(StringComparer.OrdinalIgnoreCase)
                 {
                     ["Fields"] = Current(fields, loaded),
@@ -38,7 +59,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                     ["User"] = user,
                     ["Session"] = session,
                 };
-                return !RuleEvaluator.TryEvaluate(field.RenderConditionExpression, scopes, out var shown, out _) || shown;
+                return !RuleEvaluator.TryEvaluate(expression, scopes, out var shown, out _) || shown;
             };
         }
 

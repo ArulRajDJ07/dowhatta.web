@@ -31,6 +31,8 @@ namespace Higgs.Blazor.Common
         public string? Key { get; set; }
         /// <summary>The loaded value as text, before formatting (null when there is no record or no value).</summary>
         public string? Raw { get; set; }
+        /// <summary>The field's render condition: a label or link whose condition is false is left out of the page.</summary>
+        public string? RenderConditionExpression { get; set; }
     }
 
     /// <summary>
