@@ -1,0 +1,192 @@
+@using DoWhatta.Web.Platform.Service.Runtime
+@inject IRuntimeChat Chat
+@inject IRuntimeSession RuntimeSession
+@implements IDisposable
+
+@* The chat assistant, for every product whose metadata turns it on (app.chat in the product's settings; the API answers per person).
+   Without that setting nothing is drawn. The model is called by the API, never from here. Text is shown as plain text (never HTML).
+   A save the assistant prepares is shown in full with Confirm and Cancel; only Confirm saves. *@
+
+@if (_config is { Enabled: true } && Visible)
+{
+    @if (!_open)
+    {
+        <button type="button" class="rchat-fab" aria-label="@("Open " + Name)" @onclick="OpenAsync">
+            <i class="fas fa-comment-dots" aria-hidden="true"></i>
+        </button>
+    }
+    else
+    {
+        <section class="rchat-sheet" role="dialog" aria-label="@Name">
+            <header class="rchat-head">
+                <div class="rchat-title"><i class="fas fa-comment-dots" aria-hidden="true"></i><span>@Name</span></div>
+                <button type="button" class="rchat-close" aria-label="Close chat" @onclick="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
+            </header>
+
+            <div class="rchat-scroll">
+                <div class="rchat-list">
+                    @if (!string.IsNullOrWhiteSpace(_config.Welcome))
+                    {
+                        <div class="rchat-bubble rchat-bot">@_config.Welcome</div>
+                    }
+                    @foreach (var item in _items)
+                    {
+                        <div class="rchat-bubble @(item.Role == "user" ? "rchat-me" : "rchat-bot")">@item.Text</div>
+                        @foreach (var p in item.Pending)
+                        {
+                            <div class="rchat-card" data-state="@p.State">
+                                <div class="rchat-card-title">@p.Pending.Title</div>
+                                <div class="rchat-card-note">Please check this. Nothing is saved until you press Confirm.</div>
+                                <dl class="rchat-rows">
+                                    @foreach (var (label, text) in p.Pending.Rows())
+                                    {
+                                        <dt>@label</dt>
+                                        <dd>@text</dd>
+                                    }
+                                </dl>
+                                @if (p.State == PendingState.Waiting || p.State == PendingState.Saving)
+                                {
+                                    <div class="rchat-actions">
+                                        <button type="button" class="rchat-btn rchat-ghost" disabled="@(p.State == PendingState.Saving)" @onclick="() => Cancel(p)">Cancel</button>
+                                        <button type="button" class="rchat-btn rchat-primary" disabled="@(p.State == PendingState.Saving)" @onclick="() => ConfirmAsync(p)">@(p.State == PendingState.Saving ? "Saving…" : "Confirm")</button>
+                                    </div>
+                                }
+                                else
+                                {
+                                    <div class="rchat-result" role="status">@p.Result</div>
+                                }
+                            </div>
+                        }
+                    }
+                    @if (_busy)
+                    {
+                        <div class="rchat-bubble rchat-bot rchat-typing" role="status" aria-label="Thinking"><span></span><span></span><span></span></div>
+                    }
+                </div>
+            </div>
+
+            @if (_items.Count == 0 && _config.Suggestions.Count > 0)
+            {
+                <div class="rchat-chips">
+                    @foreach (var s in _config.Suggestions)
+                    {
+                        <button type="button" class="rchat-chip" @onclick="() => SendAsync(s)">@s</button>
+                    }
+                </div>
+            }
+
+            <form class="rchat-input" @onsubmit="() => SendAsync(_draft)" @onsubmit:preventDefault="true">
+                <input type="text" @bind="_draft" @bind:event="oninput" maxlength="@MaxChars" autocomplete="off" enterkeyhint="send"
+                       placeholder="@(string.IsNullOrWhiteSpace(_config.Placeholder) ? "Type a message" : _config.Placeholder)" aria-label="Message" />
+                <button type="submit" class="rchat-send" aria-label="Send" disabled="@(_busy || string.IsNullOrWhiteSpace(_draft))"><i class="fas fa-paper-plane" aria-hidden="true"></i></button>
+            </form>
+        </section>
+    }
+}
+
+@code {
+    /// <summary>False on a full-screen flow step (sign-up, onboarding), where the header and footer are hidden too.</summary>
+    [Parameter] public bool Visible { get; set; } = true;
+
+    private const int MaxChars = 2000;
+    private const int KeepMessages = 20;     // the API keeps its own limit too
+
+    private enum PendingState { Waiting, Saving, Saved, Cancelled, Failed }
+    private sealed class PendingItem { public RuntimeChatPending Pending = default!; public PendingState State; public string Result = ""; }
+    private sealed class Item { public string Role = ""; public string Text = ""; public List<PendingItem> Pending = new(); }
+
+    private readonly List<Item> _items = new();
+    private RuntimeChatConfig? _config;
+    private bool _open, _busy, _asked;
+    private string _draft = "";
+
+    private string Name => string.IsNullOrWhiteSpace(_config?.Name) ? "Assistant" : _config!.Name;
+
+    protected override void OnInitialized() => RuntimeSession.Changed += OnSessionChanged;
+    public void Dispose() => RuntimeSession.Changed -= OnSessionChanged;
+
+    protected override Task OnInitializedAsync() => LoadConfigAsync();
+
+    private void OnSessionChanged() => _ = InvokeAsync(LoadConfigAsync);
+
+    // Asked once the person is signed in (the session has loaded).
+    private async Task LoadConfigAsync()
+    {
+        if (_asked || RuntimeSession.ViewOf("Mobile") is null) return;
+        try
+        {
+            _config = await Chat.GetConfigAsync();
+            _asked = _config.Enabled;     // not on, or not reachable: the next session change asks again (the service remembers a plain "no chat")
+        }
+        catch (Exception) { _asked = false; }
+        StateHasChanged();
+    }
+
+    private Task OpenAsync() { _open = true; return Task.CompletedTask; }
+    private void Close() => _open = false;
+
+    private async Task SendAsync(string text)
+    {
+        text = (text ?? "").Trim();
+        if (_busy || text.Length == 0) return;
+        if (text.Length > MaxChars) text = text[..MaxChars];
+        _draft = "";
+        _items.Add(new Item { Role = "user", Text = text });
+        _busy = true;
+        StateHasChanged();
+        RuntimeChatReply reply;
+        try { reply = await Chat.SendAsync(History()); }
+        catch (Exception) { reply = new RuntimeChatReply("error", RuntimeChat.Unreachable, null, null); }
+        var item = new Item { Role = "assistant", Text = Said(reply) };
+        foreach (var p in reply.Pending ?? new()) item.Pending.Add(new PendingItem { Pending = p });
+        _items.Add(item);
+        _busy = false;
+    }
+
+    // A polite line for every outcome; "busy" says when to come back.
+    private static string Said(RuntimeChatReply r)
+    {
+        if (!string.IsNullOrWhiteSpace(r.Reply)) return r.Status == "busy" && r.RetryAfterSeconds is > 0 && !r.Reply.Contains("minute")
+            ? $"{r.Reply} Please try again in about {Math.Max(1, (r.RetryAfterSeconds.Value + 59) / 60)} minute(s)." : r.Reply;
+        return r.Status switch
+        {
+            "busy" => "You've sent a lot of messages. Please try again a little later.",
+            "unavailable" => "The assistant isn't available right now.",
+            "ok" => "",
+            _ => RuntimeChat.Unreachable
+        };
+    }
+
+    // Only plain text goes to the API: the conversation so far, the last few messages.
+    private List<RuntimeChatMessage> History()
+        => _items.Where(i => !string.IsNullOrWhiteSpace(i.Text)).Select(i => new RuntimeChatMessage(i.Role, i.Text)).TakeLast(KeepMessages).ToList();
+
+    private async Task ConfirmAsync(PendingItem p)
+    {
+        if (p.State != PendingState.Waiting) return;     // a second tap while saving does nothing
+        p.State = PendingState.Saving;
+        StateHasChanged();
+        RuntimeChatConfirmReply result;
+        try { result = await Chat.ConfirmAsync(p.Pending); }
+        catch (Exception) { result = new RuntimeChatConfirmReply("error", "It could not be saved. Please try again."); }
+        if (result.Status == "done")
+        {
+            p.State = PendingState.Saved;
+            p.Result = result.Message;
+            _items.Add(new Item { Role = "assistant", Text = $"Saved: {p.Pending.Title}." });   // so the next question knows it is done
+        }
+        else
+        {
+            p.State = PendingState.Failed;
+            p.Result = result.Message;
+        }
+    }
+
+    private void Cancel(PendingItem p)
+    {
+        if (p.State != PendingState.Waiting) return;
+        p.State = PendingState.Cancelled;
+        p.Result = "Cancelled. Nothing was saved.";
+        _items.Add(new Item { Role = "assistant", Text = $"Cancelled: {p.Pending.Title}. Nothing was saved." });
+    }
+}

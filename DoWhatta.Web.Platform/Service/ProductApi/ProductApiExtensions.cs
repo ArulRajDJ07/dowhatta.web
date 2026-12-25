@@ -48,6 +48,8 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
             services.AddScoped<Higgs.Blazor.Common.IHiggsFileImages, Runtime.RuntimeFileImages>();
             // Name and picture of the signed-in user, for products whose header shows a profile picture.
             services.AddScoped<Runtime.IRuntimeProfile, Runtime.RuntimeProfile>();
+            // The chat assistant (a product turns it on in its metadata; the API says whether it is on for this person).
+            services.AddScoped<Runtime.IRuntimeChat, Runtime.RuntimeChat>();
             // Dates and times on pages are shown in this zone (an IANA or Windows id); India Standard Time by default.
             if (Runtime.RuntimeDisplayFormat.FindZone(configuration["DoWhattaRuntime:DisplayTimeZone"]) is { } zone)
                 Runtime.RuntimeDisplayFormat.Zone = zone;

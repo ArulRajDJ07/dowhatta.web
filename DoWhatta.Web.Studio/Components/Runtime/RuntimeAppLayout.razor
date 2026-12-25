@@ -131,6 +131,9 @@
     </Footer>
 </HiggsMasterPage>
 
+@* The chat assistant: drawn only when the product's metadata turns it on for this person (app.chat). *@
+<RuntimeChatPanel Visible="@AppStateService.IsHeaderVisible" />
+
 @code {
     // The footer's words under its icons: DoWhattaRuntime:FooterLabels (true or false) when the configuration sets it, else the
     // product's own setting (ProductModule.FooterLabels, on unless a product turns it off).
