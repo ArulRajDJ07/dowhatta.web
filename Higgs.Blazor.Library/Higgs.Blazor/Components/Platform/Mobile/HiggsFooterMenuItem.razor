@@ -1,10 +1,15 @@
-﻿
-<div class="@GetCss()" @onclick="HandleClick">
+
+<div class="@GetCss()" @onclick="HandleClick" title="@(ShowName ? null : Name)">
     <i class="@Icon"></i>
 
-    @if (!string.IsNullOrEmpty(Name))
+    @if (!string.IsNullOrEmpty(Name) && ShowName)
     {
         <span>@Name</span>
+    }
+    else if (!string.IsNullOrEmpty(Name))
+    {
+        @* Icon only: the name is still there for screen readers and as a tooltip. *@
+        <span class="visually-hidden">@Name</span>
     }
 
     @if (!string.IsNullOrEmpty(Badge))
@@ -21,6 +26,8 @@
     [Parameter] public string? Badge { get; set; }
     [Parameter] public object? Navigate { get; set; }
     [Parameter] public bool IsActive { get; set; }
+    /// <summary>Show the name under the icon (the default); false draws the icon alone, with the name kept for screen readers.</summary>
+    [Parameter] public bool ShowName { get; set; } = true;
 
     private string GetCss() => IsActive ? "active-nav konnect-footer-item" : "konnect-footer-item";
 
@@ -56,6 +63,7 @@
         transition: all 0.2s ease;
     }
 
+    .konnect-footer-item span.visually-hidden { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0,0,0,0) !important; white-space: nowrap !important; border: 0 !important; }
     .konnect-footer-item span {
         margin-top: 0;
         font-size: 11px;
