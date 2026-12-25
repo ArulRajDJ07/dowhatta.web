@@ -9,6 +9,12 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     {
         /// <summary>The signed-in user's name and profile picture (file id), or null when the API has none or can't be reached.</summary>
         Task<RuntimeProfileInfo?> GetAsync(CancellationToken cancellationToken = default);
+
+        /// <summary>Drops the kept profile (after a save that may have changed the name or picture); the header asks again.</summary>
+        void Forget();
+
+        /// <summary>Raised by Forget, so the header can read the profile again.</summary>
+        event Action? Forgotten;
     }
 
     /// <summary>
@@ -36,6 +42,14 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             _kept = result.Value;
             _keptAt = _now();
             return _kept;
+        }
+
+        public event Action? Forgotten;
+
+        public void Forget()
+        {
+            _kept = null;
+            Forgotten?.Invoke();
         }
     }
 }

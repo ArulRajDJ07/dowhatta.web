@@ -67,4 +67,14 @@ public class RuntimeMapPinsTests
         var pin = Assert.Single(pins);
         Assert.Equal(("Palm Grove", "Bengaluru", 12.9, 77.6), (pin.Title, pin.Subtitle, pin.Latitude, pin.Longitude));
     }
+
+    [Fact]
+    public void One_record_bound_as_a_list_is_one_pin_and_no_record_is_none()
+    {
+        var map = new HiggsField { FieldType = HiggsFieldType.Map, EntityFieldName = "Map" };
+        var pins = RuntimeMapPins.For(Parse("""{"latitude":13.0827,"longitude":80.2707,"accuracyMeters":12}"""), map, Array.Empty<HiggsField>());
+        Assert.Single(pins);
+        Assert.Equal((13.0827, 80.2707), (pins[0].Latitude, pins[0].Longitude));
+        Assert.Empty(RuntimeMapPins.For(Parse("null"), map, Array.Empty<HiggsField>()));
+    }
 }
