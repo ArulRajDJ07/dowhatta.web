@@ -198,6 +198,9 @@
     private void Open(string? href) { if (href != null) Nav.NavigateTo(href); }
 
     private string? HrefOf(int i) => i < Section.ItemHrefs.Count ? Section.ItemHrefs[i] : null;
+    // A blank title (no value, or the dash for one) shows the section's untitled text when the metadata gives one.
+    private string? CardTitle(string? text) => (string.IsNullOrWhiteSpace(text) || text == "\u2014") && Section.UntitledText is { } untitled ? untitled : text;
+
     private List<HiggsItemAction> ActionsOf(int i) => i < Section.ItemActions.Count ? Section.ItemActions[i] : new();
 
     // A row action's colour: the theme's green or red for a "success" or "danger" style, else the highlight.
@@ -291,7 +294,7 @@
         var meta = string.Join(" • ", rest.Skip(1).Where(v => !inLines.Contains(v.Key ?? "")).Select(v => v.Text).Where(t => !string.IsNullOrWhiteSpace(t) && t != "\u2014"));
         // A progress value (a ProgressBar field the record holds) is drawn as a thin bar on the card.
         var bar = values.FirstOrDefault(v => v.FieldType == HiggsFieldType.ProgressBar && v.Text != null && v.Text != "\u2014");
-        <HiggsItemCard Label="@label" Title="@rest.FirstOrDefault()?.Text" Meta="@meta" Lines="@lines" Progress="@(bar?.Percent)" ProgressLabel="@bar?.Label" StatusText="@status?.Text" StatusTone="@status?.Tone" Href="@HrefOf(i)" PhotoFileId="@photoId">
+        <HiggsItemCard Label="@label" Title="@CardTitle(rest.FirstOrDefault()?.Text)" Meta="@meta" Lines="@lines" Progress="@(bar?.Percent)" ProgressLabel="@bar?.Label" StatusText="@status?.Text" StatusTone="@status?.Tone" Href="@HrefOf(i)" PhotoFileId="@photoId">
             @ItemButtons(i)
         </HiggsItemCard>
     };
