@@ -28,6 +28,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         public bool? Search { get; private init; }
         /// <summary>What an empty list says, from metadata ("list.emptyText"), or null for the default.</summary>
         public string? EmptyText { get; private init; }
+
+        /// <summary>What a card shows in place of a blank title (list.untitledText), e.g. "Name not added yet"; null keeps the dash.</summary>
+        public string? UntitledText { get; private init; }
         /// <summary>Show the Refresh button: true / false from metadata ("list.refresh"), or null for the default (shown for loaded lists).</summary>
         public bool? Refresh { get; private init; }
         /// <summary>A link beside the list's title to its full page ("list.viewAll": {"label","route"}); the label defaults to "View all".</summary>
@@ -157,7 +160,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                         if (Str(a, "url") is not { } url || Str(a, "label") is not { } label || !Methods.Contains(method)) continue;
                         var hide = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
                         if (RuntimePageBuilder.Lookup(a, "hideWhen") is { ValueKind: JsonValueKind.Object } h)
-                            foreach (var p in h.EnumerateObject()) hide[p.Name] = Text(p.Value) ?? "";
+                            foreach (var p in h.EnumerateObject())   // one value, or a list of values (any of them hides the button)
+                                hide[p.Name] = p.Value.ValueKind == JsonValueKind.Array ? string.Join("\n", p.Value.EnumerateArray().Select(v => Text(v) ?? "")) : Text(p.Value) ?? "";
                         actions.Add(new RowAction(Str(a, "key") ?? $"action{i}", label, method.ToUpperInvariant(), url,
                             RuntimePageBuilder.Lookup(a, "body")?.Clone(), Str(a, "confirm"), hide,
                             Str(a, "style") is { } style && Styles.Contains(style) ? style.ToLowerInvariant() : null));
@@ -171,8 +175,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 var viewLabel = viewAll is { ValueKind: JsonValueKind.Object } vl ? Str(vl, "label") : null;
                 var viewButton = viewAll is { ValueKind: JsonValueKind.Object } vs && string.Equals(Str(vs, "style"), "button", StringComparison.OrdinalIgnoreCase);
                 var empty = RuntimePageBuilder.Lookup(root, "list.emptyText") is { ValueKind: JsonValueKind.String } e && !string.IsNullOrWhiteSpace(e.GetString()) ? e.GetString()!.Trim() : null;
+                var untitled = RuntimePageBuilder.Lookup(root, "list.untitledText") is { ValueKind: JsonValueKind.String } ut && !string.IsNullOrWhiteSpace(ut.GetString()) ? ut.GetString()!.Trim() : null;
                 var tabs = ParseTabs(root);
-                return new RuntimeListRules { RowRoute = route, Tabs = tabs, Filters = ParseFilters(root), Lines = ParseLines(root), Actions = actions, Search = search, EmptyText = empty, Refresh = refresh, ViewAllRoute = viewRoute, ViewAllLabel = viewRoute == null ? null : viewLabel ?? "View all", ViewAllAsButton = viewRoute != null && viewButton };
+                return new RuntimeListRules { RowRoute = route, Tabs = tabs, Filters = ParseFilters(root), Lines = ParseLines(root), Actions = actions, Search = search, EmptyText = empty, UntitledText = untitled, Refresh = refresh, ViewAllRoute = viewRoute, ViewAllLabel = viewRoute == null ? null : viewLabel ?? "View all", ViewAllAsButton = viewRoute != null && viewButton };
             }
             catch (JsonException) { return None; }
         }
@@ -193,7 +198,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             var result = new List<HiggsItemAction>();
             foreach (var a in Actions)
             {
-                if (a.HideWhen.Any(h => string.Equals(Text(RuntimePageBuilder.Lookup(row, h.Key)), h.Value, StringComparison.OrdinalIgnoreCase))) continue;
+                if (a.HideWhen.Any(h => Text(RuntimePageBuilder.Lookup(row, h.Key)) is { } shown && h.Value.Split('\n').Contains(shown, StringComparer.OrdinalIgnoreCase))) continue;
                 var url = RuntimeUrlTemplate.Resolve(a.Url, rowValues, out _);
                 if (url == null || url.Contains("://") || url.StartsWith("//")) continue;
                 string? body = null;

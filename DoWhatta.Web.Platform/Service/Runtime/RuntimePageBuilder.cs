@@ -126,6 +126,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 result.Columns = fields.Select(f => f.DisplayName).ToList();
                 var rules = RuntimeListRules.Parse(section.WorkflowJson);
                 result.EmptyText = rules.EmptyText ?? DefaultEmptyText(section.EntityName);
+                result.UntitledText = rules.UntitledText;
                 if (!result.MapOnly && bound?.Node is { ValueKind: JsonValueKind.Array } rows)
                 {
                     // Row taps and row buttons from the section's workflow; a view-only page gets no buttons.
@@ -192,6 +193,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                     var href = rules.RowHref(one, values);
                     result.ItemHrefs.Add(href != null && string.Equals(platform, "Portal", StringComparison.OrdinalIgnoreCase) ? href + (href.Contains('?') ? "&" : "?") + "platform=Portal" : href);
                     result.ItemActions.Add(canEdit ? rules.ActionsFor(one, values) : new());
+                    result.UntitledText = rules.UntitledText;
                 }
             }
             return result;
@@ -232,6 +234,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 value.Raw = raw is { ValueKind: JsonValueKind.String } text ? text.GetString()
                     : raw is { ValueKind: JsonValueKind.Number or JsonValueKind.True or JsonValueKind.False } plain ? plain.GetRawText() : null;
                 value.Text = record != null ? RuntimeDisplayFormat.Format(f, raw) : null;
+                // A label with its own fixed text (an explanation) keeps it when the loaded record has no value of that name.
+                if (record != null && raw is null or { ValueKind: JsonValueKind.Null or JsonValueKind.Undefined } && f.FieldType == HiggsFieldType.Label
+                    && !string.IsNullOrWhiteSpace(f.Value) && !f.Value.Contains("{{")) value.Text = f.Value.Trim();
                 // A file or image field holds file ids: they go to the picture, and the text says how many.
                 if (f.FieldType is HiggsFieldType.FileUpload or HiggsFieldType.ImageUpload or HiggsFieldType.Image && record != null)
                 {

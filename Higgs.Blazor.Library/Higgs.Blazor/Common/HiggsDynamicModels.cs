@@ -106,6 +106,9 @@ namespace Higgs.Blazor.Common
         /// <summary>List: shown when there are no records, e.g. "No tasks yet".</summary>
         public string? EmptyText { get; set; }
 
+        /// <summary>Shown as a card's title when its title value is blank (metadata list.untitledText); null shows the usual dash.</summary>
+        public string? UntitledText { get; set; }
+
         /// <summary>Why the section's data couldn't load; shown in the section in place of its content.</summary>
         public string? Error { get; set; }
 
