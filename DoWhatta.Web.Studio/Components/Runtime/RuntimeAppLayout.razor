@@ -16,6 +16,7 @@
 @using DoWhatta.Web.Platform.Service.Runtime
 @inject RetiredPages RetiredPages
 @inject DoWhatta.Web.Studio.Modules.ProductModule Module
+@inject Microsoft.Extensions.Configuration.IConfiguration Configuration
 
 @* The app shell for published pages (/app/...) of every product: header, side menu and footer from the runtime
    session's menu, branded by the product module (ProductModuleRegistry). Made from Konnet's master page. *@
@@ -119,11 +120,11 @@
             <HiggsFooterMenu ProductType="@Module.MobileStyle" OnItemSelected="OnFooterSelected">
                 @foreach (var item in _footer)
                 {
-                    <HiggsFooterMenuItem Name="@item.Name" Icon="@IconOf(item)" Navigate="@Href(item)" IsActive="@IsCurrent(item)" />
+                    <HiggsFooterMenuItem Name="@item.Name" Icon="@IconOf(item)" Navigate="@Href(item)" IsActive="@IsCurrent(item)" ShowName="@FooterLabels" />
                 }
                 @if (_sideGroups.Count > 0)
                 {
-                    <HiggsFooterMenuItem Name="More" Icon="fas fa-bars" Navigate="@MoreKey" IsActive="@AppStateService.IsSidebarVisible" />
+                    <HiggsFooterMenuItem Name="More" Icon="fas fa-bars" Navigate="@MoreKey" IsActive="@AppStateService.IsSidebarVisible" ShowName="@FooterLabels" />
                 }
             </HiggsFooterMenu>
         }
@@ -131,6 +132,10 @@
 </HiggsMasterPage>
 
 @code {
+    // The footer's words under its icons: DoWhattaRuntime:FooterLabels (true or false) when the configuration sets it, else the
+    // product's own setting (ProductModule.FooterLabels, on unless a product turns it off).
+    private bool FooterLabels => Configuration.GetValue<bool?>("DoWhattaRuntime:FooterLabels") ?? Module.FooterLabels;
+
     #region Fields
     // The channel this layout serves (the mobile app).
     private const string Platform = "Mobile";

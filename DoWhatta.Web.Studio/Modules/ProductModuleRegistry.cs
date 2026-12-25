@@ -30,7 +30,8 @@ public sealed record ProductModule(
     bool DesktopSideMenu = false,
     bool DesktopTopBar = false,
     bool ProfileAvatar = false,
-    bool InnerHeaderLogo = false)
+    bool InnerHeaderLogo = false,
+    bool FooterLabels = true)
 {
     public const string DefaultThemeColor = "#667eea";
     public const string DefaultIconPath = "_content/Higgs.Blazor.Theme/img/theappstars-favicon.png";
@@ -54,6 +55,8 @@ public sealed record ProductModule(
     // menu) takes the place of the phone-style header. ProfileAvatar: the header's account button shows the person's picture
     // (GET api/product/profile/me) or their initials. InnerHeaderLogo: on inner pages the phone header keeps the logo, bell and
     // picture next to the back arrow and the page shows its own title. All three are off unless the product turns them on.
+    // FooterLabels: the footer bar shows each item's name under its icon (the default, as before); false shows the icons alone,
+    // with the names kept for screen readers and as tooltips.
 
     /// <summary>The product's key under DoWhattaRuntime:RetiredPages (its code unless set).</summary>
     public string RetiredPagesKey => string.IsNullOrWhiteSpace(RetiredPages) ? Code : RetiredPages;
