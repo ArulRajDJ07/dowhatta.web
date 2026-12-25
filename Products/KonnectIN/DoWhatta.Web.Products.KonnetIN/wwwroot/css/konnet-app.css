@@ -141,3 +141,255 @@
 @media (min-width: 1024px) {
     .higgs-dynamic-page .page-content > .content.mt-0.mb-3 > h1 { font-size: 26px; font-weight: 700; }
 }
+
+
+/* ==========================================================================
+   The deck look (Konnet-app slides 1 to 8), Konnet only: this file loads for Konnet alone.
+   Soft lilac page, Poppins on every text, light titles, thin outline icons, hairline cards,
+   list cards with a round icon or photo, a divider and a solid status label, small buttons,
+   boxed form fields. Nothing here changes a Higgs control; it restyles their classes.
+   ========================================================================== */
+/* ---------- The deck's look (Konnet only): soft lilac page, Poppins, thin lines, small type ---------- */
+:root {
+    --konnet-bg: #F6F2F5;
+    --konnet-card: #FFFFFF;
+    --konnet-line: #EEE8EE;
+    --konnet-text: #1F1D24;
+    --konnet-soft: #77727E;
+    --konnet-faint: #A39EA9;
+    --konnet-shadow: 0 1px 2px rgba(70, 40, 70, .04), 0 6px 18px rgba(70, 40, 70, .05);
+    --konnet-font: "Poppins", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+}
+body:has(.higgs-dynamic-page), body:has(.higgs-dynamic-page) .page-content,
+.page-content:has(.higgs-dynamic-page), .page-content:has(.higgs-dynamic-page) .higgs-dynamic-page,
+.page-content:has(.konnet-admin), .page-content:has(.konnet-admin) .higgs-dynamic-page { background-color: var(--konnet-bg) !important; }
+.higgs-dynamic-page, body:has(.higgs-dynamic-page) .konnect-header, body:has(.higgs-dynamic-page) .konnect-footer { font-family: var(--konnet-font); }
+.higgs-dynamic-page { color: var(--konnet-text); }
+.higgs-dynamic-page .font-700, .higgs-dynamic-page .font-800 { font-weight: 600 !important; }
+
+/* Header: same tint as the page, a small logo, thin icons, a round profile picture. */
+body:has(.higgs-dynamic-page) .konnect-header { background: var(--konnet-bg) !important; box-shadow: none !important; border-bottom: 0 !important; }
+body:has(.higgs-dynamic-page) .konnect-header .header-icon { color: #3B3842; font-size: 19px; }
+body:has(.higgs-dynamic-page) .konnect-header .header-icon[title=Account] { width: 32px; height: 32px; border-radius: 50%; background: #ECE6EC; display: inline-flex; align-items: center; justify-content: center; font-size: 16px; color: #8C8592; }
+body:has(.higgs-dynamic-page) .konnect-header .header-icon img { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; }
+
+/* Bottom bar: white, a hairline on top, small thin icons and small labels. */
+body:has(.higgs-dynamic-page) #footer-menu, body:has(.higgs-dynamic-page) .konnect-footer { background: #fff !important; border-top: 1px solid var(--konnet-line) !important; box-shadow: none !important; }
+body:has(.higgs-dynamic-page) .konnect-footer-item { color: #8D8893 !important; gap: 4px !important; }
+body:has(.higgs-dynamic-page) .konnect-footer-item i { font-size: 19px !important; }
+body:has(.higgs-dynamic-page) .konnect-footer-item span { font-size: 10.5px !important; font-weight: 400 !important; letter-spacing: 0; }
+body:has(.higgs-dynamic-page) .konnect-footer-item.active-nav { color: var(--konnet-red) !important; }
+body:has(.higgs-dynamic-page) .konnect-footer-item.active-nav span { font-weight: 500 !important; }
+
+/* Titles: medium weight, the deck's sizes. */
+.higgs-dynamic-page .page-content > .content.mt-0.mb-3 > h1,
+.higgs-dynamic-page .higgs-greeting-title, .konnet-admin .higgs-greeting-title { font-size: 21px !important; font-weight: 500 !important; letter-spacing: -.01em; color: var(--konnet-text); }
+.higgs-dynamic-page .higgs-greeting-subtitle { font-size: 13px; color: var(--konnet-soft); }
+.higgs-dynamic-page h2, .higgs-dynamic-page .higgs-cards h2, .konnet-admin h2, .konnet-admin .higgs-cards h2 { font-size: 15.5px !important; font-weight: 500 !important; color: var(--konnet-text); letter-spacing: -.005em; }
+.higgs-dynamic-page .higgs-section { margin-bottom: 4px; }
+
+/* A section's Refresh: a small grey link at the right of its title, not an outlined red button. */
+.higgs-dynamic-page .higgs-cards > .d-flex:first-child > .btn.btn-xs:not(.higgs-section-link-button),
+.higgs-dynamic-page .card .content > .d-flex:first-child > .btn.btn-xs:not(.higgs-section-link-button) {
+    background: transparent !important; border: 0 !important; color: var(--konnet-faint) !important; font-size: 12px !important; font-weight: 400 !important; padding: 2px 0 2px 8px !important; box-shadow: none !important; }
+.higgs-dynamic-page .higgs-cards > .d-flex:first-child > .btn.btn-xs:not(.higgs-section-link-button)::after,
+.higgs-dynamic-page .card .content > .d-flex:first-child > .btn.btn-xs:not(.higgs-section-link-button)::after { content: "\203A"; margin-left: 6px; font-size: 15px; line-height: 1; }
+
+/* Cards: white, a hairline, a faint shadow, 12px corners. */
+.higgs-dynamic-page .card.card-style:not(.higgs-highlight), .higgs-dynamic-page .higgs-item-card, .konnet-admin .higgs-item-card {
+    border: 1px solid var(--konnet-line) !important; border-radius: 12px !important; box-shadow: var(--konnet-shadow) !important; background: var(--konnet-card); }
+.higgs-dynamic-page .higgs-item-card { margin-bottom: 10px; }
+.higgs-dynamic-page .higgs-item-card .content { margin: 12px 14px !important; }
+.higgs-dynamic-page .higgs-item-card-title, .konnet-admin .higgs-item-card-title { font-size: 14.5px !important; font-weight: 500 !important; color: var(--konnet-text); line-height: 1.35; }
+.higgs-dynamic-page .higgs-item-card-meta, .konnet-admin .higgs-item-card-meta { font-size: 12px !important; color: var(--konnet-soft) !important; line-height: 1.5; margin-top: 2px !important; }
+.higgs-dynamic-page .higgs-status-badge, .konnet-admin .higgs-status-badge { font-size: 11px !important; font-weight: 500; padding: 3px 9px !important; border-radius: 6px !important; }
+.higgs-dynamic-page .higgs-status-badge.higgs-tone-info { background: #EAF1FE; color: #2F6FEB; }
+
+/* Lists on one card (panels): rows split by hairlines. */
+.konnet-panel .higgs-cards { border: 1px solid var(--konnet-line); box-shadow: var(--konnet-shadow) !important; padding: 14px 0 2px !important; }
+.higgs-dynamic-page .konnet-panel .higgs-cards .card.card-style.higgs-item-card { border: 0 !important; border-top: 1px solid var(--konnet-line) !important; box-shadow: none !important; border-radius: 0 !important; margin: 0 !important; }
+
+/* Search boxes and inputs: white, hairline, rounded. */
+.higgs-dynamic-page input[type=search], .konnet-admin input[type=search] { height: 40px; border-radius: 10px !important; border: 1px solid var(--konnet-line) !important; background: #fff !important; font-size: 13px !important; box-shadow: none !important; }
+
+/* Buttons on rows: small and flat. */
+.higgs-dynamic-page .higgs-item-card .btn.btn-s, .konnet-approve-rows .higgs-item-card .btn { padding: 5px 13px !important; font-size: 12px !important; font-weight: 500 !important; border-radius: 6px !important; line-height: 1.5 !important; height: auto !important; box-shadow: none !important; }
+.higgs-dynamic-page .higgs-action-success { background: #2FA84F !important; }
+.higgs-dynamic-page .higgs-action-danger { background: #D63A3A !important; }
+
+/* Tiles (Admin's partner counts): compact white cards, a small icon, the label and the count close together. */
+.konnet-stat-tiles .higgs-tiles-grid { gap: 10px !important; }
+.konnet-stat-tiles .higgs-action-tile { padding: 12px 12px 12px 13px !important; border: 1px solid var(--konnet-line); box-shadow: var(--konnet-shadow) !important; gap: 8px 10px !important; grid-template-columns: 30px minmax(0, 1fr) 8px !important; }
+.konnet-stat-tiles .higgs-action-tile-icon { width: 30px !important; height: 30px !important; border-radius: 8px !important; font-size: 13px !important; }
+.konnet-stat-tiles .higgs-action-tile-title { font-size: 13px !important; font-weight: 400 !important; color: #3B3842; }
+.konnet-stat-tiles .higgs-action-tile-note { font-size: 20px !important; font-weight: 500 !important; }
+.konnet-stat-tiles .higgs-action-tile::after { font-size: 16px !important; color: #C3BEC8 !important; }
+.konnet-stat-tiles .higgs-tiles-grid > :nth-child(2n) .higgs-action-tile, .konnet-stat-tiles .higgs-tiles-grid > :nth-child(2n).higgs-action-tile {
+    background: linear-gradient(105deg, #fff 52%, #FDEEEA 100%) !important; }
+
+/* Activity numbers: medium, not bold; the progress bar thin. */
+.konnet-activity .card .row p.font-26, .konnet-activity .card .row p.font-14 { font-size: 20px !important; font-weight: 500 !important; }
+.konnet-activity .card .row p.font-12 { color: var(--konnet-soft); }
+.konnet-activity .progress { height: 5px !important; }
+
+/* The deck's larger, lighter titles and taller stat tiles. */
+.higgs-dynamic-page .page-content > .content.mt-0.mb-3 > h1,
+.higgs-dynamic-page .higgs-greeting-title, .konnet-admin .higgs-greeting-title { font-size: 23px !important; font-weight: 500 !important; }
+.higgs-dynamic-page h2, .higgs-dynamic-page .higgs-cards h2, .konnet-admin h2, .konnet-admin .higgs-cards h2 { font-size: 17px !important; }
+.konnet-stat-tiles .higgs-action-tile { min-height: 96px !important; padding: 14px !important; align-content: space-between; grid-template-columns: 32px minmax(0, 1fr) 8px !important; }
+.konnet-stat-tiles .higgs-action-tile-icon { width: 32px !important; height: 32px !important; }
+.konnet-stat-tiles .higgs-action-tile-title { font-size: 13.5px !important; line-height: 1.3 !important; }
+.konnet-stat-tiles .higgs-action-tile-note { font-size: 22px !important; }
+
+/* Forms: the label above a white box with a hairline, as on the deck's Add Apartment; required fields get a red star. */
+.higgs-dynamic-page .input-style.input-style-1 { display: flex; flex-direction: column; margin-bottom: 14px !important; }
+.higgs-dynamic-page .input-style.input-style-1 > label { order: -1; position: static !important; transform: none !important; opacity: 1 !important; display: block !important;
+    font-size: 12.5px !important; font-weight: 500 !important; color: #3B3842 !important; background: transparent !important; padding: 0 !important; margin: 0 0 6px !important;
+    height: auto !important; line-height: 1.35 !important; top: auto !important; left: auto !important; }
+.higgs-dynamic-page .input-style.input-required > label::after { content: " *"; color: var(--konnet-red); }
+.higgs-dynamic-page .input-style.input-style-1 > em { display: none !important; }
+.higgs-dynamic-page .input-style.input-style-1 input.form-control, .higgs-dynamic-page .input-style.input-style-1 select, .higgs-dynamic-page .input-style.input-style-1 select.form-control {
+    height: 42px !important; line-height: 40px; border: 1px solid #E6E0E7 !important; border-radius: 9px !important; background-color: #fff !important; padding: 0 12px !important; font-size: 13.5px !important; color: var(--konnet-text) !important; box-shadow: none !important; }
+.higgs-dynamic-page .input-style.input-style-1 textarea.form-control { border: 1px solid #E6E0E7 !important; border-radius: 9px !important; background: #fff !important; padding: 10px 12px !important; font-size: 13.5px !important; min-height: 84px; height: auto !important; line-height: 1.5 !important; }
+.higgs-dynamic-page .input-style.input-style-1 input.form-control:focus, .higgs-dynamic-page .input-style.input-style-1 textarea.form-control:focus, .higgs-dynamic-page .input-style.input-style-1 select:focus { border-color: #E9A3AA !important; }
+.higgs-dynamic-page .input-style.input-style-1 > i.fa { top: auto !important; bottom: 13px !important; }
+.higgs-dynamic-page .input-style.input-style-1 input::placeholder, .higgs-dynamic-page .input-style.input-style-1 textarea::placeholder { color: #B3ADB8; }
+.higgs-dynamic-page .input-style.input-style-1 > .text-end { order: 5; }
+
+/* Field Partner home tiles: compact grey-pink squares, the icon in a small white box, a small label. */
+.higgs-dynamic-page .higgs-tiles:not(.konnet-stat-tiles .higgs-tiles) .higgs-action-tile { aspect-ratio: auto !important; height: auto !important; min-height: 86px !important; padding: 12px 8px !important; background: #F1ECEF !important; border-radius: 12px !important; gap: 6px; }
+.higgs-dynamic-page .higgs-tiles:not(.konnet-stat-tiles .higgs-tiles) .higgs-action-tile-icon { width: 34px !important; height: 34px !important; border-radius: 9px !important; font-size: 15px !important; }
+.higgs-dynamic-page .higgs-tiles:not(.konnet-stat-tiles .higgs-tiles) .higgs-action-tile-title { font-size: 12.5px !important; font-weight: 500 !important; }
+.higgs-dynamic-page .higgs-tiles:not(.konnet-stat-tiles .higgs-tiles) .higgs-action-tile-note { font-size: 11px !important; }
+.higgs-dynamic-page .higgs-tiles-grid { gap: 10px !important; }
+
+/* Tabs: the selected one dark, the others white with a hairline, as on the deck's My Tasks. */
+body .higgs-dynamic-page { --higgs-tab-active-bg: #1F1D24; --higgs-tab-active-color: #fff; }
+
+/* Switches: green when on. */
+.higgs-dynamic-page .form-check-input:checked, .higgs-dynamic-page input[type=checkbox].ios-input:checked + label, .higgs-dynamic-page .form-switch .form-check-input:checked { background-color: #34A853 !important; border-color: #34A853 !important; }
+
+/* The dark progress card keeps its colours. */
+.higgs-dynamic-page .higgs-highlight { border: 0 !important; }
+
+/* Poppins everywhere, softer action colours, the solid Add button and deck-style list cards. */
+/* Poppins on every text element of a page (the theme sets its own fonts on headings, paragraphs and inputs). */
+.higgs-dynamic-page :is(h1, h2, h3, h4, h5, h6, p, span, a, button, input, select, textarea, label, small, legend, em, strong, li, td, th, div),
+body:has(.higgs-dynamic-page) .konnect-footer :is(span, div), body:has(.higgs-dynamic-page) .konnect-header :is(span, div) { font-family: var(--konnet-font) !important; }
+.higgs-dynamic-page h2.font-700, .higgs-dynamic-page h2.font-600 { font-weight: 500 !important; }
+
+/* Approve and Reject: the deck's softer green and red. */
+.higgs-dynamic-page .btn.higgs-action-success { background: #43B567 !important; }
+.higgs-dynamic-page .btn.higgs-action-danger { background: #D9534F !important; }
+
+/* Activity card: less space above its title. */
+.higgs-dynamic-page .konnet-activity .card.card-style > .content { margin: 14px 16px 12px !important; }
+.higgs-dynamic-page .konnet-activity .card.card-style { margin-top: 0 !important; }
+
+/* The list's Add button: solid Konnet red, not the gradient. */
+.higgs-dynamic-page .btn.higgs-section-link-button, .higgs-dynamic-page .higgs-section-link-button.bg-highlight { background: var(--konnet-red) !important; background-image: none !important; border-radius: 8px !important; font-weight: 500 !important; }
+
+/* List cards as on the deck: a round coloured icon (or the photo) at the left, the name and details, an arrow when the card opens a page,
+   then a hairline and a second row with the details and a solid status label. */
+.higgs-dynamic-page .higgs-item-card .content > .d-flex.align-items-center.gap-2,
+.higgs-dynamic-page .higgs-item-card .content > a > .d-flex.align-items-center.gap-2 {
+    display: grid !important; grid-template-columns: 38px minmax(0, 1fr) auto; grid-template-areas: "pic title go" "meta meta badge"; align-items: center; column-gap: 12px; row-gap: 0; }
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2 > .flex-grow-1 { display: contents; }
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2 > img,
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2 > .higgs-file-image,
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2 > picture { grid-area: pic; width: 38px !important; height: 38px !important; border-radius: 50% !important; object-fit: cover; }
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2:not(:has(> img, > .higgs-file-image, > picture))::before {
+    content: ""; grid-area: pic; width: 38px; height: 38px; border-radius: 50%; background: #F1ECF3 var(--konnet-pic) center / 18px no-repeat; }
+.higgs-dynamic-page .higgs-item-card .higgs-item-card-title { grid-row: 1; grid-column: 2; }
+.higgs-dynamic-page .higgs-item-card .higgs-item-card-title .higgs-status-dot { display: none !important; }
+.higgs-dynamic-page .higgs-item-card .higgs-item-card-meta { grid-area: meta; margin-top: 10px !important; padding-top: 9px; border-top: 1px solid var(--konnet-line); }
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2 > .higgs-status-badge { grid-area: badge; margin-top: 10px; padding-top: 9px !important; padding-bottom: 4px !important; align-self: stretch; display: flex; align-items: center; justify-self: end;
+    border-top: 1px solid var(--konnet-line); border-radius: 0 !important; background: transparent !important; padding-left: 0 !important; padding-right: 0 !important; }
+.higgs-dynamic-page .higgs-item-card .content > a > .d-flex.align-items-center.gap-2::after { content: "\203A"; grid-area: go; color: #B9B3BE; font-size: 20px; line-height: 1; padding-left: 4px; }
+/* A card with nothing under its title keeps one row. */
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2:not(:has(.higgs-item-card-meta)):not(:has(.higgs-status-badge)) { grid-template-areas: "pic title go"; }
+/* The round icon follows the record's status. */
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2:has(.higgs-tone-success)::before { background-color: #E5F5EA; }
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2:has(.higgs-tone-warning)::before { background-color: #FFF0E3; }
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2:has(.higgs-tone-danger)::before { background-color: #FDE9EA; }
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2:has(.higgs-tone-info)::before { background-color: #E8F0FE; }
+/* Empty-list cards stay plain. */
+.higgs-dynamic-page .higgs-item-card .text-center.py-3 { padding: 8px 0 !important; }
+
+/* List cards: the second row under a divider and the solid status label. */
+.higgs-dynamic-page .higgs-item-card .content > .d-flex.align-items-center.gap-2,
+.higgs-dynamic-page .higgs-item-card .content > a > .d-flex.align-items-center.gap-2 { column-gap: 0 !important; grid-template-columns: 50px minmax(0, 1fr) auto !important; }
+.higgs-dynamic-page .higgs-item-card .higgs-item-card-meta { grid-row: 2 !important; grid-column: 1 / -1 !important; }
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2 > .higgs-status-badge { grid-row: 2 !important; grid-column: 3 !important; align-self: center !important; margin-top: 19px !important;
+    border-top: 0 !important; padding: 3px 9px !important; border-radius: 6px !important; color: #fff !important; font-weight: 500 !important; }
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2 > .higgs-status-badge.higgs-tone-success { background: #34A853 !important; }
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2 > .higgs-status-badge.higgs-tone-warning { background: #F08A24 !important; }
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2 > .higgs-status-badge.higgs-tone-danger { background: #E0474C !important; }
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2 > .higgs-status-badge.higgs-tone-info { background: #3A78E0 !important; }
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2 > .higgs-status-badge.higgs-tone-neutral, .higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2 > .higgs-status-badge.higgs-tone-secondary { background: #8D8893 !important; }
+.higgs-dynamic-page .higgs-item-card .higgs-status-badge .higgs-status-dot, .higgs-dynamic-page .higgs-item-card .higgs-status-badge::before { display: none !important; }
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2:not(:has(> img, > .higgs-file-image, > picture))::before { background-size: 19px !important; }
+/* Approve rows on a panel: no picture, no divider, as on the deck. */
+.higgs-dynamic-page .konnet-panel .higgs-item-card:has(.btn) .d-flex.align-items-center.gap-2 { display: flex !important; }
+.higgs-dynamic-page .konnet-panel .higgs-item-card:has(.btn) .d-flex.align-items-center.gap-2 > .flex-grow-1 { display: block !important; }
+.higgs-dynamic-page .konnet-panel .higgs-item-card:has(.btn) .d-flex.align-items-center.gap-2::before { display: none !important; }
+.higgs-dynamic-page .konnet-panel .higgs-item-card:has(.btn) .higgs-item-card-meta { border-top: 0 !important; margin-top: 2px !important; padding: 0 !important; }
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2:has(> .higgs-status-badge) > .flex-grow-1 > .higgs-item-card-meta { padding-right: 96px; }
+
+/* The Add button, plain-record panels as separate cards, and the header avatar. */
+/* The list's Add button: solid Konnet red, beating the product's gradient rule. */
+body .higgs-dynamic-page .higgs-section .higgs-cards a.btn.higgs-section-link-button { background: #E63946 !important; background-image: none !important; box-shadow: none !important; border: 0 !important; border-radius: 8px !important; font-weight: 500 !important; font-size: 12.5px !important; padding: 6px 12px !important; }
+/* A panel of plain records (no buttons on its rows) shows each record as its own card, as the deck's Field Partners list. */
+.higgs-dynamic-page .konnet-panel .higgs-cards:not(:has(.higgs-item-card .btn)):has(.higgs-item-card) { background: transparent !important; border: 0 !important; box-shadow: none !important; padding: 0 !important; }
+.higgs-dynamic-page .konnet-panel .higgs-cards:not(:has(.higgs-item-card .btn)) > .d-flex:first-child { padding-left: 0 !important; padding-right: 0 !important; }
+.higgs-dynamic-page .konnet-panel .higgs-cards:not(:has(.higgs-item-card .btn)) > input { margin-left: 0 !important; margin-right: 0 !important; }
+.higgs-dynamic-page .konnet-panel .higgs-cards:not(:has(.higgs-item-card .btn)) > input { width: 100% !important; }
+.higgs-dynamic-page .konnet-panel .higgs-cards:not(:has(.higgs-item-card .btn)) .card.card-style.higgs-item-card { border: 1px solid var(--konnet-line) !important; border-radius: 12px !important; box-shadow: var(--konnet-shadow) !important; background: #fff !important; margin: 0 0 10px !important; }
+.higgs-dynamic-page .konnet-panel .higgs-cards:not(:has(.higgs-item-card .btn)) .card.card-style.higgs-item-card .content { margin: 12px 14px !important; }
+/* Header account icon: a soft round avatar. */
+.konnect-header .header-icon[title=Account] { background: linear-gradient(135deg, #F7D9DC, #EBD9F2) !important; color: #B4374A !important; }
+
+/* Form field names, drop-downs and tick boxes. */
+/* Field names in dark text (the theme paints them in the highlight red), required ones keep a red star. */
+.higgs-dynamic-page form legend.color-highlight, .higgs-dynamic-page .card legend.color-highlight, .higgs-dynamic-page .card label.color-highlight,
+.higgs-dynamic-page .card .d-flex h5.font-600 { color: #3B3842 !important; font-size: 12.5px !important; font-weight: 500 !important; }
+.higgs-dynamic-page .card .d-flex h5.font-600 { font-size: 13.5px !important; }
+.higgs-dynamic-page .card h5 em.text-danger, .higgs-dynamic-page .card label em.text-danger { color: var(--konnet-red) !important; font-style: normal; }
+.higgs-dynamic-page .card .d-flex h5 + small { font-size: 11.5px; color: var(--konnet-faint); }
+/* Drop-downs: a white box with a hairline, like the text boxes. */
+.higgs-dynamic-page .card select, .higgs-dynamic-page .card .form-select { height: 42px !important; border: 1px solid #E6E0E7 !important; border-radius: 9px !important; background-color: #fff !important; padding: 0 34px 0 12px !important; font-size: 13.5px !important; color: var(--konnet-text) !important; box-shadow: none !important; }
+.higgs-dynamic-page .card .input-style:has(> select) > i, .higgs-dynamic-page .card .input-style:has(> select)::after { right: 12px !important; }
+/* Tick boxes: rounded, red when ticked. */
+.higgs-dynamic-page .card .form-check-input[type=checkbox] { width: 17px; height: 17px; border-radius: 5px; border-color: #CFC8D3; }
+.higgs-dynamic-page .card .form-check-input[type=checkbox]:checked { background-color: var(--konnet-red) !important; border-color: var(--konnet-red) !important; }
+.higgs-dynamic-page .card .form-check-label { font-size: 13.5px; color: var(--konnet-text); }
+
+
+/* Thin outline icons for the header, bottom bar and side rail (Font Awesome glyphs swapped for SVG masks). */
+/* Thin outline icons in the header, bottom bar and menus, as on the deck (Konnet only). */
+.konnect-footer i.fa-home, .konnect-header i.fa-home, .higgs-side-rail i.fa-home, .higgs-top-bar i.fa-home, .konnect-footer i.fa-users, .konnect-header i.fa-users, .higgs-side-rail i.fa-users, .higgs-top-bar i.fa-users, .konnect-footer i.fa-tasks, .konnect-header i.fa-tasks, .higgs-side-rail i.fa-tasks, .higgs-top-bar i.fa-tasks, .konnect-footer i.fa-building, .konnect-header i.fa-building, .higgs-side-rail i.fa-building, .higgs-top-bar i.fa-building, .konnect-footer i.fa-bars, .konnect-header i.fa-bars, .higgs-side-rail i.fa-bars, .higgs-top-bar i.fa-bars, .konnect-footer i.fa-calendar-alt, .konnect-header i.fa-calendar-alt, .higgs-side-rail i.fa-calendar-alt, .higgs-top-bar i.fa-calendar-alt, .konnect-footer i.fa-calendar-check, .konnect-header i.fa-calendar-check, .higgs-side-rail i.fa-calendar-check, .higgs-top-bar i.fa-calendar-check, .konnect-footer i.fa-inbox, .konnect-header i.fa-inbox, .higgs-side-rail i.fa-inbox, .higgs-top-bar i.fa-inbox, .konnect-footer i.fa-tachometer-alt, .konnect-header i.fa-tachometer-alt, .higgs-side-rail i.fa-tachometer-alt, .higgs-top-bar i.fa-tachometer-alt, .konnect-footer i.fa-bullhorn, .konnect-header i.fa-bullhorn, .higgs-side-rail i.fa-bullhorn, .higgs-top-bar i.fa-bullhorn, .konnect-footer i.fa-pen, .konnect-header i.fa-pen, .higgs-side-rail i.fa-pen, .higgs-top-bar i.fa-pen, .konnect-footer i.fa-map-marked-alt, .konnect-header i.fa-map-marked-alt, .higgs-side-rail i.fa-map-marked-alt, .higgs-top-bar i.fa-map-marked-alt, .konnect-footer i.fa-user, .konnect-header i.fa-user, .higgs-side-rail i.fa-user, .higgs-top-bar i.fa-user, .konnect-footer i.fa-bell, .konnect-header i.fa-bell, .higgs-side-rail i.fa-bell, .higgs-top-bar i.fa-bell, .konnect-footer i.fa-user-circle, .konnect-header i.fa-user-circle, .higgs-side-rail i.fa-user-circle, .higgs-top-bar i.fa-user-circle, .konnect-footer i.fa-check-circle, .konnect-header i.fa-check-circle, .higgs-side-rail i.fa-check-circle, .higgs-top-bar i.fa-check-circle, .konnect-footer i.fa-sign-out-alt, .konnect-header i.fa-sign-out-alt, .higgs-side-rail i.fa-sign-out-alt, .higgs-top-bar i.fa-sign-out-alt { display: inline-block; width: 1.15em; height: 1.15em; vertical-align: -0.2em; }
+.konnect-footer i.fa-home::before, .konnect-header i.fa-home::before, .higgs-side-rail i.fa-home::before, .higgs-top-bar i.fa-home::before, .konnect-footer i.fa-users::before, .konnect-header i.fa-users::before, .higgs-side-rail i.fa-users::before, .higgs-top-bar i.fa-users::before, .konnect-footer i.fa-tasks::before, .konnect-header i.fa-tasks::before, .higgs-side-rail i.fa-tasks::before, .higgs-top-bar i.fa-tasks::before, .konnect-footer i.fa-building::before, .konnect-header i.fa-building::before, .higgs-side-rail i.fa-building::before, .higgs-top-bar i.fa-building::before, .konnect-footer i.fa-bars::before, .konnect-header i.fa-bars::before, .higgs-side-rail i.fa-bars::before, .higgs-top-bar i.fa-bars::before, .konnect-footer i.fa-calendar-alt::before, .konnect-header i.fa-calendar-alt::before, .higgs-side-rail i.fa-calendar-alt::before, .higgs-top-bar i.fa-calendar-alt::before, .konnect-footer i.fa-calendar-check::before, .konnect-header i.fa-calendar-check::before, .higgs-side-rail i.fa-calendar-check::before, .higgs-top-bar i.fa-calendar-check::before, .konnect-footer i.fa-inbox::before, .konnect-header i.fa-inbox::before, .higgs-side-rail i.fa-inbox::before, .higgs-top-bar i.fa-inbox::before, .konnect-footer i.fa-tachometer-alt::before, .konnect-header i.fa-tachometer-alt::before, .higgs-side-rail i.fa-tachometer-alt::before, .higgs-top-bar i.fa-tachometer-alt::before, .konnect-footer i.fa-bullhorn::before, .konnect-header i.fa-bullhorn::before, .higgs-side-rail i.fa-bullhorn::before, .higgs-top-bar i.fa-bullhorn::before, .konnect-footer i.fa-pen::before, .konnect-header i.fa-pen::before, .higgs-side-rail i.fa-pen::before, .higgs-top-bar i.fa-pen::before, .konnect-footer i.fa-map-marked-alt::before, .konnect-header i.fa-map-marked-alt::before, .higgs-side-rail i.fa-map-marked-alt::before, .higgs-top-bar i.fa-map-marked-alt::before, .konnect-footer i.fa-user::before, .konnect-header i.fa-user::before, .higgs-side-rail i.fa-user::before, .higgs-top-bar i.fa-user::before, .konnect-footer i.fa-bell::before, .konnect-header i.fa-bell::before, .higgs-side-rail i.fa-bell::before, .higgs-top-bar i.fa-bell::before, .konnect-footer i.fa-user-circle::before, .konnect-header i.fa-user-circle::before, .higgs-side-rail i.fa-user-circle::before, .higgs-top-bar i.fa-user-circle::before, .konnect-footer i.fa-check-circle::before, .konnect-header i.fa-check-circle::before, .higgs-side-rail i.fa-check-circle::before, .higgs-top-bar i.fa-check-circle::before, .konnect-footer i.fa-sign-out-alt::before, .konnect-header i.fa-sign-out-alt::before, .higgs-side-rail i.fa-sign-out-alt::before, .higgs-top-bar i.fa-sign-out-alt::before { content: '' !important; display: block; width: 100%; height: 100%; background: currentColor; -webkit-mask: var(--konnet-icon) center / contain no-repeat; mask: var(--konnet-icon) center / contain no-repeat; }
+.konnect-footer i.fa-home, .konnect-header i.fa-home, .higgs-side-rail i.fa-home, .higgs-top-bar i.fa-home { --konnet-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M3%2010.5%2012%203l9%207.5'%2F%3E%3Cpath%20d%3D'M5.5%209v11h4.5v-6h4v6h4.5V9'%2F%3E%3C%2Fsvg%3E"); }
+.konnect-footer i.fa-users, .konnect-header i.fa-users, .higgs-side-rail i.fa-users, .higgs-top-bar i.fa-users { --konnet-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Ccircle%20cx%3D'9'%20cy%3D'8'%20r%3D'3.5'%2F%3E%3Cpath%20d%3D'M2.5%2020c0-3.6%202.9-6%206.5-6s6.5%202.4%206.5%206'%2F%3E%3Cpath%20d%3D'M16%204.7a3.5%203.5%200%200%201%200%206.6'%2F%3E%3Cpath%20d%3D'M18.2%2014.4c2%20.8%203.3%202.7%203.3%205.6'%2F%3E%3C%2Fsvg%3E"); }
+.konnect-footer i.fa-tasks, .konnect-header i.fa-tasks, .higgs-side-rail i.fa-tasks, .higgs-top-bar i.fa-tasks { --konnet-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M10%206h11M10%2012h11M10%2018h11'%2F%3E%3Cpath%20d%3D'm3.5%206%201.5%201.5L7.5%205M3.5%2012l1.5%201.5L7.5%2011M3.5%2018l1.5%201.5L7.5%2017'%2F%3E%3C%2Fsvg%3E"); }
+.konnect-footer i.fa-building, .konnect-header i.fa-building, .higgs-side-rail i.fa-building, .higgs-top-bar i.fa-building { --konnet-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Crect%20x%3D'5'%20y%3D'3'%20width%3D'14'%20height%3D'18'%20rx%3D'1.5'%2F%3E%3Cpath%20d%3D'M9%207h1.5M13.5%207H15M9%2011h1.5M13.5%2011H15M9%2015h1.5M13.5%2015H15M10.5%2021v-3h3v3'%2F%3E%3C%2Fsvg%3E"); }
+.konnect-footer i.fa-bars, .konnect-header i.fa-bars, .higgs-side-rail i.fa-bars, .higgs-top-bar i.fa-bars { --konnet-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4%207h16M4%2012h16M4%2017h16'%2F%3E%3C%2Fsvg%3E"); }
+.konnect-footer i.fa-calendar-alt, .konnect-header i.fa-calendar-alt, .higgs-side-rail i.fa-calendar-alt, .higgs-top-bar i.fa-calendar-alt { --konnet-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Crect%20x%3D'3.5'%20y%3D'5'%20width%3D'17'%20height%3D'15.5'%20rx%3D'2'%2F%3E%3Cpath%20d%3D'M3.5%2010h17M8%203v4M16%203v4M8%2014h2M14%2014h2M8%2017.5h2'%2F%3E%3C%2Fsvg%3E"); }
+.konnect-footer i.fa-calendar-check, .konnect-header i.fa-calendar-check, .higgs-side-rail i.fa-calendar-check, .higgs-top-bar i.fa-calendar-check { --konnet-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Crect%20x%3D'3.5'%20y%3D'5'%20width%3D'17'%20height%3D'15.5'%20rx%3D'2'%2F%3E%3Cpath%20d%3D'M3.5%2010h17M8%203v4M16%203v4'%2F%3E%3Cpath%20d%3D'm9%2015.2%202%202%204-4'%2F%3E%3C%2Fsvg%3E"); }
+.konnect-footer i.fa-inbox, .konnect-header i.fa-inbox, .higgs-side-rail i.fa-inbox, .higgs-top-bar i.fa-inbox { --konnet-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M3.5%2013.5%206%205h12l2.5%208.5V19a1.5%201.5%200%200%201-1.5%201.5H5A1.5%201.5%200%200%201%203.5%2019z'%2F%3E%3Cpath%20d%3D'M3.5%2013.5H8l1.5%202.5h5l1.5-2.5h4.5'%2F%3E%3C%2Fsvg%3E"); }
+.konnect-footer i.fa-tachometer-alt, .konnect-header i.fa-tachometer-alt, .higgs-side-rail i.fa-tachometer-alt, .higgs-top-bar i.fa-tachometer-alt { --konnet-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M3.5%2017.5a8.5%208.5%200%201%201%2017%200'%2F%3E%3Cpath%20d%3D'm12%2015.5%204-5'%2F%3E%3Ccircle%20cx%3D'12'%20cy%3D'16'%20r%3D'1.3'%2F%3E%3C%2Fsvg%3E"); }
+.konnect-footer i.fa-bullhorn, .konnect-header i.fa-bullhorn, .higgs-side-rail i.fa-bullhorn, .higgs-top-bar i.fa-bullhorn { --konnet-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4%2010v4a1%201%200%200%200%201%201h3l8.5%204.5v-15L8%209H5a1%201%200%200%200-1%201z'%2F%3E%3Cpath%20d%3D'm8%2015%201.5%205h2.5l-1.3-4.5'%2F%3E%3Cpath%20d%3D'M19.5%209.5a3%203%200%200%201%200%205'%2F%3E%3C%2Fsvg%3E"); }
+.konnect-footer i.fa-pen, .konnect-header i.fa-pen, .higgs-side-rail i.fa-pen, .higgs-top-bar i.fa-pen { --konnet-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M4%2020h4L19%209l-4-4L4%2016z'%2F%3E%3Cpath%20d%3D'm13.5%206.5%204%204'%2F%3E%3C%2Fsvg%3E"); }
+.konnect-footer i.fa-map-marked-alt, .konnect-header i.fa-map-marked-alt, .higgs-side-rail i.fa-map-marked-alt, .higgs-top-bar i.fa-map-marked-alt { --konnet-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M12%2020.5s-6-5.8-6-10.3a6%206%200%200%201%2012%200c0%204.5-6%2010.3-6%2010.3z'%2F%3E%3Ccircle%20cx%3D'12'%20cy%3D'10.2'%20r%3D'2.2'%2F%3E%3C%2Fsvg%3E"); }
+.konnect-footer i.fa-user, .konnect-header i.fa-user, .higgs-side-rail i.fa-user, .higgs-top-bar i.fa-user { --konnet-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Ccircle%20cx%3D'12'%20cy%3D'8'%20r%3D'4'%2F%3E%3Cpath%20d%3D'M4.5%2020.5c.8-3.8%203.8-6%207.5-6s6.7%202.2%207.5%206'%2F%3E%3C%2Fsvg%3E"); }
+.konnect-footer i.fa-bell, .konnect-header i.fa-bell, .higgs-side-rail i.fa-bell, .higgs-top-bar i.fa-bell { --konnet-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M6%2016.5V11a6%206%200%200%201%2012%200v5.5l1.5%201.8h-15z'%2F%3E%3Cpath%20d%3D'M10%2020.5a2%202%200%200%200%204%200'%2F%3E%3C%2Fsvg%3E"); }
+.konnect-footer i.fa-user-circle, .konnect-header i.fa-user-circle, .higgs-side-rail i.fa-user-circle, .higgs-top-bar i.fa-user-circle { --konnet-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Ccircle%20cx%3D'12'%20cy%3D'12'%20r%3D'9'%2F%3E%3Ccircle%20cx%3D'12'%20cy%3D'10'%20r%3D'3'%2F%3E%3Cpath%20d%3D'M6.5%2018.5c1.3-2%203.2-3%205.5-3s4.2%201%205.5%203'%2F%3E%3C%2Fsvg%3E"); }
+.konnect-footer i.fa-check-circle, .konnect-header i.fa-check-circle, .higgs-side-rail i.fa-check-circle, .higgs-top-bar i.fa-check-circle { --konnet-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Ccircle%20cx%3D'12'%20cy%3D'12'%20r%3D'9'%2F%3E%3Cpath%20d%3D'm8%2012.3%202.8%202.8L16%209.8'%2F%3E%3C%2Fsvg%3E"); }
+.konnect-footer i.fa-sign-out-alt, .konnect-header i.fa-sign-out-alt, .higgs-side-rail i.fa-sign-out-alt, .higgs-top-bar i.fa-sign-out-alt { --konnet-icon: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'black'%20stroke-width%3D'1.6'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Cpath%20d%3D'M14%204.5H6.5a2%202%200%200%200-2%202v11a2%202%200%200%200%202%202H14'%2F%3E%3Cpath%20d%3D'M10%2012h10M16.5%208.5%2020%2012l-3.5%203.5'%2F%3E%3C%2Fsvg%3E"); }
+
+/* The round icon on a list card follows the record's status. */
+.higgs-dynamic-page .higgs-item-card { --konnet-pic: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%238B7F98'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Crect%20x%3D'5'%20y%3D'3.5'%20width%3D'14'%20height%3D'17'%20rx%3D'2.5'%2F%3E%3Cpath%20d%3D'M9%208.5h6M9%2012h6M9%2015.5h3.5'%2F%3E%3C%2Fsvg%3E"); }
+.higgs-dynamic-page .higgs-item-card:has(.higgs-tone-success) { --konnet-pic: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%232E9E57'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Ccircle%20cx%3D'12'%20cy%3D'12'%20r%3D'8.5'%2F%3E%3Cpath%20d%3D'M8.3%2012.2l2.5%202.5%204.9-5'%2F%3E%3C%2Fsvg%3E"); }
+.higgs-dynamic-page .higgs-item-card:has(.higgs-tone-warning) { --konnet-pic: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23E07B24'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Ccircle%20cx%3D'12'%20cy%3D'12'%20r%3D'8.5'%2F%3E%3Cpath%20d%3D'M12%207.5V12l3%202'%2F%3E%3C%2Fsvg%3E"); }
+.higgs-dynamic-page .higgs-item-card:has(.higgs-tone-danger) { --konnet-pic: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23D63A3A'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Ccircle%20cx%3D'12'%20cy%3D'12'%20r%3D'8.5'%2F%3E%3Cpath%20d%3D'M9.2%209.2l5.6%205.6M14.8%209.2l-5.6%205.6'%2F%3E%3C%2Fsvg%3E"); }
+.higgs-dynamic-page .higgs-item-card:has(.higgs-tone-info) { --konnet-pic: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%233A6FD6'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Ccircle%20cx%3D'12'%20cy%3D'12'%20r%3D'8.5'%2F%3E%3Cpath%20d%3D'M12%2011v5M12%208h.01'%2F%3E%3C%2Fsvg%3E"); }
