@@ -393,3 +393,64 @@ body .higgs-dynamic-page .higgs-section .higgs-cards a.btn.higgs-section-link-bu
 .higgs-dynamic-page .higgs-item-card:has(.higgs-tone-warning) { --konnet-pic: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23E07B24'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Ccircle%20cx%3D'12'%20cy%3D'12'%20r%3D'8.5'%2F%3E%3Cpath%20d%3D'M12%207.5V12l3%202'%2F%3E%3C%2Fsvg%3E"); }
 .higgs-dynamic-page .higgs-item-card:has(.higgs-tone-danger) { --konnet-pic: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%23D63A3A'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Ccircle%20cx%3D'12'%20cy%3D'12'%20r%3D'8.5'%2F%3E%3Cpath%20d%3D'M9.2%209.2l5.6%205.6M14.8%209.2l-5.6%205.6'%2F%3E%3C%2Fsvg%3E"); }
 .higgs-dynamic-page .higgs-item-card:has(.higgs-tone-info) { --konnet-pic: url("data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2024%2024'%20fill%3D'none'%20stroke%3D'%233A6FD6'%20stroke-width%3D'1.8'%20stroke-linecap%3D'round'%20stroke-linejoin%3D'round'%3E%3Ccircle%20cx%3D'12'%20cy%3D'12'%20r%3D'8.5'%2F%3E%3Cpath%20d%3D'M12%2011v5M12%208h.01'%2F%3E%3C%2Fsvg%3E"); }
+
+/* ==========================================================================
+   Easier to use than the deck: readable text, comfortable tap targets, clear states.
+   ========================================================================== */
+/* Readable secondary text: the deck's pale greys fall below 4.5:1 on white, so they are darkened a little. */
+:root { --konnet-soft: #625C6B; --konnet-faint: #7B7584; }
+.higgs-dynamic-page .higgs-item-card .higgs-item-card-meta { font-size: 12.5px !important; color: var(--konnet-soft) !important; line-height: 1.5 !important; }
+.higgs-dynamic-page .higgs-item-card .higgs-item-card-title { font-size: 15px !important; }
+.higgs-dynamic-page .higgs-item-card .d-flex.align-items-center.gap-2 > .higgs-status-badge { font-size: 11.5px !important; }
+.konnect-footer .konnect-footer-item > span { font-size: 11px !important; }
+.konnect-footer .konnect-footer-item:not(.active-nav) { color: #6F6977 !important; }
+
+/* Tap targets of about 44px: action buttons, tabs, search, the header icons and the small Refresh link. */
+.higgs-dynamic-page .btn.higgs-action-success, .higgs-dynamic-page .btn.higgs-action-danger, .higgs-dynamic-page .higgs-item-card .btn.btn-s {
+    min-height: 40px !important; padding: 9px 16px !important; font-size: 13px !important; border-radius: 9px !important; display: inline-flex !important; align-items: center; justify-content: center; }
+.higgs-dynamic-page .higgs-tab { min-height: 40px; padding: 8px 14px !important; font-size: 13px !important; }
+.higgs-dynamic-page .higgs-cards > input.form-control, .higgs-dynamic-page input[type=search] { height: 44px !important; font-size: 14px !important; }
+.higgs-dynamic-page .higgs-cards > .d-flex:first-child > button.btn.btn-xs:not(.higgs-section-link-button) { padding: 12px 4px 12px 12px !important; margin: -12px -4px -12px 0 !important; font-size: 12.5px !important; }
+body .higgs-dynamic-page .higgs-section .higgs-cards a.btn.higgs-section-link-button { min-height: 38px; display: inline-flex !important; align-items: center; padding: 8px 14px !important; font-size: 13px !important; }
+.konnect-header .header-icon { min-width: 40px; min-height: 40px; display: inline-flex !important; align-items: center; justify-content: center; }
+.higgs-dynamic-page .card .form-check { min-height: 36px; display: flex; align-items: center; gap: 8px; }
+.higgs-dynamic-page .card .form-check-input[type=checkbox] { width: 20px; height: 20px; margin: 0 !important; flex: 0 0 auto; }
+.higgs-dynamic-page .card .form-check-label { padding: 6px 0; }
+
+/* Empty lists: a friendly icon and the message, without the list's column names under it. */
+.higgs-dynamic-page .higgs-cards .text-center.py-3 { padding: 22px 12px !important; color: var(--konnet-soft); }
+.higgs-dynamic-page .higgs-cards .text-center.py-3::before { content: ""; display: block; width: 44px; height: 44px; margin: 0 auto 10px; border-radius: 50%;
+    background: #F3EEF4 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238B7F98' stroke-width='1.7' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 13l2.5-7h11L20 13v5.5a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z'/%3E%3Cpath d='M4 13h4.5l1.5 2.5h4l1.5-2.5H20'/%3E%3C/svg%3E") center / 22px no-repeat; }
+.higgs-dynamic-page .higgs-cards .text-center.py-3 > p.mb-0:first-child { font-size: 14px; font-weight: 500; color: var(--konnet-text); }
+.higgs-dynamic-page .higgs-cards .text-center.py-3 > p.font-11 { display: none; }
+
+/* Loading: a small spinner beside the words. */
+.higgs-dynamic-page .content.text-center[role=status] { padding: 40px 0; color: var(--konnet-soft); font-size: 14px; }
+.higgs-dynamic-page .content.text-center[role=status]::before { content: ""; display: block; width: 28px; height: 28px; margin: 0 auto 10px; border-radius: 50%;
+    border: 3px solid #EADFE6; border-top-color: var(--konnet-red); animation: konnet-spin .8s linear infinite; }
+@keyframes konnet-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .higgs-dynamic-page .content.text-center[role=status]::before { animation: none; } }
+
+/* Numbers and amounts line up and read easily. */
+.higgs-dynamic-page .higgs-item-card-meta, .higgs-dynamic-page .higgs-action-tile-note, .higgs-dynamic-page .konnet-activity p.font-26 { font-variant-numeric: tabular-nums; }
+
+/* Keyboard focus is always visible. */
+.higgs-dynamic-page a:focus-visible, .higgs-dynamic-page button:focus-visible, .konnect-footer a:focus-visible, .konnect-header a:focus-visible { outline: 2px solid var(--konnet-red); outline-offset: 2px; }
+
+/* Approve rows on a phone: the details get the full width and the two buttons sit under them, half each, easy to hit. */
+@media (max-width: 599px) {
+    .higgs-dynamic-page .konnet-panel .higgs-item-card:has(.btn) .content { display: flex; flex-direction: column; align-items: stretch !important; text-align: left !important; gap: 10px; }
+    .higgs-dynamic-page .konnet-panel .higgs-item-card:has(.btn) .content > * { text-align: left !important; justify-content: flex-start; }
+    .higgs-dynamic-page .konnet-panel .higgs-item-card:has(.btn) .content > :last-child:has(.btn) { display: flex !important; gap: 10px; width: 100%; margin: 0 !important; }
+    .higgs-dynamic-page .konnet-panel .higgs-item-card:has(.btn) .content > :last-child:has(.btn) .btn { flex: 1 1 0; min-height: 44px !important; margin: 0 !important; }
+}
+/* Tablet and desktop: lists of cards flow into columns instead of stretching across the screen. */
+@media (min-width: 768px) {
+    .higgs-dynamic-page .higgs-cards:has(> .card.higgs-item-card ~ .card.higgs-item-card ~ .card.higgs-item-card):not(.konnet-panel .higgs-cards:has(.btn)) {
+        display: grid !important; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 14px; align-items: start; }
+    .higgs-dynamic-page .higgs-cards:has(> .card.higgs-item-card ~ .card.higgs-item-card ~ .card.higgs-item-card) > :not(.card.higgs-item-card) { grid-column: 1 / -1; }
+    .higgs-dynamic-page .higgs-cards:has(> .card.higgs-item-card ~ .card.higgs-item-card ~ .card.higgs-item-card) > .card.higgs-item-card { margin: 0 0 14px !important; height: calc(100% - 14px); }
+}
+@media (min-width: 1280px) {
+    .higgs-dynamic-page .higgs-cards:has(> .card.higgs-item-card ~ .card.higgs-item-card ~ .card.higgs-item-card):not(.konnet-panel .higgs-cards:has(.btn)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
