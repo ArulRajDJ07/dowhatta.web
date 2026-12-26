@@ -66,7 +66,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 _logger.LogWarning("Platform API {Method} {Path} returned {Status}: {Title}", method, path, code, problem?.Title);
                 return response.StatusCode switch
                 {
-                    HttpStatusCode.Unauthorized => new(ProductApiStatus.Unauthorized, default, code, problem),
+                    // No token is sent here, so a 401 is the step's own answer ("The code is wrong."), never an ended session.
+                    HttpStatusCode.Unauthorized => new(ProductApiStatus.Failed, default, code, problem),
                     HttpStatusCode.Forbidden => new(ProductApiStatus.Forbidden, default, code, problem),
                     HttpStatusCode.NotFound => new(ProductApiStatus.NotFound, default, code, problem),
                     _ => new(ProductApiStatus.Failed, default, code, problem),

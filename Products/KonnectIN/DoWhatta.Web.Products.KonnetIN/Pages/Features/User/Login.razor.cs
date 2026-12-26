@@ -382,6 +382,17 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
             await InvokeAsync(StateHasChanged);
         }
 
+        /// <summary>
+        /// Partners sign up with a texted code and never set a password, so the password step offers a code instead:
+        /// the published sign-in steps (mobile, then code) sign an existing account in. Role isn't asked: it only
+        /// matters for a number with no account, which the server then answers with "choose a role to sign up".
+        /// </summary>
+        private Task OnSignInWithCodeHandler((IdentityStage, ApplicationState) args)
+        {
+            PageNavigator.NavigateTo("/app/onboarding/mobile", forceLoad: false);
+            return Task.CompletedTask;
+        }
+
         private async Task OnRoleSelectedHandler((IdentityStage, ApplicationState, PartnerRole) args)
         {
             var (identityStage, updatedState, selectedRole) = args;
