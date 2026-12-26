@@ -1,0 +1,7 @@
+@using DoWhatta.Web.Platform.Service.Runtime
+@inject IRuntimeChatLauncher Launcher
+
+@* The chat button in the app header (and the desktop top bar). Opens the assistant sheet. *@
+<button type="button" class="rchat-hbtn header-icon higgs-top-bar-icon" aria-label="Open assistant" title="Assistant" aria-haspopup="dialog" @onclick="Launcher.Open">
+    <i class="fas fa-comment-dots" aria-hidden="true"></i>
+</button>

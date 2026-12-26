@@ -1,6 +1,7 @@
 @using DoWhatta.Web.Platform.Service.Runtime
 @inject IRuntimeChat Chat
 @inject IRuntimeSession RuntimeSession
+@inject IRuntimeChatLauncher Launcher
 @implements IDisposable
 
 @* The chat assistant, for every product whose metadata turns it on (app.chat in the product's settings; the API answers per person).
@@ -9,18 +10,12 @@
 
 @if (_config is { Enabled: true } && Visible)
 {
-    @if (!_open)
-    {
-        <button type="button" class="rchat-fab" aria-label="@("Open " + Name)" @onclick="OpenAsync">
-            <i class="fas fa-comment-dots" aria-hidden="true"></i>
-        </button>
-    }
-    else
+    @if (Launcher.IsOpen)
     {
         <section class="rchat-sheet" role="dialog" aria-label="@Name">
             <header class="rchat-head">
                 <div class="rchat-title"><i class="fas fa-comment-dots" aria-hidden="true"></i><span>@Name</span></div>
-                <button type="button" class="rchat-close" aria-label="Close chat" @onclick="Close"><i class="fas fa-times" aria-hidden="true"></i></button>
+                <button type="button" class="rchat-close" aria-label="Close chat" @onclick="Launcher.Close"><i class="fas fa-times" aria-hidden="true"></i></button>
             </header>
 
             <div class="rchat-scroll">
@@ -97,13 +92,14 @@
 
     private readonly List<Item> _items = new();
     private RuntimeChatConfig? _config;
-    private bool _open, _busy, _asked;
+    private bool _busy, _asked;
     private string _draft = "";
 
     private string Name => string.IsNullOrWhiteSpace(_config?.Name) ? "Assistant" : _config!.Name;
 
-    protected override void OnInitialized() => RuntimeSession.Changed += OnSessionChanged;
-    public void Dispose() => RuntimeSession.Changed -= OnSessionChanged;
+    protected override void OnInitialized() { RuntimeSession.Changed += OnSessionChanged; Launcher.Changed += OnLauncherChanged; }
+    public void Dispose() { RuntimeSession.Changed -= OnSessionChanged; Launcher.Changed -= OnLauncherChanged; }
+    private void OnLauncherChanged() => _ = InvokeAsync(StateHasChanged);
 
     protected override Task OnInitializedAsync() => LoadConfigAsync();
 
@@ -116,14 +112,12 @@
         try
         {
             _config = await Chat.GetConfigAsync();
+            Launcher.SetAvailable(_config.Enabled);     // the header shows the button
             _asked = _config.Enabled;     // not on, or not reachable: the next session change asks again (the service remembers a plain "no chat")
         }
         catch (Exception) { _asked = false; }
         StateHasChanged();
     }
-
-    private Task OpenAsync() { _open = true; return Task.CompletedTask; }
-    private void Close() => _open = false;
 
     private async Task SendAsync(string text)
     {

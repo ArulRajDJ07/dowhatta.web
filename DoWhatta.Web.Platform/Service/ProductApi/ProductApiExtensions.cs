@@ -50,6 +50,7 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
             services.AddScoped<Runtime.IRuntimeProfile, Runtime.RuntimeProfile>();
             // The chat assistant (a product turns it on in its metadata; the API says whether it is on for this person).
             services.AddScoped<Runtime.IRuntimeChat, Runtime.RuntimeChat>();
+            services.AddScoped<Runtime.IRuntimeChatLauncher, Runtime.RuntimeChatLauncher>();
             // Dates and times on pages are shown in this zone (an IANA or Windows id); India Standard Time by default.
             if (Runtime.RuntimeDisplayFormat.FindZone(configuration["DoWhattaRuntime:DisplayTimeZone"]) is { } zone)
                 Runtime.RuntimeDisplayFormat.Zone = zone;

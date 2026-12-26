@@ -106,3 +106,30 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         }
     }
 }
+
+namespace DoWhatta.Web.Platform.Service.Runtime
+{
+    /// <summary>
+    /// Lets the app shell's header show the chat button and the chat sheet open from it. The chat panel says when the assistant is on for this
+    /// person; the header icon asks to open it. The button lives in the header, so it never covers a link, button or status on a page.
+    /// </summary>
+    public interface IRuntimeChatLauncher
+    {
+        bool Available { get; }
+        bool IsOpen { get; }
+        void SetAvailable(bool available);
+        void Open();
+        void Close();
+        event Action? Changed;
+    }
+
+    public sealed class RuntimeChatLauncher : IRuntimeChatLauncher
+    {
+        public bool Available { get; private set; }
+        public bool IsOpen { get; private set; }
+        public event Action? Changed;
+        public void SetAvailable(bool available) { if (Available == available) return; Available = available; if (!available) IsOpen = false; Changed?.Invoke(); }
+        public void Open() { if (!Available || IsOpen) return; IsOpen = true; Changed?.Invoke(); }
+        public void Close() { if (!IsOpen) return; IsOpen = false; Changed?.Invoke(); }
+    }
+}

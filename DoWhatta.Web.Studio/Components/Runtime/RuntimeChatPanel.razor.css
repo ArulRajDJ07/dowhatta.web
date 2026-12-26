@@ -1,10 +1,5 @@
 /* The product's look comes from its own variables (Konnet's --konnet-*); other products get neutral fallbacks. */
-.rchat-fab {
-    position: fixed; right: 16px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); z-index: 1040;
-    width: 52px; height: 52px; border: 0; border-radius: 50%; color: #fff; font-size: 22px; cursor: pointer;
-    background: var(--konnet-gradient, linear-gradient(90deg, #4f46e5, #7c3aed));
-    box-shadow: 0 6px 18px rgba(0, 0, 0, .22);
-}
+.rchat-sheet, .rchat-sheet *:not(i) { font-family: var(--konnet-font, "Poppins", -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif) !important; }
 .rchat-sheet {
     position: fixed; z-index: 1050; inset: 0; display: flex; flex-direction: column;
     background: var(--konnet-bg, #f6f6f9); color: var(--konnet-text, #1f1d24);
@@ -47,7 +42,4 @@
 .rchat-send { width: 44px; height: 44px; border: 0; border-radius: 50%; color: #fff; background: var(--konnet-red, #4f46e5); cursor: pointer; }
 .rchat-send:disabled { opacity: .45; cursor: default; }
 @media (min-width: 768px) {
-    .rchat-fab { bottom: 24px; right: 24px; }
-    .rchat-sheet { inset: auto 24px 24px auto; width: 380px; height: min(620px, calc(100vh - 48px)); border-radius: 18px; overflow: hidden; box-shadow: 0 12px 40px rgba(0, 0, 0, .25); }
-    .rchat-head { padding-top: 10px; }
-}
+    

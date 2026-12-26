@@ -19,6 +19,7 @@
         }
     </nav>
     <div class="higgs-top-bar-end">
+        @ExtraAction
         @if (OnNotificationClick.HasDelegate)
         {
             <button type="button" class="higgs-top-bar-icon" aria-label="Notifications" @onclick="() => OnNotificationClick.InvokeAsync()">
@@ -89,6 +90,8 @@
 @code {
     [Parameter] public IReadOnlyList<HiggsTopBarItem> Items { get; set; } = Array.Empty<HiggsTopBarItem>();
     [Parameter] public int NotificationCount { get; set; }
+    /// <summary>An extra icon button the app shell puts before the bell (e.g. the chat assistant). Draws nothing when null.</summary>
+    [Parameter] public RenderFragment? ExtraAction { get; set; }
     /// <summary>The bell shows only when something handles it.</summary>
     [Parameter] public EventCallback OnNotificationClick { get; set; }
     [Parameter] public string? AvatarFileId { get; set; }

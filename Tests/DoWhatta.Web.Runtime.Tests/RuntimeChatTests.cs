@@ -133,31 +133,58 @@ public class RuntimeChatTests
         public event Action<RuntimeSnapshotChange>? SnapshotChanged { add { } remove { } }
     }
 
-    private static async Task<string> RenderPanel(RuntimeChatConfig config, bool signedIn = true, bool visible = true)
+    private static async Task<string> RenderPanel(RuntimeChatConfig config, bool signedIn = true, bool visible = true, Action<IRuntimeChatLauncher>? launcher = null)
     {
         var services = new ServiceCollection();
         services.AddLogging();
         services.AddSingleton<IRuntimeChat>(new Chat(config));
         services.AddSingleton<IRuntimeSession>(new Session(signedIn));
+        services.AddSingleton<IRuntimeChatLauncher, RuntimeChatLauncher>();
         await using var provider = services.BuildServiceProvider();
         await using var renderer = new HtmlRenderer(provider, provider.GetRequiredService<ILoggerFactory>());
         return await renderer.Dispatcher.InvokeAsync(async () =>
         {
             var output = await renderer.RenderComponentAsync<RuntimeChatPanel>(ParameterView.FromDictionary(new Dictionary<string, object?> { ["Visible"] = visible }));
-            await Task.Delay(50);     // the panel asks for its settings after the first render
+            launcher?.Invoke(provider.GetRequiredService<IRuntimeChatLauncher>());
+            await Task.Delay(50);
             return WebUtility.HtmlDecode(output.ToHtmlString());
         });
     }
 
     [Fact]
-    public async Task Without_the_metadata_setting_nothing_is_drawn_and_with_it_a_button_is()
+    public async Task Without_the_metadata_setting_the_header_button_is_not_offered_and_nothing_is_drawn()
     {
-        Assert.Equal("", (await RenderPanel(RuntimeChatConfig.Off)).Trim());
-        var on = await RenderPanel(new RuntimeChatConfig(true, true, "Konnet Assistant", "Hi!", "Ask", ["What are my tasks?"]));
-        Assert.Contains("rchat-fab", on);
-        Assert.Contains("Open Konnet Assistant", on);
-        Assert.DoesNotContain("rchat-sheet", on);                       // closed until the person taps the button
-        Assert.Equal("", (await RenderPanel(new RuntimeChatConfig(true, true, "A", "", "", []), visible: false)).Trim());   // not on a full-screen flow step
-        Assert.Equal("", (await RenderPanel(new RuntimeChatConfig(true, true, "A", "", "", []), signedIn: false)).Trim());   // not before sign-in
+        var launcher = new RuntimeChatLauncher();
+        launcher.SetAvailable(false);
+        launcher.Open();
+        Assert.False(launcher.IsOpen);                                // cannot open what is not on
+        Assert.Equal("", (await RenderPanel(RuntimeChatConfig.Off, launcher: l => l.Open())).Trim());
+    }
+
+    [Fact]
+    public async Task The_chat_is_a_header_button_and_the_sheet_is_drawn_only_when_opened_for_a_person_it_is_on_for()
+    {
+        var on = new RuntimeChatConfig(true, true, "Konnet Assistant", "Hi!", "Ask", ["What are my tasks?"]);
+        Assert.DoesNotContain("rchat-sheet", await RenderPanel(on));        // closed: nothing on the page, so nothing covers a link or button
+        var opened = await RenderPanel(on, launcher: l => l.Open());
+        Assert.Contains("rchat-sheet", opened);
+        Assert.DoesNotContain("rchat-fab", opened);                          // no floating button any more
+        Assert.Equal("", (await RenderPanel(on, visible: false, launcher: l => l.Open())).Trim());       // not on a full-screen flow step
+        Assert.Equal("", (await RenderPanel(on, signedIn: false, launcher: l => l.Open())).Trim());      // not before sign-in
+    }
+
+    [Fact]
+    public void The_launcher_opens_and_closes_only_while_available_and_tells_the_header()
+    {
+        var l = new RuntimeChatLauncher();
+        var changes = 0;
+        l.Changed += () => changes++;
+        l.Open();
+        Assert.False(l.IsOpen);
+        l.SetAvailable(true); l.Open();
+        Assert.True(l.IsOpen);
+        l.SetAvailable(false);
+        Assert.False(l.IsOpen);
+        Assert.Equal(3, changes);
     }
 }

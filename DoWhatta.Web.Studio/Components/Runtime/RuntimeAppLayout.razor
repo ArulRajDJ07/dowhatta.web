@@ -17,6 +17,7 @@
 @inject RetiredPages RetiredPages
 @inject DoWhatta.Web.Studio.Modules.ProductModule Module
 @inject Microsoft.Extensions.Configuration.IConfiguration Configuration
+@inject IRuntimeChatLauncher ChatLauncher
 
 @* The app shell for published pages (/app/...) of every product: header, side menu and footer from the runtime
    session's menu, branded by the product module (ProductModuleRegistry). Made from Konnet's master page. *@
@@ -48,14 +49,16 @@
                          InnerPagesShowLogo="@Module.InnerHeaderLogo"
                          OnGoBack="GoBack"
                          OnSetLocation="SetLocation"
-                         OnNotificationClick="HandleNotificationClick" />
+                         OnNotificationClick="HandleNotificationClick"
+                         ExtraAction="@ChatButton" />
             @if (Module.DesktopTopBar && RailItems() is { Count: > 0 } topItems)
             {
                 @* Wide screens only: a few links, the bell and the person's picture across the top, in place of the phone header. *@
                 <HiggsTopBar Items="@topItems.Take(TopBarLinks).Select(i => new HiggsTopBarItem(i.Name, i.Icon, i.Href, i.IsActive)).ToList()"
                              NotificationCount="@_notificationCount" OnNotificationClick="HandleNotificationClick"
                              AvatarFileId="@_photoFileId" AvatarInitials="@AvatarInitials"
-                             AccountName="@_userName" AccountSubtitle="@_productName" SignOutHref="/signout" />
+                             AccountName="@_userName" AccountSubtitle="@_productName" SignOutHref="/signout"
+                             ExtraAction="@ChatButton" />
             }
             @if (Module.DesktopSideMenu && RailItems() is { Count: > 0 } railItems)
             {
@@ -135,6 +138,9 @@
 <RuntimeChatPanel Visible="@AppStateService.IsHeaderVisible" />
 
 @code {
+    // The chat button lives in the header (and the desktop top bar), so it never covers a page. Drawn only when the assistant is on for this person.
+    private RenderFragment? ChatButton => ChatLauncher.Available ? (RenderFragment)(builder => { builder.OpenComponent<RuntimeChatHeaderButton>(0); builder.CloseComponent(); }) : null;
+
     // The footer's words under its icons: DoWhattaRuntime:FooterLabels (true or false) when the configuration sets it, else the
     // product's own setting (ProductModule.FooterLabels, on unless a product turns it off).
     private bool FooterLabels => Configuration.GetValue<bool?>("DoWhattaRuntime:FooterLabels") ?? Module.FooterLabels;
@@ -189,6 +195,7 @@
         RuntimeSession.Changed += HandleSessionChanged;
         Navigation.LocationChanged += OnLocationChanged; // highlight the current entry
         Profile.Forgotten += HandleProfileForgotten; // a saved page may have changed the picture
+        ChatLauncher.Changed += HandleChatChanged;
     }
 
     private void HandleHeaderVisibilityChanged(bool visible) => InvokeAsync(StateHasChanged);
@@ -202,7 +209,10 @@
         RuntimeSession.Changed -= HandleSessionChanged;
         Navigation.LocationChanged -= OnLocationChanged;
         Profile.Forgotten -= HandleProfileForgotten;
+        ChatLauncher.Changed -= HandleChatChanged;
     }
+
+    private void HandleChatChanged() => InvokeAsync(StateHasChanged);
 
     /// <summary>Product, user and menu from the runtime session; the configured product name until it has loaded.</summary>
     private void ReadSession()
