@@ -256,7 +256,34 @@ namespace Higgs.Blazor.Common
         private Dictionary<HiggsField, string?> _baseline = new();
 
         /// <summary>Takes the current values as the saved state, e.g. once the page is built or after a save.</summary>
-        public void MarkClean() => _baseline = EditableFields.ToDictionary(f => f, f => Normalize(f.Value));
+        public void MarkClean()
+        {
+            _baseline = EditableFields.ToDictionary(f => f, f => Normalize(f.Value));
+            _seen = new Dictionary<HiggsField, string?>(_baseline);
+        }
+
+        // Each editable field's value when the page last looked, to tell which field the user just changed.
+        private Dictionary<HiggsField, string?> _seen = new();
+
+        /// <summary>
+        /// Called with each editable field whose value changed since the page last looked (typed, picked or switched), so a
+        /// product can react, e.g. load the saved record of the apartment just chosen. Null does nothing.
+        /// </summary>
+        public System.Func<HiggsField, System.Threading.Tasks.Task>? FieldChanged { get; set; }
+
+        /// <summary>
+        /// Finds the fields changed since the last call and hands each to <see cref="FieldChanged"/>. What the handler itself
+        /// sets does not count as a change, so a handler cannot set itself off again.
+        /// </summary>
+        public async System.Threading.Tasks.Task RaiseFieldChangesAsync()
+        {
+            if (FieldChanged == null) return;
+            var changed = EditableFields.Where(f => !_seen.TryGetValue(f, out var was) || was != Normalize(f.Value)).ToList();
+            if (changed.Count == 0) return;
+            _seen = EditableFields.ToDictionary(f => f, f => Normalize(f.Value));
+            foreach (var field in changed) await FieldChanged(field);
+            _seen = EditableFields.ToDictionary(f => f, f => Normalize(f.Value));
+        }
 
         /// <summary>The editable fields whose value differs from the saved state.</summary>
         public IEnumerable<HiggsField> ChangedFields
