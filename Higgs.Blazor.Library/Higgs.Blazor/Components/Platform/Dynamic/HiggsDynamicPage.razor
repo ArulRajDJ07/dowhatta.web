@@ -260,6 +260,7 @@
     private async Task OnPageChangedAsync()
     {
         Model?.RecheckErrors();
+        if (Model != null) await Model.RaiseFieldChangesAsync();
         await KeepDraftAsync();
     }
 

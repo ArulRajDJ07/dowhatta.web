@@ -9,6 +9,7 @@
 @inject NavigationManager Nav
 @inject IRuntimeItemActions ItemActions
 @inject IRuntimePageSaver Saver
+@inject IRuntimeFieldChanges FieldChanges
 @inject IRuntimeProfile Profile
 @inject DoWhatta.Web.Studio.Modules.ProductModule Module
 
@@ -95,6 +96,15 @@ else
             return;
         }
         _load = load;
+        if (load.Page is { } built && load.FieldChanges is { } changes)
+        {
+            var visitToken = _visitCts.Token;
+            built.FieldChanged = async field =>
+            {
+                try { await FieldChanges.RunAsync(built, field, changes, load.Values ?? RuntimeTemplateValues.For(null, null, DateTimeOffset.UtcNow), visitToken); }
+                catch (OperationCanceledException) { }
+            };
+        }
         _notice = load.Notice;
         _screenError = null;
         var fullScreen = load.Screen != null && load.Page != null;
