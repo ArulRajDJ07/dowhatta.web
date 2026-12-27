@@ -228,3 +228,9 @@ Removed: 2661 files, about 260 MB. Folders (file counts):
 - `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/walk4.png`
 - `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/walk4_cut.png`
 - `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/walk_cut.png`
+
+## Second clean-up (duplicates and the embedded copy)
+
+- `Higgs.Blazor.csproj` no longer embeds `wwwroot` in `Higgs.Blazor.dll` (nothing reads embedded resources; the files are still served as static web assets).
+- Deleted the root copies `_content/Higgs.Blazor.Theme/{img,video,variant}` where a byte-identical file exists under `appthemes/portal` (888 files). Kept at the root: the 5 files that code names at that address (`img/theappstars-favicon.png`, `img/software-4.jpg`, `img/cover/remote.jpg`, `img/cover/lt1.jpg`, `img/back-ground.png`) and `assets/img/favicon/*`. The portal theme loads only from `appthemes/portal`, the Konnet and Studio mobile themes only from `appthemes/mobile`.
+- Deleted `Higgs.Blazor/wwwroot/css/SAAS` (a third copy of the portal theme, nothing refers to it). It is still in git history.
