@@ -20,8 +20,8 @@
                     <input type="tel" 
                            class="mobile-input" 
                            placeholder="98765 43210"
-                           @bind="currentMobileNumber"
-                           @bind:event="oninput"
+                           value="@currentMobileNumber"
+                           @oninput="OnMobileInput"
                            maxlength="10"
                            pattern="[0-9]*"
                            inputmode="numeric" />
@@ -76,6 +76,10 @@
         currentMobileNumber = MobileNumber;
         base.OnInitialized();
     }
+
+    // Digits only: a letter or a symbol typed or pasted is dropped, and the box shows what was kept.
+    private void OnMobileInput(ChangeEventArgs e)
+        => currentMobileNumber = new string((e.Value?.ToString() ?? "").Where(char.IsAsciiDigit).ToArray());
 
     private bool IsValidMobile()
     {

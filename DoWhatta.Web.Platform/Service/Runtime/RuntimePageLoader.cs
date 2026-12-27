@@ -24,6 +24,9 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         /// <summary>How the page draws as a full-screen flow step (workflowJson "screen"); null for an ordinary page.</summary>
         public RuntimeScreen? Screen { get; init; }
 
+        /// <summary>What the page does when a field changes (workflowJson events "OnFieldChange_&lt;field&gt;"); null when nothing.</summary>
+        public RuntimeFieldChangePlan? FieldChanges { get; init; }
+
         public static readonly RuntimePageLoad Pending = new();
         public bool IsPending => Page == null && Error == null && RedirectTo == null;
     }
@@ -122,7 +125,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             var built = RuntimePageBuilder.Build(match, version, platform, data, canEdit, values);
             if (screen != null) RestoreFlowChoices(built, values);
             return new(built, Notice: notice)
-            { Save = canEdit ? RuntimeSavePlan.For(match.Page) : null, Values = values, Screen = screen };
+            { Save = canEdit ? RuntimeSavePlan.For(match.Page) : null, Values = values, Screen = screen,
+              FieldChanges = canEdit ? RuntimeFieldChangePlan.For(match.Page) : null };
         }
 
         /// <summary>

@@ -38,6 +38,7 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
             services.AddScoped<Runtime.IRuntimeItemActions, Runtime.RuntimeItemActions>();
             // 7.5: Save runs the page's OnSave steps and sends it as its saveConfigJson says.
             services.AddScoped<Runtime.IRuntimePageSaver, Runtime.RuntimePageSaver>();
+            services.AddScoped<Runtime.IRuntimeFieldChanges, Runtime.RuntimeFieldChanges>();
             services.AddScoped<Runtime.IRuntimeSessionValues, Runtime.RuntimeSessionValues>();
             // 7.7: onboarding saves to the Platform API before sign-in, then signs in with the token it returns.
             services.AddScoped<Runtime.IRuntimePlatformApi, Runtime.RuntimePlatformApi>();
