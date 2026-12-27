@@ -11,9 +11,8 @@ Checked by name, so a name that matches a used file in another folder keeps that
 **Not checked:** a path stored only in a live database row, or built at runtime. If an image goes missing, restore it with
 `git checkout <this PR's base> -- <path>`.
 
-Removed: 2682 files, see PR. Folders (file counts):
+Removed: 2661 files, about 260 MB. Folders (file counts):
 
-- ``: 21
 - `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/app/icons`: 2
 - `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/app/splash`: 1
 - `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images`: 5
@@ -195,8 +194,7 @@ Removed: 2682 files, see PR. Folders (file counts):
 - `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15ec004a524a46-small.jpeg`
 - `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/404.jpg`
 - `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/pizza-706555_640.png`
-- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/2021/6BDDDC0F-9090-47CB-966D-3C4C03FDB572_Fresh`
-- `Pizzas.jpg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/2021/6BDDDC0F-9090-47CB-966D-3C4C03FDB572_Fresh Pizzas.jpg`
 - `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/305F3165-BB98-454D-9B65-6EE2ADECDA68_BigBurgers.jpg`
 - `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/BurgerCombo.jpg`
 - `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/Burger_1.jpg`
