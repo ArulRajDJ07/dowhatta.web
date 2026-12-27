@@ -82,6 +82,8 @@ namespace Higgs.Blazor.Foundation.Session.Storage
             if (emails != null)
                 await _BrowserStorage.Set("Email", emails[0].ToString());
 
+            // Let the stored context finish loading first, so a late load can't replace what is set below.
+            await _ContextService.InitializeAsync();
             var context = _ContextService.Current;
             context.Token = token;
             context.User = new UserModel();
@@ -103,7 +105,9 @@ namespace Higgs.Blazor.Foundation.Session.Storage
             if (!string.IsNullOrEmpty(emailId))
                 await _BrowserStorage.Set("Email", emailId);
 
-            var context = _ContextService.Current;
+            // A sign-in starts a new session: a fresh context, never the one left in this browser by a previous user
+            // (which may still be loading from storage). Setting it also drops any load that is still in flight.
+            var context = new DoWhattaContext();
             context.Token = token.Token;
             context.RefreshToken = token.RefreshToken;
 
@@ -115,7 +119,7 @@ namespace Higgs.Blazor.Foundation.Session.Storage
             context.User.LastName = model.LastName;
             context.User.ModifiedDate = model.ModifiedDate;
 
-
+            _ContextService.SetContext(context);
             string serializedObject = JsonSerializer.Serialize(context);
             await _BrowserStorage.Set(AppSetting.AppContext, serializedObject);
         }

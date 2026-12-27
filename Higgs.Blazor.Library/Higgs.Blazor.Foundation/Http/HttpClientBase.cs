@@ -166,6 +166,13 @@ public abstract class HttpClientBase(
         }
 
         var token = await tokenService.GetRefreshToken();
+        // The user signed in again or out while the refresh ran: the session captured above is not the live one any more,
+        // so nothing of it is written back (that would put the old user's session over the new one, or back after sign-out).
+        if (appContextService != null && !ReferenceEquals(appContextService.Current, contextService))
+        {
+            if (!string.IsNullOrWhiteSpace(appContextService.Current?.Token)) SetToken(appContextService.Current.Token);
+            return;
+        }
         if (token != null && appContextService != null)
         {
             appContextService.Current.Token = token.Token;

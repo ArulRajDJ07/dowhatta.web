@@ -35,9 +35,11 @@ public class SignOutService(
         var context = appContext.Current;
         await RevokeAsync(context, cancellationToken);
 
-        appContext.ClearContext();
+        // Storage first, then the context: a read of the stored session that is still in flight is dropped by the
+        // ClearContext below, and none can start from storage that is already empty.
         try { await browserStorage.Clear(); }
         catch (Exception ex) { logger.LogWarning(ex, "Couldn't clear browser storage while signing out."); }
+        appContext.ClearContext();
 
         if (SignedOut != null)
             foreach (var handler in SignedOut.GetInvocationList().Cast<Func<Task>>())
