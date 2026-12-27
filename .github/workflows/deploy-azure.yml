@@ -1,0 +1,50 @@
+# Deploys the web app (DoWhatta.Web.Studio host, run in Konnet mode through settings) to Azure App Service (Linux).
+# Manual only (Actions tab > Deploy web to Azure > Run workflow), so merging this changes nothing in Azure.
+# Sign-in to Azure is OIDC (no password or publish profile in GitHub). Repository variables (not secrets):
+#   AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, AZURE_WEB_APP
+# Product mode and API addresses are App Service settings, not code (see Docs/azure-deploy.md).
+name: Deploy web to Azure
+
+on:
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+concurrency:
+  group: deploy-web-azure
+  cancel-in-progress: false
+
+jobs:
+  test:
+    runs-on: windows-latest   # same as web-tests.yml: some folder names differ in case
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Run the runtime tests
+        run: dotnet test Tests/DoWhatta.Web.Runtime.Tests/DoWhatta.Web.Runtime.Tests.csproj --configuration Release
+
+  deploy:
+    needs: test
+    runs-on: windows-latest
+    environment: azure-beta
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+      - name: Publish
+        run: dotnet publish DoWhatta.Web.Studio/DoWhatta.Web.Studio.csproj --configuration Release --output out/web
+      - uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - uses: azure/webapps-deploy@v3
+        with:
+          app-name: ${{ vars.AZURE_WEB_APP }}
+          package: out/web
