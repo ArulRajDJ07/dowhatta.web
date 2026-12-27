@@ -14,20 +14,25 @@
     <div class="otp-verification-container @GetProductClass()">
         <div class="otp-verification-content">
             <div class="otp-input-section">
+            @* The six boxes only show the code. One real input lies over them, so typing, pasting a whole code and the
+               phone's SMS autofill all land in the right boxes. A letter typed is refused in the browser; anything else that gets in is cleaned to digits here. *@
             <div class="otp-inputs">
-                @for (int i = 0; i < 6; i++)
+                @for (int i = 0; i < OtpLength; i++)
                 {
                     var index = i;
-                    <input type="text" 
-                           class="otp-box @GetOTPBoxClass(index)"
-                           maxlength="1"
-                           pattern="[0-9]*"
-                           inputmode="numeric"
-                           @bind="otpDigits[index]"
-                           @bind:event="oninput"
-                           @onkeydown="@(e => HandleKeyDown(e, index))"
-                           @ref="otpInputs[index]" />
+                    <div class="otp-box @GetOTPBoxClass(index)" aria-hidden="true">@(index < _code.Length ? _code[index].ToString() : "")</div>
                 }
+                <input type="text"
+                       class="otp-code-input"
+                       inputmode="numeric"
+                       autocomplete="one-time-code"
+                       maxlength="@OtpLength"
+                       aria-label="@OtpLength-digit verification code"
+                       onbeforeinput="if (/\D/.test(event.data || '')) event.preventDefault()"
+                       value="@_code"
+                       @oninput="OnCodeInput"
+                       @onkeydown="OnCodeKeyDown"
+                       @ref="_codeInput" />
             </div>
 
             @if (!string.IsNullOrEmpty(errorMessage ?? Error))
@@ -89,8 +94,9 @@
     /// <summary>True while the code is being checked: the button waits.</summary>
     [Parameter] public bool IsBusy { get; set; }
 
-    private string[] otpDigits = new string[6];
-    private ElementReference[] otpInputs = new ElementReference[6];
+    private const int OtpLength = 6;
+    private string _code = "";
+    private ElementReference _codeInput;
     private string errorMessage;
     private DateTime otpSentTime = DateTime.UtcNow;
     private bool CanResend => (DateTime.UtcNow - otpSentTime).TotalSeconds >= ResendTimeoutSeconds;
@@ -117,27 +123,28 @@
         base.OnInitialized();
     }
 
-    private bool IsOTPComplete() => otpDigits.All(d => !string.IsNullOrEmpty(d) && d.Length == 1);
+    private bool IsOTPComplete() => _code.Length == OtpLength;
+
+    /// <summary>Only digits, at most six: typed one at a time, pasted whole, or filled in by the phone.</summary>
+    public static string DigitsOnly(string? text) =>
+        new string((text ?? "").Where(char.IsAsciiDigit).Take(OtpLength).ToArray());
+
+    private void OnCodeInput(ChangeEventArgs e)
+    {
+        _code = DigitsOnly(e.Value?.ToString());
+        errorMessage = null;
+    }
+
+    // Enter checks the code once it is complete.
+    private async Task OnCodeKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && IsOTPComplete() && !IsBusy) await HandleVerifyOTP();
+    }
 
     private string GetResendTimer()
     {
         var remainingSeconds = Math.Max(0, ResendTimeoutSeconds - (int)(DateTime.UtcNow - otpSentTime).TotalSeconds);
         return $"00:{remainingSeconds:D2}";
-    }
-
-    private async Task HandleKeyDown(KeyboardEventArgs e, int index)
-    {
-        if (e.Key == "Backspace" && string.IsNullOrEmpty(otpDigits[index]) && index > 0)
-        {
-            // Move to previous input on backspace
-            await otpInputs[index - 1].FocusAsync();
-        }
-        else if (!string.IsNullOrEmpty(otpDigits[index]) && index < 5 && char.IsDigit(e.Key[0]))
-        {
-            // Move to next input when digit is entered
-            await Task.Delay(10); // Small delay to ensure the value is set
-            await otpInputs[index + 1].FocusAsync();
-        }
     }
 
     private async Task HandleVerifyOTP()
@@ -148,7 +155,7 @@
             return;
         }
 
-        var otpValue = string.Join("", otpDigits);
+        var otpValue = _code;
         errorMessage = null;
         await OnVerify.InvokeAsync(otpValue);
     }
@@ -156,14 +163,15 @@
     private async Task HandleResend()
     {
         otpSentTime = DateTime.UtcNow;
-        otpDigits = new string[6];
+        _code = "";
         errorMessage = null;
         await OnResend.InvokeAsync();
     }
 
     private string GetProductClass() => ProductType == Product.Konnect ? "konnect-theme" : "default-theme";
     private string GetButtonClass() => ProductType == Product.Konnect ? "btn-konnect" : "btn-default";
-    private string GetOTPBoxClass(int index) => !string.IsNullOrEmpty(otpDigits[index]) ? "filled" : "";
+    private string GetOTPBoxClass(int index) =>
+        index < _code.Length ? "filled" : index == Math.Min(_code.Length, OtpLength - 1) ? "active" : "";
 
     public void Dispose()
     {
