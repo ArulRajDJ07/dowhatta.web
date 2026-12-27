@@ -192,8 +192,9 @@ else
                                             <i class="fa fa-chevron-down"></i>
                                         </div>
                                         <input type="tel"
-                                               @bind="@AppState.UserProfile.PhoneNumber"
+                                               @bind="@AppState.UserProfile.PhoneNumber" @bind:event="oninput"
                                                placeholder="Enter mobile number"
+                                               @onkeydown="@PhoneKeyDown"
                                                maxlength="10" />
                                     </div>
                                     @PhoneStatus
@@ -231,8 +232,9 @@ else
                                     <div class="password-input-group">
                                         <i class="fa fa-lock input-icon"></i>
                                         <input type="@(_showPassword ? "text" : "password")"
-                                               @bind="@AppState.UserProfile.Password"
+                                               @bind="@AppState.UserProfile.Password" @bind:event="oninput"
                                                placeholder="Enter your password"
+                                               @onkeydown="@PasswordKeyDown"
                                        disabled="@IsBusy" />
                                         <button type="button" class="toggle-password" @onclick="@(() => _showPassword = !_showPassword)"
                                                     aria-label="@(_showPassword ? "Hide password" : "Show password")">
@@ -252,10 +254,21 @@ else
                                 <HiggsIdentityFooter>
                                     <FooterActions>
                                         <SecondaryAction>
-                                            <span @onclick="@ForgetCredential"
-                                                  class="konnect-link-forgot">
-                                                Forgot Password?
-                                            </span>
+                                            @if (OnSignInWithCode.HasDelegate)
+                                            {
+                                                @* Partners who signed up with a code never set a password: let them sign in with a code. *@
+                                                <span @onclick="@SignInWithCode"
+                                                      class="konnect-link-forgot">
+                                                    @SignInWithCodeText
+                                                </span>
+                                            }
+                                            else
+                                            {
+                                                <span @onclick="@ForgetCredential"
+                                                      class="konnect-link-forgot">
+                                                    Forgot Password?
+                                                </span>
+                                            }
                                         </SecondaryAction>
                                         <PrimaryAction>
                                             <span @onclick="@InitateRegistration"
@@ -444,6 +457,9 @@ else
     [Parameter] public EventCallback<(IdentityStage, ApplicationState)> OnInitateRegistration { get; set; }
     [Parameter] public EventCallback<(IdentityStage, ApplicationState)> OnForgetCredential { get; set; }
     [Parameter] public EventCallback OnBackClicked { get; set; }
+    /// <summary>When set, the password step offers signing in with a texted code (for accounts that have no password).</summary>
+    [Parameter] public EventCallback<(IdentityStage, ApplicationState)> OnSignInWithCode { get; set; }
+    [Parameter] public string SignInWithCodeText { get; set; } = "No password? Sign in with a code";
 
     [Parameter]
     public IdentityRenderMode RenderMode { get; set; } = IdentityRenderMode.Mobile;
@@ -481,6 +497,17 @@ else
 
     private Task PasswordVerification(MouseEventArgs e)
         => IsBusy ? Task.CompletedTask : OnPasswordVerification.InvokeAsync((identityStage, AppState));
+
+    // Enter does what the main button does. These inputs bind on "oninput", so the value typed so far is already
+    // in AppState when the key arrives (a plain @bind only updates when the box loses focus, after the keydown).
+    private Task PasswordKeyDown(KeyboardEventArgs e)
+        => e.Key == "Enter" ? PasswordVerification(new MouseEventArgs()) : Task.CompletedTask;
+
+    private Task PhoneKeyDown(KeyboardEventArgs e)
+        => e.Key == "Enter" ? UserNameVerification(new MouseEventArgs()) : Task.CompletedTask;
+
+    private Task SignInWithCode(MouseEventArgs e)
+        => OnSignInWithCode.InvokeAsync((identityStage, AppState));
 
     private Task OTPVerification(MouseEventArgs e)
         => OnOTPVerification.InvokeAsync((identityStage, AppState));

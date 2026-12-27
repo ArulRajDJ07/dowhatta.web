@@ -89,8 +89,11 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                     && pub.MatchPage(_signIn.SignInFromPublicPages ? RuntimeRoutes.Normalize(route) ?? pub.LandingRoute : route, out var publicRouteValues) is { } open && pub.CanOpen(open))
                 {
                     var publicValues = RuntimeTemplateValues.For(currentPath, null, _time.GetUtcNow()) with { Route = publicRouteValues, LandingRoute = pub.LandingRoute, Platform = platform, Session = FlowValues() };
-                    return new(RuntimePageBuilder.Build(open, pub.Snapshot.Version, platform, canEdit: pub.Can(open, RuntimeAccess.Edit), values: publicValues))
-                    { Save = RuntimeSavePlan.For(open.Page), Values = publicValues, Screen = RuntimeScreen.Parse(open.Page.WorkflowJson) };
+                    var publicScreen = RuntimeScreen.Parse(open.Page.WorkflowJson);
+                    var publicPage = RuntimePageBuilder.Build(open, pub.Snapshot.Version, platform, canEdit: pub.Can(open, RuntimeAccess.Edit), values: publicValues);
+                    if (publicScreen != null) RestoreFlowChoices(publicPage, publicValues);
+                    return new(publicPage)
+                    { Save = RuntimeSavePlan.For(open.Page), Values = publicValues, Screen = publicScreen };
                 }
                 // With no sign-in page at "/", going there would come straight back: say so instead.
                 return new(RedirectTo: _signIn.SignInFromPublicPages && failure.Kind == RuntimeFailureKind.SignedOut
@@ -118,9 +121,33 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             var canEdit = view.Can(match, RuntimeAccess.Edit);
             var values = RuntimeTemplateValues.For(currentPath, view.Context.UserContext.UserId, _time.GetUtcNow()) with { Route = routeValues, LandingRoute = view.LandingRoute, Platform = platform, Session = FlowValues() };
             var data = await LoadDataAsync(match, values, cancellationToken);
-            return new(RuntimePageBuilder.Build(match, version, platform, data, canEdit, values), Notice: notice)
-            { Save = canEdit ? RuntimeSavePlan.For(match.Page) : null, Values = values, Screen = RuntimeScreen.Parse(match.Page.WorkflowJson),
+            var screen = RuntimeScreen.Parse(match.Page.WorkflowJson);
+            var built = RuntimePageBuilder.Build(match, version, platform, data, canEdit, values);
+            if (screen != null) RestoreFlowChoices(built, values);
+            return new(built, Notice: notice)
+            { Save = canEdit ? RuntimeSavePlan.For(match.Page) : null, Values = values, Screen = screen,
               FieldChanges = canEdit ? RuntimeFieldChangePlan.For(match.Page) : null };
+        }
+
+        /// <summary>
+        /// A step of a sign-up flow reopened with Back shows what the user chose there: a field that is empty takes the
+        /// value the flow kept under the field's own name (the step's "setValue" to Session.VehicleType, Session.RoleKey,
+        /// Session.PhoneNumber...). Nothing else is filled in, so a code or a password is never brought back.
+        /// </summary>
+        private static void RestoreFlowChoices(HiggsDynamicPageModel page, RuntimeTemplateValues values)
+        {
+            if (values.Session.Count == 0) return;
+            var changed = false;
+            foreach (var field in page.EditableFields)
+            {
+                if (!string.IsNullOrEmpty(field.Value) || string.IsNullOrWhiteSpace(field.EntityFieldName)) continue;
+                if (values.Session.TryGetValue(field.EntityFieldName, out var kept) && !string.IsNullOrEmpty(kept))
+                {
+                    field.Value = kept;
+                    changed = true;
+                }
+            }
+            if (changed) page.MarkClean();
         }
 
         /// <summary>

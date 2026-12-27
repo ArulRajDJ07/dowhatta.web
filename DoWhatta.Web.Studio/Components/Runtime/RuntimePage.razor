@@ -121,6 +121,7 @@ else
         if (_saving || _load.Page is not { } page) return;
         _saving = true;
         _notice = null;
+        _screenError = null;   // a flow step's old problem (e.g. "The code is wrong.") must not stay while it is checked again
         try
         {
             var outcome = await Saver.SaveAsync(page, _load.Save, _load.Values ?? RuntimeTemplateValues.For(null, null, DateTimeOffset.UtcNow), _visitCts?.Token ?? default);

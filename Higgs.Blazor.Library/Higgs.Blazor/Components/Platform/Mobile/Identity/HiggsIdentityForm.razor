@@ -83,6 +83,8 @@
                              OnRegister="@((args) => OnActionHandler(args.Item1, args.Item2))"
                              OnInitateRegistration="@(() => OnActionHandler(IdentityStage.Register, AppState))"
                              OnForgetCredential="@(() => OnActionHandler(IdentityStage.Register, AppState))"
+                             OnSignInWithCode="@OnSignInWithCode"
+                             SignInWithCodeText="@SignInWithCodeText"
                              OnBackClicked="@(() => OnActionHandler(GetPreviousStage(Stage), AppState))">
         </HiggsIdentityMethod>
     }
@@ -132,6 +134,9 @@
     [Parameter] public string? ErrorMessage { get; set; }
     /// <summary>True while signing in (disables the password step).</summary>
     [Parameter] public bool IsBusy { get; set; }
+    /// <summary>When set, the password step offers "sign in with a code"; it gets the stage and state.</summary>
+    [Parameter] public EventCallback<(IdentityStage, ApplicationState)> OnSignInWithCode { get; set; }
+    [Parameter] public string SignInWithCodeText { get; set; } = "No password? Sign in with a code";
 
 
     private bool ShouldRenderIdentityMethod(IdentityStage stage)
