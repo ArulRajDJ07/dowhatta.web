@@ -1,0 +1,232 @@
+# Unused theme images removed (published web app size)
+
+The published web app was about 1.1 GB. About 650 MB was theme images and video, mostly three identical copies
+of the same theme (`wwwroot/_content/Higgs.Blazor.Theme`, its `appthemes/portal` copy, and `Higgs.Blazor/wwwroot/css/SAAS`).
+
+**Rule used:** a file was removed only if its file name (any case) appears in no tracked text file of `dowhatta.web`
+(code, razor, css, js, html, json, sql, csproj), nor in `dowhatta.api`, nor in the Konnet and Studio SQL and snapshot files.
+SVG files and anything under `appthemes/mobile/images/pictures/Product*` and `images/products` were left alone.
+Checked by name, so a name that matches a used file in another folder keeps that file.
+
+**Not checked:** a path stored only in a live database row, or built at runtime. If an image goes missing, restore it with
+`git checkout <this PR's base> -- <path>`.
+
+Removed: 2682 files, see PR. Folders (file counts):
+
+- ``: 21
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/app/icons`: 2
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/app/splash`: 1
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images`: 5
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/avatars`: 38
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/fitness`: 10
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/flags`: 1
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/food`: 1
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/food/250x250`: 6
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/food/500x500`: 6
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/framework`: 12
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/grocery`: 19
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/grocery/isolated`: 1
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/icons`: 6
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/icons/flags/flags`: 254
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/listing`: 8
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/medical`: 3
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures`: 103
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/isolated`: 3
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures_vertical`: 11
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/placeholders`: 11
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/rental`: 2
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/splash`: 8
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/store`: 3
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/travel`: 4
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/assets/img`: 24
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/assets/img/favicon`: 2
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/img`: 147
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/img/backgrounds`: 6
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/img/brand`: 2
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/img/cover`: 103
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/img/cover/logo`: 14
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/img/demos`: 33
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/img/ecommerce`: 14
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/img/faces`: 1
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/img/favicon`: 2
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/img/files`: 9
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/img/flags`: 19
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/img/media`: 13
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/img/photos`: 27
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/img/png`: 14
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/variant/img`: 11
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/variant/img/fonts`: 12
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/portal/variant/img/sections`: 298
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/studio/assets/iconfonts/bootstrap-icons/icons/docs/static/assets/img`: 1
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/studio/assets/plugins/datatable/images`: 5
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/studio/assets/plugins/ion-rangeslider/img`: 4
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/studio/assets/plugins/jquery-ui/demos/images`: 6
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/studio/assets/plugins/jquery-ui/demos/progressbar/images`: 1
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/studio/assets/plugins/jquery-ui/themes/base/images`: 1
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/studio/assets/plugins/lightslider/img`: 1
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/studio/assets/plugins/sumoselect`: 1
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/studio/assets/plugins/telephoneinput/img`: 2
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/studio/assets/switcher/img`: 1
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/assets/img`: 24
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/assets/img/favicon`: 2
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/img`: 147
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/img/backgrounds`: 6
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/img/brand`: 2
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/img/cover`: 103
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/img/cover/logo`: 14
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/img/demos`: 33
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/img/ecommerce`: 14
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/img/faces`: 1
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/img/favicon`: 2
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/img/files`: 9
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/img/flags`: 19
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/img/media`: 13
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/img/photos`: 27
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/img/png`: 14
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/variant/img`: 11
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/variant/img/fonts`: 12
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/variant/img/sections`: 298
+- `Higgs.Blazor.Library/Higgs.Blazor/wwwroot/css/SAAS/assets/img`: 23
+- `Higgs.Blazor.Library/Higgs.Blazor/wwwroot/css/SAAS/assets/img/favicon`: 2
+- `Higgs.Blazor.Library/Higgs.Blazor/wwwroot/css/SAAS/img`: 122
+- `Higgs.Blazor.Library/Higgs.Blazor/wwwroot/css/SAAS/img/cover`: 103
+- `Higgs.Blazor.Library/Higgs.Blazor/wwwroot/css/SAAS/img/cover/logo`: 14
+- `Higgs.Blazor.Library/Higgs.Blazor/wwwroot/css/SAAS/img/demos`: 33
+- `Higgs.Blazor.Library/Higgs.Blazor/wwwroot/css/SAAS/variant/img`: 11
+- `Higgs.Blazor.Library/Higgs.Blazor/wwwroot/css/SAAS/variant/img/fonts`: 12
+- `Higgs.Blazor.Library/Higgs.Blazor/wwwroot/css/SAAS/variant/img/sections`: 298
+
+## Kept only for safety (unreferenced but possibly database-driven)
+
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac07c8c1c2-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac0853f12f-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac08fb81a2-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac09bc0243-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac0acdfe9a-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac0c43f07a-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac0cfd1886-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac0d9b576a-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac106e9a7b-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac11835586-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac14b8b78c-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac179bd5c9-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac1838dec7-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac19f16f63-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac1d0b2e05-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac2063e7a0-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac21484254-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac27adca34-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac29e643f5-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac2aac76d4-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac2b38e418-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac2df063e5-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac2f1bdeca-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac30390ba8-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac328965f1-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac3333bb09-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac33de9530-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac3473a467-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac35adfbd9-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac36235417-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac3797cdb1-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac38e38ea0-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac3edcb948-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac4cf1b7a6-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac4d7857fd-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac573a13e1-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac5bc24ddc-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac63450de3-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac63f6cf1c-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac64e81d19-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac65add57d-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac660616be-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac667755a0-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac6701cc0f-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac67731002-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac72e05885-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac73640f67-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac7479f3a2-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac74e589fd-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac7e3797d3-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac7ef93f47-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac7f8e727f-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac8024973a-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac81abeddb-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac87dd9807-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac8ce0300f-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac8d54341b-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac8f9b65fd-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac92ece233-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac94510f8e-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac94d4120b-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4ac9d36bebf-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4aca1a56e41-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4aca35cb19b-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4aca446154c-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4aca980660b-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acab163e03-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acac17683e-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acacb7aafe-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acae216e16-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acaeb32de8-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acaf45077f-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acb0501ee2-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acb1215b52-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acb204c840-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acb2cb791f-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acb401c3d0-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acb5105487-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acb62b8220-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acb694e192-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acb80e7a51-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acb8b22a62-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acba50ebed-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acbc3ebfb2-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acbf807abc-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acc807141b-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acc96bc625-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4acc9d04b9a-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15d4accae3e0fc-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15ec0041701987-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15ec00428beb36-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15ec0042ebf856-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15ec0047d6c692-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15ec00488b35d0-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/15ec004a524a46-small.jpeg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/404.jpg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/06/pizza-706555_640.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/2021/6BDDDC0F-9090-47CB-966D-3C4C03FDB572_Fresh`
+- `Pizzas.jpg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/305F3165-BB98-454D-9B65-6EE2ADECDA68_BigBurgers.jpg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/BurgerCombo.jpg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/Burger_1.jpg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/CDC812DF-454F-43F0-A535-6D7CFEDF4AFC_IceCreams.jpg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/Storewings.JPG`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/friescombo.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/icecream.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/pictures/Product/milkshake.jpg`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/1b.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/2b.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/3b.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/4a.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/4b.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/4c.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/4d.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/5a.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/5b.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/6a.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/7a.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/eazy.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/eazy1.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/kolor.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/kolor1.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/ultramobile.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/ultramobile1.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/walk.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/walk2.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/walk2_cut.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/walk3.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/walk3_cut.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/walk4.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/walk4_cut.png`
+- `DoWhatta.Web.Studio/wwwroot/_content/Higgs.Blazor.Theme/appthemes/mobile/images/products/walk_cut.png`
