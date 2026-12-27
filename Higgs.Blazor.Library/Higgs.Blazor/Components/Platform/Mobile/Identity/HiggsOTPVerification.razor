@@ -1,3 +1,4 @@
+@using Microsoft.JSInterop
 @using Higgs.Blazor
 @using Higgs.Blazor.Models
 @inherits HiggsComponent
@@ -15,7 +16,7 @@
         <div class="otp-verification-content">
             <div class="otp-input-section">
             @* The six boxes only show the code. One real input lies over them, so typing, pasting a whole code and the
-               phone's SMS autofill all land in the right boxes. A letter typed is refused in the browser; anything else that gets in is cleaned to digits here. *@
+               phone's SMS autofill all land in the right boxes. A letter typed, or a digit past the sixth, is refused in the browser. A paste is cleaned to digits and cut to six here, after its spaces and dashes are removed (so the input has no maxlength of its own beyond a large safety cap). *@
             <div class="otp-inputs">
                 @for (int i = 0; i < OtpLength; i++)
                 {
@@ -26,9 +27,9 @@
                        class="otp-code-input"
                        inputmode="numeric"
                        autocomplete="one-time-code"
-                       maxlength="@OtpLength"
+                       maxlength="64"
                        aria-label="@OtpLength-digit verification code"
-                       onbeforeinput="if (/\D/.test(event.data || '')) event.preventDefault()"
+                       onbeforeinput="if (/\D/.test(event.data || '') || (event.data && this.value.length >= 6 && this.selectionStart == this.selectionEnd)) event.preventDefault()"
                        value="@_code"
                        @oninput="OnCodeInput"
                        @onkeydown="OnCodeKeyDown"
@@ -128,6 +129,31 @@
     /// <summary>Only digits, at most six: typed one at a time, pasted whole, or filled in by the phone.</summary>
     public static string DigitsOnly(string? text) =>
         new string((text ?? "").Where(char.IsAsciiDigit).Take(OtpLength).ToArray());
+
+    private string? _lastError;
+    private bool _refocus;
+
+    // After a wrong code the box is emptied and keeps the cursor, ready for the next try.
+    protected override void OnParametersSet()
+    {
+        if (!string.IsNullOrEmpty(Error) && Error != _lastError)
+        {
+            _code = "";
+            _refocus = true;
+        }
+        _lastError = Error;
+        base.OnParametersSet();
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (_refocus)
+        {
+            _refocus = false;
+            try { await _codeInput.FocusAsync(); } catch (InvalidOperationException) { } catch (JSDisconnectedException) { }
+        }
+        await base.OnAfterRenderAsync(firstRender);
+    }
 
     private void OnCodeInput(ChangeEventArgs e)
     {

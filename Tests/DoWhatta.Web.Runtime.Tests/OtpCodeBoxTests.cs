@@ -9,6 +9,9 @@ public class OtpCodeBoxTests
     [Theory]
     [InlineData("123456", "123456")]
     [InlineData("1", "1")]
+    [InlineData("12 34 56", "123456")]       // separators are removed before the six are counted
+    [InlineData("12-34-56", "123456")]
+    [InlineData(" 123456", "123456")]
     [InlineData("12 34-56", "123456")]       // pasted with spaces or a dash
     [InlineData("Your code is 482913.", "482913")]
     [InlineData("1234567890", "123456")]     // never more than six
