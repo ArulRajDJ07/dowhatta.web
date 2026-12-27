@@ -71,7 +71,15 @@ public class SessionTokenRefresher(
                 return false;
             }
 
-            var response = await Http.PostAsJsonAsync(url, new { refreshToken = context.RefreshToken }, cancellationToken);
+            var usedRefreshToken = context.RefreshToken;
+            var response = await Http.PostAsJsonAsync(url, new { refreshToken = usedRefreshToken }, cancellationToken);
+            // The user signed in again or out while this ran: the answer belongs to a session that is over. Writing it
+            // would put the old user's tokens over the new session (or save a signed-out session again).
+            if (IsSuperseded(context, usedRefreshToken))
+            {
+                logger.LogInformation("The session changed during the token refresh; the result is dropped.");
+                return false;
+            }
             if (!response.IsSuccessStatusCode)
             {
                 logger.LogInformation("Token refresh returned {Status}: the user has to sign in again.", (int)response.StatusCode);
@@ -80,6 +88,8 @@ public class SessionTokenRefresher(
             }
 
             var pair = await response.Content.ReadFromJsonAsync<TokenPair>(new JsonSerializerOptions(JsonSerializerDefaults.Web), cancellationToken);
+            if (IsSuperseded(context, usedRefreshToken))
+                return false;
             if (string.IsNullOrWhiteSpace(pair?.Token))
             {
                 if (rejected) await RaiseExpiredAsync();
@@ -112,6 +122,9 @@ public class SessionTokenRefresher(
         }
     }
 
+    private bool IsSuperseded(DoWhattaContext context, string? usedRefreshToken)
+        => !ReferenceEquals(appContext.Current, context) || context.RefreshToken != usedRefreshToken;
+
     public bool IsExpiringSoon(string? token, TimeSpan margin)
     {
         var exp = ReadExpiry(token);
@@ -126,6 +139,10 @@ public class SessionTokenRefresher(
             var stored = await browserStorage.Get<DoWhattaContext>(AppSetting.AppContext);
             if (stored == null || string.IsNullOrWhiteSpace(stored.Token) || string.IsNullOrWhiteSpace(stored.RefreshToken)
                 || stored.RefreshToken == context.RefreshToken)
+                return false;
+            // Another tab signed in as someone else: that pair is not ours to take.
+            if (!string.IsNullOrWhiteSpace(stored.User?.Email) && !string.IsNullOrWhiteSpace(context.User?.Email)
+                && !string.Equals(stored.User.Email, context.User.Email, StringComparison.OrdinalIgnoreCase))
                 return false;
             context.Token = stored.Token;
             context.RefreshToken = stored.RefreshToken;
