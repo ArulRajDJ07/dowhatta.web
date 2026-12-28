@@ -8,6 +8,7 @@ using DoWhatta.Web.Products.Studio.Services;
 using DoWhatta.Web.Platform.Service.Workflow.Services;
 using DoWhatta.Web.Platform.Service.Entitlement;
 using DoWhatta.Web.Platform.Service.Models;
+using DoWhatta.Web.Platform.Service.DesignChat;
 using Higgs.Blazor.Components.Builder;
 using Higgs.Blazor.Components.Feedback;
 using Higgs.Blazor.Enums;
@@ -113,6 +114,27 @@ public partial class StudioBuilderPage : IDisposable
     #region State Properties - Workflow Builder
 
     private bool ShowWorkflowPanel = false;
+
+    #region Design by AI
+
+    private bool ShowDesignChat;
+    /// <summary>The changes the assistant is proposing now. Shown as cards on the canvas in the next step.</summary>
+    private DesignChatProposal? DesignProposal;
+    private int DesignChatProductId => int.TryParse(SelectedProduct?.Id, out var id) ? id : 0;
+
+    private void ToggleDesignChat()
+    {
+        ShowDesignChat = !ShowDesignChat;
+        if (!ShowDesignChat) DesignProposal = null;
+    }
+
+    private void HandleDesignProposal(DesignChatProposal? proposal)
+    {
+        DesignProposal = proposal;
+        StateHasChanged();
+    }
+
+    #endregion
     private WorkflowNodeContext? WorkflowContext;
     private WorkflowDefinition WorkflowDefinition = new();
     private List<WorkflowTrigger> WorkflowTriggers = new();

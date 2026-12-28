@@ -46,6 +46,8 @@ builder.Services.AddSingleton(new DoWhatta.Web.Platform.Service.Runtime.RuntimeS
 builder.Services.AddScoped<ThemeService>(sp => new ThemeService { Product = productModule.Theme });
 
 builder.Services.AddScoped<IStudio, StudioServices>();
+// Design by AI chat: scripted stand-in until the chat API is on
+builder.Services.AddScoped<DoWhatta.Web.Platform.Service.DesignChat.IDesignChatClient, DoWhatta.Web.Platform.Service.DesignChat.StandInDesignChatClient>();
 builder.Services.AddScoped<LayoutManagerService>();
 builder.Services.AddScoped<INavigationCacheService, NavigationCacheService>();
 

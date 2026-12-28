@@ -10,6 +10,7 @@
 @using DoWhatta.Platform.DTO.Features.PageSections.Models
 @using DoWhatta.Platform.DTO.Features.PageField.Models
 @using DoWhatta.Web.Platform.Service.Entitlement
+@using DoWhatta.Web.Platform.Service.DesignChat
 @using Higgs.Blazor.Foundation.Services
 @using Higgs.Blazor.Components.Feedback
 @using Higgs.Blazor.Components.Builder
@@ -228,6 +229,9 @@
                     </div>
                 </LeftContent>
                 <RightContent>
+                    <button class="btn-toolbar @(ShowDesignChat ? "active" : "")" @onclick="ToggleDesignChat">
+                        <i class="fe fe-message-circle"></i> Design by AI
+                    </button>
                     <button class="btn-toolbar" @onclick="AddFeature">
                         <i class="fe fe-plus"></i> Add Feature
                     </button>
@@ -390,6 +394,15 @@
                 }
                 else if (GetCurrentPageType() == "create")
                 {
+                    <div class="design-chat-split">
+                    @if (ShowDesignChat)
+                    {
+                        <DesignChatPanel ProductId="@DesignChatProductId"
+                                         ProductName="@SelectedProduct.Name"
+                                         OnProposalChanged="HandleDesignProposal"
+                                         OnClose="ToggleDesignChat" />
+                    }
+                    <div class="design-chat-canvas">
                     <StudioHierarchyBuilder @ref="studioHierarchyBuilder"
                                             SelectedProduct="@SelectedProduct"
                                             LayoutMode="@LayoutMode"
@@ -422,6 +435,8 @@
                                             OnInspectorCollapseChanged="HandleInspectorCollapseChanged"
                                             GetContextMenuItems="@GetContextMenuItems"
                                             OnContextMenuItemClick="HandleContextMenuItemClick" />
+                    </div>
+                    </div>
                 }
                 else if (GetCurrentPageType() == "forms")
                 {

@@ -1,0 +1,150 @@
+@using DoWhatta.Web.Platform.Service.DesignChat
+@inject IDesignChatClient ChatClient
+
+<aside class="design-chat">
+    <div class="dc-head">
+        <b>Design by AI</b>
+        @if (Config?.Provider == "standin")
+        {
+            <span class="dc-chip dc-chip-warn" title="Scripted answers until the chat service is on">Stand-in</span>
+        }
+        <span class="dc-sp"></span>
+        <button class="dc-close" title="Close" @onclick="Close"><i class="fe fe-x"></i></button>
+    </div>
+
+    <div class="dc-msgs" @ref="msgsEl">
+        @if (Turns.Count == 0)
+        {
+            <div class="dc-msg dc-ai">
+                <div class="dc-who">Design assistant</div>
+                Tell me what to add to <b>@ProductName</b>. I will ask a few questions and show the changes on the canvas. Nothing is saved until you review and accept.
+            </div>
+        }
+        @foreach (var t in Turns)
+        {
+            <div class="dc-msg @(t.Role == "user" ? "dc-me" : "dc-ai")">
+                @if (t.Role != "user") { <div class="dc-who">Design assistant</div> }
+                @t.Text
+            </div>
+        }
+        @if (IsBusy)
+        {
+            <div class="dc-msg dc-ai dc-busy">Thinking...</div>
+        }
+        @if (Proposal != null)
+        {
+            <div class="dc-proposal">
+                <b>@Proposal.Summary</b>
+                <div class="dc-hint">@Proposal.Items.Count proposed changes, not saved</div>
+                <ul>
+                    @foreach (var g in Proposal.Items.GroupBy(i => i.Kind))
+                    {
+                        <li>@g.Count() x @KindLabel(g.Key): @string.Join(", ", g.Select(i => i.Name))</li>
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+
+    @if (Choices.Count > 0 && !IsBusy)
+    {
+        <div class="dc-choices">
+            @foreach (var c in Choices)
+            {
+                var choice = c;
+                <button class="dc-ans" @onclick="() => Send(choice)">@choice</button>
+            }
+        </div>
+    }
+
+    <div class="dc-input">
+        <textarea rows="2" placeholder="Describe what to add..." @bind="Draft" @bind:event="oninput" @onkeydown="OnKey" disabled="@IsBusy"></textarea>
+        <button class="dc-send" disabled="@(IsBusy || string.IsNullOrWhiteSpace(Draft))" @onclick="() => Send(Draft)">Send</button>
+    </div>
+    <div class="dc-foot">
+        <button class="dc-link" @onclick="Reset">Start again</button>
+    </div>
+</aside>
+
+@code {
+    [Parameter, EditorRequired] public int ProductId { get; set; }
+    [Parameter] public string ProductName { get; set; } = string.Empty;
+    /// <summary>Raised each time the assistant proposes (or revises) changes. Null when the chat is reset.</summary>
+    [Parameter] public EventCallback<DesignChatProposal?> OnProposalChanged { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private readonly List<DesignChatMessage> Turns = new();
+    private List<string> Choices = new();
+    private DesignChatProposal? Proposal;
+    private DesignChatConfig? Config;
+    private string Draft = string.Empty;
+    private bool IsBusy;
+    private Microsoft.AspNetCore.Components.ElementReference msgsEl;
+    [Inject] private Microsoft.JSInterop.IJSRuntime Js { get; set; } = default!;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { Config = await ChatClient.GetConfigAsync(ProductId); }
+        catch { Config = new DesignChatConfig { Available = false }; }
+        if (Config is { Available: false })
+            Turns.Add(new DesignChatMessage { Role = "assistant", Text = "Design by AI is not switched on for this environment." });
+    }
+
+    private async Task Send(string text)
+    {
+        text = (text ?? string.Empty).Trim();
+        if (text.Length == 0 || IsBusy || Config is { Available: false }) return;
+        Turns.Add(new DesignChatMessage { Role = "user", Text = text });
+        Draft = string.Empty; Choices = new(); IsBusy = true;
+        StateHasChanged();
+        try
+        {
+            var reply = await ChatClient.AskAsync(ProductId, new DesignChatRequest
+            {
+                Messages = Turns.ToList(),
+                PendingItems = Proposal?.Items
+            });
+            if (!string.IsNullOrWhiteSpace(reply.Reply))
+                Turns.Add(new DesignChatMessage { Role = "assistant", Text = reply.Reply });
+            if (!reply.IsOk)
+                Turns.Add(new DesignChatMessage { Role = "assistant", Text = reply.Status == "unavailable" ? "The assistant is not available right now. Try again in a moment." : "Something went wrong. Nothing was changed." });
+            Choices = reply.Question?.Choices ?? new();
+            if (reply.Proposal != null)
+            {
+                Proposal = reply.Proposal;
+                await OnProposalChanged.InvokeAsync(Proposal);
+            }
+        }
+        catch
+        {
+            Turns.Add(new DesignChatMessage { Role = "assistant", Text = "Something went wrong. Nothing was changed." });
+        }
+        finally { IsBusy = false; }
+        StateHasChanged();
+        try { await Js.InvokeVoidAsync("eval", "(function(e){e&&(e.scrollTop=e.scrollHeight)})(document.querySelector('.design-chat .dc-msgs'))"); } catch { }
+    }
+
+    private async Task OnKey(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter" && !e.ShiftKey) await Send(Draft);
+    }
+
+    private async Task Reset()
+    {
+        Turns.Clear(); Choices = new(); Proposal = null; Draft = string.Empty;
+        await OnProposalChanged.InvokeAsync(null);
+    }
+
+    private Task Close() => OnClose.InvokeAsync();
+
+    private static string KindLabel(string kind) => kind switch
+    {
+        "AddFeature" => "feature",
+        "AddPage" => "page",
+        "AddSection" => "section",
+        "AddField" => "field",
+        "AddMenuItem" => "menu",
+        "SetRoleAccess" => "role access",
+        _ => kind
+    };
+}
