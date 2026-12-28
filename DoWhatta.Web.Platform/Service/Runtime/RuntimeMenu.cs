@@ -39,6 +39,24 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         }
     }
 
+    /// <summary>The groups the side menu shows.</summary>
+    public static class RuntimeSideMenu
+    {
+        /// <summary>
+        /// The menu's categories with their linkable entries. Entries already in the footer bar are left out, unless
+        /// <paramref name="full"/> (ProductModule.FullSideMenu): then the side menu lists everything the person may open.
+        /// Categories left empty are dropped.
+        /// </summary>
+        public static List<RuntimeMenuGroup> Groups(RuntimeMenu menu, IReadOnlyCollection<RuntimeMenuItem> footer, bool full)
+        {
+            var shown = full ? new HashSet<long>() : footer.Select(l => l.Id).ToHashSet();
+            return menu.Groups
+                .Select(g => g with { Items = g.Items.SelectMany(i => i.SelfAndDescendants()).Where(i => i.Route != null && !shown.Contains(i.Id)).ToList() })
+                .Where(g => g.Items.Count > 0)
+                .ToList();
+        }
+    }
+
     /// <summary>
     /// The one place that decides what menu a user sees (every product; Studio's StudioNavMenuBuilder shape:
     /// category, menu, sub-menu). From the runtime context's navigationModel:

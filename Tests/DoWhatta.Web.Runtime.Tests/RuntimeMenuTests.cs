@@ -62,6 +62,24 @@ public class RuntimeMenuTests
         Assert.DoesNotContain(menu.Groups, g => g.Title == "Field Partner");
     }
 
+    [Theory]
+    [InlineData("context.field-partner.mobile.json")]
+    [InlineData("context.apartment-partner.mobile.json")]
+    [InlineData("context.brand-partner.mobile.json")]
+    [InlineData("context.admin.mobile.json")]
+    public void Full_side_menu_lists_every_entry_the_role_may_open_under_its_categories(string file)
+    {
+        var menu = View(file, "Mobile").Menu;
+        var footer = menu.Links.Take(4).ToList();   // what the footer bar takes
+        var full = RuntimeSideMenu.Groups(menu, footer, full: true);
+        var rest = RuntimeSideMenu.Groups(menu, footer, full: false);
+
+        Assert.Equal(menu.Links.Select(l => l.Id).OrderBy(i => i), full.SelectMany(g => g.Items).Select(i => i.Id).OrderBy(i => i));
+        Assert.All(full, g => Assert.NotEmpty(g.Items));
+        Assert.DoesNotContain(rest.SelectMany(g => g.Items), i => footer.Any(f => f.Id == i.Id));
+        Assert.True(full.Sum(g => g.Items.Count) >= rest.Sum(g => g.Items.Count));
+    }
+
     // Builder rules on a hand-made navigation.
 
     private static RuntimeView Synthetic(params NavigationItemDto[] items)

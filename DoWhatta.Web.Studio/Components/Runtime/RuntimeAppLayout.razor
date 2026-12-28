@@ -265,11 +265,7 @@
         _links = links;
         var inFooter = links.Count <= FooterSlots ? links.Count : FooterSlots - 1;
         _footer = links.Take(inFooter).ToList();
-        var shown = _footer.Select(l => l.Id).ToHashSet();
-        _sideGroups = menu.Groups
-            .Select(g => g with { Items = g.Items.SelectMany(i => i.SelfAndDescendants()).Where(i => i.Route != null && !shown.Contains(i.Id)).ToList() })
-            .Where(g => g.Items.Count > 0)
-            .ToList();
+        _sideGroups = RuntimeSideMenu.Groups(menu, _footer, Module.FullSideMenu);
     }
 
     // The desktop side menu: the Portal menu on a page opened with ?platform=Portal (its links keep that), else the
