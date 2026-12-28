@@ -8,7 +8,7 @@
     @if (MenuType == HiggsSlideMenuType.WithHeader
     && (!string.IsNullOrWhiteSpace(HeaderTitle) || !string.IsNullOrWhiteSpace(HeaderSubtitle)))
     {
-        <div class="card card-style bg-18 my-3" data-card-height="130" style="height: 130px;">
+        <div class="card card-style @(string.IsNullOrWhiteSpace(HeaderColor) ? "bg-18" : "") my-3" data-card-height="130" style="height: 130px;@(string.IsNullOrWhiteSpace(HeaderColor) ? "" : $"background-color:{HeaderColor};")">
             <div class="card-bottom m-3">
                 <h1 class="mb-n1 color-white">@HeaderTitle</h1>
                 <p class="color-white mb-0 opacity-50">@HeaderSubtitle</p>
@@ -19,8 +19,11 @@
                     <i class="fa fa-times color-white"></i>
                 </a>
             </div>
-            <div class="card-overlay bg-gradient"></div>
-            <div class="card-overlay bg-black opacity-10"></div>
+            @if (string.IsNullOrWhiteSpace(HeaderColor))
+            {
+                <div class="card-overlay bg-gradient"></div>
+                <div class="card-overlay bg-black opacity-10"></div>
+            }
         </div>
         <div class="divider divider-margins mb-0"></div>
     }
@@ -66,6 +69,8 @@
     // Core Parameters
     [Parameter] public string MenuId { get; set; } = "menu-higgs";
     [Parameter] public EventCallback<bool> VisibleChanged { get; set; }
+    /// <summary>A plain colour for the WithHeader banner (e.g. the product's accent), in place of the theme's stock photo. Null keeps the photo.</summary>
+    [Parameter] public string? HeaderColor { get; set; }
     [Parameter] public string CssClass { get; set; } = "bg-white shadow-xl";
     [Parameter] public int Width { get; set; } = 310;
 
