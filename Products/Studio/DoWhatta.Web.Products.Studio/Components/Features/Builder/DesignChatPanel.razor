@@ -12,6 +12,15 @@
         <button class="dc-close" title="Close" @onclick="Close"><i class="fe fe-x"></i></button>
     </div>
 
+    @if (SavedCount > 0)
+    {
+        <div class="dc-saved">
+            <b>Saved @SavedCount changes to the draft.</b>
+            <div class="dc-hint">Nothing is live yet. Publish makes a new version.</div>
+            <button class="dc-send dc-wide" @onclick="() => OnPublish.InvokeAsync()">Publish...</button>
+        </div>
+    }
+
     <div class="dc-msgs" @ref="msgsEl">
         @if (Turns.Count == 0)
         {
@@ -34,7 +43,7 @@
         @if (Shown != null)
         {
             <div class="dc-proposal">
-                <b>@Shown.Summary</b>
+                <b>@(string.Equals(Shown.Summary, LastAssistantText, StringComparison.Ordinal) ? "Proposed changes" : Shown.Summary)</b>
                 <div class="dc-hint">@Shown.Items.Count proposed changes, not saved</div>
                 @if (Shown.Validation.Warnings.Count > 0)
                 {
@@ -106,10 +115,14 @@
     [Parameter] public DesignChatProposal? CurrentProposal { get; set; }
     /// <summary>Raised after the API saved the changes to the draft. The page reloads the product and offers Publish.</summary>
     [Parameter] public EventCallback<DesignChatAccepted> OnAccepted { get; set; }
+    /// <summary>How many changes the last accept saved. The page keeps it, because the canvas reloads after a save.</summary>
+    [Parameter] public int SavedCount { get; set; }
+    [Parameter] public EventCallback OnPublish { get; set; }
 
     private readonly List<DesignChatMessage> Turns = new();
     private List<string> Choices = new();
     private DesignChatProposal? Proposal;
+    private string? LastAssistantText => Turns.LastOrDefault(t => t.Role != "user")?.Text;
     private DesignChatProposal? Shown => CurrentProposal ?? Proposal;
     private DesignChatConfig? Config;
     private string Draft = string.Empty;

@@ -29,3 +29,4 @@
 .dc-row { display: flex; gap: 8px; margin-top: 6px; }
 .dc-err { margin-bottom: 6px; padding: 6px 10px; border-radius: 8px; background: #fde3e1; color: #9c1c14; font-size: 12px; }
 .dc-err ul { margin: 4px 0 0; padding-left: 18px; }
+.dc-saved { padding: 8px 12px; background: #dcf5e3; color: #0b5c2a; border-bottom: 1px solid #e3e7ef; }

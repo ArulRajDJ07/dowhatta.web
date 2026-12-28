@@ -121,6 +121,7 @@ public partial class StudioBuilderPage : IDisposable
     /// <summary>The changes the assistant is proposing now. Shown as cards on the canvas in the next step.</summary>
     private DesignChatProposal? DesignProposal;
     private string? SelectedPendingRef;
+    private int DesignSavedCount;
     private DesignProposalMapper.Result? DesignView =>
         SelectedProduct == null ? null : DesignProposalMapper.Apply(SelectedProduct, DesignProposal);
     /// <summary>The product the canvas draws: the saved product, plus the proposed cards while a proposal is open.</summary>
@@ -141,13 +142,14 @@ public partial class StudioBuilderPage : IDisposable
     private void ToggleDesignChat()
     {
         ShowDesignChat = !ShowDesignChat;
-        if (!ShowDesignChat) { DesignProposal = null; SelectedPendingRef = null; }
+        if (!ShowDesignChat) { DesignProposal = null; SelectedPendingRef = null; DesignSavedCount = 0; }
     }
 
     private async Task HandleDesignAccepted(DesignChatAccepted accepted)
     {
         DesignProposal = null;
         SelectedPendingRef = null;
+        DesignSavedCount = accepted.CreatedIds.Count;
         if (SelectedProduct != null)
         {
             await LoadProductHierarchy(SelectedProduct);
@@ -160,6 +162,7 @@ public partial class StudioBuilderPage : IDisposable
     private void HandleDesignProposal(DesignChatProposal? proposal)
     {
         DesignProposal = proposal;
+        if (proposal != null) DesignSavedCount = 0;
         SelectedPendingRef = null;
         if (proposal != null && DisplayProduct != null) ExpandToShowPending(new HierarchyProductNode(DisplayProduct));
         StateHasChanged();
