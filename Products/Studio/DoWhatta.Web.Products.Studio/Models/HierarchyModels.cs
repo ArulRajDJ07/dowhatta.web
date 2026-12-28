@@ -18,7 +18,7 @@ public class HierarchyProductNode : IHierarchyNode
 
     public string Id => $"Product__{_product.Name}__{_product.Id}";
     public string Title => _product.Name;
-    public string? Description => $"Product · {GetProductTypeName(_product.ProductType)}";
+    public string? Description => $"Product Â· {GetProductTypeName(_product.ProductType)}";
     public string? IconClass => "fe fe-package";
     
     public IEnumerable<IHierarchyNode>? Children => 
@@ -40,6 +40,8 @@ public class HierarchyProductNode : IHierarchyNode
 /// </summary>
 public class HierarchyFeatureNode : IHierarchyNode
 {
+    public bool IsPending => _feature.IsPending;
+    public bool ShowContextMenu => !_feature.IsPending;
     private readonly HierarchyFeature _feature;
 
     public HierarchyFeatureNode(HierarchyFeature feature)
@@ -49,7 +51,7 @@ public class HierarchyFeatureNode : IHierarchyNode
 
     public string Id => $"Feature__{_feature.FeatureName}__{_feature.Id}";
     public string Title => _feature.FeatureName;
-    public string? Description => $"Feature · {(_feature.Pages?.Count ?? 0)} pages";
+    public string? Description => $"Feature Â· {(_feature.Pages?.Count ?? 0)} pages";
     public string? IconClass => "fe fe-settings";
     
     public IEnumerable<IHierarchyNode>? Children => 
@@ -63,6 +65,8 @@ public class HierarchyFeatureNode : IHierarchyNode
 /// </summary>
 public class HierarchyPageNode : IHierarchyNode
 {
+    public bool IsPending => _page.IsPending;
+    public bool ShowContextMenu => !_page.IsPending;
     private readonly HierarchyPage _page;
 
     public HierarchyPageNode(HierarchyPage page)
@@ -72,7 +76,7 @@ public class HierarchyPageNode : IHierarchyNode
 
     public string Id => $"Page__{_page.PageTitle}__{_page.Id}";
     public string Title => _page.PageTitle;
-    public string? Description => $"Page · {(_page.Sections?.Count ?? 0)} sections";
+    public string? Description => $"Page Â· {(_page.Sections?.Count ?? 0)} sections";
     public string? IconClass => "fe fe-file-text";
     
     public IEnumerable<IHierarchyNode>? Children => 
@@ -86,6 +90,8 @@ public class HierarchyPageNode : IHierarchyNode
 /// </summary>
 public class HierarchySectionNode : IHierarchyNode
 {
+    public bool IsPending => _section.IsPending;
+    public bool ShowContextMenu => !_section.IsPending;
     private readonly HierarchySection _section;
 
     public HierarchySectionNode(HierarchySection section)
@@ -95,7 +101,7 @@ public class HierarchySectionNode : IHierarchyNode
 
     public string Id => $"Section__{_section.PageTitle}__{_section.Id}";
     public string Title => _section.PageTitle;
-    public string? Description => $"Section · {(_section.Fields?.Count ?? 0)} fields";
+    public string? Description => $"Section Â· {(_section.Fields?.Count ?? 0)} fields";
     public string? IconClass => "fe fe-layers";
     
     public IEnumerable<IHierarchyNode>? Children => 
@@ -109,6 +115,8 @@ public class HierarchySectionNode : IHierarchyNode
 /// </summary>
 public class HierarchyFieldNode : IHierarchyNode
 {
+    public bool IsPending => _field.IsPending;
+    public bool ShowContextMenu => !_field.IsPending;
     private readonly HierarchyField _field;
 
     public HierarchyFieldNode(HierarchyField field)
@@ -138,6 +146,8 @@ public class HierarchyProduct
 
 public class HierarchyFeature
 {
+    /// <summary>Proposed but not saved (Design by AI). Never set for rows loaded from the API.</summary>
+    public bool IsPending { get; set; }
     public string Id { get; set; } = Guid.NewGuid().ToString();
     public string ProductId { get; set; } = string.Empty;
     public string FeatureName { get; set; } = string.Empty;
@@ -149,6 +159,8 @@ public class HierarchyFeature
 
 public class HierarchyPage
 {
+    /// <summary>Proposed but not saved (Design by AI). Never set for rows loaded from the API.</summary>
+    public bool IsPending { get; set; }
     public string Id { get; set; } = Guid.NewGuid().ToString();
     public string FeatureId { get; set; } = string.Empty;
     public string PageTitle { get; set; } = string.Empty;
@@ -160,6 +172,8 @@ public class HierarchyPage
 
 public class HierarchySection
 {
+    /// <summary>Proposed but not saved (Design by AI). Never set for rows loaded from the API.</summary>
+    public bool IsPending { get; set; }
     public string Id { get; set; } = Guid.NewGuid().ToString();
     public string PageId { get; set; } = string.Empty;
     public string PageTitle { get; set; } = string.Empty;
@@ -170,6 +184,8 @@ public class HierarchySection
 
 public class HierarchyField
 {
+    /// <summary>Proposed but not saved (Design by AI). Never set for rows loaded from the API.</summary>
+    public bool IsPending { get; set; }
     public string Id { get; set; } = Guid.NewGuid().ToString();
     public string PageSectionId { get; set; } = string.Empty;
     public string FieldName { get; set; } = string.Empty;

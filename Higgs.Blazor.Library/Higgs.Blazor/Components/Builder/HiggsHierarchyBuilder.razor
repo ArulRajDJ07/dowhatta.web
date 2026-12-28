@@ -169,7 +169,7 @@
         var showChildren = isExpanded || node.ShowChildrenWhenCollapsed;
 
         return @<div class="node-container workflow-node-container" data-depth="@depth">
-            <div class="workflow-node node-card @(isSelected ? "selected" : "")" 
+            <div class="workflow-node node-card @(isSelected ? "selected" : "") @(node.IsPending ? "pending-node" : "")" 
                  @onclick="() => HandleNodeClick(node)" 
                  @onclick:stopPropagation
                  @oncontextmenu="(e) => HandleContextMenu(node, e)"

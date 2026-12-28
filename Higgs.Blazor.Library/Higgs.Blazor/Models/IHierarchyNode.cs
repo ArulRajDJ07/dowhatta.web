@@ -48,4 +48,10 @@ public interface IHierarchyNode
     /// When true, child nodes remain visible even when the parent is collapsed.
     /// </summary>
     bool ShowChildrenWhenCollapsed => false;
+
+    /// <summary>
+    /// True for a node that is only proposed (for example by Design by AI) and not saved yet.
+    /// The builder draws it with a dashed outline. Defaults to false.
+    /// </summary>
+    bool IsPending => false;
 }

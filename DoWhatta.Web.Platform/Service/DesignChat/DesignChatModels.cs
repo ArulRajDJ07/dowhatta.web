@@ -18,11 +18,20 @@ namespace DoWhatta.Web.Platform.Service.DesignChat
         public string Kind { get; set; } = string.Empty;
         /// <summary>Id of this item inside the proposal, so other items can name it as their parent.</summary>
         public string Ref { get; set; } = string.Empty;
-        public string? ParentRef { get; set; }
+        /// <summary>The row this item sits under: a row the proposal adds (Ref) or one that exists (Id).</summary>
+        public DesignChatParent? Parent { get; set; }
         /// <summary>Short name for the card on the canvas.</summary>
-        public string Name { get; set; } = string.Empty;
+        public string DisplayName { get; set; } = string.Empty;
         public string? Rationale { get; set; }
         public JsonElement? Payload { get; set; }
+    }
+
+    /// <summary>Kind is "feature", "page", "section" or "menu". Ref names a proposal item, Id an existing row.</summary>
+    public class DesignChatParent
+    {
+        public string Kind { get; set; } = string.Empty;
+        public string? Ref { get; set; }
+        public int? Id { get; set; }
     }
 
     public class DesignChatIssue
@@ -36,6 +45,11 @@ namespace DoWhatta.Web.Platform.Service.DesignChat
     {
         public string Summary { get; set; } = string.Empty;
         public List<DesignChatItem> Items { get; set; } = new();
+        public DesignChatValidation Validation { get; set; } = new();
+    }
+
+    public class DesignChatValidation
+    {
         public List<DesignChatIssue> Errors { get; set; } = new();
         public List<DesignChatIssue> Warnings { get; set; } = new();
     }
@@ -61,6 +75,7 @@ namespace DoWhatta.Web.Platform.Service.DesignChat
         public string Reply { get; set; } = string.Empty;
         public DesignChatQuestion? Question { get; set; }
         public DesignChatProposal? Proposal { get; set; }
+        public string? Provider { get; set; }
         public bool IsOk => Status == "ok";
     }
 

@@ -23,3 +23,4 @@
 .dc-foot { padding: 0 12px 8px; }
 .dc-link { border: 0; background: none; color: #535b72; text-decoration: underline; cursor: pointer; padding: 0; font-size: 12px; }
 @media (max-width: 820px) { .design-chat { position: fixed; inset: 56px 0 0 0; width: 100%; z-index: 1500; border-right: 0; } }
+.dc-warn { margin-top: 4px; padding: 4px 8px; border-radius: 8px; background: #fff4d6; color: #7a4100; font-size: 12px; }

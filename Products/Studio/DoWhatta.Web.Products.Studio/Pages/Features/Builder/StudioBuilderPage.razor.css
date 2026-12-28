@@ -202,3 +202,13 @@
 
 .design-chat-split { display: flex; min-height: 0; align-items: flex-start; }
 .design-chat-canvas { flex: 1; min-width: 0; height: 100%; }
+.design-extra { display: flex; gap: 10px; flex-wrap: wrap; padding: 8px 12px; }
+.design-extra-card { background: #fff; border: 1px dashed #1d4fd7; border-radius: 12px; padding: 8px 12px; max-width: 360px; font-size: 13px; }
+.design-extra-card ul { margin: 4px 0 0; padding-left: 18px; }
+.design-extra-card li { cursor: pointer; }
+.design-extra-warn { border-color: #b54708; background: #fff4d6; color: #7a4100; }
+.design-extra-sub { color: #535b72; margin: 2px 0 6px; }
+.design-extra-actions { display: flex; gap: 6px; }
+.design-chip { font-size: 11px; font-weight: 600; padding: 0 8px; border-radius: 99px; background: #e8effe; color: #1d4fd7; }
+.design-chat-canvas { display: flex; flex-direction: column; }
+.design-chat-canvas ::deep .pending-node { border: 2px dashed #1d4fd7 !important; background: #f4f8ff !important; }

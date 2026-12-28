@@ -399,12 +399,47 @@
                     {
                         <DesignChatPanel ProductId="@DesignChatProductId"
                                          ProductName="@SelectedProduct.Name"
+                                         CurrentProposal="@DesignProposal"
                                          OnProposalChanged="HandleDesignProposal"
                                          OnClose="ToggleDesignChat" />
                     }
                     <div class="design-chat-canvas">
+                    @if (ShowDesignChat && DesignView != null && (DesignView.Others.Count > 0 || DesignView.Unplaced.Count > 0 || SelectedPendingItem != null))
+                    {
+                        <div class="design-extra">
+                            @if (SelectedPendingItem != null)
+                            {
+                                <div class="design-extra-card">
+                                    <b>@SelectedPendingItem.DisplayName</b> <span class="design-chip">Proposed, not saved</span>
+                                    <div class="design-extra-sub">@SelectedPendingItem.Kind@(string.IsNullOrWhiteSpace(SelectedPendingItem.Rationale) ? "" : ": " + SelectedPendingItem.Rationale)</div>
+                                    <div class="design-extra-actions">
+                                        <button class="btn-toolbar" @onclick="RemoveSelectedPending">Remove from proposal</button>
+                                        <button class="btn-toolbar" @onclick="() => SelectedPendingRef = null">Close</button>
+                                    </div>
+                                </div>
+                            }
+                            @if (DesignView.Others.Count > 0)
+                            {
+                                <div class="design-extra-card">
+                                    <b>Also changes</b> <span class="design-chip">Proposed, not saved</span>
+                                    <ul>
+                                        @foreach (var o in DesignView.Others)
+                                        {
+                                            <li @onclick="() => SelectedPendingRef = o.Ref">@o.Kind: @o.DisplayName</li>
+                                        }
+                                    </ul>
+                                </div>
+                            }
+                            @if (DesignView.Unplaced.Count > 0)
+                            {
+                                <div class="design-extra-card design-extra-warn">
+                                    @DesignView.Unplaced.Count change(s) name a parent that is not in this product and are not drawn: @string.Join(", ", DesignView.Unplaced.Select(u => u.DisplayName))
+                                </div>
+                            }
+                        </div>
+                    }
                     <StudioHierarchyBuilder @ref="studioHierarchyBuilder"
-                                            SelectedProduct="@SelectedProduct"
+                                            SelectedProduct="@DisplayProduct"
                                             LayoutMode="@LayoutMode"
                                             ExpandedNodes="@ExpandedNodes"
                                             SelectedNode="@SelectedNode"

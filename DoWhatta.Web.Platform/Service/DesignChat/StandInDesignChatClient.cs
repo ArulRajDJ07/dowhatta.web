@@ -60,7 +60,8 @@ namespace DoWhatta.Web.Platform.Service.DesignChat
 
         private static DesignChatItem Item(string kind, string @ref, string? parent, string name, object payload) => new()
         {
-            Kind = kind, Ref = @ref, ParentRef = parent, Name = name,
+            Kind = kind, Ref = @ref, DisplayName = name,
+            Parent = parent == null ? null : new DesignChatParent { Kind = parent.StartsWith("feature") ? "feature" : parent.StartsWith("page") ? "page" : "section", Ref = parent },
             Payload = JsonSerializer.SerializeToElement(payload)
         };
 

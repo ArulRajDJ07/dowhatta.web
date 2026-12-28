@@ -31,15 +31,19 @@
         {
             <div class="dc-msg dc-ai dc-busy">Thinking...</div>
         }
-        @if (Proposal != null)
+        @if (Shown != null)
         {
             <div class="dc-proposal">
-                <b>@Proposal.Summary</b>
-                <div class="dc-hint">@Proposal.Items.Count proposed changes, not saved</div>
+                <b>@Shown.Summary</b>
+                <div class="dc-hint">@Shown.Items.Count proposed changes, not saved</div>
+                @if (Shown.Validation.Warnings.Count > 0)
+                {
+                    <div class="dc-warn">@Shown.Validation.Warnings.Count warning(s): @string.Join(" ", Shown.Validation.Warnings.Select(w => w.Message))</div>
+                }
                 <ul>
-                    @foreach (var g in Proposal.Items.GroupBy(i => i.Kind))
+                    @foreach (var g in Shown.Items.GroupBy(i => i.Kind))
                     {
-                        <li>@g.Count() x @KindLabel(g.Key): @string.Join(", ", g.Select(i => i.Name))</li>
+                        <li>@g.Count() x @KindLabel(g.Key): @string.Join(", ", g.Select(i => i.DisplayName))</li>
                     }
                 </ul>
             </div>
@@ -72,10 +76,13 @@
     /// <summary>Raised each time the assistant proposes (or revises) changes. Null when the chat is reset.</summary>
     [Parameter] public EventCallback<DesignChatProposal?> OnProposalChanged { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
+    /// <summary>The proposal as it stands on the canvas, after the admin removed anything. Sent back to the assistant as pending items.</summary>
+    [Parameter] public DesignChatProposal? CurrentProposal { get; set; }
 
     private readonly List<DesignChatMessage> Turns = new();
     private List<string> Choices = new();
     private DesignChatProposal? Proposal;
+    private DesignChatProposal? Shown => CurrentProposal ?? Proposal;
     private DesignChatConfig? Config;
     private string Draft = string.Empty;
     private bool IsBusy;
@@ -102,7 +109,7 @@
             var reply = await ChatClient.AskAsync(ProductId, new DesignChatRequest
             {
                 Messages = Turns.ToList(),
-                PendingItems = Proposal?.Items
+                PendingItems = (CurrentProposal ?? Proposal)?.Items
             });
             if (!string.IsNullOrWhiteSpace(reply.Reply))
                 Turns.Add(new DesignChatMessage { Role = "assistant", Text = reply.Reply });
