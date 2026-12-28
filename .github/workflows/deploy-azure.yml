@@ -1,7 +1,7 @@
 # Deploys the web app (DoWhatta.Web.Studio host, run in Konnet mode through settings) to Azure App Service (Linux).
 # Manual only (Actions tab > Deploy web to Azure > Run workflow), so merging this changes nothing in Azure.
 # Sign-in to Azure is OIDC (no password or publish profile in GitHub). Repository variables (not secrets):
-#   AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, AZURE_WEB_APP
+#   AZURE_CLIENT_ID, AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, AZURE_WEB_APP (optional: AZURE_RESOURCE_GROUP, default konnet-dev)
 # Product mode and API addresses are App Service settings, not code (see Docs/azure-deploy.md).
 name: Deploy web to Azure
 
@@ -44,7 +44,14 @@ jobs:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      # The B1 plan has little memory: installing files over a running app made everything time out and left a
+      # half-replaced Higgs.Blazor.dll. So stop the web app first and always start it again, even if the install fails.
+      - name: Stop the web app
+        run: az webapp stop --name "${{ vars.AZURE_WEB_APP }}" --resource-group "${{ vars.AZURE_RESOURCE_GROUP || 'konnet-dev' }}"
       - uses: azure/webapps-deploy@v3
         with:
           app-name: ${{ vars.AZURE_WEB_APP }}
           package: out/web
+      - name: Start the web app
+        if: always()
+        run: az webapp start --name "${{ vars.AZURE_WEB_APP }}" --resource-group "${{ vars.AZURE_RESOURCE_GROUP || 'konnet-dev' }}"
