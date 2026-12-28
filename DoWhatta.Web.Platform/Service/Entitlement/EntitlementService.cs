@@ -368,6 +368,49 @@ namespace DoWhatta.Web.Platform.Service.Entitlement
             return await _doWhattaClient.PostDataAsync<PageSectionResponse>(_doWhattaAPISetting.BaseUrl + url, payloadJson);
         }
 
+        private static readonly JsonSerializerOptions PublishJson = new() { PropertyNameCaseInsensitive = true };
+
+        // BaseUrl ends with ".../api/platform/"; publishing is served from ".../api/studio/".
+        private string StudioUrl(string relative)
+        {
+            var baseUrl = _doWhattaAPISetting.BaseUrl ?? string.Empty;
+            var i = baseUrl.LastIndexOf("api/platform", StringComparison.OrdinalIgnoreCase);
+            var root = i >= 0 ? baseUrl.Substring(0, i) + "api/studio/" : baseUrl.TrimEnd('/') + "/api/studio/";
+            return root + relative;
+        }
+
+        public async Task<PublishCheckResultDto> ValidatePublishAsync(int productId)
+        {
+            var url = StudioUrl(string.Format(DoWhattaEndpoints.Platform.Publishing.Validate, productId));
+            var response = await _doWhattaClient.GetAllAsync<PublishCheckResultDto>(url);
+            if (response?.IsSuccessful == true && response.Data != null) return response.Data;
+
+            throw new InvalidOperationException(response?.ToError()
+                ?? $"Publish checks failed (HTTP {response?.ResponseCode}).");
+        }
+
+        public async Task<PublishOutcome> PublishProductAsync(int productId)
+        {
+            var url = StudioUrl(string.Format(DoWhattaEndpoints.Platform.Publishing.Publish, productId));
+            var response = await _doWhattaClient.PostDataAsync<PublishedSnapshotDto>(url);
+
+            if (response == null) return new PublishOutcome { Error = "No response from the API." };
+            if (response.IsSuccessful && response.Data != null) return new PublishOutcome { Snapshot = response.Data };
+
+            // 400 carries the validation result that blocked the publish.
+            if (response.ResponseCode == 400 && !string.IsNullOrWhiteSpace(response.ContentString))
+            {
+                try
+                {
+                    var blocked = JsonSerializer.Deserialize<PublishCheckResultDto>(response.ContentString, PublishJson);
+                    if (blocked != null && blocked.Errors.Count > 0) return new PublishOutcome { Blocked = blocked };
+                }
+                catch (System.Text.Json.JsonException) { }
+            }
+
+            return new PublishOutcome { Error = response.ToError() ?? $"Publish failed (HTTP {response.ResponseCode})." };
+        }
+
         public async Task<ProductResponse> GetProductByIdAsync(int organizationId, int productId)
         {
             var url = string.Format(DoWhattaEndpoints.Platform.Product.GetProductInfo, organizationId, productId);

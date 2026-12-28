@@ -41,6 +41,10 @@ namespace DoWhatta.Web.Platform.Service.Entitlement
         Task<ResponseBase<FeaturePageResponse>> UpdatePageWorkflow(int pageId, string workflowJson);
         Task<ResponseBase<PageSectionResponse>> UpdateSectionWorkflow(int sectionId, string workflowJson);
 
+        // Studio publishing (api/studio/publishing): run the checks, then store a new snapshot version.
+        Task<PublishCheckResultDto> ValidatePublishAsync(int productId);
+        Task<PublishOutcome> PublishProductAsync(int productId);
+
         // License checks moved to ILicenseClient (anonymous call, runs before sign-in).
         Task<ProductResponse> GetProductByIdAsync(int organizationId, int productId);
     }

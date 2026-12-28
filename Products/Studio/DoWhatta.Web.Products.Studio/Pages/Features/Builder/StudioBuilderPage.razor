@@ -28,6 +28,82 @@
             AutoCloseDuration="3000" />
 
 
+@if (ShowPublishDialog)
+{
+    <div class="publish-overlay" @onclick="ClosePublishDialog">
+        <div class="publish-dialog" role="dialog" aria-label="Publish" @onclick:stopPropagation="true">
+            <h3>Publish @PublishProductName</h3>
+
+            @if (IsPublishChecking)
+            {
+                <p class="text-muted">Checking the product before publishing...</p>
+            }
+            else if (PublishedSnapshot != null)
+            {
+                <p class="publish-ok">
+                    Published as version @PublishedSnapshot.Version (snapshot @PublishedSnapshot.SnapshotId)
+                    at @PublishedSnapshot.PublishedAt.LocalDateTime.ToString("g").
+                    The product web app picks it up the next time it loads its snapshot.
+                </p>
+            }
+            else if (PublishError != null)
+            {
+                <p class="publish-error">@PublishError</p>
+            }
+            else if (PublishCheck != null)
+            {
+                @if (PublishCheck.IsValid)
+                {
+                    <p>The checks passed. Publishing stores a new version of the whole product and makes it the active one; earlier versions are kept.</p>
+                }
+                else
+                {
+                    <p class="publish-error">Publishing is blocked until these are fixed:</p>
+                }
+            }
+
+            @if (PublishCheck != null && !IsPublishChecking)
+            {
+                @if (PublishCheck.Errors.Count > 0)
+                {
+                    <ul class="publish-issues publish-errors">
+                        @foreach (var e in PublishCheck.Errors)
+                        {
+                            <li><strong>@e.Path</strong> @e.Message</li>
+                        }
+                    </ul>
+                }
+                @if (PublishCheck.Warnings.Count > 0)
+                {
+                    <p class="text-muted">Warnings (the runtime falls back to a default):</p>
+                    <ul class="publish-issues publish-warnings">
+                        @foreach (var w in PublishCheck.Warnings)
+                        {
+                            <li><strong>@w.Path</strong> @w.Message</li>
+                        }
+                    </ul>
+                }
+            }
+
+            <div class="publish-actions">
+                @if (PublishedSnapshot == null && !IsPublishChecking)
+                {
+                    <button class="btn btn-light" disabled="@IsPublishing" @onclick="RecheckPublish">Check again</button>
+                }
+                <button class="btn btn-light" disabled="@IsPublishing" @onclick="ClosePublishDialog">
+                    @(PublishedSnapshot != null ? "Close" : "Cancel")
+                </button>
+                @if (PublishedSnapshot == null)
+                {
+                    <button class="btn btn-primary" disabled="@(!CanConfirmPublish)" @onclick="ConfirmPublish">
+                        @(IsPublishing ? "Publishing..." : "Publish")
+                    </button>
+                }
+            </div>
+        </div>
+    </div>
+}
+
 <HiggsBuilderLayout IsExplorerCollapsed="@IsProductPanelCollapsed"
                     ShowBuilder="@ShowBuilder">
     <ExplorerContent>
