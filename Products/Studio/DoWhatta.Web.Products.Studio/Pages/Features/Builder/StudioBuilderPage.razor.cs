@@ -7,6 +7,7 @@ using DoWhatta.Web.Products.Studio.Models;
 using DoWhatta.Web.Products.Studio.Services;
 using DoWhatta.Web.Platform.Service.Workflow.Services;
 using DoWhatta.Web.Platform.Service.Entitlement;
+using DoWhatta.Web.Platform.Service.Models;
 using Higgs.Blazor.Components.Builder;
 using Higgs.Blazor.Components.Feedback;
 using Higgs.Blazor.Enums;
@@ -1725,11 +1726,111 @@ public partial class StudioBuilderPage : IDisposable
 
     #region Workflow and Actions
 
-    private void SaveDraft() { }
+    private void SaveDraft()
+    {
+        // Every designer saves its rows as you edit; the draft is the live Studio tables.
+        ShowToast("Changes are saved as you edit. Use Publish to create a version the product can run.", HiggsToastType.Info);
+    }
 
     private void RuntimePreview() { }
 
-    private void Publish() { }
+    #region Publish
+
+    private bool ShowPublishDialog;
+    private bool IsPublishChecking;
+    private bool IsPublishing;
+    private string PublishProductName = "";
+    private int PublishProductId;
+    private PublishCheckResultDto? PublishCheck;
+    private PublishedSnapshotDto? PublishedSnapshot;
+    private string? PublishError;
+
+    private bool CanConfirmPublish =>
+        !IsPublishChecking && !IsPublishing && PublishedSnapshot == null && PublishError == null
+        && PublishCheck is { IsValid: true };
+
+    private async Task Publish()
+    {
+        await OpenPublishDialog(SelectedProduct);
+    }
+
+    private async Task OpenPublishDialog(HierarchyProduct? product)
+    {
+        if (product == null || !int.TryParse(product.Id, out var productId))
+        {
+            ShowToast("Save the product first, then publish it.", HiggsToastType.Warning);
+            return;
+        }
+
+        PublishProductId = productId;
+        PublishProductName = product.Name;
+        PublishCheck = null;
+        PublishedSnapshot = null;
+        PublishError = null;
+        ShowPublishDialog = true;
+        IsPublishChecking = true;
+        StateHasChanged();
+
+        try
+        {
+            PublishCheck = await LicenseService.ValidatePublishAsync(productId);
+        }
+        catch (Exception ex)
+        {
+            PublishError = $"Could not run the publish checks: {ex.Message}";
+        }
+        finally
+        {
+            IsPublishChecking = false;
+            StateHasChanged();
+        }
+    }
+
+    private async Task ConfirmPublish()
+    {
+        if (!CanConfirmPublish) return;
+
+        IsPublishing = true;
+        StateHasChanged();
+        try
+        {
+            var outcome = await LicenseService.PublishProductAsync(PublishProductId);
+            if (outcome.Succeeded)
+            {
+                PublishedSnapshot = outcome.Snapshot;
+                PublishCheck!.Warnings = outcome.Snapshot!.Warnings.Count > 0 ? outcome.Snapshot.Warnings : PublishCheck.Warnings;
+                ShowToast($"Published {PublishProductName} as version {outcome.Snapshot!.Version}.", HiggsToastType.Success);
+            }
+            else if (outcome.Blocked != null)
+            {
+                PublishCheck = outcome.Blocked; // the API found problems the first check did not
+            }
+            else
+            {
+                PublishError = outcome.Error;
+            }
+        }
+        catch (Exception ex)
+        {
+            PublishError = $"Publish failed: {ex.Message}";
+        }
+        finally
+        {
+            IsPublishing = false;
+            StateHasChanged();
+        }
+    }
+
+    private void ClosePublishDialog()
+    {
+        if (IsPublishing) return;
+        ShowPublishDialog = false;
+        StateHasChanged();
+    }
+
+    private Task RecheckPublish() => OpenPublishDialog(Products.FirstOrDefault(p => p.Id == PublishProductId.ToString()));
+
+    #endregion
 
     private async void BindWorkflow(string nodeId, NodeType nodeType)
     {
@@ -1782,10 +1883,14 @@ public partial class StudioBuilderPage : IDisposable
         StateHasChanged();
     }
 
-    private void PublishNode(string nodeId, NodeType nodeType)
+    private async Task PublishNode(string nodeId, NodeType nodeType)
     {
         ActiveMenuNodeId = null;
-        StateHasChanged();
+        // A version always holds the whole product, so publishing from any node publishes the selected product.
+        var product = nodeType == NodeType.Product
+            ? Products.FirstOrDefault(p => p.Id == ExtractRawId(nodeId)) ?? SelectedProduct
+            : SelectedProduct;
+        await OpenPublishDialog(product);
     }
 
     private async void OpenPageBuilder(string nodeId)

@@ -30,6 +30,13 @@ namespace C365Connector.Web.Service.AdminService.Client
                     "configurecompany/webhook?Organization={0}";
             }
 
+            /// <summary>Publishing lives under api/studio, not api/platform: build the URL with StudioUrl.</summary>
+            public static class Publishing
+            {
+                public static string Validate => "publishing/validate/{0}";
+                public static string Publish => "publishing/publish/{0}";
+            }
+
             public static class ProductNavigation
             {
                 public static string GetProductNavigation =>
