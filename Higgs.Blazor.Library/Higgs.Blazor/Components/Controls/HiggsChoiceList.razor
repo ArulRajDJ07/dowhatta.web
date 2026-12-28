@@ -28,6 +28,7 @@
 </fieldset>
 
 @code {
+    [CascadingParameter(Name = HiggsInputUpdate.FieldChangedName)] public EventCallback FieldChanged { get; set; }
     [Parameter] public HiggsField? Field { get; set; }
     /// <summary>True: any number of choices. False: one choice (radio buttons, or checkboxes that clear each other).</summary>
     [Parameter] public bool Multiple { get; set; }
@@ -79,6 +80,7 @@
         var joined = _selected.Count == 0 ? null : string.Join(",", _selected);
         if (Field != null) Field.Value = joined;
         await ValueChanged.InvokeAsync(joined);
+        await FieldChanged.InvokeAsync();
     }
 
     private static List<string> Split(string? value)
