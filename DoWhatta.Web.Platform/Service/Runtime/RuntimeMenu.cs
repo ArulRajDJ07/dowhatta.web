@@ -75,7 +75,33 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                     .Select(i => IsCategory(i) ? null : Entry(i, view, children)).OfType<RuntimeMenuItem>().ToList();
                 if (entries.Count > 0) groups.Add(new RuntimeMenuGroup(category.Id, category.Name, Blank(category.Icon), entries));
             }
-            return new RuntimeMenu(platform, groups);
+            return new RuntimeMenu(platform, OncePerPage(groups, view));
+        }
+
+        /// <summary>
+        /// A page shown in several categories (an Admin who may open the partners' pages, a page two roles share) is listed once:
+        /// in the category named like one of the user's own roles ("Admin", "Brand Partner", by role key or name, spaces ignored),
+        /// else in the first category that has it. Categories left empty are dropped. Entries with sub-entries are not touched.
+        /// </summary>
+        private static List<RuntimeMenuGroup> OncePerPage(List<RuntimeMenuGroup> groups, RuntimeView view)
+        {
+            static string Norm(string? s) => new string((s ?? "").Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+            var own = view.RoleKeys.Select(Norm)
+                .Concat(view.Snapshot.Roles.Where(r => view.RoleKeys.Contains(r.RoleKey)).Select(r => Norm(r.Name)))
+                .Where(n => n.Length > 0).ToHashSet();
+
+            var owner = new Dictionary<string, int>(StringComparer.OrdinalIgnoreCase);   // route -> index of the group that keeps it
+            for (var g = 0; g < groups.Count; g++)
+                foreach (var item in groups[g].Items.Where(i => i.Route != null && i.Children.Count == 0))
+                {
+                    var mine = own.Contains(Norm(groups[g].Title));
+                    if (!owner.TryGetValue(item.Route!, out var kept) || (mine && !own.Contains(Norm(groups[kept].Title)))) owner[item.Route!] = g;
+                }
+
+            return groups
+                .Select((group, g) => group with { Items = group.Items.Where(i => i.Route == null || i.Children.Count > 0 || owner[i.Route] == g).ToList() })
+                .Where(group => group.Items.Count > 0)
+                .ToList();
         }
 
         private static RuntimeMenuItem? Entry(NavigationItemDto item, RuntimeView view, IReadOnlyDictionary<long, List<NavigationItemDto>> children)

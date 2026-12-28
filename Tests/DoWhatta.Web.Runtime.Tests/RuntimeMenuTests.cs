@@ -91,6 +91,32 @@ public class RuntimeMenuTests
     }
 
     [Fact]
+    public void A_page_in_two_categories_is_listed_once_in_the_category_of_the_users_role()
+    {
+        // The field partner may open both pages; "Field Partner" is their role, so the page stays there, not in the first category.
+        var menu = Synthetic(
+            Nav(1, "Category", "Admin", order: 1),
+            Nav(2, "Category", "Field Partner", order: 2),
+            Nav(3, "Menu", "My Apartments", "apartments", parent: 1),
+            Nav(4, "Menu", "My Apartments", "apartments", parent: 2),
+            Nav(5, "Menu", "Tasks", "tasks", parent: 1)).Menu;
+
+        Assert.Equal("Admin: Tasks=tasks | Field Partner: My Apartments=apartments", Describe(menu));
+    }
+
+    [Fact]
+    public void A_page_in_two_categories_of_no_own_role_stays_in_the_first()
+    {
+        var menu = Synthetic(
+            Nav(1, "Category", "X", order: 1),
+            Nav(2, "Category", "Y", order: 2),
+            Nav(3, "Menu", "A", "apartments", parent: 1),
+            Nav(4, "Menu", "B", "apartments", parent: 2)).Menu;
+
+        Assert.Equal("X: A=apartments", Describe(menu));
+    }
+
+    [Fact]
     public void Leaves_out_hidden_other_platform_missing_and_forbidden_pages()
     {
         var menu = Synthetic(
