@@ -41,6 +41,15 @@ namespace DoWhatta.Web.Platform.Service.DesignChat
             }
         }
 
+        public async Task<DesignChatAcceptOutcome> AcceptAsync(int productId, DesignChatAcceptRequest request)
+        {
+            await Task.Delay(500);
+            var ids = new Dictionary<string, int>();
+            var n = 9000;
+            foreach (var i in request.Items) ids[i.Ref] = n++;
+            return new DesignChatAcceptOutcome { Accepted = new DesignChatAccepted { CreatedIds = ids } };
+        }
+
         private static DesignChatReply Ask(string text, params string[] choices) => new()
         {
             Reply = text,
@@ -87,8 +96,8 @@ namespace DoWhatta.Web.Platform.Service.DesignChat
 
         private static List<DesignChatItem> Roles() => new()
         {
-            Item("SetRoleAccess", "role-fp", "feature", "Field Partner", new { role = "Field Partner", canEdit = true }),
-            Item("SetRoleAccess", "role-owner", "feature", "Owner", new { role = "Owner", canEdit = false })
+            Item("GrantRoleAccess", "role-fp", "feature", "Field Partner", new { role = "Field Partner", canEdit = true }),
+            Item("GrantRoleAccess", "role-owner", "feature", "Owner", new { role = "Owner", canEdit = false })
         };
     }
 }

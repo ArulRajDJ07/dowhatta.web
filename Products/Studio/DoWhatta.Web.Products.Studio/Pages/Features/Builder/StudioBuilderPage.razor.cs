@@ -144,6 +144,19 @@ public partial class StudioBuilderPage : IDisposable
         if (!ShowDesignChat) { DesignProposal = null; SelectedPendingRef = null; }
     }
 
+    private async Task HandleDesignAccepted(DesignChatAccepted accepted)
+    {
+        DesignProposal = null;
+        SelectedPendingRef = null;
+        if (SelectedProduct != null)
+        {
+            await LoadProductHierarchy(SelectedProduct);
+            ExpandedNodes.Add(CreatePrefixedId(NodeType.Product, SelectedProduct.Name, SelectedProduct.Id));
+        }
+        ShowToast("Saved to the draft. Use Publish when you are ready.", HiggsToastType.Success);
+        StateHasChanged();
+    }
+
     private void HandleDesignProposal(DesignChatProposal? proposal)
     {
         DesignProposal = proposal;

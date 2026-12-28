@@ -61,6 +61,32 @@
         </div>
     }
 
+    @if (Shown != null && Shown.Items.Count > 0 && !IsBusy)
+    {
+        <div class="dc-accept">
+            @if (AcceptIssues.Count > 0)
+            {
+                <div class="dc-err">
+                    <b>Not saved. Fix these first:</b>
+                    <ul>@foreach (var i in AcceptIssues) { <li>@i.Message</li> }</ul>
+                </div>
+            }
+            @if (AcceptError != null) { <div class="dc-err">@AcceptError</div> }
+            @if (!Confirming)
+            {
+                <button class="dc-send dc-wide" @onclick="() => Confirming = true">Review and accept @Shown.Items.Count changes</button>
+            }
+            else
+            {
+                <div class="dc-hint">This saves @Shown.Items.Count changes to the draft of <b>@ProductName</b>. Nothing goes live: publishing is a separate step.</div>
+                <div class="dc-row">
+                    <button class="dc-send" disabled="@IsAccepting" @onclick="Accept">@(IsAccepting ? "Saving..." : "Save to draft")</button>
+                    <button class="dc-ans" disabled="@IsAccepting" @onclick="() => Confirming = false">Not yet</button>
+                </div>
+            }
+        </div>
+    }
+
     <div class="dc-input">
         <textarea rows="2" placeholder="Describe what to add..." @bind="Draft" @bind:event="oninput" @onkeydown="OnKey" disabled="@IsBusy"></textarea>
         <button class="dc-send" disabled="@(IsBusy || string.IsNullOrWhiteSpace(Draft))" @onclick="() => Send(Draft)">Send</button>
@@ -78,6 +104,8 @@
     [Parameter] public EventCallback OnClose { get; set; }
     /// <summary>The proposal as it stands on the canvas, after the admin removed anything. Sent back to the assistant as pending items.</summary>
     [Parameter] public DesignChatProposal? CurrentProposal { get; set; }
+    /// <summary>Raised after the API saved the changes to the draft. The page reloads the product and offers Publish.</summary>
+    [Parameter] public EventCallback<DesignChatAccepted> OnAccepted { get; set; }
 
     private readonly List<DesignChatMessage> Turns = new();
     private List<string> Choices = new();
@@ -86,6 +114,10 @@
     private DesignChatConfig? Config;
     private string Draft = string.Empty;
     private bool IsBusy;
+    private bool Confirming;
+    private bool IsAccepting;
+    private string? AcceptError;
+    private List<DesignChatIssue> AcceptIssues = new();
     private Microsoft.AspNetCore.Components.ElementReference msgsEl;
     [Inject] private Microsoft.JSInterop.IJSRuntime Js { get; set; } = default!;
 
@@ -131,6 +163,35 @@
         try { await Js.InvokeVoidAsync("eval", "(function(e){e&&(e.scrollTop=e.scrollHeight)})(document.querySelector('.design-chat .dc-msgs'))"); } catch { }
     }
 
+    private async Task Accept()
+    {
+        var proposal = Shown;
+        if (proposal == null || IsAccepting) return;
+        IsAccepting = true; AcceptError = null; AcceptIssues = new();
+        try
+        {
+            var outcome = await ChatClient.AcceptAsync(ProductId, new DesignChatAcceptRequest
+            {
+                Ask = Turns.FirstOrDefault(t => t.Role == "user")?.Text ?? string.Empty,
+                Summary = proposal.Summary,
+                Items = proposal.Items
+            });
+            if (outcome.Succeeded)
+            {
+                Turns.Add(new DesignChatMessage { Role = "assistant", Text = $"Saved {proposal.Items.Count} changes to the draft. Publish when you are ready." });
+                Proposal = null; Choices = new(); Confirming = false;
+                await OnAccepted.InvokeAsync(outcome.Accepted!);
+            }
+            else if (outcome.Errors.Count > 0)
+            {
+                AcceptIssues = outcome.Errors; Confirming = false;
+            }
+            else AcceptError = outcome.Error ?? "Could not save. Nothing was changed.";
+        }
+        catch { AcceptError = "Could not save. Nothing was changed."; }
+        finally { IsAccepting = false; }
+    }
+
     private async Task OnKey(Microsoft.AspNetCore.Components.Web.KeyboardEventArgs e)
     {
         if (e.Key == "Enter" && !e.ShiftKey) await Send(Draft);
@@ -151,7 +212,7 @@
         "AddSection" => "section",
         "AddField" => "field",
         "AddMenuItem" => "menu",
-        "SetRoleAccess" => "role access",
+        "GrantRoleAccess" => "role access",
         _ => kind
     };
 }

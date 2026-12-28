@@ -86,4 +86,37 @@ namespace DoWhatta.Web.Platform.Service.DesignChat
         public string Provider { get; set; } = "standin";
         public string? Model { get; set; }
     }
+
+    public class DesignChatAcceptRequest
+    {
+        /// <summary>What the person asked for, kept with the draft as a record.</summary>
+        public string Ask { get; set; } = string.Empty;
+        public string? Summary { get; set; }
+        public List<DesignChatItem> Items { get; set; } = new();
+    }
+
+    public class DesignChatCreatedRow
+    {
+        public int Sequence { get; set; }
+        public string Kind { get; set; } = string.Empty;
+        public string? Ref { get; set; }
+        public int? RowId { get; set; }
+    }
+
+    /// <summary>What the API wrote. CreatedIds maps an item Ref to the id of the new row.</summary>
+    public class DesignChatAccepted
+    {
+        public Dictionary<string, int> CreatedIds { get; set; } = new();
+        public List<DesignChatCreatedRow> Created { get; set; } = new();
+    }
+
+    /// <summary>Accepted is set on success. Errors and Warnings come from a 400 (nothing was written). Error is any other failure.</summary>
+    public class DesignChatAcceptOutcome
+    {
+        public DesignChatAccepted? Accepted { get; set; }
+        public List<DesignChatIssue> Errors { get; set; } = new();
+        public List<DesignChatIssue> Warnings { get; set; } = new();
+        public string? Error { get; set; }
+        public bool Succeeded => Accepted != null;
+    }
 }
