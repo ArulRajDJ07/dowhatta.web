@@ -1,12 +1,37 @@
-﻿<?xml version="1.0" encoding="utf-8" ?>
+<?xml version="1.0" encoding="utf-8" ?>
 <ContentPage xmlns="http://schemas.microsoft.com/dotnet/2021/maui"
              xmlns:x="http://schemas.microsoft.com/winfx/2009/xaml"
-             xmlns:local="clr-namespace:DoWhatta.Mobile"
-             x:Class="DoWhatta.Mobile.MainPage">
+             x:Class="DoWhatta.Mobile.MainPage"
+             BackgroundColor="White">
 
-    <WebView x:Name="webView" 
-             Source="https://konnet.azurewebsites.net/"
-             VerticalOptions="FillAndExpand"
-             HorizontalOptions="FillAndExpand" />
+    <Grid>
+        <WebView x:Name="webView"
+                 VerticalOptions="Fill"
+                 HorizontalOptions="Fill" />
+
+        <!-- Shown instead of the site when there is no connection or the page cannot be loaded. -->
+        <VerticalStackLayout x:Name="offlineView"
+                             IsVisible="False"
+                             BackgroundColor="White"
+                             VerticalOptions="Fill"
+                             HorizontalOptions="Fill"
+                             Padding="32"
+                             Spacing="16">
+            <Label x:Name="offlineTitle"
+                   Text="No internet connection"
+                   FontSize="24"
+                   FontAttributes="Bold"
+                   TextColor="#222222"
+                   HorizontalTextAlignment="Center"
+                   Margin="0,160,0,0" />
+            <Label Text="Check your Wi-Fi or mobile data, then try again."
+                   FontSize="16"
+                   TextColor="#666666"
+                   HorizontalTextAlignment="Center" />
+            <Button Text="Try again"
+                    Clicked="OnRetryClicked"
+                    HorizontalOptions="Center" />
+        </VerticalStackLayout>
+    </Grid>
 
 </ContentPage>

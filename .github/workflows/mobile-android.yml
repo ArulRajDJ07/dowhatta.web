@@ -1,0 +1,152 @@
+# Builds the DoWhatta mobile app (a MAUI web view around the live site) for Android:
+#   - an APK to download from the run and install on a phone for testing
+#   - an AAB (Android App Bundle) for the Google Play Console
+# Nothing is published or deployed. Run it from the Actions tab (Run workflow) or by pushing a change under DoWhatta.Mobile/.
+#
+# Signing: the key is never stored in the repository. Add these four repository secrets
+# (Settings > Secrets and variables > Actions) to sign with your own upload key:
+#   ANDROID_KEYSTORE_BASE64   the .keystore file, base64 encoded
+#   ANDROID_KEY_ALIAS         the alias used when the key was created
+#   ANDROID_KEYSTORE_PASSWORD the keystore password
+#   ANDROID_KEY_PASSWORD      the key password
+# Without them the APK is still built (signed with a temporary debug key that changes every run, so it
+# can be installed but not updated over an older build) and the AAB is skipped, because Play rejects unsigned bundles.
+name: Mobile Android build
+
+on:
+  workflow_dispatch:
+    inputs:
+      start_url:
+        description: Site the app opens (leave empty for the project default)
+        required: false
+        default: ''
+      app_name:
+        description: App name on the phone (leave empty for the project default)
+        required: false
+        default: ''
+  push:
+    branches: [ main ]
+    paths:
+      - 'DoWhatta.Mobile/**'
+      - '.github/workflows/mobile-android.yml'
+  pull_request:
+    paths:
+      - 'DoWhatta.Mobile/**'
+      - '.github/workflows/mobile-android.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mobile-android-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    env:
+      PROJECT: DoWhatta.Mobile/DoWhatta.Mobile.csproj
+      # Pull requests from forks get no secrets; the same applies to the check below.
+      KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 10.0.x
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: microsoft
+          java-version: '21'
+
+      - name: Install the MAUI Android workload
+        run: dotnet workload install maui-android
+
+      - name: Work out build settings
+        id: settings
+        shell: bash
+        run: |
+          # Play needs a version code that goes up with every upload; the run number does that.
+          extra="-p:ApplicationVersion=${{ github.run_number }}"
+          if [ -n "${{ inputs.start_url }}" ]; then extra="$extra -p:DoWhattaStartUrl=${{ inputs.start_url }}"; fi
+          if [ -n "${{ inputs.app_name }}" ]; then extra="$extra -p:ApplicationTitle=\"${{ inputs.app_name }}\""; fi
+          echo "extra=$extra" >> "$GITHUB_OUTPUT"
+          if [ -n "$KEYSTORE_BASE64" ]; then echo "signed=true" >> "$GITHUB_OUTPUT"; else echo "signed=false" >> "$GITHUB_OUTPUT"; fi
+
+      - name: Restore the upload key from secrets
+        if: steps.settings.outputs.signed == 'true'
+        shell: bash
+        run: |
+          echo "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/upload.keystore"
+
+      - name: Build the test APK (signed with your key)
+        if: steps.settings.outputs.signed == 'true'
+        shell: bash
+        run: >
+          dotnet publish "$PROJECT" -f net10.0-android -c Release
+          -p:AndroidPackageFormat=apk
+          -p:AndroidKeyStore=true
+          -p:AndroidSigningKeyStore="$RUNNER_TEMP/upload.keystore"
+          -p:AndroidSigningKeyAlias="${{ secrets.ANDROID_KEY_ALIAS }}"
+          -p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASSWORD
+          -p:AndroidSigningKeyPass=env:ANDROID_KEY_PASSWORD
+          ${{ steps.settings.outputs.extra }}
+          -o artifacts/apk
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+      - name: Build the test APK (temporary debug key)
+        if: steps.settings.outputs.signed != 'true'
+        shell: bash
+        run: >
+          dotnet publish "$PROJECT" -f net10.0-android -c Release
+          -p:AndroidPackageFormat=apk
+          -p:AndroidKeyStore=false
+          ${{ steps.settings.outputs.extra }}
+          -o artifacts/apk
+
+      - name: Build the Play Store bundle (AAB)
+        if: steps.settings.outputs.signed == 'true'
+        shell: bash
+        run: >
+          dotnet publish "$PROJECT" -f net10.0-android -c Release
+          -p:AndroidPackageFormat=aab
+          -p:AndroidKeyStore=true
+          -p:AndroidSigningKeyStore="$RUNNER_TEMP/upload.keystore"
+          -p:AndroidSigningKeyAlias="${{ secrets.ANDROID_KEY_ALIAS }}"
+          -p:AndroidSigningStorePass=env:ANDROID_KEYSTORE_PASSWORD
+          -p:AndroidSigningKeyPass=env:ANDROID_KEY_PASSWORD
+          ${{ steps.settings.outputs.extra }}
+          -o artifacts/aab
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+
+      - name: Note when the bundle was skipped
+        if: steps.settings.outputs.signed != 'true'
+        run: echo "::warning::No ANDROID_KEYSTORE_BASE64 secret, so only a debug-signed test APK was built and the Play Store AAB was skipped."
+
+      - name: Remove the key from the runner
+        if: always()
+        shell: bash
+        run: rm -f "$RUNNER_TEMP/upload.keystore"
+
+      - name: Upload the APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: dowhatta-mobile-apk
+          path: artifacts/apk/*-Signed.apk
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload the AAB
+        if: steps.settings.outputs.signed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dowhatta-mobile-aab
+          path: artifacts/aab/*-Signed.aab
+          if-no-files-found: error
+          retention-days: 30

@@ -27,8 +27,12 @@
 		       <MauiXaml Update="MyPage.xaml" Inflator="Runtime" /> (force runtime inflation) -->
 		<MauiXamlInflator>SourceGen</MauiXamlInflator>
 
-		<!-- Display name -->
+		<!-- Display name. Override on the command line to build another product with the same app,
+		     e.g. -p:ApplicationTitle=Studio -p:ApplicationId=com.dowhatta.studio -p:DoWhattaStartUrl=https://studio.example.com/ -->
 		<ApplicationTitle>Konnet</ApplicationTitle>
+
+		<!-- The live site the app shows in its web view (read at runtime through AppSettings). -->
+		<DoWhattaStartUrl Condition="'$(DoWhattaStartUrl)' == ''">https://konnet.azurewebsites.net/</DoWhattaStartUrl>
 
 		<!-- App Identifier -->
 		<ApplicationId>com.konnet.mobile</ApplicationId>
@@ -90,6 +94,18 @@
 
 	<ItemGroup>
 		<Content Include="Resources\Images\KonnetLogo.png" />
+	</ItemGroup>
+
+	<!-- Bake the start address and app name into the assembly so AppSettings can read them. -->
+	<ItemGroup>
+		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+			<_Parameter1>DoWhattaStartUrl</_Parameter1>
+			<_Parameter2>$(DoWhattaStartUrl)</_Parameter2>
+		</AssemblyAttribute>
+		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+			<_Parameter1>DoWhattaAppName</_Parameter1>
+			<_Parameter2>$(ApplicationTitle)</_Parameter2>
+		</AssemblyAttribute>
 	</ItemGroup>
 
 </Project>

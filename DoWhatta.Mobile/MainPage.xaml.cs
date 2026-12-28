@@ -1,4 +1,4 @@
-﻿namespace DoWhatta.Mobile
+namespace DoWhatta.Mobile
 {
     public partial class MainPage : ContentPage
     {
@@ -6,26 +6,71 @@
         {
             InitializeComponent();
 
-            webView.Navigated += OnWebViewNavigated;
             webView.Navigating += OnWebViewNavigating;
+            webView.Navigated += OnWebViewNavigated;
+            LoadStartPage();
         }
 
-        private void OnWebViewNavigating(object sender, WebNavigatingEventArgs e)
+        private void LoadStartPage()
         {
-            System.Diagnostics.Debug.WriteLine($"Navigating to: {e.Url}");
+            offlineView.IsVisible = false;
+            webView.Source = AppSettings.StartUrl;
         }
 
-        private void OnWebViewNavigated(object sender, WebNavigatedEventArgs e)
+        private void OnWebViewNavigating(object? sender, WebNavigatingEventArgs e)
+        {
+            if (AppSettings.IsInternal(e.Url))
+            {
+                return;
+            }
+
+            // Other sites, tel:, mailto:, maps and so on open in the phone's own apps, not in this window.
+            e.Cancel = true;
+            _ = OpenExternallyAsync(e.Url);
+        }
+
+        private static async Task OpenExternallyAsync(string url)
+        {
+            try
+            {
+                await Launcher.Default.OpenAsync(url);
+            }
+            catch (Exception ex)
+            {
+                System.Diagnostics.Debug.WriteLine($"Could not open {url}: {ex.Message}");
+            }
+        }
+
+        private void OnWebViewNavigated(object? sender, WebNavigatedEventArgs e)
         {
             System.Diagnostics.Debug.WriteLine($"Navigated to: {e.Url} with result: {e.Result}");
-
-            if (e.Result != WebNavigationResult.Success)
+            offlineView.IsVisible = e.Result != WebNavigationResult.Success && !IsConnected();
+            if (e.Result != WebNavigationResult.Success && !offlineView.IsVisible)
             {
-                MainThread.BeginInvokeOnMainThread(async () =>
-                {
-                    await DisplayAlert("Navigation Error", $"Failed to load page: {e.Result}", "OK");
-                });
+                // Connected but the page failed (server asleep or restarting): same screen, honest message.
+                offlineTitle.Text = $"{AppSettings.AppName} is not reachable right now";
+                offlineView.IsVisible = true;
             }
+            else if (offlineView.IsVisible)
+            {
+                offlineTitle.Text = "No internet connection";
+            }
+        }
+
+        private static bool IsConnected() => Connectivity.Current.NetworkAccess == NetworkAccess.Internet;
+
+        private void OnRetryClicked(object? sender, EventArgs e) => LoadStartPage();
+
+        /// <summary>The phone's Back button walks back through the site, and only leaves the app from the first page.</summary>
+        protected override bool OnBackButtonPressed()
+        {
+            if (!offlineView.IsVisible && webView.CanGoBack)
+            {
+                webView.GoBack();
+                return true;
+            }
+
+            return base.OnBackButtonPressed();
         }
     }
 }

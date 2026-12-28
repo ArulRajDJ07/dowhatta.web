@@ -1,4 +1,5 @@
-﻿using Android.App;
+using Android.App;
+using Android.Content;
 using Android.Content.PM;
 using Android.OS;
 using Android.Views;
@@ -39,6 +40,19 @@ namespace DoWhatta.Mobile
                     ViewCompat.SetOnApplyWindowInsetsListener(content, new SystemBarsInsetsListener());
                 }
             }
+        }
+
+        protected override void OnActivityResult(int requestCode, Result resultCode, Intent? data)
+        {
+            base.OnActivityResult(requestCode, resultCode, data);
+            DoWhatta.Mobile.Platforms.Android.SiteChromeClient.HandleActivityResult(requestCode, resultCode, data);
+        }
+
+        protected override void OnPause()
+        {
+            // Write cookies to disk so the sign-in survives the app being closed.
+            Android.Webkit.CookieManager.Instance?.Flush();
+            base.OnPause();
         }
 
         private sealed class SystemBarsInsetsListener : Java.Lang.Object, IOnApplyWindowInsetsListener
