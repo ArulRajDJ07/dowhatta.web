@@ -8,6 +8,7 @@ using DoWhatta.Web.Products.Studio.Services;
 using DoWhatta.Web.Platform.Service.Workflow.Services;
 using DoWhatta.Web.Platform.Service.Entitlement;
 using DoWhatta.Web.Platform.Service.Models;
+using DoWhatta.Web.Platform.Service.DesignChat;
 using Higgs.Blazor.Components.Builder;
 using Higgs.Blazor.Components.Feedback;
 using Higgs.Blazor.Enums;
@@ -113,6 +114,71 @@ public partial class StudioBuilderPage : IDisposable
     #region State Properties - Workflow Builder
 
     private bool ShowWorkflowPanel = false;
+
+    #region Design by AI
+
+    private bool ShowDesignChat;
+    /// <summary>The changes the assistant is proposing now. Shown as cards on the canvas in the next step.</summary>
+    private DesignChatProposal? DesignProposal;
+    private string? SelectedPendingRef;
+    private int DesignSavedCount;
+    private DesignProposalMapper.Result? DesignView =>
+        SelectedProduct == null ? null : DesignProposalMapper.Apply(SelectedProduct, DesignProposal);
+    /// <summary>The product the canvas draws: the saved product, plus the proposed cards while a proposal is open.</summary>
+    private HierarchyProduct? DisplayProduct => DesignProposal == null ? SelectedProduct : DesignView?.Product;
+    private DesignChatItem? SelectedPendingItem =>
+        SelectedPendingRef == null ? null : DesignProposal?.Items.FirstOrDefault(i => i.Ref == SelectedPendingRef);
+
+    private void RemoveSelectedPending()
+    {
+        if (DesignProposal != null && SelectedPendingRef != null)
+            DesignProposal = DesignProposalMapper.Without(DesignProposal, SelectedPendingRef);
+        SelectedPendingRef = null;
+        if (DesignProposal is { Items.Count: 0 }) DesignProposal = null;
+    }
+
+    private int DesignChatProductId => int.TryParse(SelectedProduct?.Id, out var id) ? id : 0;
+
+    private void ToggleDesignChat()
+    {
+        ShowDesignChat = !ShowDesignChat;
+        if (!ShowDesignChat) { DesignProposal = null; SelectedPendingRef = null; DesignSavedCount = 0; }
+    }
+
+    private async Task HandleDesignAccepted(DesignChatAccepted accepted)
+    {
+        DesignProposal = null;
+        SelectedPendingRef = null;
+        DesignSavedCount = accepted.CreatedIds.Count;
+        if (SelectedProduct != null)
+        {
+            await LoadProductHierarchy(SelectedProduct);
+            ExpandedNodes.Add(CreatePrefixedId(NodeType.Product, SelectedProduct.Name, SelectedProduct.Id));
+        }
+        ShowToast("Saved to the draft. Use Publish when you are ready.", HiggsToastType.Success);
+        StateHasChanged();
+    }
+
+    private void HandleDesignProposal(DesignChatProposal? proposal)
+    {
+        DesignProposal = proposal;
+        if (proposal != null) DesignSavedCount = 0;
+        SelectedPendingRef = null;
+        if (proposal != null && DisplayProduct != null) ExpandToShowPending(new HierarchyProductNode(DisplayProduct));
+        StateHasChanged();
+    }
+
+    /// <summary>Opens every node that has a proposed card below it, so the new cards are visible.</summary>
+    private bool ExpandToShowPending(IHierarchyNode node)
+    {
+        var any = node.IsPending;
+        foreach (var child in node.Children ?? Enumerable.Empty<IHierarchyNode>())
+            any |= ExpandToShowPending(child);
+        if (any) ExpandedNodes.Add(node.Id);
+        return any;
+    }
+
+    #endregion
     private WorkflowNodeContext? WorkflowContext;
     private WorkflowDefinition WorkflowDefinition = new();
     private List<WorkflowTrigger> WorkflowTriggers = new();
@@ -562,6 +628,11 @@ public partial class StudioBuilderPage : IDisposable
 
     private async Task HandleAddChild(IHierarchyNode node)
     {
+        if (node.IsPending)
+        {
+            ShowToast("This is only proposed. Accept the proposal first, then add to it.", HiggsToastType.Info);
+            return;
+        }
         var nodeType = GetNodeType(node);
         NodeType childType;
         switch (nodeType)
@@ -1247,6 +1318,13 @@ public partial class StudioBuilderPage : IDisposable
 
     private async Task HandleNodeClick(IHierarchyNode node)
     {
+        if (node.IsPending)
+        {
+            SelectedPendingRef = node.Id.Split("__").Last().StartsWith(DesignProposalMapper.PendingPrefix)
+                ? node.Id.Split("__").Last()[DesignProposalMapper.PendingPrefix.Length..] : null;
+            StateHasChanged();
+            return;
+        }
         var nodeType = GetNodeType(node);
         var rawNodeId = ExtractRawId(node.Id);
 
