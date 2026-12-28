@@ -6,6 +6,11 @@ namespace DoWhatta.Mobile
         {
             InitializeComponent();
 
+            BackgroundColor = AppSettings.BrandColor;
+            loadingView.BackgroundColor = AppSettings.BrandColor;
+            offlineView.BackgroundColor = AppSettings.BrandColor;
+            brandLogo.Source = ImageSource.FromStream(ct => FileSystem.OpenAppPackageFileAsync("brand_logo.png"));
+
             webView.Navigating += OnWebViewNavigating;
             webView.Navigated += OnWebViewNavigated;
             LoadStartPage();
@@ -14,7 +19,32 @@ namespace DoWhatta.Mobile
         private void LoadStartPage()
         {
             offlineView.IsVisible = false;
+            ShowLoading();
             webView.Source = AppSettings.StartUrl;
+        }
+
+        private int loadingGeneration;
+
+        private void ShowLoading()
+        {
+            loadingView.IsVisible = true;
+            slowHint.IsVisible = false;
+            var generation = ++loadingGeneration;
+            Dispatcher.StartTimer(TimeSpan.FromSeconds(8), () =>
+            {
+                if (generation == loadingGeneration && loadingView.IsVisible)
+                {
+                    slowHint.IsVisible = true;
+                }
+
+                return false;
+            });
+        }
+
+        private void HideLoading()
+        {
+            loadingGeneration++;
+            loadingView.IsVisible = false;
         }
 
         private void OnWebViewNavigating(object? sender, WebNavigatingEventArgs e)
@@ -44,6 +74,7 @@ namespace DoWhatta.Mobile
         private void OnWebViewNavigated(object? sender, WebNavigatedEventArgs e)
         {
             System.Diagnostics.Debug.WriteLine($"Navigated to: {e.Url} with result: {e.Result}");
+            HideLoading();
             offlineView.IsVisible = e.Result != WebNavigationResult.Success && !IsConnected();
             if (e.Result != WebNavigationResult.Success && !offlineView.IsVisible)
             {

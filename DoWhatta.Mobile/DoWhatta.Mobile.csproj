@@ -34,6 +34,12 @@
 		<!-- The live site the app shows in its web view (read at runtime through AppSettings). -->
 		<DoWhattaStartUrl Condition="'$(DoWhattaStartUrl)' == ''">https://konnet.azurewebsites.net/</DoWhattaStartUrl>
 
+		<!-- Look of the app, per product. A brand folder holds icon_foreground.png (whole logo, inside the adaptive-icon
+		     safe area, transparent), splash.png (mark shown by Android's own splash) and logo.png (full logo on the
+		     loading screen). Build another product with -p:DoWhattaBrandFolder=Resources\Brand\Studio -p:DoWhattaBrandColor=#102040 -->
+		<DoWhattaBrandFolder Condition="'$(DoWhattaBrandFolder)' == ''">Resources\Brand\Konnet</DoWhattaBrandFolder>
+		<DoWhattaBrandColor Condition="'$(DoWhattaBrandColor)' == ''">#FFFFFF</DoWhattaBrandColor>
+
 		<!-- App Identifier -->
 		<ApplicationId>com.konnet.mobile</ApplicationId>
 
@@ -68,11 +74,14 @@
 
 	<ItemGroup>
 		<!-- App Icon -->
-		<MauiIcon Include="Resources\AppIcon\konnet_app_icon.svg" ForegroundFile="Resources\AppIcon\konnet_app_icon.svg" Color="#FFF5F7" />
+		<MauiIcon Include="Resources\Brand\appicon.png" ForegroundFile="$(DoWhattaBrandFolder)\icon_foreground.png" Color="$(DoWhattaBrandColor)" />
 
 
 		<!-- Splash Screen -->
-		<MauiSplashScreen Include="Resources\Splash\konnet_splash.svg" Color="#FFF5F7" BaseSize="456,456" />
+		<MauiSplashScreen Include="$(DoWhattaBrandFolder)\splash.png" Color="$(DoWhattaBrandColor)" BaseSize="456,456" />
+
+		<!-- Full logo for the in-app loading screen -->
+		<MauiAsset Include="$(DoWhattaBrandFolder)\logo.png" LogicalName="brand_logo.png" />
 
 		<!-- Images -->
 		<MauiImage Include="Resources\Images\*" />
@@ -101,6 +110,10 @@
 		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
 			<_Parameter1>DoWhattaStartUrl</_Parameter1>
 			<_Parameter2>$(DoWhattaStartUrl)</_Parameter2>
+		</AssemblyAttribute>
+		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+			<_Parameter1>DoWhattaBrandColor</_Parameter1>
+			<_Parameter2>$(DoWhattaBrandColor)</_Parameter2>
 		</AssemblyAttribute>
 		<AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
 			<_Parameter1>DoWhattaAppName</_Parameter1>

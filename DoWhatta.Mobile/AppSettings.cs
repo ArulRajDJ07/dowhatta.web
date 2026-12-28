@@ -16,6 +16,8 @@ public static class AppSettings
 
     public static string AppName { get; } = Metadata("DoWhattaAppName", "Konnet");
 
+    public static Color BrandColor { get; } = Color.TryParse(Metadata("DoWhattaBrandColor", "#FFFFFF"), out var c) ? c : Colors.White;
+
     public static string Host => new Uri(StartUrl).Host;
 
     /// <summary>True when the address belongs to the app's own site and should stay inside the web view.</summary>

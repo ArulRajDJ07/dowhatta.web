@@ -12,6 +12,11 @@
 
 Only the start site's own pages stay in the app. Links to other sites, `tel:` and `mailto:` open in the phone's apps.
 
+## Icon, splash and colours
+Per product, in `DoWhatta.Mobile/Resources/Brand/<Product>/`: `icon_foreground.png` (whole logo, transparent, inside the adaptive-icon safe area),
+`splash.png` (mark for Android's own splash, which shows only a small centred picture) and `logo.png` (full logo on the in-app loading screen,
+which stays until the first page has loaded). Pick them with `-p:DoWhattaBrandFolder=Resources\Brand\Studio -p:DoWhattaBrandColor=#FFFFFF`.
+
 ## What the app does
 - Upload: file inputs open the system picker for photos and documents, plus the camera for image fields.
 - Camera, microphone and location are asked for when the site first uses them (own site only).

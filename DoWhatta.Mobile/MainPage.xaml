@@ -32,6 +32,16 @@
                     Clicked="OnRetryClicked"
                     HorizontalOptions="Center" />
         </VerticalStackLayout>
+
+        <!-- Loading screen: stays up until the site's first page has really loaded, so there is never a blank screen. -->
+        <Grid x:Name="loadingView" VerticalOptions="Fill" HorizontalOptions="Fill" InputTransparent="False">
+            <VerticalStackLayout VerticalOptions="Center" HorizontalOptions="Center" Spacing="28">
+                <Image x:Name="brandLogo" WidthRequest="280" Aspect="AspectFit" HorizontalOptions="Center" />
+                <ActivityIndicator IsRunning="True" Color="#C8102E" HeightRequest="32" WidthRequest="32" HorizontalOptions="Center" />
+                <Label x:Name="slowHint" IsVisible="False" Text="Still connecting, the first load can take a moment..."
+                       FontSize="14" TextColor="#666666" HorizontalTextAlignment="Center" Margin="32,0" />
+            </VerticalStackLayout>
+        </Grid>
     </Grid>
 
 </ContentPage>
