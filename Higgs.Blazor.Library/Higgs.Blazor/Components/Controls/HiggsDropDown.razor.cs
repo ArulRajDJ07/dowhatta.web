@@ -11,6 +11,9 @@ namespace Higgs.Blazor.Components.Controls
 {
     public partial class HiggsDropDown<TValue>
     {
+        /// <summary>The page's "a value changed" call, so a pick is seen by the page's field-change steps as a change event would be (a bubbling change event can arrive after the page has re-rendered).</summary>
+        [CascadingParameter(Name = HiggsInputUpdate.FieldChangedName)] public EventCallback FieldChanged { get; set; }
+
         [Parameter] public HiggsField? Field { get; set; }
         [Parameter] public HiggsDropDownType DropDownType { get; set; } = HiggsDropDownType.Default;
         [Parameter] public HiggsFieldType FieldType { get; set; }
@@ -134,6 +137,7 @@ namespace Higgs.Blazor.Components.Controls
 
             if (Field != null)
                 Field.Value = string.Join(",", SelectedValues.Select(v => v?.ToString()));
+            await FieldChanged.InvokeAsync();
         }
 
         private async Task OnTagSelected(ChangeEventArgs e)
@@ -175,6 +179,7 @@ namespace Higgs.Blazor.Components.Controls
 
             if (Field != null)
                 Field.Value = val;
+            await FieldChanged.InvokeAsync();
         }
     }
 }

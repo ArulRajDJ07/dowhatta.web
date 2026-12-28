@@ -106,6 +106,7 @@ else
 }
 
 @code {
+    [CascadingParameter(Name = HiggsInputUpdate.FieldChangedName)] public EventCallback FieldChanged { get; set; }
     [Parameter] public HiggsField? Field { get; set; }
 
     [Parameter] public EventCallback<bool> OnChanged { get; set; }
@@ -140,5 +141,6 @@ else
         Field!.Value = newValue.ToString().ToLower();
         if (OnChanged.HasDelegate)
             await OnChanged.InvokeAsync(newValue);
+        await FieldChanged.InvokeAsync();
     }
 }
