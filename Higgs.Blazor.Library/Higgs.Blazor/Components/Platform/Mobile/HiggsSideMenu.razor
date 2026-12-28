@@ -10,7 +10,8 @@
     {
         <div class="card card-style @(string.IsNullOrWhiteSpace(HeaderColor) ? "bg-18" : "") my-3" data-card-height="130" style="height: 130px;@(string.IsNullOrWhiteSpace(HeaderColor) ? "" : $"background-color:{HeaderColor};")">
             <div class="card-bottom m-3">
-                <h1 class="mb-n1 color-white">@HeaderTitle</h1>
+                @* Long names (e.g. "Apartment Partner") stay on the card and clear the close button. *@
+                <h1 class="mb-n1 color-white" style="font-size:22px;line-height:1.15;padding-right:48px;overflow-wrap:anywhere;">@HeaderTitle</h1>
                 <p class="color-white mb-0 opacity-50">@HeaderSubtitle</p>
             </div>
             <div class="card-top m-2">

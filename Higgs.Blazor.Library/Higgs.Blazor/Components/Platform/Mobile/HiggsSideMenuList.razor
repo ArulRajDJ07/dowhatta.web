@@ -1,7 +1,10 @@
 ﻿@typeparam TItem
 
 <div class="me-3 ms-3">
-    <span class="text-uppercase font-900 font-11 opacity-30">@Title</span>
+    @if (!string.IsNullOrWhiteSpace(Title))
+    {
+        <span class="text-uppercase font-900 font-11 opacity-30">@Title</span>
+    }
 
     <div class="list-group list-custom-small list-icon-0">
 

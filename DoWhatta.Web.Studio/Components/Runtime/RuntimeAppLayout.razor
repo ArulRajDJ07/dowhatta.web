@@ -94,7 +94,8 @@
                         </ItemTemplate>
                     </HiggsSideMenuList>
                 }
-                <HiggsSideMenuList TItem="string" Title="Account">
+                @* A metadata category already called Account holds Sign out's company: no second "Account" heading. *@
+                <HiggsSideMenuList TItem="string" Title="@(_sideGroups.Any(g => string.Equals(g.Title, "Account", StringComparison.OrdinalIgnoreCase)) ? "" : "Account")">
                     <Items>
                         <HiggsSideMenuItem Name="Sign out" Icon="fas fa-sign-out-alt" OnMenuItemClick="@(() => NavigateTo("/signout"))" />
                     </Items>
