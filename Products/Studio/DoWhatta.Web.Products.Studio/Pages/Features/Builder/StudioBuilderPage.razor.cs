@@ -1919,6 +1919,75 @@ public partial class StudioBuilderPage : IDisposable
         StateHasChanged();
     }
 
+    /// <summary>Where to fix a publish problem, in words. The path looks like "page:25" or "menu:3,menu:4".</summary>
+    private string WhereToFix(string path)
+    {
+        var first = (path ?? "").Split(',')[0];
+        var kind = first.Split(':')[0];
+        var id = first.Contains(':') ? first[(first.IndexOf(':') + 1)..] : "";
+        var extra = (path ?? "").Contains(',') ? $" (and {(path ?? "").Split(',').Length - 1} more)" : "";
+        var feature = SelectedProduct?.Features?.FirstOrDefault(f => f.Id == id);
+        var page = SelectedProduct?.Features?.SelectMany(f => f.Pages ?? new()).FirstOrDefault(p => p.Id == id);
+        return kind switch
+        {
+            "menu" => "Fix in Menus" + extra,
+            "role" => "Fix in Roles" + extra,
+            "feature" => $"Fix in the builder: feature {(feature != null ? "\"" + feature.FeatureName + "\"" : id)}" + extra,
+            "page" => $"Fix in the builder: page {(page != null ? "\"" + page.PageTitle + "\"" : id)}" + extra,
+            "section" => $"Fix in the builder: section {id}" + extra,
+            "field" => $"Fix in the builder: field {id}" + extra,
+            _ => "Fix in the product settings"
+        };
+    }
+
+    private static string? WhereLink(string path) => (path ?? "").Split(':')[0] switch
+    {
+        "menu" => "/studio/navigation",
+        "role" => "/studio/roles",
+        _ => null
+    };
+
+    // Jump to: find a feature, page or section by name in a big product, open its parents and scroll to it.
+    private string JumpText = "";
+
+    private IEnumerable<string> JumpNames =>
+        (SelectedProduct?.Features ?? new List<HierarchyFeature>())
+            .SelectMany(f => new[] { f.FeatureName }.Concat((f.Pages ?? new()).SelectMany(p => new[] { p.PageTitle }.Concat((p.Sections ?? new()).Select(s => s.PageTitle)))))
+            .Where(n => !string.IsNullOrWhiteSpace(n)).Distinct().OrderBy(n => n);
+
+    private async Task JumpTo(string text)
+    {
+        JumpText = text;
+        var name = text.Trim();
+        if (name.Length == 0 || SelectedProduct?.Features == null) return;
+        ExpandedNodes.Add(CreatePrefixedId(NodeType.Product, SelectedProduct.Name, SelectedProduct.Id));
+        foreach (var f in SelectedProduct.Features)
+        {
+            var fid = CreatePrefixedId(NodeType.Feature, f.FeatureName, f.Id);
+            if (string.Equals(f.FeatureName, name, StringComparison.OrdinalIgnoreCase)) { await ScrollToNode(name); return; }
+            foreach (var p in f.Pages ?? new())
+            {
+                var pid = CreatePrefixedId(NodeType.Page, p.PageTitle, p.Id);
+                if (string.Equals(p.PageTitle, name, StringComparison.OrdinalIgnoreCase))
+                { ExpandedNodes.Add(fid); await ScrollToNode(name); return; }
+                foreach (var s in p.Sections ?? new())
+                    if (string.Equals(s.PageTitle, name, StringComparison.OrdinalIgnoreCase))
+                    { ExpandedNodes.Add(fid); ExpandedNodes.Add(pid); await ScrollToNode(name); return; }
+            }
+        }
+    }
+
+    private async Task ScrollToNode(string title)
+    {
+        StateHasChanged();
+        await Task.Delay(250);
+        await JSRuntime.InvokeVoidAsync("eval",
+            "(function(t){var n=[...document.querySelectorAll('.workflow-node-title')].find(function(e){return e.textContent.trim().toLowerCase()===t.toLowerCase();});" +
+            "if(!n)return;var c=n.closest('.workflow-node');n.scrollIntoView({block:'center',inline:'center',behavior:'smooth'});" +
+            "c.style.transition='box-shadow .3s';c.style.boxShadow='0 0 0 3px #2563eb';setTimeout(function(){c.style.boxShadow='';},2200);})(" +
+            System.Text.Json.JsonSerializer.Serialize(title) + ");");
+    }
+
     private bool ShowPublishDialog;
     private bool IsPublishChecking;
     private bool IsPublishing;
