@@ -52,6 +52,7 @@ if (builder.Configuration.GetValue<bool>("DesignChat:UseStandIn"))
 else
     builder.Services.AddScoped<DoWhatta.Web.Platform.Service.DesignChat.IDesignChatClient, DoWhatta.Web.Platform.Service.DesignChat.HttpDesignChatClient>();
 builder.Services.AddScoped<DoWhatta.Web.Platform.Service.Roles.StudioRolesClient>();
+builder.Services.AddScoped<DoWhatta.Web.Platform.Service.Menus.StudioMenusClient>();
 builder.Services.AddScoped<LayoutManagerService>();
 builder.Services.AddScoped<INavigationCacheService, NavigationCacheService>();
 
