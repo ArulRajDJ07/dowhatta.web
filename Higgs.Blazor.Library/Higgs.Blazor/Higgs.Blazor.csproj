@@ -40,7 +40,7 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <EmbeddedResource Include="wwwroot\**\*" />
+    <!-- wwwroot was embedded in the DLL as well as served as static web assets; nothing reads the embedded copy (removed 2026-12-27, saves about 70 MB in the DLL). -->
     <Compile Remove="Components\Themes\**" />
     <Compile Remove="Prompt\**" />
     <Content Remove="Components\Themes\**" />
