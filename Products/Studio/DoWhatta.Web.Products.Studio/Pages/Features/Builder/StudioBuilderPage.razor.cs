@@ -129,6 +129,53 @@ public partial class StudioBuilderPage : IDisposable
     private DesignChatItem? SelectedPendingItem =>
         SelectedPendingRef == null ? null : DesignProposal?.Items.FirstOrDefault(i => i.Ref == SelectedPendingRef);
 
+    /// <summary>The simple values in a proposed item's payload (text, numbers, true or false), shown as inputs.</summary>
+    private static List<KeyValuePair<string, string>> PendingPayloadFields(DesignChatItem item)
+    {
+        var list = new List<KeyValuePair<string, string>>();
+        if (item.Payload is { ValueKind: System.Text.Json.JsonValueKind.Object } p)
+            foreach (var prop in p.EnumerateObject())
+                if (prop.Value.ValueKind is System.Text.Json.JsonValueKind.String or System.Text.Json.JsonValueKind.Number
+                    or System.Text.Json.JsonValueKind.True or System.Text.Json.JsonValueKind.False)
+                    list.Add(new(prop.Name, prop.Value.ToString()));
+        return list;
+    }
+
+    /// <summary>Renames a proposed item: the card name, and every payload text that carried the old name.</summary>
+    private static void SetPendingName(DesignChatItem item, string name)
+    {
+        var old = item.DisplayName;
+        item.DisplayName = name;
+        if (item.Payload is not { ValueKind: System.Text.Json.JsonValueKind.Object } p) return;
+        var node = System.Text.Json.Nodes.JsonNode.Parse(p.GetRawText()) as System.Text.Json.Nodes.JsonObject;
+        if (node == null) return;
+        foreach (var kv in node.ToList())
+            if (kv.Value is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<string>(out var str) && str == old)
+                node[kv.Key] = name;
+        item.Payload = System.Text.Json.JsonSerializer.SerializeToElement(node);
+    }
+
+    /// <summary>Edits one payload value, keeping its type (number, true or false, or text).</summary>
+    private static void SetPendingPayload(DesignChatItem item, string key, string value)
+    {
+        if (item.Payload is not { ValueKind: System.Text.Json.JsonValueKind.Object } p) return;
+        var node = System.Text.Json.Nodes.JsonNode.Parse(p.GetRawText()) as System.Text.Json.Nodes.JsonObject;
+        if (node == null || !node.ContainsKey(key)) return;
+        var kind = p.GetProperty(key).ValueKind;
+        node[key] = kind switch
+        {
+            System.Text.Json.JsonValueKind.Number when decimal.TryParse(value, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var n) => n,
+            System.Text.Json.JsonValueKind.True or System.Text.Json.JsonValueKind.False when bool.TryParse(value, out var b) => b,
+            _ => value
+        };
+        item.Payload = System.Text.Json.JsonSerializer.SerializeToElement(node);
+    }
+
+    private void ExpandPending()
+    {
+        if (DisplayProduct != null) ExpandToShowPending(new HierarchyProductNode(DisplayProduct));
+    }
+
     private void RemoveSelectedPending()
     {
         if (DesignProposal != null && SelectedPendingRef != null)

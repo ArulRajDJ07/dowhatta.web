@@ -412,12 +412,21 @@
                         <div class="design-extra">
                             @if (SelectedPendingItem != null)
                             {
-                                <div class="design-extra-card">
+                                <div class="design-extra-card design-edit">
                                     <b>@SelectedPendingItem.DisplayName</b> <span class="design-chip">Proposed, not saved</span>
                                     <div class="design-extra-sub">@SelectedPendingItem.Kind@(string.IsNullOrWhiteSpace(SelectedPendingItem.Rationale) ? "" : ": " + SelectedPendingItem.Rationale)</div>
+                                    <label class="design-lab">Name</label>
+                                    <input class="design-input" value="@SelectedPendingItem.DisplayName" @oninput="e => { SetPendingName(SelectedPendingItem, e.Value?.ToString() ?? string.Empty); ExpandPending(); }" />
+                                    @foreach (var f in PendingPayloadFields(SelectedPendingItem))
+                                    {
+                                        var key = f.Key;
+                                        var item = SelectedPendingItem;
+                                        <label class="design-lab">@key</label>
+                                        <input class="design-input" value="@f.Value" @oninput="e => SetPendingPayload(item, key, e.Value?.ToString() ?? string.Empty)" />
+                                    }
                                     <div class="design-extra-actions">
                                         <button class="btn-toolbar" @onclick="RemoveSelectedPending">Remove from proposal</button>
-                                        <button class="btn-toolbar" @onclick="() => SelectedPendingRef = null">Close</button>
+                                        <button class="btn-toolbar" @onclick="() => SelectedPendingRef = null">Done</button>
                                     </div>
                                 </div>
                             }
