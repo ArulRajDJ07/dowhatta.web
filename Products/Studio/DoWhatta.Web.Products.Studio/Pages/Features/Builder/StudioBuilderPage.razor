@@ -18,6 +18,7 @@
 @using DoWhatta.Web.Products.Studio.Models
 @using DoWhatta.Web.Products.Studio.Components.Features.Builder
 @inject IEntitlementService LicenseService
+@inject DoWhatta.Web.Platform.Service.Builder.QuickAddClient QuickAdd
 @inject LayoutManagerService LayoutManager
 @inject NavigationManager Navigation
 @implements IDisposable
@@ -28,6 +29,40 @@
             IsVisible="@ShowWorkflowSaveSuccess"
             AutoCloseDuration="3000" />
 
+
+@if (ShowQuickAdd)
+{
+    <div class="publish-overlay" @onclick="() => ShowQuickAdd = false">
+        <div class="publish-dialog" role="dialog" aria-label="Add" @onclick:stopPropagation="true">
+            <h3>Add @GetNodeTypeName(QuickAddType).ToLower()</h3>
+            <p class="text-muted">This item has no OnLoad/OnRender workflow, so it is added with the standard fields.</p>
+            <label class="qa-lab">Name</label>
+            <input class="qa-input" @bind="QuickAddName" @bind:event="oninput" />
+            @if (QuickAddType == NodeType.Field)
+            {
+                <label class="qa-lab">Type</label>
+                <select class="qa-input" @bind="QuickAddFieldType">
+                    <option value="1">Text</option>
+                    <option value="3">Long text</option>
+                    <option value="6">Number</option>
+                    <option value="7">Date</option>
+                    <option value="19">Yes or no</option>
+                </select>
+                <label class="qa-check"><input type="checkbox" @bind="QuickAddRequired" /> Required</label>
+            }
+            else
+            {
+                <label class="qa-lab">@(QuickAddType == NodeType.Page ? "Page address, like site-visits/log (optional)" : "Description (optional)")</label>
+                <input class="qa-input" @bind="QuickAddText" @bind:event="oninput" />
+            }
+            @if (QuickAddError != null) { <p class="publish-error">@QuickAddError</p> }
+            <div class="publish-actions">
+                <button class="btn-toolbar" disabled="@QuickAddBusy" @onclick="SaveQuickAdd">Add</button>
+                <button class="btn-toolbar" @onclick="() => ShowQuickAdd = false">Cancel</button>
+            </div>
+        </div>
+    </div>
+}
 
 @if (ShowPublishDialog)
 {
