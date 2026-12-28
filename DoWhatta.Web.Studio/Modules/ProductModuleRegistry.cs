@@ -31,7 +31,8 @@ public sealed record ProductModule(
     bool DesktopTopBar = false,
     bool ProfileAvatar = false,
     bool InnerHeaderLogo = false,
-    bool FooterLabels = true)
+    bool FooterLabels = true,
+    bool FullSideMenu = false)
 {
     public const string DefaultThemeColor = "#667eea";
     public const string DefaultIconPath = "_content/Higgs.Blazor.Theme/img/theappstars-favicon.png";
@@ -55,6 +56,8 @@ public sealed record ProductModule(
     // menu) takes the place of the phone-style header. ProfileAvatar: the header's account button shows the person's picture
     // (GET api/product/profile/me) or their initials. InnerHeaderLogo: on inner pages the phone header keeps the logo, bell and
     // picture next to the back arrow and the page shows its own title. All three are off unless the product turns them on.
+    // FullSideMenu: the side menu lists every entry of the person's menu under its categories, including those that are also in the
+    // footer bar (the default leaves those out, so the side menu holds only the rest).
     // FooterLabels: the footer bar shows each item's name under its icon (the default, as before); false shows the icons alone,
     // with the names kept for screen readers and as tooltips.
 
@@ -105,7 +108,7 @@ public static class ProductModuleRegistry
             IconPath: "_content/DoWhatta.Web.Products.KonnetIN/img/konnet-app-icon.svg", IconType: "image/svg+xml", IconSizes: "any",
             Accent: "#E63946", HeaderLogo: "images/pictures/Konnent_Logo.png", RetiredPages: "KonnectIN",
             Stylesheet: "_content/DoWhatta.Web.Products.KonnetIN/css/konnet-app.css", DesktopSideMenu: true,
-            DesktopTopBar: true, ProfileAvatar: true, InnerHeaderLogo: true, FooterLabels: false),
+            DesktopTopBar: true, ProfileAvatar: true, InnerHeaderLogo: true, FooterLabels: false, FullSideMenu: true),
         new("Studio", "DoWhatta Studio", "Studio",
             typeof(DoWhatta.Web.Products.Studio.Layout.StudioLayout), ThemeProduct.appstudio),
         new("StudioMobile", "DoWhatta Studio Mobile", "Studio",

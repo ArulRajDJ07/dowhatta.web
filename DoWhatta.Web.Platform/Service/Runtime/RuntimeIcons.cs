@@ -3,7 +3,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     /// <summary>
     /// Turns a metadata icon into a Font Awesome 5 (Free, solid) class, for every product:
     /// - a Font Awesome class is used as given ("fas fa-home"; a bare "fa-home" gets "fas ");
-    /// - a known icon word ("home", "bike", "megaphone") maps to its class;
+    /// - a known icon word ("home", "bike", "megaphone") maps to its class; a bare Font Awesome name with a dash ("chart-line") is used as given;
     /// - with no icon, or an unknown word, the entry's route and name are tried ("tasks", "apartments/add");
     /// - otherwise <see cref="Default"/>.
     /// </summary>
@@ -43,6 +43,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 if (given.Contains("fa-", StringComparison.OrdinalIgnoreCase))
                     return given.StartsWith("fa-", StringComparison.OrdinalIgnoreCase) ? "fas " + given : given;
                 if (Words.TryGetValue(given, out var known)) return "fas fa-" + known;
+                // A bare Font Awesome name with a dash ("chart-line", "user-edit"): used as given, not guessed from the route.
+                if (given.Contains('-') && given.All(c => char.IsAsciiLetterLower(c) || char.IsAsciiDigit(c) || c == '-')) return "fas fa-" + given;
             }
 
             // Most specific first: "apartments/add" is an add page, "brand/dashboard" a dashboard.

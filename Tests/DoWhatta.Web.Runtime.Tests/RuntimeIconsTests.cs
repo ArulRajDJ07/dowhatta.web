@@ -18,6 +18,8 @@ public class RuntimeIconsTests
     [InlineData("", "apartments/add", "Add Apartment", "fas fa-plus-circle")]
     [InlineData(null, "brand/dashboard", "Dashboard", "fas fa-tachometer-alt")]
     [InlineData(null, "availability/bookings", "Bookings", "fas fa-calendar-check")]
+    [InlineData("chart-line", "availability/forecast", "Forecast", "fas fa-chart-line")] // a bare FA name with a dash is used as given
+    [InlineData("user-edit", null, null, "fas fa-user-edit")]
     [InlineData("sparkles", "promote/requests", "Requests", "fas fa-inbox")] // unknown word: from the route
     [InlineData(null, "x/y", "My Things", RuntimeIcons.Default)]
     [InlineData(null, null, null, RuntimeIcons.Default)]
