@@ -30,6 +30,11 @@
             AutoCloseDuration="3000" />
 
 
+@if (ShowRuntimePreview && SelectedProduct != null)
+{
+    <RuntimePreview ProductId="@(int.Parse(SelectedProduct.Id))" ProductName="@SelectedProduct.Name" OnClose="() => ShowRuntimePreview = false" />
+}
+
 @if (ShowQuickAdd)
 {
     <div class="publish-overlay" @onclick="() => ShowQuickAdd = false">

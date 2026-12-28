@@ -1869,7 +1869,9 @@ public partial class StudioBuilderPage : IDisposable
         ShowToast("Changes are saved as you edit. Use Publish to create a version the product can run.", HiggsToastType.Info);
     }
 
-    private void RuntimePreview() { }
+    private bool ShowRuntimePreview;
+
+    private void RuntimePreview() { if (SelectedProduct != null) ShowRuntimePreview = true; }
 
     #region Publish
 

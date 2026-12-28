@@ -1,0 +1,23 @@
+.rp-overlay { position: fixed; inset: 0; background: rgba(0,0,0,.45); display: flex; align-items: center; justify-content: center; z-index: 2000; }
+.rp-dialog { background: #fff; border-radius: 12px; width: min(1100px, 95vw); height: min(760px, 90vh); display: flex; flex-direction: column; box-shadow: 0 10px 30px rgba(0,0,0,.25); font-family: Inter, sans-serif; color: #1c2333; }
+.rp-top { display: flex; align-items: center; gap: 14px; padding: 12px 18px; border-bottom: 1px solid #e3e7ef; flex-wrap: wrap; }
+.rp-top h3 { margin: 0; font-size: 16px; }
+.rp-note { color: #6b7387; font-size: 12px; }
+.rp-close { margin-left: auto; border: 1px solid #e3e7ef; background: #fff; border-radius: 8px; padding: 6px 14px; cursor: pointer; }
+.rp-tabs { display: flex; border: 1px solid #e3e7ef; border-radius: 8px; overflow: hidden; }
+.rp-tabs button { border: 0; background: #fff; padding: 5px 14px; cursor: pointer; font: inherit; font-size: 13px; }
+.rp-tabs button.on { background: #2563eb; color: #fff; }
+.rp-body { flex: 1; display: flex; min-height: 0; }
+.rp-menu { width: 230px; border-right: 1px solid #e3e7ef; padding: 12px; overflow: auto; background: #f6f8fc; }
+.rp-cat { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: #6b7387; margin: 12px 6px 4px; }
+.rp-item { padding: 7px 10px; border-radius: 8px; font-size: 13px; cursor: pointer; }
+.rp-item.on { background: #e5edff; color: #1d4ed8; font-weight: 600; }
+.rp-stage { flex: 1; overflow: auto; padding: 18px; background: #eef1f7; display: flex; justify-content: center; align-items: flex-start; }
+.rp-screen { background: #fff; border-radius: 12px; padding: 18px 22px; width: 100%; max-width: 760px; }
+.rp-phone { background: #fff; border-radius: 28px; border: 8px solid #1c2333; padding: 18px 16px; width: 340px; min-height: 560px; }
+.rp-stage h4 { margin: 0 0 12px; font-size: 18px; }
+.rp-section { border: 1px solid #e3e7ef; border-radius: 12px; padding: 12px 14px; margin-bottom: 12px; }
+.rp-section-title { font-weight: 600; font-size: 14px; margin-bottom: 8px; }
+.rp-field { display: flex; flex-direction: column; gap: 3px; margin-bottom: 10px; font-size: 13px; }
+.rp-field label { font-size: 12px; color: #535b72; }
+.rp-field input[type=text], .rp-field input[type=number], .rp-field input[type=date], .rp-field select, .rp-field textarea { border: 1px solid #e3e7ef; border-radius: 8px; padding: 6px 10px; font: inherit; background: #fafbfd; }
