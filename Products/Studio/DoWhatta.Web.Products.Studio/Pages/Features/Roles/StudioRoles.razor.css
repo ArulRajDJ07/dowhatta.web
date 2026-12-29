@@ -1,0 +1,30 @@
+.roles-page { padding: 20px 24px; font-family: Inter, sans-serif; color: #1c2333; }
+.roles-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.roles-head h2 { margin: 0; font-size: 20px; }
+.roles-hint { font-size: 12px; color: #6b7387; }
+.roles-empty { color: #6b7387; font-size: 13px; }
+.roles-body { display: flex; gap: 20px; align-items: flex-start; }
+.roles-list { width: 260px; display: flex; flex-direction: column; gap: 8px; }
+.roles-item { background: #fff; border: 1px solid #e3e7ef; border-radius: 12px; padding: 10px 12px; cursor: pointer; display: flex; flex-direction: column; gap: 2px; }
+.roles-item span { font-size: 12px; color: #6b7387; }
+.roles-item.on { border-color: #2563eb; background: #eff4ff; }
+.roles-edit { flex: 1; background: #fff; border: 1px solid #e3e7ef; border-radius: 12px; padding: 16px; min-width: 0; }
+.roles-grid { display: grid; grid-template-columns: 1fr 1fr 120px; gap: 12px; margin-bottom: 8px; }
+.roles-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #535b72; }
+.roles-grid .wide { grid-column: 1 / -1; }
+.roles-input { border: 1px solid #e3e7ef; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 14px; color: #1c2333; }
+.roles-product { min-width: 220px; }
+.roles-matrix { width: 100%; border-collapse: collapse; font-size: 13px; }
+.roles-matrix th { text-align: left; font-size: 12px; color: #535b72; padding: 6px 8px; border-bottom: 1px solid #e3e7ef; }
+.roles-matrix th:not(:first-child), .roles-matrix td:not(:first-child) { width: 70px; text-align: center; }
+.roles-matrix td { padding: 5px 8px; border-bottom: 1px solid #f0f2f7; }
+.roles-matrix tr.feat td { background: #f6f8fc; }
+.roles-matrix tr.pg td:first-child { padding-left: 28px; }
+.roles-actions { display: flex; gap: 10px; margin-top: 14px; }
+.roles-btn { border: 1px solid #e3e7ef; background: #fff; border-radius: 8px; padding: 7px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+.roles-btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+.roles-btn.danger { background: #dc2626; border-color: #dc2626; color: #fff; }
+.roles-btn:disabled { opacity: .6; cursor: default; }
+.roles-msg { margin-top: 12px; padding: 8px 12px; border-radius: 8px; font-size: 13px; }
+.roles-msg.ok { background: #e8f7ee; color: #166534; }
+.roles-msg.err { background: #fdecec; color: #991b1b; }

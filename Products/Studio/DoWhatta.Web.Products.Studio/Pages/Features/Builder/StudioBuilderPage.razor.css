@@ -212,3 +212,9 @@
 .design-chip { font-size: 11px; font-weight: 600; padding: 0 8px; border-radius: 99px; background: #e8effe; color: #1d4fd7; }
 .design-chat-canvas { display: flex; flex-direction: column; }
 .design-chat-canvas ::deep .pending-node { border: 2px dashed #1d4fd7 !important; background: #f4f8ff !important; }
+.design-edit { min-width: 260px; }
+.design-lab { display: block; font-size: 11px; color: #535b72; margin-top: 6px; }
+.design-input { width: 100%; border: 1px solid #e3e7ef; border-radius: 8px; padding: 4px 8px; font: inherit; }
+.qa-lab { display: block; font-size: 12px; color: #535b72; margin-top: 10px; }
+.qa-input { width: 100%; border: 1px solid #e3e7ef; border-radius: 8px; padding: 6px 10px; font: inherit; }
+.qa-check { display: flex; gap: 8px; align-items: center; margin-top: 10px; font-size: 13px; }

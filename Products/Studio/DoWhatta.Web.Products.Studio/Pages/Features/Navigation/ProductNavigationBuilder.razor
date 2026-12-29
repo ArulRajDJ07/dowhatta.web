@@ -1,4 +1,216 @@
 @page "/studio/navigation"
+@rendermode Higgs.Blazor.Foundation.Extension.RenderModeService.ConfiguredRenderMode
+@layout StudioLayout
+@using DoWhatta.Platform.DTO.Features.Products.Models
+@using DoWhatta.Web.Platform.Service.Entitlement
+@using DoWhatta.Web.Platform.Service.Menus
+@inject IEntitlementService Licensing
+@inject StudioMenusClient MenusApi
 
-<h3>Product Navigation Builder</h3>
-<p>Snapshot-based navigation. Published-only targets.</p>
+<div class="menus-page">
+    <div class="menus-head">
+        <h2>Menus</h2>
+        <select class="menus-input menus-product" value="@ProductId" @onchange="OnProductChanged">
+            <option value="0">Choose a product</option>
+            @foreach (var p in Products)
+            {
+                <option value="@p.Id">@p.Name</option>
+            }
+        </select>
+        <div class="menus-tabs">
+            <button class="@(Platform == MenuPlatform.Portal ? "on" : "")" @onclick="() => SetPlatform(MenuPlatform.Portal)">Portal</button>
+            <button class="@(Platform == MenuPlatform.Mobile ? "on" : "")" @onclick="() => SetPlatform(MenuPlatform.Mobile)">Mobile</button>
+        </div>
+        <span class="menus-hint">A category groups menus. A menu opens a page. Changes reach the app with the next publish.</span>
+    </div>
+
+    @if (ProductId == 0)
+    {
+        <p class="menus-empty">Choose a product to see its menus.</p>
+    }
+    else
+    {
+        <div class="menus-body">
+            <div class="menus-tree">
+                <div class="menus-buttons">
+                    <button class="menus-btn primary" @onclick="() => New(MenuKind.Category, null)">+ Category</button>
+                    <button class="menus-btn" disabled="@(Selected == null || Selected.NavigationType != MenuKind.Category)" @onclick="() => New(MenuKind.Menu, Selected?.Id)">+ Menu in selected category</button>
+                </div>
+                @foreach (var c in Top)
+                {
+                    <div class="menus-row cat @(Edit?.Id == c.Id && c.Id != 0 ? "on" : "")" @onclick="() => Select(c)">
+                        <b>@c.Name</b> <span>@(c.IsVisible ? "" : "hidden")</span>
+                    </div>
+                    @foreach (var m in Children(c.Id))
+                    {
+                        <div class="menus-row item @(Edit?.Id == m.Id ? "on" : "")" @onclick="() => Select(m)">
+                            <span>@m.Name</span> <em>@PageName(m)</em> <span>@(m.IsVisible ? "" : "hidden")</span>
+                        </div>
+                    }
+                }
+                @if (Top.Count == 0 && !Loading)
+                {
+                    <p class="menus-empty">No @(Platform == MenuPlatform.Portal ? "portal" : "mobile") menus yet.</p>
+                }
+            </div>
+
+            <div class="menus-edit">
+                @if (Edit == null)
+                {
+                    <p class="menus-empty">Pick a menu or category, or add one.</p>
+                }
+                else
+                {
+                    <h4>@(Edit.Id == 0 ? "New" : "Edit") @(Edit.NavigationType == MenuKind.Category ? "category" : "menu")</h4>
+                    <div class="menus-grid">
+                        <label>Name<input class="menus-input" @bind="Edit.Name" @bind:event="oninput" /></label>
+                        <label>Order<input class="menus-input" type="number" @bind="Edit.DisplayOrder" /></label>
+                        <label>Icon<input class="menus-input" @bind="Edit.Icon" @bind:event="oninput" /></label>
+                        <label class="check"><input type="checkbox" @bind="Edit.IsVisible" /> Show in the menu</label>
+                        @if (Edit.NavigationType == MenuKind.Menu)
+                        {
+                            <label>Category
+                                <select class="menus-input" value="@(Edit.ParentId ?? 0)" @onchange="e => Edit.ParentId = ToNullable(e.Value)">
+                                    <option value="0">(none)</option>
+                                    @foreach (var c in Top) { <option value="@c.Id">@c.Name</option> }
+                                </select>
+                            </label>
+                            <label>Opens page
+                                <select class="menus-input" value="@(Edit.FeaturePageId ?? 0)" @onchange="OnPageChosen">
+                                    <option value="0">(no page)</option>
+                                    @foreach (var f in Features)
+                                    {
+                                        <optgroup label="@f.Name">
+                                            @foreach (var pg in f.Pages) { <option value="@pg.Id">@pg.Title</option> }
+                                        </optgroup>
+                                    }
+                                </select>
+                            </label>
+                            <label class="wide">Route<input class="menus-input" @bind="Edit.Route" @bind:event="oninput" placeholder="admin/apartment-changes" /></label>
+                        }
+                    </div>
+                    @if (!string.IsNullOrEmpty(Message))
+                    {
+                        <div class="menus-msg @(MessageIsError ? "err" : "ok")">@Message</div>
+                    }
+                    <div class="menus-actions">
+                        <button class="menus-btn primary" disabled="@Busy" @onclick="Save">Save</button>
+                        @if (Edit.Id != 0)
+                        {
+                            @if (ConfirmDelete)
+                            {
+                                <button class="menus-btn danger" disabled="@Busy" @onclick="Delete">Yes, delete</button>
+                                <button class="menus-btn" @onclick="() => ConfirmDelete = false">Keep it</button>
+                            }
+                            else
+                            {
+                                <button class="menus-btn" @onclick="() => ConfirmDelete = true">Delete</button>
+                            }
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private record PageRow(int Id, string Title, string? Slug);
+    private record FeatureRow(int Id, string Name, List<PageRow> Pages);
+
+    private List<ProductResponse> Products = new();
+    private List<MenuItem> All = new();
+    private List<FeatureRow> Features = new();
+    private MenuItem? Edit, Selected;
+    private int ProductId;
+    private MenuPlatform Platform = MenuPlatform.Portal;
+    private bool Loading, Busy, ConfirmDelete, MessageIsError;
+    private string? Message;
+
+    private List<MenuItem> Top => All.Where(m => m.Platform == Platform && m.NavigationType == MenuKind.Category).OrderBy(m => m.DisplayOrder).ToList();
+    private IEnumerable<MenuItem> Children(int parent) => All.Where(m => m.Platform == Platform && m.ParentId == parent && m.NavigationType == MenuKind.Menu).OrderBy(m => m.DisplayOrder);
+
+    private string PageName(MenuItem m) =>
+        Features.SelectMany(f => f.Pages).FirstOrDefault(p => p.Id == m.FeaturePageId)?.Title ?? (string.IsNullOrEmpty(m.Route) ? "" : m.Route);
+
+    private static int? ToNullable(object? v) => int.TryParse(v?.ToString(), out var i) && i != 0 ? i : null;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        Products = await Licensing.GetAllProductbyOrganization(1) ?? new();
+        StateHasChanged();
+    }
+
+    private async Task OnProductChanged(ChangeEventArgs e)
+    {
+        ProductId = int.TryParse(e.Value?.ToString(), out var id) ? id : 0;
+        Edit = Selected = null; Message = null; All = new(); Features = new();
+        if (ProductId == 0) return;
+        Loading = true;
+        All = await MenusApi.ListAsync(ProductId);
+        var features = await Licensing.GetAllFeaturebyProduct(ProductId) ?? new();
+        var rows = new List<FeatureRow>();
+        foreach (var f in features.OrderBy(f => f.FeatureOrder))
+        {
+            var pages = await Licensing.GetAllPagebyFeature(f.Id) ?? new();
+            rows.Add(new FeatureRow(f.Id, f.FeatureName ?? f.FeatureMenu ?? $"Feature {f.Id}",
+                pages.Select(p => new PageRow(p.Id, p.PageTitle, p.Slug)).ToList()));
+        }
+        Features = rows;
+        Loading = false;
+    }
+
+    private void SetPlatform(MenuPlatform p) { Platform = p; Edit = Selected = null; Message = null; }
+
+    private void New(MenuKind type, int? parent)
+    {
+        Edit = new MenuItem
+        {
+            ProductId = ProductId, Platform = Platform, NavigationType = type, ParentId = type == MenuKind.Menu ? parent : null,
+            DisplayOrder = (type == MenuKind.Category ? Top.Count : Children(parent ?? 0).Count()) + 1
+        };
+        Message = null; ConfirmDelete = false;
+    }
+
+    private void Select(MenuItem m) { Selected = m; Edit = m.Copy(); Message = null; ConfirmDelete = false; }
+
+    private void OnPageChosen(ChangeEventArgs e)
+    {
+        if (Edit == null) return;
+        var id = ToNullable(e.Value);
+        Edit.FeaturePageId = id;
+        var f = Features.FirstOrDefault(f => f.Pages.Any(p => p.Id == id));
+        Edit.ProductFeatureId = f?.Id;
+        var page = f?.Pages.First(p => p.Id == id);
+        if (page != null && string.IsNullOrWhiteSpace(Edit.Route)) Edit.Route = page.Slug;
+        if (page != null && string.IsNullOrWhiteSpace(Edit.Name)) Edit.Name = page.Title;
+    }
+
+    private async Task Save()
+    {
+        if (Edit == null) return;
+        if (string.IsNullOrWhiteSpace(Edit.Name)) { Message = "Give it a name."; MessageIsError = true; return; }
+        Busy = true; Message = null;
+        var outcome = await MenusApi.SaveAsync(Edit);
+        Busy = false;
+        if (!outcome.Ok) { Message = outcome.Error; MessageIsError = true; return; }
+        All = await MenusApi.ListAsync(ProductId);
+        var saved = All.FirstOrDefault(m => m.Id == outcome.Item?.Id);
+        if (saved != null) Select(saved);
+        Message = "Saved. Publish the product to send it to the app."; MessageIsError = false;
+    }
+
+    private async Task Delete()
+    {
+        if (Edit == null) return;
+        if (Edit.NavigationType == MenuKind.Category && Children(Edit.Id).Any())
+        { Message = "Move or delete the menus in this category first."; MessageIsError = true; ConfirmDelete = false; return; }
+        Busy = true;
+        var outcome = await MenusApi.DeleteAsync(Edit.Id);
+        Busy = false;
+        if (!outcome.Ok) { Message = outcome.Error; MessageIsError = true; ConfirmDelete = false; return; }
+        Edit = Selected = null; ConfirmDelete = false;
+        All = await MenusApi.ListAsync(ProductId);
+    }
+}

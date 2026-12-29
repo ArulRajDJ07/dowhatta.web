@@ -1,0 +1,32 @@
+.menus-page { padding: 20px 24px; font-family: Inter, sans-serif; color: #1c2333; }
+.menus-head { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.menus-head h2 { margin: 0; font-size: 20px; }
+.menus-hint { font-size: 12px; color: #6b7387; }
+.menus-empty { color: #6b7387; font-size: 13px; }
+.menus-tabs { display: flex; border: 1px solid #e3e7ef; border-radius: 8px; overflow: hidden; }
+.menus-tabs button { border: 0; background: #fff; padding: 6px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+.menus-tabs button.on { background: #2563eb; color: #fff; }
+.menus-body { display: flex; gap: 20px; align-items: flex-start; }
+.menus-tree { width: 340px; display: flex; flex-direction: column; gap: 6px; }
+.menus-buttons { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 4px; }
+.menus-row { background: #fff; border: 1px solid #e3e7ef; border-radius: 10px; padding: 8px 12px; cursor: pointer; display: flex; gap: 8px; align-items: baseline; font-size: 13px; }
+.menus-row.item { margin-left: 24px; }
+.menus-row em { color: #6b7387; font-style: normal; font-size: 12px; flex: 1; }
+.menus-row span { color: #6b7387; font-size: 12px; }
+.menus-row.on { border-color: #2563eb; background: #eff4ff; }
+.menus-edit { flex: 1; background: #fff; border: 1px solid #e3e7ef; border-radius: 12px; padding: 16px; min-width: 0; }
+.menus-edit h4 { margin: 0 0 12px; }
+.menus-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.menus-grid label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: #535b72; }
+.menus-grid .wide { grid-column: 1 / -1; }
+.menus-grid .check { flex-direction: row; align-items: center; gap: 8px; align-self: end; font-size: 13px; }
+.menus-input { border: 1px solid #e3e7ef; border-radius: 8px; padding: 6px 10px; font: inherit; font-size: 14px; color: #1c2333; }
+.menus-product { min-width: 220px; }
+.menus-actions { display: flex; gap: 10px; margin-top: 14px; }
+.menus-btn { border: 1px solid #e3e7ef; background: #fff; border-radius: 8px; padding: 7px 14px; font: inherit; font-size: 13px; cursor: pointer; }
+.menus-btn.primary { background: #2563eb; border-color: #2563eb; color: #fff; }
+.menus-btn.danger { background: #dc2626; border-color: #dc2626; color: #fff; }
+.menus-btn:disabled { opacity: .6; cursor: default; }
+.menus-msg { margin-top: 12px; padding: 8px 12px; border-radius: 8px; font-size: 13px; }
+.menus-msg.ok { background: #e8f7ee; color: #166534; }
+.menus-msg.err { background: #fdecec; color: #991b1b; }

@@ -1,4 +1,205 @@
 @page "/studio/roles"
+@rendermode Higgs.Blazor.Foundation.Extension.RenderModeService.ConfiguredRenderMode
+@layout StudioLayout
+@using DoWhatta.Platform.DTO.Features.Products.Models
+@using DoWhatta.Web.Platform.Service.Entitlement
+@using DoWhatta.Web.Platform.Service.Roles
+@inject IEntitlementService Licensing
+@inject StudioRolesClient RolesApi
 
-<h3>Studio Roles</h3>
-<p>Permission matrix.</p>
+<div class="roles-page">
+    <div class="roles-head">
+        <h2>Roles</h2>
+        <select class="roles-input roles-product" value="@ProductId" @onchange="OnProductChanged">
+            <option value="0">Choose a product</option>
+            @foreach (var p in Products)
+            {
+                <option value="@p.Id">@p.Name</option>
+            }
+        </select>
+        <span class="roles-hint">Roles decide which features and pages a person can open. Changes reach the app with the next publish.</span>
+    </div>
+
+    @if (ProductId == 0)
+    {
+        <p class="roles-empty">Choose a product to see its roles.</p>
+    }
+    else
+    {
+        <div class="roles-body">
+            <div class="roles-list">
+                <button class="roles-btn primary" @onclick="NewRole">+ Add role</button>
+                @foreach (var r in Roles)
+                {
+                    <div class="roles-item @(Edit?.RoleId == r.RoleId ? "on" : "")" @onclick="() => Select(r)">
+                        <b>@r.Name</b>
+                        <span>@r.RoleKey, @r.Access.Count(a => a.PageId == null) feature(s)</span>
+                    </div>
+                }
+                @if (Roles.Count == 0 && !Loading)
+                {
+                    <p class="roles-empty">No roles yet.</p>
+                }
+            </div>
+
+            <div class="roles-edit">
+                @if (Edit == null)
+                {
+                    <p class="roles-empty">Pick a role, or add one.</p>
+                }
+                else
+                {
+                    <div class="roles-grid">
+                        <label>Name<input class="roles-input" @bind="Edit.Name" @bind:event="oninput" /></label>
+                        <label>Key (used in tokens and snapshots)<input class="roles-input" @bind="Edit.RoleKey" @bind:event="oninput" placeholder="FieldPartner" /></label>
+                        <label>Order<input class="roles-input" type="number" @bind="Edit.DisplayOrder" /></label>
+                        <label class="wide">Description<input class="roles-input" @bind="Edit.Description" @bind:event="oninput" /></label>
+                    </div>
+
+                    <h4>What this role can open</h4>
+                    <table class="roles-matrix">
+                        <thead><tr><th>Feature and pages</th><th>Open</th><th>Edit</th></tr></thead>
+                        <tbody>
+                        @foreach (var f in Features)
+                        {
+                            <tr class="feat">
+                                <td><b>@f.Name</b> <span class="roles-hint">all pages</span></td>
+                                <td><input type="checkbox" checked="@Has(f.Id, null)" @onchange="e => Toggle(f.Id, null, (bool)e.Value!)" /></td>
+                                <td><input type="checkbox" disabled="@(!Has(f.Id, null))" checked="@CanEdit(f.Id, null)" @onchange="e => SetEdit(f.Id, null, (bool)e.Value!)" /></td>
+                            </tr>
+                            @foreach (var pg in f.Pages)
+                            {
+                                <tr class="pg">
+                                    <td>@pg.Title</td>
+                                    <td><input type="checkbox" checked="@Has(f.Id, pg.Id)" @onchange="e => Toggle(f.Id, pg.Id, (bool)e.Value!)" /></td>
+                                    <td><input type="checkbox" disabled="@(!Has(f.Id, pg.Id))" checked="@CanEdit(f.Id, pg.Id)" @onchange="e => SetEdit(f.Id, pg.Id, (bool)e.Value!)" /></td>
+                                </tr>
+                            }
+                        }
+                        </tbody>
+                    </table>
+
+                    @if (!string.IsNullOrEmpty(Message))
+                    {
+                        <div class="roles-msg @(MessageIsError ? "err" : "ok")">@Message</div>
+                    }
+                    <div class="roles-actions">
+                        <button class="roles-btn primary" disabled="@Busy" @onclick="Save">Save role</button>
+                        @if (Edit.RoleId != 0)
+                        {
+                            @if (ConfirmDelete)
+                            {
+                                <button class="roles-btn danger" disabled="@Busy" @onclick="Delete">Yes, delete this role</button>
+                                <button class="roles-btn" @onclick="() => ConfirmDelete = false">Keep it</button>
+                            }
+                            else
+                            {
+                                <button class="roles-btn" @onclick="() => ConfirmDelete = true">Delete role</button>
+                            }
+                        }
+                    </div>
+                }
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    private record PageRow(int Id, string Title);
+    private record FeatureRow(int Id, string Name, List<PageRow> Pages);
+
+    private List<ProductResponse> Products = new();
+    private List<ProductRole> Roles = new();
+    private List<FeatureRow> Features = new();
+    private ProductRole? Edit;
+    private int ProductId;
+    private bool Loading, Busy, ConfirmDelete, MessageIsError;
+    private string? Message;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (!firstRender) return;
+        Products = await Licensing.GetAllProductbyOrganization(1) ?? new();
+        StateHasChanged();
+    }
+
+    private async Task OnProductChanged(ChangeEventArgs e)
+    {
+        ProductId = int.TryParse(e.Value?.ToString(), out var id) ? id : 0;
+        Edit = null; Message = null; Roles = new(); Features = new();
+        if (ProductId == 0) return;
+        Loading = true;
+        Roles = await RolesApi.ListAsync(ProductId);
+        var features = await Licensing.GetAllFeaturebyProduct(ProductId) ?? new();
+        var rows = new List<FeatureRow>();
+        foreach (var f in features.OrderBy(f => f.FeatureOrder))
+        {
+            var pages = await Licensing.GetAllPagebyFeature(f.Id) ?? new();
+            rows.Add(new FeatureRow(f.Id, f.FeatureName ?? f.FeatureMenu ?? $"Feature {f.Id}",
+                pages.Select(p => new PageRow(p.Id, p.PageTitle)).ToList()));
+        }
+        Features = rows;
+        Loading = false;
+    }
+
+    private void NewRole()
+    {
+        Edit = new ProductRole { ProductId = ProductId, DisplayOrder = Roles.Count + 1 };
+        Message = null; ConfirmDelete = false;
+    }
+
+    private void Select(ProductRole r)
+    {
+        Edit = new ProductRole
+        {
+            RoleId = r.RoleId, ProductId = r.ProductId, RoleKey = r.RoleKey, Name = r.Name,
+            Description = r.Description, DisplayOrder = r.DisplayOrder,
+            Access = r.Access.Select(a => new RoleAccessItem { FeatureId = a.FeatureId, PageId = a.PageId, CanEdit = a.CanEdit }).ToList()
+        };
+        Message = null; ConfirmDelete = false;
+    }
+
+    private RoleAccessItem? Find(int featureId, int? pageId) =>
+        Edit?.Access.FirstOrDefault(a => a.FeatureId == featureId && a.PageId == pageId);
+
+    private bool Has(int featureId, int? pageId) => Find(featureId, pageId) != null;
+    private bool CanEdit(int featureId, int? pageId) => Find(featureId, pageId)?.CanEdit == true;
+
+    private void Toggle(int featureId, int? pageId, bool on)
+    {
+        if (Edit == null) return;
+        var existing = Find(featureId, pageId);
+        if (on && existing == null) Edit.Access.Add(new RoleAccessItem { FeatureId = featureId, PageId = pageId });
+        if (!on && existing != null) Edit.Access.Remove(existing);
+    }
+
+    private void SetEdit(int featureId, int? pageId, bool on)
+    {
+        var a = Find(featureId, pageId);
+        if (a != null) a.CanEdit = on;
+    }
+
+    private async Task Save()
+    {
+        if (Edit == null) return;
+        Busy = true; Message = null;
+        var outcome = await RolesApi.SaveAsync(ProductId, Edit);
+        Busy = false;
+        if (!outcome.Ok) { Message = outcome.Error; MessageIsError = true; return; }
+        Roles = await RolesApi.ListAsync(ProductId);
+        var saved = Roles.FirstOrDefault(r => r.RoleId == outcome.Role?.RoleId);
+        if (saved != null) Select(saved);
+        Message = "Saved. Publish the product to send it to the app."; MessageIsError = false;
+    }
+
+    private async Task Delete()
+    {
+        if (Edit == null) return;
+        Busy = true;
+        var outcome = await RolesApi.DeleteAsync(ProductId, Edit.RoleId);
+        Busy = false;
+        if (!outcome.Ok) { Message = outcome.Error; MessageIsError = true; ConfirmDelete = false; return; }
+        Edit = null; ConfirmDelete = false;
+        Roles = await RolesApi.ListAsync(ProductId);
+    }
+}

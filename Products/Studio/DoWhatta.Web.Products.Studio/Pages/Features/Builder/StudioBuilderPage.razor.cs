@@ -9,6 +9,7 @@ using DoWhatta.Web.Platform.Service.Workflow.Services;
 using DoWhatta.Web.Platform.Service.Entitlement;
 using DoWhatta.Web.Platform.Service.Models;
 using DoWhatta.Web.Platform.Service.DesignChat;
+using DoWhatta.Web.Platform.Service.Builder;
 using Higgs.Blazor.Components.Builder;
 using Higgs.Blazor.Components.Feedback;
 using Higgs.Blazor.Enums;
@@ -128,6 +129,53 @@ public partial class StudioBuilderPage : IDisposable
     private HierarchyProduct? DisplayProduct => DesignProposal == null ? SelectedProduct : DesignView?.Product;
     private DesignChatItem? SelectedPendingItem =>
         SelectedPendingRef == null ? null : DesignProposal?.Items.FirstOrDefault(i => i.Ref == SelectedPendingRef);
+
+    /// <summary>The simple values in a proposed item's payload (text, numbers, true or false), shown as inputs.</summary>
+    private static List<KeyValuePair<string, string>> PendingPayloadFields(DesignChatItem item)
+    {
+        var list = new List<KeyValuePair<string, string>>();
+        if (item.Payload is { ValueKind: System.Text.Json.JsonValueKind.Object } p)
+            foreach (var prop in p.EnumerateObject())
+                if (prop.Value.ValueKind is System.Text.Json.JsonValueKind.String or System.Text.Json.JsonValueKind.Number
+                    or System.Text.Json.JsonValueKind.True or System.Text.Json.JsonValueKind.False)
+                    list.Add(new(prop.Name, prop.Value.ToString()));
+        return list;
+    }
+
+    /// <summary>Renames a proposed item: the card name, and every payload text that carried the old name.</summary>
+    private static void SetPendingName(DesignChatItem item, string name)
+    {
+        var old = item.DisplayName;
+        item.DisplayName = name;
+        if (item.Payload is not { ValueKind: System.Text.Json.JsonValueKind.Object } p) return;
+        var node = System.Text.Json.Nodes.JsonNode.Parse(p.GetRawText()) as System.Text.Json.Nodes.JsonObject;
+        if (node == null) return;
+        foreach (var kv in node.ToList())
+            if (kv.Value is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<string>(out var str) && str == old)
+                node[kv.Key] = name;
+        item.Payload = System.Text.Json.JsonSerializer.SerializeToElement(node);
+    }
+
+    /// <summary>Edits one payload value, keeping its type (number, true or false, or text).</summary>
+    private static void SetPendingPayload(DesignChatItem item, string key, string value)
+    {
+        if (item.Payload is not { ValueKind: System.Text.Json.JsonValueKind.Object } p) return;
+        var node = System.Text.Json.Nodes.JsonNode.Parse(p.GetRawText()) as System.Text.Json.Nodes.JsonObject;
+        if (node == null || !node.ContainsKey(key)) return;
+        var kind = p.GetProperty(key).ValueKind;
+        node[key] = kind switch
+        {
+            System.Text.Json.JsonValueKind.Number when decimal.TryParse(value, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var n) => n,
+            System.Text.Json.JsonValueKind.True or System.Text.Json.JsonValueKind.False when bool.TryParse(value, out var b) => b,
+            _ => value
+        };
+        item.Payload = System.Text.Json.JsonSerializer.SerializeToElement(node);
+    }
+
+    private void ExpandPending()
+    {
+        if (DisplayProduct != null) ExpandToShowPending(new HierarchyProductNode(DisplayProduct));
+    }
 
     private void RemoveSelectedPending()
     {
@@ -683,9 +731,20 @@ public partial class StudioBuilderPage : IDisposable
         
         if (!isWorkflowValid)
         {
-            // Don't open inspector panel if workflow is not valid
+            // The parent has no OnLoad/OnRender workflow (a new product, for example), so the usual inspector form
+            // cannot be drawn. Offer a small form with the standard fields instead of blocking.
             RenderedSections = new List<PageSectionsResponceDTO>();
-            ShowToast($"Cannot create {GetNodeTypeName(childType).ToLower()}. The parent {GetNodeTypeName(nodeType).ToLower()} needs a workflow with OnLoad event and OnRender action configured.", HiggsToastType.Info);
+            IsCreatingNewNode = false;
+            PendingNode = null;
+            SelectedNode = null;
+            QuickAddParentId = rawParentId;
+            QuickAddType = childType;
+            QuickAddName = "";
+            QuickAddText = "";
+            QuickAddFieldType = 1;
+            QuickAddRequired = false;
+            QuickAddError = null;
+            ShowQuickAdd = true;
             StateHasChanged();
             return;
         }
@@ -1813,6 +1872,52 @@ public partial class StudioBuilderPage : IDisposable
     private void RuntimePreview() { }
 
     #region Publish
+
+    // Quick add: standard fields only, for a parent without an OnLoad/OnRender workflow.
+    private bool ShowQuickAdd, QuickAddRequired, QuickAddBusy;
+    private string QuickAddParentId = "", QuickAddName = "", QuickAddText = "";
+    private NodeType QuickAddType;
+    private int QuickAddFieldType = 1;
+    private string? QuickAddError;
+
+    private async Task SaveQuickAdd()
+    {
+        if (SelectedProduct == null) return;
+        if (string.IsNullOrWhiteSpace(QuickAddName)) { QuickAddError = "Give it a name."; return; }
+        if (!int.TryParse(QuickAddParentId, out var parentId)) { QuickAddError = "Cannot tell which item this belongs to."; return; }
+        QuickAddBusy = true; QuickAddError = null;
+        var productId = int.Parse(SelectedProduct.Id);
+        var name = QuickAddName.Trim();
+        var text = string.IsNullOrWhiteSpace(QuickAddText) ? null : QuickAddText.Trim();
+        QuickAddClient.Result result;
+        switch (QuickAddType)
+        {
+            case NodeType.Feature:
+                result = await QuickAdd.AddFeatureAsync(parentId, name, text, (SelectedProduct.Features?.Count ?? 0) + 1); break;
+            case NodeType.Page:
+            {
+                var feature = SelectedProduct.Features?.FirstOrDefault(f => f.Id == QuickAddParentId);
+                result = await QuickAdd.AddPageAsync(productId, parentId, name, text, null, (feature?.Pages?.Count ?? 0) + 1); break;
+            }
+            case NodeType.Section:
+            {
+                var page = SelectedProduct.Features?.SelectMany(f => f.Pages ?? new()).FirstOrDefault(p => p.Id == QuickAddParentId);
+                result = await QuickAdd.AddSectionAsync(parentId, name, text, (page?.Sections?.Count ?? 0) + 1); break;
+            }
+            default:
+            {
+                var section = SelectedProduct.Features?.SelectMany(f => f.Pages ?? new()).SelectMany(p => p.Sections ?? new()).FirstOrDefault(s => s.Id == QuickAddParentId);
+                result = await QuickAdd.AddFieldAsync(parentId, name, QuickAddFieldType, QuickAddRequired, (section?.Fields?.Count ?? 0) + 1); break;
+            }
+        }
+        QuickAddBusy = false;
+        if (!result.Ok) { QuickAddError = result.Error; return; }
+        ShowQuickAdd = false;
+        await LoadProductHierarchy(SelectedProduct);
+        ExpandedNodes.Add(CreatePrefixedId(NodeType.Product, SelectedProduct.Name, SelectedProduct.Id));
+        ShowToast($"{GetNodeTypeName(QuickAddType)} \"{name}\" saved to the draft.", HiggsToastType.Success);
+        StateHasChanged();
+    }
 
     private bool ShowPublishDialog;
     private bool IsPublishChecking;
