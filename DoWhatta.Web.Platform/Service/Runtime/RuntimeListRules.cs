@@ -134,7 +134,17 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             return tabs;
         }
 
-        public sealed record RowAction(string Key, string Label, string Method, string Url, JsonElement? Body, string? Confirm, Dictionary<string, string> HideWhen, string? Style = null);
+        public sealed record RowAction(string Key, string Label, string Method, string Url, JsonElement? Body, string? Confirm, Dictionary<string, string> HideWhen, string? Style = null, string? Href = null);
+
+        // hideWhen: one value, or a list of values (any of them hides the button).
+        private static Dictionary<string, string> HideOf(JsonElement a)
+        {
+            var hide = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
+            if (RuntimePageBuilder.Lookup(a, "hideWhen") is { ValueKind: JsonValueKind.Object } h)
+                foreach (var p in h.EnumerateObject())
+                    hide[p.Name] = p.Value.ValueKind == JsonValueKind.Array ? string.Join("\n", p.Value.EnumerateArray().Select(v => Text(v) ?? "")) : Text(p.Value) ?? "";
+            return hide;
+        }
 
         public static readonly RuntimeListRules None = new();
 
@@ -157,11 +167,15 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                     {
                         i++;
                         var method = Str(a, "httpMethod") ?? "POST";
+                        if (Str(a, "href") is { } link && Str(a, "label") is { } linkLabel)
+                        {
+                            // A link button: opens an address (https, tel or geo; see RuntimeLinkRules) and sends nothing.
+                            actions.Add(new RowAction(Str(a, "key") ?? $"action{i}", linkLabel, "GET", "", null, null, HideOf(a),
+                                Str(a, "style") is { } ls && Styles.Contains(ls) ? ls.ToLowerInvariant() : null, link));
+                            continue;
+                        }
                         if (Str(a, "url") is not { } url || Str(a, "label") is not { } label || !Methods.Contains(method)) continue;
-                        var hide = new Dictionary<string, string>(StringComparer.OrdinalIgnoreCase);
-                        if (RuntimePageBuilder.Lookup(a, "hideWhen") is { ValueKind: JsonValueKind.Object } h)
-                            foreach (var p in h.EnumerateObject())   // one value, or a list of values (any of them hides the button)
-                                hide[p.Name] = p.Value.ValueKind == JsonValueKind.Array ? string.Join("\n", p.Value.EnumerateArray().Select(v => Text(v) ?? "")) : Text(p.Value) ?? "";
+                        var hide = HideOf(a);
                         actions.Add(new RowAction(Str(a, "key") ?? $"action{i}", label, method.ToUpperInvariant(), url,
                             RuntimePageBuilder.Lookup(a, "body")?.Clone(), Str(a, "confirm"), hide,
                             Str(a, "style") is { } style && Styles.Contains(style) ? style.ToLowerInvariant() : null));
@@ -199,6 +213,13 @@ namespace DoWhatta.Web.Platform.Service.Runtime
             foreach (var a in Actions)
             {
                 if (a.HideWhen.Any(h => Text(RuntimePageBuilder.Lookup(row, h.Key)) is { } shown && h.Value.Split('\n').Contains(shown, StringComparer.OrdinalIgnoreCase))) continue;
+                if (a.Href != null)
+                {
+                    // A link button: the address with the row's values filled in, shown only when every value exists and the result is a safe address.
+                    var href = RuntimeUrlTemplate.Resolve(a.Href, rowValues, out _) is { } filled ? RuntimeLinkRules.Safe(filled) : null;
+                    if (href != null) result.Add(new HiggsItemAction { Key = a.Key, Label = a.Label, Method = "GET", Href = href, Style = a.Style });
+                    continue;
+                }
                 var url = RuntimeUrlTemplate.Resolve(a.Url, rowValues, out _);
                 if (url == null || url.Contains("://") || url.StartsWith("//")) continue;
                 string? body = null;
