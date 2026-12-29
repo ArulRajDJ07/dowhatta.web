@@ -65,6 +65,8 @@ namespace Higgs.Blazor.Common
         Profile = 9,
         /// <summary>A list drawn as a calendar heatmap: each row's first value is a date (yyyy-MM-dd), the second a count, the optional third the words for the day.</summary>
         Heatmap = 10,
+        /// <summary>A list drawn as a horizontal strip of day chips: each row's first value is the chip's text ("Tue 29 Dec"), the value with a status colour (an options list with a Style) tints it and gives its words, and an optional further value is a small note under it.</summary>
+        Strip = 11,
     }
 
     /// <summary>One place in a section's grid: an editable field or a read-only value.</summary>
@@ -200,6 +202,8 @@ namespace Higgs.Blazor.Common
         public string? Confirm { get; set; }
         /// <summary>"success" (green), "danger" (red), or null for the usual button; the colours come from the theme.</summary>
         public string? Style { get; set; }
+        /// <summary>For a link button: the address it opens (https, tel or geo only; already checked). Empty for a button that sends a request.</summary>
+        public string? Href { get; set; }
     }
 
     public class HiggsDynamicPageModel

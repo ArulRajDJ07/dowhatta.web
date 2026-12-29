@@ -106,6 +106,14 @@
             </div>
         </div>
         break;
+    case HiggsSectionTemplate.Strip when Section.IsList && string.IsNullOrWhiteSpace(Section.Error) && Section.Items.Count > 0:
+        <div class="card card-style higgs-strip-card">
+            <div class="content">
+                @Heading
+                <HiggsDayStrip Days="@StripDays" />
+            </div>
+        </div>
+        break;
     case HiggsSectionTemplate.Collapsible:
         <details class="card card-style" open>
             <summary class="content mb-0 font-16 font-700">@Section.Title</summary>
@@ -160,6 +168,16 @@
     // The days of a Heatmap list: each row's date, count and optional words.
     private IReadOnlyList<HiggsHeatmap.HeatDay> HeatDays => HiggsHeatmap.ParseRows(
         Section.Items.Select(row => (IReadOnlyList<string?>)row.Select(c => c.Value?.Text).ToList()));
+
+    // The chips of a Strip list: each row's first value is the text, the value with a status colour the tint and words, a further value the note.
+    private IReadOnlyList<HiggsDayStrip.StripDay> StripDays => Section.Items.Select(row =>
+    {
+        var values = row.Select(c => c.Value).OfType<HiggsDisplayValue>().ToList();
+        var status = values.FirstOrDefault(v => v.Tone != null);
+        var text = values.FirstOrDefault(v => v != status)?.Text;
+        var note = values.FirstOrDefault(v => v != status && v.Text != text)?.Text;
+        return new HiggsDayStrip.StripDay(text ?? "", status?.Tone, status?.Text, note);
+    }).Where(d => d.Text.Length > 0).ToList();
 
     private string _search = "";
     private int _tab;
@@ -307,6 +325,13 @@
             @foreach (var a in actions)
             {
                 var busy = _busyAction == a.Key + a.Url;
+                if (!string.IsNullOrEmpty(a.Href))
+                {
+                    @* A link button: opens its address (https, tel or geo, checked when the page was built); nothing is sent to the API. *@
+                    <a class="btn btn-s rounded-s @ActionClass(a) color-white font-600 higgs-link-action" href="@a.Href" rel="noopener noreferrer"
+                       target="@(a.Href.StartsWith("https:", StringComparison.OrdinalIgnoreCase) ? "_blank" : null)" @onclick:stopPropagation="true">@a.Label</a>
+                    continue;
+                }
                 <button type="button" class="btn btn-s rounded-s @ActionClass(a) color-white font-600" disabled="@(_busyAction != null)"
                         @onclick="() => Run(a)" @onclick:stopPropagation="true">@(busy ? "Working…" : a.Label)</button>
             }
