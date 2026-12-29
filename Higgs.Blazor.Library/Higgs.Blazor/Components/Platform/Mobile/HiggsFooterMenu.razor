@@ -46,6 +46,13 @@
         box-shadow: none !important;
         background: transparent;
     }
+    /* A product theme may give both the wrapper and the bar a top border (a thin double line above the menu). The bar draws
+       the line; the wrapper never does. The extra element in the selector outranks a theme's own !important border. */
+    html body #footer-menu:has(> .konnect-footer) {
+        border: 0 !important;
+        box-shadow: none !important;
+        background: transparent !important;
+    }
     #footer-menu > .konnect-footer {
         position: static;
         width: auto;
