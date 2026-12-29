@@ -1,0 +1,30 @@
+@inherits ComponentBase
+
+@* A strip of day chips, one per day, scrolling sideways on a phone: the day's text, a status word and an optional note.
+   The tint comes from the status tone (success, warning, danger, info; anything else is neutral), so it says nothing about
+   bookings or any product: a product's metadata decides what the days and statuses mean. *@
+<div class="higgs-strip" role="list">
+    @foreach (var d in Days)
+    {
+        var tone = HiggsStatusBadge.ToneOf(d.Tone);
+        var label = string.IsNullOrWhiteSpace(d.Status) ? d.Text : $"{d.Text}: {d.Status}";
+        <div class="higgs-strip-chip higgs-strip-@tone" role="listitem" title="@label" aria-label="@label">
+            <span class="higgs-strip-day">@d.Text</span>
+            @if (!string.IsNullOrWhiteSpace(d.Status))
+            {
+                <span class="higgs-strip-status">@d.Status</span>
+            }
+            @if (!string.IsNullOrWhiteSpace(d.Note))
+            {
+                <span class="higgs-strip-note">@d.Note</span>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<StripDay> Days { get; set; } = Array.Empty<StripDay>();
+
+    /// <summary>One chip: its text, its status tone (success, warning, danger, info or null), the status words and an optional note.</summary>
+    public sealed record StripDay(string Text, string? Tone = null, string? Status = null, string? Note = null);
+}
