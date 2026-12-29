@@ -432,6 +432,16 @@
     .higgs-heat-2 { background: var(--higgs-heat-2, #f9b98a); color: #3a2410; }
     .higgs-heat-3 { background: var(--higgs-heat-3, #ef7f5a); color: #fff; }
     .higgs-heat-4 { background: var(--higgs-heat-4, #d62f3a); color: #fff; }
+    /* Day strip: a row of day chips that scrolls sideways on a phone; the tint comes from the status tone (variables let a product recolour it). */
+    .higgs-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; -webkit-overflow-scrolling: touch; }
+    .higgs-strip-chip { flex: 0 0 auto; min-width: 74px; padding: 8px 10px; border-radius: 12px; text-align: center; font-size: 12px; line-height: 1.25; background: var(--higgs-strip-neutral, rgba(127,127,127,.12)); }
+    .higgs-strip-day { font-weight: 700; display: block; }
+    .higgs-strip-status { display: block; opacity: .85; }
+    .higgs-strip-note { display: block; font-size: 11px; opacity: .7; }
+    .higgs-strip-success { background: var(--higgs-strip-success, #d9f2e1); color: #14532d; }
+    .higgs-strip-warning { background: var(--higgs-strip-warning, #fdebc8); color: #7a4a00; }
+    .higgs-strip-danger { background: var(--higgs-strip-danger, #fbd5d5); color: #7f1d1d; }
+    .higgs-strip-info { background: var(--higgs-strip-info, #e4ecf7); color: #1e3a5f; }
     .higgs-heat-legend { display: flex; align-items: center; justify-content: flex-end; gap: 4px; font-size: 11px; opacity: .8; }
     .higgs-heat-swatch { display: inline-block; width: 16px; min-height: 16px; aspect-ratio: auto; height: 16px; border-radius: 4px; }
     .higgs-detail-row { display: flex; justify-content: space-between; gap: 12px; padding: 12px 0; border-bottom: 1px solid rgba(0,0,0,.06); }
