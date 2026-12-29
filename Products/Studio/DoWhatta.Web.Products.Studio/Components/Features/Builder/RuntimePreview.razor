@@ -1,0 +1,135 @@
+@using DoWhatta.Web.Platform.Service.Entitlement
+@using DoWhatta.Web.Platform.Service.Menus
+@using Higgs.Blazor.Common
+@using Higgs.Blazor.Models
+@inject IEntitlementService Licensing
+@inject StudioMenusClient MenusApi
+
+<div class="rp-overlay" @onclick="OnClose">
+    <div class="rp-dialog" role="dialog" aria-label="Runtime preview" @onclick:stopPropagation="true">
+        <div class="rp-top">
+            <h3>Preview of @ProductName</h3>
+            <div class="rp-tabs">
+                <button class="@(Platform == MenuPlatform.Portal ? "on" : "")" @onclick="() => SetPlatform(MenuPlatform.Portal)">Portal</button>
+                <button class="@(Platform == MenuPlatform.Mobile ? "on" : "")" @onclick="() => SetPlatform(MenuPlatform.Mobile)">Mobile</button>
+            </div>
+            <span class="rp-note">This is the saved draft, laid out the way the app will show it. Actions and workflows do not run here.</span>
+            <button class="rp-close" @onclick="OnClose">Close</button>
+        </div>
+        <div class="rp-body">
+            @if (Loading)
+            {
+                <p class="rp-note">Loading the draft...</p>
+            }
+            else
+            {
+                <div class="rp-menu">
+                    @foreach (var c in Categories)
+                    {
+                        <div class="rp-cat">@c.Name</div>
+                        @foreach (var m in Items(c.Id))
+                        {
+                            <div class="rp-item @(Current?.Id == m.Id ? "on" : "")" @onclick="() => Open(m)">@m.Name</div>
+                        }
+                    }
+                    @if (Categories.Count == 0)
+                    {
+                        <p class="rp-note">No @(Platform == MenuPlatform.Portal ? "portal" : "mobile") menus yet. Add them in Menus.</p>
+                    }
+                </div>
+                <div class="rp-stage">
+                    <div class="@(Platform == MenuPlatform.Mobile ? "rp-phone" : "rp-screen")">
+                        @if (Current == null)
+                        {
+                            <p class="rp-note">Pick a menu to see its page.</p>
+                        }
+                        else if (Current.FeaturePageId == null)
+                        {
+                            <p class="rp-note">This menu does not open a page yet.</p>
+                        }
+                        else
+                        {
+                            <h4>@Current.Name</h4>
+                            @foreach (var s in Sections)
+                            {
+                                <div class="rp-section">
+                                    <div class="rp-section-title">@s.PageTitle</div>
+                                    @foreach (var f in s.Fields.Where(f => f.IsVisible).OrderBy(f => f.DisplayOrder))
+                                    {
+                                        <div class="rp-field">
+                                            @if (f.FieldType == HiggsFieldType.ToggleSwitch || f.FieldType == HiggsFieldType.Boolean)
+                                            {
+                                                <label><input type="checkbox" disabled /> @f.DisplayName</label>
+                                            }
+                                            else
+                                            {
+                                                <label>@f.DisplayName@(f.IsRequired ? " *" : "")</label>
+                                                @switch (f.FieldType)
+                                                {
+                                                    case HiggsFieldType.TextArea:
+                                                        <textarea disabled placeholder="@f.Placeholder"></textarea>
+                                                        break;
+                                                    case HiggsFieldType.Number:
+                                                        <input type="number" disabled placeholder="@f.Placeholder" />
+                                                        break;
+                                                    case HiggsFieldType.Date:
+                                                        <input type="date" disabled />
+                                                        break;
+                                                    case HiggsFieldType.DropDown:
+                                                        <select disabled><option>Choose...</option></select>
+                                                        break;
+                                                    default:
+                                                        <input type="text" disabled placeholder="@f.Placeholder" />
+                                                        break;
+                                                }
+                                            }
+                                        </div>
+                                    }
+                                    @if (s.Fields.Count == 0) { <p class="rp-note">No fields yet.</p> }
+                                </div>
+                            }
+                            @if (Sections.Count == 0) { <p class="rp-note">This page has no sections yet.</p> }
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public int ProductId { get; set; }
+    [Parameter] public string ProductName { get; set; } = "";
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private List<MenuItem> All = new();
+    private List<PageSectionsResponceDTO> Sections = new();
+    private MenuItem? Current;
+    private MenuPlatform Platform = MenuPlatform.Portal;
+    private bool Loading = true;
+
+    private List<MenuItem> Categories => All.Where(m => m.Platform == Platform && m.NavigationType == MenuKind.Category && m.IsVisible).OrderBy(m => m.DisplayOrder).ToList();
+    private IEnumerable<MenuItem> Items(int parent) => All.Where(m => m.Platform == Platform && m.ParentId == parent && m.NavigationType == MenuKind.Menu && m.IsVisible).OrderBy(m => m.DisplayOrder);
+
+    protected override async Task OnInitializedAsync()
+    {
+        All = await MenusApi.ListAsync(ProductId);
+        Loading = false;
+        var first = Categories.SelectMany(c => Items(c.Id)).FirstOrDefault();
+        if (first != null) await Open(first);
+    }
+
+    private async Task SetPlatform(MenuPlatform p)
+    {
+        Platform = p; Current = null; Sections = new();
+        var first = Categories.SelectMany(c => Items(c.Id)).FirstOrDefault();
+        if (first != null) await Open(first);
+    }
+
+    private async Task Open(MenuItem m)
+    {
+        Current = m; Sections = new();
+        if (m.FeaturePageId is { } pageId)
+            Sections = (await Licensing.GetAllSectionWithHiggsField(pageId) ?? new()).Where(s => s.IsVisible).OrderBy(s => s.DisplayOrder).ToList();
+    }
+}

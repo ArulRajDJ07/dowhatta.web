@@ -30,6 +30,11 @@
             AutoCloseDuration="3000" />
 
 
+@if (ShowRuntimePreview && SelectedProduct != null)
+{
+    <RuntimePreview ProductId="@(int.Parse(SelectedProduct.Id))" ProductName="@SelectedProduct.Name" OnClose="() => ShowRuntimePreview = false" />
+}
+
 @if (ShowQuickAdd)
 {
     <div class="publish-overlay" @onclick="() => ShowQuickAdd = false">
@@ -105,7 +110,7 @@
                     <ul class="publish-issues publish-errors">
                         @foreach (var e in PublishCheck.Errors)
                         {
-                            <li><strong>@e.Path</strong> @e.Message</li>
+                            <li>@e.Message <span class="publish-where">@WhereToFix(e.Path)</span> @if (WhereLink(e.Path) is { } link) { <a href="@link" @onclick="ClosePublishDialog">Open</a> }</li>
                         }
                     </ul>
                 }
@@ -115,7 +120,7 @@
                     <ul class="publish-issues publish-warnings">
                         @foreach (var w in PublishCheck.Warnings)
                         {
-                            <li><strong>@w.Path</strong> @w.Message</li>
+                            <li>@w.Message <span class="publish-where">@WhereToFix(w.Path)</span> @if (WhereLink(w.Path) is { } link) { <a href="@link" @onclick="ClosePublishDialog">Open</a> }</li>
                         }
                     </ul>
                 }
@@ -442,6 +447,19 @@
                                          OnClose="ToggleDesignChat" />
                     }
                     <div class="design-chat-canvas">
+                    @if (SelectedProduct?.Features?.Count > 0)
+                    {
+                        <div class="jump-box">
+                            <input class="jump-input" list="jump-list" placeholder="Jump to a feature, page or section..." value="@JumpText"
+                                   @onchange="e => JumpTo(e.Value?.ToString() ?? string.Empty)" />
+                            <datalist id="jump-list">
+                                @foreach (var name in JumpNames)
+                                {
+                                    <option value="@name"></option>
+                                }
+                            </datalist>
+                        </div>
+                    }
                     @if (ShowDesignChat && DesignView != null && (DesignView.Others.Count > 0 || DesignView.Unplaced.Count > 0 || SelectedPendingItem != null))
                     {
                         <div class="design-extra">
