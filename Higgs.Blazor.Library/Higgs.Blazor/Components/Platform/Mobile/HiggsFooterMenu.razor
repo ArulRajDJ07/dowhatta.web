@@ -35,6 +35,24 @@
         z-index: 999;
     }
 
+    /* The master page already wraps the footer in a fixed #footer-menu box (white, bordered, 65px+ tall on iOS).
+       The bar above used to be fixed as well, so it sat on top of that box and left an empty bordered strip above
+       the menu (covering the bottom of forms), and on iOS the second fixed layer could be left mid-screen when the
+       browser toolbar collapsed. Let the wrapper be the one fixed element and the bar flow inside it. */
+    #footer-menu:has(> .konnect-footer) {
+        height: auto !important;
+        min-height: 0 !important;
+        border: 0;
+        box-shadow: none !important;
+        background: transparent;
+    }
+    #footer-menu > .konnect-footer {
+        position: static;
+        width: auto;
+        float: none;
+        box-shadow: 0 -2px 8px rgba(0,0,0,0.06);
+    }
+
     /* Inside the master page's #footer-menu the theme floats every div at 25% width: not for this bar or its items. */
     #footer-menu .konnect-footer { width: auto; float: none; }
     #footer-menu .konnect-footer > div { width: auto; float: none; flex: 1 1 0; min-width: 0; padding: 4px 2px; }
