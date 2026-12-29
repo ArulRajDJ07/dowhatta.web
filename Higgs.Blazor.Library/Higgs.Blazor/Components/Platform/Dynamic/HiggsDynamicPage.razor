@@ -376,6 +376,9 @@
     /* higgs-rows-compact: each record card is one slim row (icon, title, status badge, arrow at the right), whatever the product's
        own card style; a second line of details, when there is one, goes under the title. */
     .higgs-dynamic-page .higgs-rows-compact .higgs-item-card .content { margin: 8px 12px !important; }
+    /* The whole row is the tap target (the arrow and the margin around it included), not only the text. */
+    .higgs-dynamic-page .higgs-rows-compact .higgs-item-card { position: relative; }
+    .higgs-dynamic-page .higgs-rows-compact .higgs-item-card .content > a::after { content: ""; position: absolute; inset: 0; border-radius: inherit; }
     .higgs-dynamic-page .higgs-rows-compact .higgs-item-card .content > .d-flex.align-items-center.gap-2,
     .higgs-dynamic-page .higgs-rows-compact .higgs-item-card .content > a > .d-flex.align-items-center.gap-2 {
         display: flex !important; flex-wrap: wrap; align-items: center !important; column-gap: 10px !important; row-gap: 0 !important; min-height: 0 !important; }
