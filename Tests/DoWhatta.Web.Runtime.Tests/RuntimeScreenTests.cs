@@ -27,6 +27,17 @@ public class RuntimeScreenTests
         Assert.Equal("123", body["phoneNumber"]);
     }
 
+    [Fact]
+    public void A_text_screen_is_read_like_the_others()
+    {
+        var s = RuntimeScreen.Parse("""
+            {"stage":"onboarding","screen":{"kind":"text","header":"Registration","title":"What should we call you?","submitText":"Next","step":3,"steps":7}}
+            """)!;
+        Assert.Equal("text", s.Kind);
+        Assert.Equal(3, s.Step);
+        Assert.Equal(7, s.Steps);
+    }
+
     [Theory]
     [InlineData(null)]
     [InlineData("")]

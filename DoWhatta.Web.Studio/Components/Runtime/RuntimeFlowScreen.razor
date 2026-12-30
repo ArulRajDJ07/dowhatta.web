@@ -99,6 +99,19 @@
                                          Error="@Error" IsBusy="IsSaving" ProductType="@Module.MobileStyle" OnSubmit="Choose" />
                     }
                     break;
+                case "text":
+                    <HiggsTextEntry Value="@Input?.Value"
+                                    ProductType="@Module.MobileStyle"
+                                    Title="@Text(Screen.Title)"
+                                    Description="@Text(Screen.Description)"
+                                    Label="@(Input?.DisplayName ?? "")"
+                                    Placeholder="@Input?.Placeholder"
+                                    ButtonText="@(Screen.SubmitText ?? "Next")"
+                                    Note="@Text(Screen.Note)"
+                                    Error="@Error"
+                                    IsBusy="IsSaving"
+                                    OnSubmit="Choose" />
+                    break;
                 case "documents":
                     <HiggsDocumentCards Title="@Text(Screen.Title)" Description="@Text(Screen.Description)" Items="@Documents()"
                                         Note="@Text(Screen.Note)" ButtonText="@(Screen.SubmitText ?? "Next")"
