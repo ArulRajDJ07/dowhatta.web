@@ -35,6 +35,13 @@ public class RuntimeFailureTests
         Assert.Equal(path, RuntimeFailure.PathFor(kind, "/app/tasks"));
     }
 
+    [Fact]
+    public void No_access_on_the_portal_says_so()
+    {
+        Assert.Equal("/no-access?platform=Portal", RuntimeFailure.PathFor(RuntimeFailureKind.NoAccess, "/app/x", "Portal"));
+        Assert.Equal("/no-access", RuntimeFailure.PathFor(RuntimeFailureKind.NoAccess, "/app/x", "Mobile"));
+    }
+
     [Theory]
     [InlineData("/app/tasks", "/app/tasks")]
     [InlineData("https://evil.example/x", "/app")]
