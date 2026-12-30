@@ -98,7 +98,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                 // With no sign-in page at "/", going there would come straight back: say so instead.
                 return new(RedirectTo: _signIn.SignInFromPublicPages && failure.Kind == RuntimeFailureKind.SignedOut
                     ? "/app-problem/signedout"
-                    : RuntimeFailure.PathFor(failure.Kind, currentPath));
+                    : RuntimeFailure.PathFor(failure.Kind, currentPath, platform));
             }
 
             // A newly published snapshot (or changed roles) is picked up on page visits, at most every couple of minutes.
@@ -112,7 +112,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
 
             var version = view.Snapshot.Version ?? view.Context.SnapshotVersion;
             var target = RuntimeRoutes.Normalize(route) ?? view.LandingRoute;
-            if (target == null) return new(RedirectTo: "/no-access"); // signed in, but no page on this platform
+            if (target == null) return new(RedirectTo: RuntimeFailure.PathFor(RuntimeFailureKind.NoAccess, platform: platform)); // signed in, but no page on this platform
             if (view.MatchPage(target, out var routeValues) is not { } match)
                 return new(Error: $"Page '{target}' isn't in the published snapshot (v{version}).", SignedIn: true);
             if (!view.CanOpen(match))

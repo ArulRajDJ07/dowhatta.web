@@ -49,11 +49,11 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                     text.Contains("LandingRoute is undefined", StringComparison.OrdinalIgnoreCase));
         }
 
-        /// <summary>The page to show for a failure. <paramref name="returnUrl"/> is where "Try again" goes.</summary>
-        public static string PathFor(RuntimeFailureKind kind, string? returnUrl = null) => kind switch
+        /// <summary>The page to show for a failure. <paramref name="returnUrl"/> is where "Try again" goes; <paramref name="platform"/> lets the no-access page say which platform ("Portal") the role has no pages on.</summary>
+        public static string PathFor(RuntimeFailureKind kind, string? returnUrl = null, string? platform = null) => kind switch
         {
             RuntimeFailureKind.SignedOut => "/",
-            RuntimeFailureKind.NoAccess => "/no-access",
+            RuntimeFailureKind.NoAccess => string.Equals(platform, "Portal", StringComparison.OrdinalIgnoreCase) ? "/no-access?platform=Portal" : "/no-access",
             _ => $"/app-problem/{kind.ToString().ToLowerInvariant()}" +
                  (string.IsNullOrWhiteSpace(returnUrl) ? "" : $"?returnUrl={Uri.EscapeDataString(LocalOnly(returnUrl))}"),
         };

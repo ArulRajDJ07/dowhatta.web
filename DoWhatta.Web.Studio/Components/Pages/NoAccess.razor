@@ -10,18 +10,40 @@
 
 <div style="max-width:420px;margin:12vh auto 0;padding:0 20px;text-align:center;font-family:inherit;">
     <div style="font-size:40px;line-height:1;margin-bottom:12px;" aria-hidden="true">&#128274;</div>
-    <h1 style="font-size:20px;font-weight:600;margin:0 0 8px;">You don't have access yet</h1>
-    <p style="color:#555;font-size:15px;margin:0 0 24px;">
-        Your account is signed in, but no page in this app is open to your role yet.
-        Ask your administrator to give you a role, then try again.
-    </p>
+    @if (IsPortal)
+    {
+        <h1 style="font-size:20px;font-weight:600;margin:0 0 8px;">The desktop portal isn't available for your role</h1>
+        <p style="color:#555;font-size:15px;margin:0 0 24px;">
+            You're signed in, but your role has no pages on the desktop portal.
+            Please use the mobile app instead. If you need the portal, ask your administrator.
+        </p>
+    }
+    else
+    {
+        <h1 style="font-size:20px;font-weight:600;margin:0 0 8px;">You don't have access yet</h1>
+        <p style="color:#555;font-size:15px;margin:0 0 24px;">
+            Your account is signed in, but no page in this app is open to your role yet.
+            Ask your administrator to give you a role, then try again.
+        </p>
+    }
     <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;">
-        <button type="button" class="btn btn-primary" @onclick="TryAgain">Try again</button>
+        @if (IsPortal)
+        {
+            <a class="btn btn-primary" href="/app">Open the mobile app</a>
+        }
+        else
+        {
+            <button type="button" class="btn btn-primary" @onclick="TryAgain">Try again</button>
+        }
         <a class="btn btn-outline-secondary" href="signout">Sign out</a>
     </div>
 </div>
 
 @code {
+    // /no-access?platform=Portal: the role works elsewhere (e.g. on Mobile) but has no page on the desktop portal.
+    [Parameter, SupplyParameterFromQuery(Name = "platform")] public string? Platform { get; set; }
+    private bool IsPortal => string.Equals(Platform, "Portal", StringComparison.OrdinalIgnoreCase);
+
     // A fresh load starts a new runtime session, which reads the user's roles again.
     private void TryAgain() => Navigation.NavigateTo("/app", forceLoad: true);
 }
