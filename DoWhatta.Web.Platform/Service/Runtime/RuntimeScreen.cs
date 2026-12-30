@@ -18,7 +18,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
     /// How a page draws as a full-screen step of a flow (sign-up, onboarding) instead of a form, from the "screen" object
     /// of its workflowJson, for every product:
     /// <code>{"screen":{"kind":"mobile","header":"Registration","title":"Enter Mobile","submitText":"Get OTP","step":1,"steps":6}}</code>
-    /// Kinds: slides, choice, mobile, otp, documents, complete. The page's own fields, save and routeRules still do
+    /// Kinds: slides, choice, mobile, otp, text (one optional line of text, e.g. a name), documents, complete. The page's own fields, save and routeRules still do
     /// the work; the screen only says how it looks. All text is plain (never markup); {{Session.x}} and the like are
     /// filled in when it is drawn.
     /// </summary>
@@ -50,7 +50,7 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         public RuntimeResend? Resend { get; private init; }
 
         public static readonly IReadOnlySet<string> Kinds = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
-            { "slides", "choice", "mobile", "otp", "documents", "complete" };
+            { "slides", "choice", "mobile", "otp", "text", "documents", "complete" };
 
         /// <summary>The screen of a page's workflowJson; null when it has none, or names a kind the runtime doesn't draw.</summary>
         public static RuntimeScreen? Parse(string? workflowJson)

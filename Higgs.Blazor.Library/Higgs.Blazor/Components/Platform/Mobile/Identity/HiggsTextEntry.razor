@@ -1,0 +1,79 @@
+@using Higgs.Blazor
+@using Higgs.Blazor.Models
+@inherits HiggsComponent
+
+@* One optional line of text as a step of a sign-up flow (a name, say), drawn like the mobile-number step. *@
+<div class="text-entry-wrapper">
+    <div class="entry-header">
+        <h1 class="entry-title">@Title</h1>
+        <p class="entry-description">@Description</p>
+    </div>
+
+    <div class="text-entry-container">
+        <div class="text-entry-content">
+            <div class="text-input-section">
+                <label class="input-label" for="text-entry-input">@Label</label>
+                <input id="text-entry-input"
+                       type="text"
+                       class="text-input"
+                       placeholder="@Placeholder"
+                       value="@currentValue"
+                       @oninput="OnInput"
+                       maxlength="@MaxLength"
+                       autocomplete="name" />
+                @if (!string.IsNullOrEmpty(Error))
+                {
+                    <p class="error-message">@Error</p>
+                }
+            </div>
+
+            <div class="action-section">
+                <button class="btn-primary @GetButtonClass()" @onclick="Submit" disabled="@IsBusy">
+                    @ButtonText
+                </button>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Note))
+            {
+                <div class="info-section">
+                    <div class="info-box">
+                        <i class="fa fa-info-circle"></i>
+                        <p>@Note</p>
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public Product ProductType { get; set; } = Product.Konnect;
+    [Parameter] public EventCallback<string> OnSubmit { get; set; }
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public string Description { get; set; } = "";
+    [Parameter] public string Label { get; set; } = "";
+    [Parameter] public string? Placeholder { get; set; }
+    [Parameter] public string ButtonText { get; set; } = "Next";
+    [Parameter] public string? Note { get; set; }
+    /// <summary>A message from outside, e.g. the server did not accept the text.</summary>
+    [Parameter] public string? Error { get; set; }
+    /// <summary>True while the step is being saved: the button waits.</summary>
+    [Parameter] public bool IsBusy { get; set; }
+    [Parameter] public int MaxLength { get; set; } = 100;
+
+    private string? currentValue;
+
+    protected override void OnInitialized()
+    {
+        currentValue = Value;
+        base.OnInitialized();
+    }
+
+    private void OnInput(ChangeEventArgs e) => currentValue = e.Value?.ToString();
+
+    // The step is optional: an empty box goes on as it is, and the page's own rules (required, length) say if that is allowed.
+    private Task Submit() => OnSubmit.InvokeAsync((currentValue ?? "").Trim());
+
+    private string GetButtonClass() => ProductType == Product.Konnect ? "btn-konnect" : "btn-default";
+}
