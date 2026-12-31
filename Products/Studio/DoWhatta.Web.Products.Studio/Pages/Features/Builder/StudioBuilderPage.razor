@@ -30,6 +30,35 @@
             AutoCloseDuration="3000" />
 
 
+@if (ShowEditDialog && EditingNodeType == NodeType.Product && EditingNodeId == null)
+{
+    <div class="publish-overlay" @onclick="CloseDialog">
+        <div class="publish-dialog" role="dialog" aria-label="New product" @onclick:stopPropagation="true">
+            <h3>New product</h3>
+            <p class="text-muted">Creates an empty product. Add features, pages, menus and roles after, then publish.</p>
+            <label class="qa-lab">Name</label>
+            <input class="qa-input" @bind="EditingName" @bind:event="oninput" placeholder="Learning Academy" />
+            <label class="qa-lab">Code (letters and digits, optional)</label>
+            <input class="qa-input" @bind="EditingCode" @bind:event="oninput" placeholder="ACADEMY" />
+            <label class="qa-lab">Short code (up to 10, optional)</label>
+            <input class="qa-input" maxlength="10" @bind="NewProductShort" @bind:event="oninput" placeholder="ACD" />
+            <label class="qa-lab">Type</label>
+            <select class="qa-input" @bind="EditingProductType">
+                <option value="0">Mobile</option>
+                <option value="1">Web</option>
+                <option value="2">Mobile and web</option>
+            </select>
+            <label class="qa-lab">First page to open (route, optional)</label>
+            <input class="qa-input" @bind="NewProductRoute" @bind:event="oninput" placeholder="home" />
+            @if (NewProductError != null) { <p class="publish-error">@NewProductError</p> }
+            <div class="publish-actions">
+                <button class="btn-toolbar" disabled="@NewProductBusy" @onclick="SaveDialog">Create product</button>
+                <button class="btn-toolbar" @onclick="CloseDialog">Cancel</button>
+            </div>
+        </div>
+    </div>
+}
+
 @if (ShowRuntimePreview && SelectedProduct != null)
 {
     <RuntimePreview ProductId="@(int.Parse(SelectedProduct.Id))" ProductName="@SelectedProduct.Name" OnClose="() => ShowRuntimePreview = false" />

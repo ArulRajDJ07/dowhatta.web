@@ -20,11 +20,21 @@ namespace DoWhatta.Web.Platform.Service.Builder
             DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull
         };
 
-        public record Result(bool Ok, string? Error);
+        public record Result(bool Ok, string? Error, int Id = 0);
 
         private string Url(string controller) => (settings.BaseUrl ?? string.Empty).TrimEnd('/') + "/" + controller;
 
         private static string Code(string name) => new string(name.Where(char.IsLetterOrDigit).ToArray());
+
+        /// <summary>A new product in the organization. productType: 0 Mobile, 1 Web, 2 Hybrid.</summary>
+        public Task<Result> AddProductAsync(int organizationId, string name, string? code, string? shortCode, int productType, string? landingRoute) =>
+            Post("Product", new
+            {
+                organizationID = organizationId, name, code = string.IsNullOrWhiteSpace(code) ? Code(name).ToUpperInvariant() : code.Trim().ToUpperInvariant(),
+                shortCode = string.IsNullOrWhiteSpace(shortCode) ? null : shortCode.Trim().ToUpperInvariant(),
+                productType, version = "1.0.0", landingRoute = string.IsNullOrWhiteSpace(landingRoute) ? null : landingRoute.Trim(),
+                productTemplateID = 0, status = true
+            });
 
         public Task<Result> AddFeatureAsync(int productId, string name, string? description, int order) =>
             Post("ProductFeature", new
@@ -58,7 +68,17 @@ namespace DoWhatta.Web.Platform.Service.Builder
         private async Task<Result> Post(string controller, object body)
         {
             ResponseBase<string>? r = await http.PostDataAsync<string>(Url(controller), JsonSerializer.Serialize(body, Json));
-            if (r?.IsSuccessful == true) return new Result(true, null);
+            if (r?.IsSuccessful == true)
+            {
+                var id = 0;
+                try
+                {
+                    using var doc = JsonDocument.Parse(r.ContentString ?? "{}");
+                    if (doc.RootElement.ValueKind == JsonValueKind.Object && doc.RootElement.TryGetProperty("id", out var v) && v.TryGetInt32(out var n)) id = n;
+                }
+                catch (JsonException) { }
+                return new Result(true, null, id);
+            }
             return new Result(false, Message(r));
         }
 
