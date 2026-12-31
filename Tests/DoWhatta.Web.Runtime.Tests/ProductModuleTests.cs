@@ -22,6 +22,22 @@ public class ProductModuleTests
     }
 
     [Fact]
+    public void An_unregistered_code_runs_from_its_snapshot_only_when_the_host_asks_for_it()
+    {
+        Assert.Equal(ProductModuleRegistry.Default, ProductModuleRegistry.Resolve("SkillAcademy", runtimeFromSnapshot: false));
+
+        var generic = ProductModuleRegistry.Resolve("SkillAcademy", runtimeFromSnapshot: true);
+        Assert.Equal("SkillAcademy", generic.Code);
+        Assert.False(generic.HasOwnAssembly);
+        Assert.Equal(typeof(RuntimeAppLayout), generic.DefaultLayout);
+        Assert.Equal("/signin", generic.SignInPath);
+
+        // Registered products and an empty code are untouched by the switch.
+        Assert.Null(ProductModuleRegistry.Resolve("KonnetIn", runtimeFromSnapshot: true).SignInPath);
+        Assert.Equal(ProductModuleRegistry.Default, ProductModuleRegistry.Resolve("", runtimeFromSnapshot: true));
+    }
+
+    [Fact]
     public void A_product_without_a_logo_shows_its_own_icon_not_konnets()
     {
         var module = new ProductModule("Acme", "Acme", "Acme", ProductModuleRegistry.RuntimeLayout, Higgs.Blazor.Theme.Products.KonnetIn, HasOwnAssembly: false);

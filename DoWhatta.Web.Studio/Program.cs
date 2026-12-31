@@ -39,7 +39,8 @@ builder.Services.AddLicenseValidation(builder.Configuration);
 builder.Services.AddHostedService<DoWhatta.Web.Studio.Services.LicenseRecheckService>();
 
 // Product module (pages assembly, default layout, Higgs theme) from the product code
-var productModule = DoWhatta.Web.Studio.Modules.ProductModuleRegistry.Resolve(productSettings?.ProductVariant);
+var productModule = DoWhatta.Web.Studio.Modules.ProductModuleRegistry.Resolve(productSettings?.ProductVariant,
+    builder.Configuration.GetValue<bool>("ProductSettings:RuntimeFromSnapshot"));
 // appsettings.json carries the KonnetIn title and description. Another product (Studio, FieldNote, ...) run from the same
 // file must show its own name, not "KonnetIn - AppStars Platform" in the tab and the sign-in page.
 if (productSettings != null && !string.IsNullOrEmpty(productModule.Code) &&
@@ -51,7 +52,7 @@ if (productSettings != null && !string.IsNullOrEmpty(productModule.Code) &&
 }
 builder.Services.AddSingleton(productModule);
 // A product made only of published pages signs people in from its public pages (no sign-in page of its own).
-builder.Services.AddSingleton(new DoWhatta.Web.Platform.Service.Runtime.RuntimeSignInOptions { SignInFromPublicPages = !productModule.HasOwnAssembly && !string.IsNullOrEmpty(productModule.Code) });
+builder.Services.AddSingleton(new DoWhatta.Web.Platform.Service.Runtime.RuntimeSignInOptions { SignInFromPublicPages = !productModule.HasOwnAssembly && !string.IsNullOrEmpty(productModule.Code), SignInPath = productModule.SignInPath });
 builder.Services.AddScoped<ThemeService>(sp => new ThemeService { Product = productModule.Theme });
 
 builder.Services.AddScoped<IStudio, StudioServices>();
