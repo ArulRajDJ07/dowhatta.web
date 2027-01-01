@@ -58,3 +58,5 @@ h1:focus {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
     text-align: start;
 }
+/* A product with no logo of its own shows the small default icon in the header, not the 128px Konnet-sized logo. */
+.header-logo-section img.konnet-logo-image[src*="theappstars-favicon"] { height: 32px; left: 0 !important; }
