@@ -7,6 +7,11 @@ name: Deploy web to Azure
 
 on:
   workflow_dispatch:
+    inputs:
+      web_app:
+        description: App Service to deploy to (leave empty to use the AZURE_WEB_APP variable, e.g. dowhatta-studio for Studio)
+        required: false
+        default: ''
 
 permissions:
   id-token: write
@@ -47,11 +52,11 @@ jobs:
       # The B1 plan has little memory: installing files over a running app made everything time out and left a
       # half-replaced Higgs.Blazor.dll. So stop the web app first and always start it again, even if the install fails.
       - name: Stop the web app
-        run: az webapp stop --name "${{ vars.AZURE_WEB_APP }}" --resource-group "${{ vars.AZURE_RESOURCE_GROUP || 'konnet-dev' }}"
+        run: az webapp stop --name "${{ inputs.web_app || vars.AZURE_WEB_APP }}" --resource-group "${{ vars.AZURE_RESOURCE_GROUP || 'konnet-dev' }}"
       - uses: azure/webapps-deploy@v3
         with:
-          app-name: ${{ vars.AZURE_WEB_APP }}
+          app-name: ${{ inputs.web_app || vars.AZURE_WEB_APP }}
           package: out/web
       - name: Start the web app
         if: always()
-        run: az webapp start --name "${{ vars.AZURE_WEB_APP }}" --resource-group "${{ vars.AZURE_RESOURCE_GROUP || 'konnet-dev' }}"
+        run: az webapp start --name "${{ inputs.web_app || vars.AZURE_WEB_APP }}" --resource-group "${{ vars.AZURE_RESOURCE_GROUP || 'konnet-dev' }}"

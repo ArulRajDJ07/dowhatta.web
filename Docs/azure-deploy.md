@@ -16,3 +16,7 @@ The host is `DoWhatta.Web.Studio`. Which product it runs is a setting, so one bu
 The committed `appsettings.json` still points at the old `dowhatta-api.azurewebsites.net` host, so these settings must be set before the first start. In the App Service turn on **Web sockets** (Blazor Server) and leave ARR affinity on. Also set `ClientCredentials` values only as settings.
 
 Deploy: Actions > Deploy web to Azure > Run workflow (needs the repository variables at the top of the workflow file).
+
+## Deploying Studio
+
+Run the same workflow with **web_app** set to the Studio App Service (e.g. `dowhatta-studio`); empty keeps `AZURE_WEB_APP` (Konnet). On that app set `ProductSettings__ProductVariant` to `Studio`, the same API address settings as above, and `ProductSettings__ProductId`/`OrganizationId` for the Studio product. Only the named app is stopped and restarted. Do not share the address before sign-in and admin-only access are confirmed.
