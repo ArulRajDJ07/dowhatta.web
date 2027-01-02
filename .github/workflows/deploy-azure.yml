@@ -12,6 +12,10 @@ on:
         description: App Service to deploy to (leave empty to use the AZURE_WEB_APP variable, e.g. dowhatta-studio for Studio)
         required: false
         default: ''
+      stop_app:
+        description: Optional. Another App Service on the same plan to stop during the install (e.g. the Konnet app). It is always started again, even if the install fails. Empty = leave it running.
+        required: false
+        default: ''
 
 permissions:
   id-token: write
@@ -51,12 +55,35 @@ jobs:
           subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       # The B1 plan has little memory: installing files over a running app made everything time out and left a
       # half-replaced Higgs.Blazor.dll. So stop the web app first and always start it again, even if the install fails.
+      # Optionally (stop_app input) another app on the same plan is stopped too and started again afterwards.
+      - name: Stop the other app (optional)
+        if: ${{ inputs.stop_app != '' }}
+        run: az webapp stop --name "${{ inputs.stop_app }}" --resource-group "${{ vars.AZURE_RESOURCE_GROUP || 'konnet-dev' }}"
       - name: Stop the web app
         run: az webapp stop --name "${{ inputs.web_app || vars.AZURE_WEB_APP }}" --resource-group "${{ vars.AZURE_RESOURCE_GROUP || 'konnet-dev' }}"
       - uses: azure/webapps-deploy@v3
+        id: install
+        continue-on-error: true   # so the steps below always run; the last step fails the job if this one failed
         with:
           app-name: ${{ inputs.web_app || vars.AZURE_WEB_APP }}
           package: out/web
       - name: Start the web app
         if: always()
         run: az webapp start --name "${{ inputs.web_app || vars.AZURE_WEB_APP }}" --resource-group "${{ vars.AZURE_RESOURCE_GROUP || 'konnet-dev' }}"
+      - name: Start the other app again (optional)
+        if: ${{ always() && inputs.stop_app != '' }}
+        run: az webapp start --name "${{ inputs.stop_app }}" --resource-group "${{ vars.AZURE_RESOURCE_GROUP || 'konnet-dev' }}"
+      # The install step only says "Failed to deploy". Print the app's own deployment log so the real error is visible here.
+      # Lines that look like secrets (password, secret, key, token, connection string) are masked before printing.
+      - name: Show the deployment log (only when the install failed)
+        if: ${{ steps.install.outcome == 'failure' }}
+        continue-on-error: true
+        run: |
+          az webapp log deployment show --name "${{ inputs.web_app || vars.AZURE_WEB_APP }}" --resource-group "${{ vars.AZURE_RESOURCE_GROUP || 'konnet-dev' }}" -o json 2>&1 |
+            ForEach-Object { $_ -replace '(?i)(password|pwd|secret|key|token|connectionstring|sig)(["\s]*[=:]\s*"?)[^",;\s]+', '$1$2***' } |
+            Select-Object -Last 150
+      - name: Fail the job if the install failed
+        if: ${{ steps.install.outcome == 'failure' }}
+        run: |
+          Write-Error "The package install failed; see the deployment log above."
+          exit 1
