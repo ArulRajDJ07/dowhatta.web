@@ -32,7 +32,8 @@ public sealed record ProductModule(
     bool ProfileAvatar = false,
     bool InnerHeaderLogo = false,
     bool FooterLabels = true,
-    bool FullSideMenu = false)
+    bool FullSideMenu = false,
+    string? SignInPath = null)
 {
     public const string DefaultThemeColor = "#667eea";
     public const string DefaultIconPath = "_content/Higgs.Blazor.Theme/img/theappstars-favicon.png";
@@ -122,6 +123,24 @@ public static class ProductModuleRegistry
     };
 
     public static IReadOnlyList<ProductModule> All => Modules;
+
+    /// <summary>
+    /// The module for a product made in Studio that has no entry above: only published pages (<see cref="HasOwnAssembly"/> false,
+    /// the shared app shell, Konnet's look), signed in at /signin with a phone number and password. Used only where the host
+    /// asks for it (ProductSettings:RuntimeFromSnapshot), so a product code nobody registered still gets the default shell.
+    /// </summary>
+    public static ProductModule Generic(string code) =>
+        new(code.Trim(), code.Trim(), code.Trim(), RuntimeLayout, ThemeProduct.KonnetIn, HasOwnAssembly: false, SignInPath: "/signin");
+
+    /// <summary>
+    /// <see cref="Resolve"/>, except that an unregistered, non-empty code gets <see cref="Generic"/> when
+    /// <paramref name="runtimeFromSnapshot"/> is true.
+    /// </summary>
+    public static ProductModule Resolve(string? code, bool runtimeFromSnapshot)
+    {
+        var module = Resolve(code);
+        return runtimeFromSnapshot && !string.IsNullOrWhiteSpace(code) && module == Default ? Generic(code) : module;
+    }
 
     /// <summary>The module for a product code (case-insensitive), or <see cref="Default"/>.</summary>
     public static ProductModule Resolve(string? code) =>

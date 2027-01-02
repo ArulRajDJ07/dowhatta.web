@@ -1,0 +1,78 @@
+@page "/signin"
+@using DoWhatta.Web.Platform.Service.Runtime
+@using DoWhatta.Web.Platform.Service.Settings
+@using Higgs.Blazor.Foundation.Authentication.SignIn
+@using Higgs.Blazor.Foundation.Model
+@inject NavigationManager Navigation
+@inject ISignInService SignIn
+@inject DoWhattaAPISetting ApiSettings
+@inject DoWhatta.Web.Studio.Modules.ProductModule Product
+
+@*
+    Sign-in for a product made in Studio that has no login page of its own (ProductModule.SignInPath = "/signin").
+    Mobile number and password, the same sign-in every product's login page uses. A signed-out visit to /app is sent here
+    by RuntimePageLoader and comes back to the page it asked for.
+*@
+
+<PageTitle>Sign in - @Product.DisplayName</PageTitle>
+
+<div style="max-width:380px;margin:10vh auto 0;padding:0 20px;font-family:inherit;">
+    <h1 style="font-size:22px;font-weight:600;margin:0 0 4px;text-align:center;">@Product.DisplayName</h1>
+    <p style="color:#555;font-size:15px;margin:0 0 24px;text-align:center;">Sign in to continue</p>
+    <EditForm Model="_form" OnSubmit="SignInAsync" FormName="runtime-signin">
+        <label for="phone" style="display:block;font-size:14px;margin-bottom:4px;">Mobile number</label>
+        <input id="phone" type="tel" autocomplete="username" class="form-control" style="margin-bottom:14px;" @bind="_form.Phone" />
+        <label for="pwd" style="display:block;font-size:14px;margin-bottom:4px;">Password</label>
+        <input id="pwd" type="password" autocomplete="current-password" class="form-control" style="margin-bottom:14px;" @bind="_form.Password" />
+        @if (!string.IsNullOrEmpty(_error))
+        {
+            <p role="alert" style="color:#b42318;font-size:14px;margin:0 0 14px;">@_error</p>
+        }
+        <button type="submit" class="btn btn-primary" style="width:100%;" disabled="@_busy">@(_busy ? "Signing in..." : "Sign in")</button>
+    </EditForm>
+</div>
+
+@code {
+    [SupplyParameterFromQuery(Name = "returnUrl")] public string? ReturnUrl { get; set; }
+
+    private readonly SignInForm _form = new();
+    private string? _error;
+    private bool _busy;
+
+    private async Task SignInAsync()
+    {
+        if (_busy) return;
+        _busy = true;
+        _error = null;
+        try
+        {
+            var tenant = new TokenRequestModel
+            {
+                DefaultAccessTokenScopes = ApiSettings.TokenUrl,
+                TenantURL = ApiSettings.BaseUrl,
+                BaseUrl = ApiSettings.BaseUrl,
+                TokenUrl = ApiSettings.TokenUrl,
+                RefreshTokenUrl = ApiSettings.RefreshTokenUrl
+            };
+            var result = await SignIn.SignInAsync(tenant, _form.Phone, _form.Password);
+            if (!result.Succeeded) { _error = result.Message; return; }
+            // A fresh load starts the runtime session with the new token.
+            var target = string.IsNullOrWhiteSpace(ReturnUrl) ? "/app" : RuntimeFailure.LocalOnly(ReturnUrl);
+            Navigation.NavigateTo(target, forceLoad: true);
+        }
+        catch (Exception)
+        {
+            _error = "Something went wrong while signing in. Please try again.";
+        }
+        finally
+        {
+            _busy = false;
+        }
+    }
+
+    private sealed class SignInForm
+    {
+        public string? Phone { get; set; }
+        public string? Password { get; set; }
+    }
+}

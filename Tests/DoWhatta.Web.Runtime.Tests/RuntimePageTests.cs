@@ -547,6 +547,17 @@ public class RuntimePageTests
     }
 
     [Fact]
+    public async Task A_product_made_in_studio_sends_a_signed_out_visit_to_its_runtime_sign_in_and_back()
+    {
+        var api = new FakeApi();
+        var session = new FakeSession { View = null, Error = new RuntimeLoadError(ProductApiStatus.Unauthorized, "Please sign in", 401) };
+        var pub = new FakePublic { View = RuntimeView.ForPublic("Mobile", Read<ApplicationContextSnapshotDto>("snapshot.public.org1.json")) };
+        var loader = new RuntimePageLoader(api, session, pub, signIn: new RuntimeSignInOptions { SignInFromPublicPages = true, SignInPath = "/signin" });
+
+        Assert.Equal("/signin?returnUrl=%2Fapp%2Ftasks", (await loader.LoadAsync("tasks", "Mobile", true, "/app/tasks")).RedirectTo);
+    }
+
+    [Fact]
     public async Task A_product_with_its_own_sign_in_page_still_goes_there_from_app()
     {
         var x = Loader(null);

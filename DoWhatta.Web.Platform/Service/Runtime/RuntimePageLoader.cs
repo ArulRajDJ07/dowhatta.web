@@ -48,6 +48,12 @@ namespace DoWhatta.Web.Platform.Service.Runtime
         /// /app opens the public snapshot's landing page (its sign-in or sign-up page) instead of going to "/".
         /// </summary>
         public bool SignInFromPublicPages { get; init; }
+
+        /// <summary>
+        /// A sign-in page of the runtime host itself (e.g. "/signin"), for a product made in Studio that has none of its own: a
+        /// signed-out visit goes there, and comes back to the page it asked for. Null keeps the behaviour above.
+        /// </summary>
+        public string? SignInPath { get; init; }
     }
 
     /// <summary>Opens published snapshot pages for every product; the product's page only draws the result.</summary>
@@ -96,6 +102,8 @@ namespace DoWhatta.Web.Platform.Service.Runtime
                     { Save = RuntimeSavePlan.For(open.Page), Values = publicValues, Screen = publicScreen };
                 }
                 // With no sign-in page at "/", going there would come straight back: say so instead.
+                if (!string.IsNullOrWhiteSpace(_signIn.SignInPath) && failure.Kind == RuntimeFailureKind.SignedOut)
+                    return new(RedirectTo: $"{_signIn.SignInPath}?returnUrl={Uri.EscapeDataString(string.IsNullOrWhiteSpace(currentPath) ? "/app" : currentPath)}");
                 return new(RedirectTo: _signIn.SignInFromPublicPages && failure.Kind == RuntimeFailureKind.SignedOut
                     ? "/app-problem/signedout"
                     : RuntimeFailure.PathFor(failure.Kind, currentPath, platform));
