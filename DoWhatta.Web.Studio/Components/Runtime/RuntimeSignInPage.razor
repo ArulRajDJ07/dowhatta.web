@@ -7,6 +7,8 @@
 @inject ISignInService SignIn
 @inject DoWhattaAPISetting ApiSettings
 @inject DoWhatta.Web.Studio.Modules.ProductModule Product
+@inject IGoogleSignIn Google
+@using Higgs.Blazor.Components.Platform.Basic
 
 @*
     Sign-in for a product made in Studio that has no login page of its own (ProductModule.SignInPath = "/signin").
@@ -30,6 +32,10 @@
         }
         <button type="submit" class="btn btn-primary" style="width:100%;" disabled="@_busy">@(_busy ? "Signing in..." : "Sign in")</button>
     </EditForm>
+    @if (!string.IsNullOrEmpty(_googleClientId))
+    {
+        <HiggsGoogleSignInButton ClientId="@_googleClientId" OnCredentialReceived="GoogleSignInAsync" />
+    }
 </div>
 
 @code {
@@ -37,6 +43,23 @@
 
     private readonly SignInForm _form = new();
     private string? _error;
+    private string? _googleClientId;
+
+    protected override async Task OnInitializedAsync()
+    {
+        try { _googleClientId = await Google.GetClientIdAsync(); } catch (Exception) { }
+    }
+
+    private async Task GoogleSignInAsync(string credential)
+    {
+        _error = await Google.SignInAsync(credential);
+        if (_error is null)
+        {
+            var target = string.IsNullOrWhiteSpace(ReturnUrl) ? "/app" : RuntimeFailure.LocalOnly(ReturnUrl);
+            Navigation.NavigateTo(target, forceLoad: true);
+        }
+        StateHasChanged();
+    }
     private bool _busy;
 
     private async Task SignInAsync()

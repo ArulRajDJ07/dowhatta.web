@@ -1,0 +1,50 @@
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject IJSRuntime JS
+
+@*
+    "Continue with Google" button. UI only: it draws Google's button for ClientId and raises OnCredential with the ID token.
+    Renders nothing while ClientId is empty, so a product shows it only when Google sign-in is switched on.
+*@
+@if (!string.IsNullOrWhiteSpace(ClientId))
+{
+    <div class="higgs-google-signin" style="display:flex;justify-content:center;margin:12px 0;">
+        <div @ref="_host"></div>
+    </div>
+}
+
+@code {
+    [Parameter] public string? ClientId { get; set; }
+    [Parameter] public int Width { get; set; } = 280;
+    [Parameter] public EventCallback<string> OnCredentialReceived { get; set; }
+
+    private ElementReference _host;
+    private DotNetObjectReference<HiggsGoogleSignInButton>? _self;
+    private string? _drawnFor;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (string.IsNullOrWhiteSpace(ClientId) || _drawnFor == ClientId) return;
+        _drawnFor = ClientId;
+        _self ??= DotNetObjectReference.Create(this);
+        try
+        {
+            await using var module = await JS.InvokeAsync<IJSObjectReference>("import", "./_content/theappstars.Higgs/js/higgs-google.js");
+            await module.InvokeAsync<bool>("render", _host, ClientId, _self, Width);
+        }
+        catch (JSException) { }
+        catch (JSDisconnectedException) { }
+    }
+
+    [JSInvokable]
+    public async Task OnCredential(string credential)
+    {
+        if (!string.IsNullOrWhiteSpace(credential)) await OnCredentialReceived.InvokeAsync(credential);
+    }
+
+    public ValueTask DisposeAsync()
+    {
+        _self?.Dispose();
+        return ValueTask.CompletedTask;
+    }
+}

@@ -43,6 +43,8 @@ namespace DoWhatta.Web.Platform.Service.ProductApi
             // 7.7: onboarding saves to the Platform API before sign-in, then signs in with the token it returns.
             services.AddScoped<Runtime.IRuntimePlatformApi, Runtime.RuntimePlatformApi>();
             services.AddScoped<Runtime.IRuntimeSignIn, Runtime.RuntimeSignIn>();
+            // Sign in with a Google account (off until the Platform API has GoogleSignIn set).
+            services.AddScoped<Runtime.IGoogleSignIn, Runtime.GoogleSignIn>();
             // 6.5: file fields upload to api/product/files and keep the fileId.
             services.AddScoped<Higgs.Blazor.Common.IHiggsFileUploader, Runtime.RuntimeFileUploader>();
             // Pictures of uploaded files (a photo on a card) are read back from the same endpoint.

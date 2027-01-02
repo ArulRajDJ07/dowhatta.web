@@ -25,6 +25,16 @@
                        OnFormActionEvents="@OnActionHandler"
                        Stage="@IdentityStage.Login" />
 
+    @if (!string.IsNullOrEmpty(GoogleClientId))
+    {
+        <div style="position:relative;z-index:5;padding-bottom:16px;">
+            <HiggsGoogleSignInButton ClientId="@GoogleClientId" OnCredentialReceived="@OnGoogleCredentialAsync" />
+            @if (!string.IsNullOrEmpty(GoogleError))
+            {
+                <p role="alert" style="color:#b42318;font-size:14px;text-align:center;margin:0;">@GoogleError</p>
+            }
+        </div>
+    }
     }
 
 @if (IsPassword)
