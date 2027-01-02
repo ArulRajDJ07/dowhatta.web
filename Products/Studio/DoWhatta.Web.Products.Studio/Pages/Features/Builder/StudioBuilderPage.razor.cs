@@ -582,6 +582,8 @@ public partial class StudioBuilderPage : IDisposable
             await LoadProductHierarchy(product);
         }
 
+        // Open the product itself so its features show, then the first feature.
+        ExpandedNodes.Add(CreatePrefixedId(NodeType.Product, product.Name, product.Id));
         StateHasChanged();
 
         if (product.Features?.Any() == true)
@@ -661,6 +663,7 @@ public partial class StudioBuilderPage : IDisposable
         EditingName = "";
         EditingCode = "";
         EditingProductType = 0;
+        NewProductShort = ""; NewProductRoute = ""; NewProductError = null;
         DialogTitle = "Add New Product";
         ShowEditDialog = true;
     }
@@ -1828,34 +1831,37 @@ public partial class StudioBuilderPage : IDisposable
         StateHasChanged();
     }
 
+    private string NewProductShort = "", NewProductRoute = "";
+    private string? NewProductError;
+    private bool NewProductBusy;
+
     private async Task SaveDialog()
     {
-        await Task.Delay(500);
+        if (EditingNodeType != NodeType.Product) { ShowEditDialog = false; return; }
 
-        if (EditingNodeType == NodeType.Product)
+        var existing = Products.FirstOrDefault(p => p.Id == EditingNodeId);
+        if (existing != null)
         {
-            var product = Products.FirstOrDefault(p => p.Id == EditingNodeId);
-            if (product != null)
-            {
-                product.Name = EditingName;
-                product.Code = EditingCode;
-                product.ProductType = EditingProductType;
-            }
-            else
-            {
-                var newProduct = new HierarchyProduct
-                {
-                    Id = Guid.NewGuid().ToString(),
-                    Name = EditingName,
-                    Code = EditingCode,
-                    ProductType = EditingProductType,
-                    Features = new List<HierarchyFeature>()
-                };
-                Products.Add(newProduct);
-            }
+            existing.Name = EditingName;
+            existing.Code = EditingCode;
+            existing.ProductType = EditingProductType;
+            ShowEditDialog = false;
+            StateHasChanged();
+            return;
         }
 
+        // A new product is saved through the Platform API; nothing is kept only in the page.
+        if (string.IsNullOrWhiteSpace(EditingName)) { NewProductError = "Give the product a name."; return; }
+        NewProductBusy = true; NewProductError = null;
+        var result = await QuickAdd.AddProductAsync(1, EditingName.Trim(), EditingCode, NewProductShort, EditingProductType, NewProductRoute);
+        NewProductBusy = false;
+        if (!result.Ok) { NewProductError = result.Error; return; }
         ShowEditDialog = false;
+        var name = EditingName.Trim();
+        await LoadProductsFromAPI();
+        var created = Products.FirstOrDefault(p => p.Id == result.Id.ToString()) ?? Products.FirstOrDefault(p => p.Name == name);
+        if (created != null) await SelectProduct(created);
+        ShowToast($"Product \"{name}\" created.", HiggsToastType.Success);
         StateHasChanged();
     }
 
@@ -1887,6 +1893,16 @@ public partial class StudioBuilderPage : IDisposable
         if (SelectedProduct == null) return;
         if (string.IsNullOrWhiteSpace(QuickAddName)) { QuickAddError = "Give it a name."; return; }
         if (!int.TryParse(QuickAddParentId, out var parentId)) { QuickAddError = "Cannot tell which item this belongs to."; return; }
+        var wanted = QuickAddName.Trim();
+        bool Same(string? x) => string.Equals(x?.Trim(), wanted, StringComparison.OrdinalIgnoreCase);
+        var clash = QuickAddType switch
+        {
+            NodeType.Feature => SelectedProduct.Features?.Any(f => Same(f.FeatureName)) == true,
+            NodeType.Page => SelectedProduct.Features?.FirstOrDefault(f => f.Id == QuickAddParentId)?.Pages?.Any(p => Same(p.PageTitle)) == true,
+            NodeType.Section => SelectedProduct.Features?.SelectMany(f => f.Pages ?? new()).FirstOrDefault(p => p.Id == QuickAddParentId)?.Sections?.Any(x => Same(x.PageTitle)) == true,
+            _ => false
+        };
+        if (clash) { QuickAddError = $"There is already a {GetNodeTypeName(QuickAddType).ToLower()} called \"{wanted}\" here. Use another name."; return; }
         QuickAddBusy = true; QuickAddError = null;
         var productId = int.Parse(SelectedProduct.Id);
         var name = QuickAddName.Trim();
