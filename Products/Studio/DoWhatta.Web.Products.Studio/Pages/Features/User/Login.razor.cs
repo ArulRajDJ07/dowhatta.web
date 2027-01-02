@@ -22,6 +22,20 @@ namespace DoWhatta.Web.Products.Studio.Pages.Features.User
         protected bool IsLocation { get; set; }
         protected bool IsSetPassword { get; set; }
 
+        [Microsoft.AspNetCore.Components.Inject] protected DoWhatta.Web.Platform.Service.Runtime.IGoogleSignIn Google { get; set; } = default!;
+
+        /// <summary>Google client id when the API has Google sign-in on; the button shows only then.</summary>
+        protected string GoogleClientId { get; set; }
+        protected string GoogleError { get; set; }
+
+        protected async Task OnGoogleCredentialAsync(string credential)
+        {
+            // Same landing as the password sign-in; the API only lets an existing account in, and Studio pages still need the builder role.
+            GoogleError = await Google.SignInAsync(credential);
+            if (GoogleError is null) PageNavigator.NavigateTo("/home", forceLoad: false);
+            await InvokeAsync(StateHasChanged);
+        }
+
         protected AppView AppView { get; set; } = AppView.Login;
         protected ApplicationState AppState { get; set; }
 
@@ -51,6 +65,7 @@ namespace DoWhatta.Web.Products.Studio.Pages.Features.User
             AppState.UserProfile = new UserProfile();
             IsLogin = true;
             IsPassword = false;
+            try { GoogleClientId = await Google.GetClientIdAsync(); } catch (Exception) { }
 
             await base.OnInitializedAsync();
         }

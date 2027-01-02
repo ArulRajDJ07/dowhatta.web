@@ -24,6 +24,25 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
         [Inject] protected Higgs.Blazor.Foundation.Authentication.SignIn.ISignInService SignIn { get; set; } = default!;
         [Inject] protected Microsoft.Extensions.Logging.ILogger<Login> Logger { get; set; } = default!;
 
+        [Inject] protected DoWhatta.Web.Platform.Service.Runtime.IGoogleSignIn Google { get; set; } = default!;
+
+        /// <summary>Google client id when the API has Google sign-in on; the button shows only then.</summary>
+        protected string? GoogleClientId { get; set; }
+        protected string? GoogleError { get; set; }
+
+        private async Task LoadGoogleAsync()
+        {
+            try { GoogleClientId = await Google.GetClientIdAsync(); }
+            catch (Exception ex) { Microsoft.Extensions.Logging.LoggerExtensions.LogWarning(Logger, ex, "Could not read the Google sign-in setting"); }
+        }
+
+        protected async Task OnGoogleCredentialAsync(string credential)
+        {
+            GoogleError = await Google.SignInAsync(credential);
+            if (GoogleError is null) await LandAfterSignInAsync();
+            await InvokeAsync(StateHasChanged);
+        }
+
         /// <summary>True while the sign-in request runs.</summary>
         protected bool IsSigningIn { get; set; }
         /// <summary>Why the last sign-in failed, shown under the password field.</summary>
@@ -285,6 +304,8 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
             AppState = new ApplicationState();
             AppState.UserProfile = new UserProfile();
 
+            await LoadGoogleAsync();
+
             // Load GetStarted slides from API
             GetStartedSlides = await LoadGetStartedSlidesFromAPI();
 
@@ -484,6 +505,21 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
         /// Signs in with the shared sign-in flow: shows "Signing in..." while waiting and a message when the
         /// password is wrong or the server can't be reached.
         /// </summary>
+        /// <summary>
+        /// Land where the published metadata says (context landing, role landing, first menu page); "No access" when the user has
+        /// no page; the shared problem screen when the metadata can't load. Navigate without forceLoad to preserve in-memory context.
+        /// </summary>
+        private async Task LandAfterSignInAsync()
+        {
+            RuntimeSession.Reset();
+            var view = await RuntimeSession.EnsureLoadedAsync("Mobile");
+            var target = view != null
+                ? view.LandingRoute is { } landing ? $"/app/{landing}" : "/no-access"
+                : DoWhatta.Web.Platform.Service.Runtime.RuntimeFailure.PathFor(
+                    RuntimeSession.ErrorOf("Mobile")?.Kind ?? DoWhatta.Web.Platform.Service.Runtime.RuntimeFailureKind.ServerError, "/app");
+            PageNavigator.NavigateTo(target, forceLoad: false);
+        }
+
         private async Task SignInAsync()
         {
             if (IsSigningIn) return;
@@ -499,16 +535,7 @@ namespace DoWhatta.Web.Products.KonnetIN.Pages.Features.User
                     return;
                 }
 
-                // Land where the published metadata says (context landing, role landing, first menu page);
-                // "No access" when the user has no page; the shared problem screen when the metadata can't load.
-                // Navigate without forceLoad to preserve in-memory context.
-                RuntimeSession.Reset();
-                var view = await RuntimeSession.EnsureLoadedAsync("Mobile");
-                var target = view != null
-                    ? view.LandingRoute is { } landing ? $"/app/{landing}" : "/no-access"
-                    : DoWhatta.Web.Platform.Service.Runtime.RuntimeFailure.PathFor(
-                        RuntimeSession.ErrorOf("Mobile")?.Kind ?? DoWhatta.Web.Platform.Service.Runtime.RuntimeFailureKind.ServerError, "/app");
-                PageNavigator.NavigateTo(target, forceLoad: false);
+                await LandAfterSignInAsync();
             }
             catch (Exception ex)
             {
