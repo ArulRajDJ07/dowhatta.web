@@ -64,6 +64,7 @@ else
 builder.Services.AddScoped<DoWhatta.Web.Platform.Service.Roles.StudioRolesClient>();
 builder.Services.AddScoped<DoWhatta.Web.Platform.Service.Menus.StudioMenusClient>();
 builder.Services.AddScoped<DoWhatta.Web.Platform.Service.Builder.QuickAddClient>();
+builder.Services.AddScoped<DoWhatta.Web.Platform.Service.Builder.NodePropertiesClient>();
 builder.Services.AddScoped<LayoutManagerService>();
 builder.Services.AddScoped<INavigationCacheService, NavigationCacheService>();
 

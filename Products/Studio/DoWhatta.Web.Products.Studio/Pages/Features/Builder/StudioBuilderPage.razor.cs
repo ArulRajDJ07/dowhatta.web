@@ -500,7 +500,7 @@ public partial class StudioBuilderPage : IDisposable
     {
         return new HierarchyField
         {
-            Id = fieldResponse.PageFieldId.ToString(),
+            Id = fieldResponse.Id.ToString(),
             PageSectionId = fieldResponse.PageSectionId.ToString(),
             FieldName = fieldResponse.FieldName ?? string.Empty,
             FieldType = fieldResponse.FieldType.ToString(),
@@ -1076,7 +1076,7 @@ public partial class StudioBuilderPage : IDisposable
         
         // Fetch updated field data from API
         var apiFields = await LicenseService.GetAllFieldbySection(int.Parse(parentSection.Id));
-        var updatedField = apiFields?.FirstOrDefault(f => f.PageFieldId == fieldId);
+        var updatedField = apiFields?.FirstOrDefault(f => f.Id == fieldId);
         
         if (updatedField != null)
         {
@@ -1290,6 +1290,7 @@ public partial class StudioBuilderPage : IDisposable
     private void EditNode(string prefixedNodeId, string nodeName, NodeType nodeType)
     {
         var rawNodeId = ExtractRawId(prefixedNodeId);
+        if (nodeType is NodeType.Page or NodeType.Section or NodeType.Field && OpenProperties(rawNodeId, nodeName, nodeType)) return;
         EditingNodeId = rawNodeId;
         EditingName = nodeName;
         EditingNodeType = nodeType;
@@ -1407,6 +1408,9 @@ public partial class StudioBuilderPage : IDisposable
 
         var workflowJson = GetNodeWorkflowJson(rawNodeId, nodeType);
         
+        // A page, section or field with no workflow at all still has settings: open the generic properties panel.
+        if (string.IsNullOrWhiteSpace(workflowJson) && nodeType is NodeType.Page or NodeType.Section or NodeType.Field && OpenProperties(rawNodeId, node.Title, nodeType)) return;
+
         // Check workflow configuration before rendering
         bool isWorkflowValid = CheckWorkflowConfigurationForNode(workflowJson, nodeType);
 
@@ -1414,6 +1418,8 @@ public partial class StudioBuilderPage : IDisposable
         {
             // Don't open inspector panel if workflow is not valid
             RenderedSections = new List<PageSectionsResponceDTO>();
+            // A page, section or field with no workflow still has settings: open the generic properties panel.
+            if (nodeType is NodeType.Page or NodeType.Section or NodeType.Field && OpenProperties(rawNodeId, node.Title, nodeType)) return;
             ShowToast($"Inspector panel cannot open. Please configure a workflow with OnLoad event and OnRender action for this {GetNodeTypeName(nodeType).ToLower()}.", HiggsToastType.Info);
             StateHasChanged();
             return;
@@ -2906,6 +2912,7 @@ public partial class StudioBuilderPage : IDisposable
     private void HandleFormSectionDelete(FormSectionDefinition section)
     {
         if (CurrentFormPage == null) return;
+        if (int.TryParse(section.Id, out var removedSection)) RemovedFormSections.Add(removedSection);
         CurrentFormPage.Sections.Remove(section);
         if (SelectedFormSection == section)
         {
@@ -2924,6 +2931,7 @@ public partial class StudioBuilderPage : IDisposable
     {
         SelectedFormField = field;
         SelectedFormSection = CurrentFormPage?.Sections.FirstOrDefault(s => s.Id == field.PageSectionId);
+        OpenProperties(field.Id, string.IsNullOrWhiteSpace(field.Label) ? field.FieldName : field.Label, NodeType.Field);
         StateHasChanged();
     }
 
@@ -2966,6 +2974,7 @@ public partial class StudioBuilderPage : IDisposable
         var section = CurrentFormPage?.Sections.FirstOrDefault(s => s.Id == field.PageSectionId);
         if (section != null)
         {
+            if (int.TryParse(field.Id, out var removedField)) RemovedFormFields.Add(removedField);
             section.Fields.Remove(field);
             if (SelectedFormField == field)
             {
@@ -3026,33 +3035,102 @@ public partial class StudioBuilderPage : IDisposable
         }
     }
 
-    private void SaveFormBuilderData()
+    // Rows removed in the Form Builder since it was opened. They are deleted (soft delete) when the form is saved.
+    private readonly List<int> RemovedFormSections = new();
+    private readonly List<int> RemovedFormFields = new();
+
+    // The properties panel (page, section and field settings), saved through the Platform API.
+    private bool ShowProps;
+    private PropertyKind PropsKind;
+    private int PropsId, PropsParentId;
+    private string PropsTitle = "";
+
+    /// <summary>Opens the settings panel for a saved page, section or field. False when the item has no saved id yet.</summary>
+    private bool OpenProperties(string rawId, string title, NodeType type)
+    {
+        if (!int.TryParse(rawId, out var id)) return false;
+        string? parent = type switch
+        {
+            NodeType.Page => GetPage(rawId)?.FeatureId,
+            NodeType.Section => GetSection(rawId)?.PageId,
+            _ => SelectedProduct?.Features?.SelectMany(f => f.Pages ?? new()).SelectMany(p => p.Sections ?? new())
+                    .SelectMany(s => s.Fields ?? new()).FirstOrDefault(f => f.Id == rawId)?.PageSectionId
+        };
+        if (!int.TryParse(parent, out var parentId)) return false;
+        PropsKind = type switch { NodeType.Page => PropertyKind.Page, NodeType.Section => PropertyKind.Section, _ => PropertyKind.Field };
+        PropsId = id; PropsParentId = parentId; PropsTitle = title; ShowProps = true;
+        StateHasChanged();
+        return true;
+    }
+
+    private async Task OnPropertiesSaved()
+    {
+        if (SelectedProduct == null) return;
+        var formWasOpen = ShowFormBuilderPanel && FormBuilderContext != null;
+        var ctx = FormBuilderContext;
+        await LoadProductHierarchy(SelectedProduct);
+        ExpandedNodes.Add(CreatePrefixedId(NodeType.Product, SelectedProduct.Name, SelectedProduct.Id));
+        if (formWasOpen && ctx != null) await LoadFormBuilderForNode(ctx.NodeId, ctx.NodeType);
+        ShowToast($"{PropsKind} settings saved to the draft.", HiggsToastType.Success);
+        StateHasChanged();
+    }
+
+    /// <summary>Saves what the Form Builder changed (order, visibility, removals) through the Platform API.</summary>
+    private async Task SaveFormBuilderData()
     {
         if (FormBuilderContext == null || CurrentFormPage == null) return;
-        
-        if (FormBuilderContext.NodeType == NodeType.Page)
+        var problems = new List<string>();
+        var changed = 0;
+
+        foreach (var id in RemovedFormFields.ToList())
         {
-            var page = GetPage(FormBuilderContext.NodeId);
-            if (page != null)
-            {
-                page.Sections = CurrentFormPage.Sections.Select(s => new HierarchySection
-                {
-                    Id = s.Id,
-                    PageId = s.PageId,
-                    PageTitle = s.SectionName,
-                    DisplayOrder = s.DisplayOrder,
-                    Fields = s.Fields.Select(f => new HierarchyField
+            var r = await PropsClient.DeleteAsync(PropertyKind.Field, id);
+            if (r.Ok) { RemovedFormFields.Remove(id); changed++; } else problems.Add(r.Error ?? "A field could not be removed.");
+        }
+        foreach (var id in RemovedFormSections.ToList())
+        {
+            var r = await PropsClient.DeleteAsync(PropertyKind.Section, id);
+            if (r.Ok) { RemovedFormSections.Remove(id); changed++; } else problems.Add(r.Error ?? "A section could not be removed.");
+        }
+
+        if (int.TryParse(CurrentFormPage.Id, out var pageId) && FormBuilderContext.NodeType == NodeType.Page)
+        {
+            var (rows, error) = await PropsClient.ListAsync(PropertyKind.Section, pageId);
+            if (rows == null) problems.Add(error ?? "Sections could not be read.");
+            else
+                foreach (var s in CurrentFormPage.Sections)
+                    if (int.TryParse(s.Id, out var sid) && rows.OfType<System.Text.Json.Nodes.JsonObject>().FirstOrDefault(o => (int?)o["id"] == sid) is { } row
+                        && (int?)row["displayOrder"] != s.DisplayOrder)
                     {
-                        Id = f.Id,
-                        PageSectionId = f.PageSectionId,
-                        FieldName = f.FieldName,
-                        FieldType = f.FieldType,
-                        DisplayOrder = f.DisplayOrder
-                    }).ToList()
-                }).ToList();
+                        row["displayOrder"] = s.DisplayOrder;
+                        var r = await PropsClient.SaveAsync(PropertyKind.Section, row);
+                        if (r.Ok) changed++; else problems.Add(r.Error ?? "A section could not be saved.");
+                    }
+        }
+
+        foreach (var s in CurrentFormPage.Sections)
+        {
+            if (!int.TryParse(s.Id, out var sectionId)) continue;
+            var (rows, error) = await PropsClient.ListAsync(PropertyKind.Field, sectionId);
+            if (rows == null) { problems.Add(error ?? "Fields could not be read."); continue; }
+            foreach (var f in s.Fields)
+            {
+                if (!int.TryParse(f.Id, out var fid)) continue;
+                if (rows.OfType<System.Text.Json.Nodes.JsonObject>().FirstOrDefault(o => (int?)o["id"] == fid) is not { } row) continue;
+                var visible = row["isVisible"] is System.Text.Json.Nodes.JsonValue v && v.TryGetValue<bool>(out var b) ? b : true;
+                if ((int?)row["displayOrder"] == f.DisplayOrder && visible == f.Enabled) continue;
+                row["displayOrder"] = f.DisplayOrder;
+                row["isVisible"] = f.Enabled;
+                var r = await PropsClient.SaveAsync(PropertyKind.Field, row);
+                if (r.Ok) changed++; else problems.Add(r.Error ?? "A field could not be saved.");
             }
         }
-        
+
+        if (SelectedProduct != null) await LoadProductHierarchy(SelectedProduct);
+        ShowToast(problems.Count > 0 ? "Some changes were not saved: " + problems[0]
+                : changed == 0 ? "Nothing to save. The form is already up to date."
+                : $"Form saved to the draft ({changed} change{(changed == 1 ? "" : "s")}).",
+            problems.Count > 0 ? HiggsToastType.Error : HiggsToastType.Success);
         StateHasChanged();
     }
 

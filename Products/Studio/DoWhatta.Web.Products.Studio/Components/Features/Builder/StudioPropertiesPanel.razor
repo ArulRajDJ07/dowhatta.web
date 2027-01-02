@@ -1,0 +1,253 @@
+@using System.Text.Json
+@using System.Text.Json.Nodes
+@using DoWhatta.Web.Platform.Service.Builder
+@inject NodePropertiesClient Client
+
+<div class="props-overlay" @onclick="Close">
+    <aside class="props-panel" role="dialog" aria-label="@Heading" @onclick:stopPropagation="true">
+        <header>
+            <h3>@Heading</h3>
+            <button class="props-x" title="Close" @onclick="Close">&times;</button>
+        </header>
+
+        @if (_loading)
+        {
+            <p class="props-muted">Loading...</p>
+        }
+        else if (_row == null)
+        {
+            <p class="props-error">@_error</p>
+        }
+        else
+        {
+            <div class="props-body">
+                @if (Kind == PropertyKind.Field)
+                {
+                    <label>Label</label>
+                    <input @bind="_title" @bind:event="oninput" />
+                    <label>Type</label>
+                    <select @bind="_type">
+                        @foreach (var t in TypeChoices())
+                        {
+                            <option value="@t">@t</option>
+                        }
+                    </select>
+                    <label>Saved as (entity field name)</label>
+                    <input @bind="_entityField" @bind:event="oninput" />
+                    <label>Placeholder</label>
+                    <input @bind="_placeholder" @bind:event="oninput" />
+                    <label>Help text (tooltip)</label>
+                    <input @bind="_tooltip" @bind:event="oninput" />
+                    <label>Default value</label>
+                    <input @bind="_value" @bind:event="oninput" />
+                    <div class="props-row">
+                        <label class="props-check"><input type="checkbox" @bind="_required" /> Required</label>
+                        <label class="props-check"><input type="checkbox" @bind="_visible" /> Visible</label>
+                        <label class="props-check"><input type="checkbox" @bind="_readOnly" /> Read only</label>
+                    </div>
+                    <div class="props-row">
+                        <div><label>Order</label><input type="number" @bind="_order" /></div>
+                        <div><label>Width (1 to 12)</label><input type="number" min="1" max="12" @bind="_width" /></div>
+                    </div>
+                    <h4>Validation</h4>
+                    <div class="props-row">
+                        <div><label>Min length</label><input type="number" @bind="_minLength" /></div>
+                        <div><label>Max length</label><input type="number" @bind="_maxLength" /></div>
+                    </div>
+                    <div class="props-row">
+                        <div><label>Min value</label><input type="number" @bind="_min" /></div>
+                        <div><label>Max value</label><input type="number" @bind="_max" /></div>
+                    </div>
+                    <label>Pattern (regular expression)</label>
+                    <input @bind="_pattern" @bind:event="oninput" placeholder="^\d{6}$" />
+                    <label>Message when the pattern does not match</label>
+                    <input @bind="_message" @bind:event="oninput" placeholder="Enter a 6-digit PIN code" />
+                    <label>Other rules (JSON)</label>
+                    <textarea rows="3" @bind="_otherRules" @bind:event="oninput"></textarea>
+                    <label>Choices / options (JSON)</label>
+                    <textarea rows="3" @bind="_options" @bind:event="oninput"></textarea>
+                    <label>Show only when (condition)</label>
+                    <input @bind="_condition" @bind:event="oninput" />
+                }
+                else
+                {
+                    <label>@(Kind == PropertyKind.Page ? "Page title" : "Section title")</label>
+                    <input @bind="_title" @bind:event="oninput" />
+                    @if (Kind == PropertyKind.Page)
+                    {
+                        <label>Route (slug)</label>
+                        <input @bind="_slug" @bind:event="oninput" />
+                    }
+                    <label>Description</label>
+                    <input @bind="_description" @bind:event="oninput" />
+                    <div class="props-row">
+                        <label class="props-check"><input type="checkbox" @bind="_visible" /> Visible</label>
+                        @if (Kind == PropertyKind.Page)
+                        {
+                            <label class="props-check"><input type="checkbox" @bind="_showInMenu" /> Show in menu</label>
+                        }
+                    </div>
+                    <div class="props-row">
+                        <div><label>Order</label><input type="number" @bind="_order" /></div>
+                    </div>
+                    <label>Save settings (JSON)</label>
+                    <textarea rows="5" @bind="_saveConfig" @bind:event="oninput"></textarea>
+                    <label>Workflow (JSON)</label>
+                    <textarea rows="7" @bind="_workflow" @bind:event="oninput"></textarea>
+                }
+            </div>
+            @if (_error != null) { <p class="props-error">@_error</p> }
+            <footer>
+                <button class="props-btn props-primary" disabled="@_busy" @onclick="Save">Save</button>
+                <button class="props-btn" @onclick="Close">Cancel</button>
+            </footer>
+        }
+    </aside>
+</div>
+
+@code {
+    [Parameter] public PropertyKind Kind { get; set; }
+    [Parameter] public int Id { get; set; }
+    [Parameter] public int ParentId { get; set; }
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public EventCallback OnClose { get; set; }
+    /// <summary>Raised after a successful save, so the page can reload what it shows.</summary>
+    [Parameter] public EventCallback OnSaved { get; set; }
+
+    private static readonly string[] ValidationKeys = { "minLength", "maxLength", "min", "max", "pattern", "message" };
+    private static readonly string[] CommonTypes =
+    {
+        "TextBox", "TextArea", "Number", "Email", "Telephone", "Date", "Time", "DateTime", "Url", "Password",
+        "MaskedInput", "DropDown", "RadioButton", "CheckBoxSingleSelect", "ToggleSwitch", "ImageUpload", "FileUpload", "Label"
+    };
+
+    private JsonObject? _row;
+    private bool _loading = true, _busy;
+    private string? _error;
+    private int _loadedFor;
+
+    private string _title = "", _type = "", _entityField = "", _placeholder = "", _tooltip = "", _value = "";
+    private string _slug = "", _description = "", _saveConfig = "", _workflow = "", _options = "", _condition = "";
+    private string _pattern = "", _message = "", _otherRules = "";
+    private bool _required, _visible, _readOnly, _showInMenu;
+    private int _order, _width;
+    private int? _minLength, _maxLength;
+    private double? _min, _max;
+
+    private string Heading => $"{Kind} settings: {Title}";
+
+    private IEnumerable<string> TypeChoices() =>
+        CommonTypes.Contains(_type) || string.IsNullOrEmpty(_type) ? CommonTypes : CommonTypes.Append(_type);
+
+    protected override async Task OnParametersSetAsync()
+    {
+        var key = HashCode.Combine(Kind, Id, ParentId);
+        if (key == _loadedFor) return;
+        _loadedFor = key;
+        _loading = true; _error = null; _row = null;
+        var (row, error) = await Client.GetAsync(Kind, Id, ParentId);
+        _row = row; _error = error; _loading = false;
+        if (row != null) Fill(row);
+    }
+
+    private static string S(JsonObject o, string k) => o[k]?.ToString() ?? "";
+    private static bool B(JsonObject o, string k, bool d) => o[k] is JsonValue v && v.TryGetValue<bool>(out var b) ? b : d;
+    private static int I(JsonObject o, string k) => o[k] is JsonValue v && v.TryGetValue<int>(out var n) ? n : 0;
+
+    private void Fill(JsonObject o)
+    {
+        _visible = B(o, "isVisible", true);
+        _order = I(o, "displayOrder");
+        _description = S(o, "description");
+        if (Kind == PropertyKind.Field)
+        {
+            _title = S(o, "fieldName"); _type = S(o, "fieldType"); _entityField = S(o, "entityFieldName");
+            _placeholder = S(o, "placeholder"); _tooltip = S(o, "tooltip"); _value = S(o, "value");
+            _required = B(o, "isRequired", false); _readOnly = B(o, "isReadOnly", false); _width = I(o, "width");
+            _options = S(o, "optionsJson"); _condition = S(o, "renderConditionExpression");
+            ParseRules(S(o, "validationRulesJson"));
+        }
+        else
+        {
+            _title = S(o, "pageTitle"); _slug = S(o, "slug"); _showInMenu = B(o, "showInMenu", false);
+            _saveConfig = S(o, "saveConfigJson"); _workflow = S(o, "workflowJson");
+        }
+    }
+
+    private void ParseRules(string json)
+    {
+        _minLength = _maxLength = null; _min = _max = null; _pattern = _message = _otherRules = "";
+        if (string.IsNullOrWhiteSpace(json)) return;
+        try
+        {
+            if (JsonNode.Parse(json) is not JsonObject rules) { _otherRules = json; return; }
+            _minLength = Num(rules, "minLength") is { } a ? (int)a : null;
+            _maxLength = Num(rules, "maxLength") is { } b ? (int)b : null;
+            _min = Num(rules, "min"); _max = Num(rules, "max");
+            _pattern = rules["pattern"]?.ToString() ?? ""; _message = rules["message"]?.ToString() ?? "";
+            foreach (var k in ValidationKeys) rules.Remove(k);
+            _otherRules = rules.Count == 0 ? "" : rules.ToJsonString(new JsonSerializerOptions { WriteIndented = true });
+        }
+        catch (JsonException) { _otherRules = json; }
+    }
+
+    private static double? Num(JsonObject o, string k) => o[k] is JsonValue v && v.TryGetValue<double>(out var d) ? d : null;
+
+    private string? BuildRules(out string? error)
+    {
+        error = NodePropertiesClient.CheckJson(_otherRules);
+        if (error != null) { error = "Other rules: " + error; return null; }
+        var rules = string.IsNullOrWhiteSpace(_otherRules) ? new JsonObject() : JsonNode.Parse(_otherRules) as JsonObject;
+        if (rules == null) { error = "Other rules must be a JSON object, for example {\"accept\":\".jpg\"}."; return null; }
+        if (_minLength != null) rules["minLength"] = _minLength;
+        if (_maxLength != null) rules["maxLength"] = _maxLength;
+        if (_min != null) rules["min"] = _min;
+        if (_max != null) rules["max"] = _max;
+        if (!string.IsNullOrWhiteSpace(_pattern))
+        {
+            try { _ = new System.Text.RegularExpressions.Regex(_pattern); }
+            catch (ArgumentException e) { error = "Pattern is not a valid regular expression: " + e.Message; return null; }
+            rules["pattern"] = _pattern.Trim();
+        }
+        if (!string.IsNullOrWhiteSpace(_message)) rules["message"] = _message.Trim();
+        return rules.Count == 0 ? null : rules.ToJsonString();
+    }
+
+    private async Task Save()
+    {
+        if (_row == null) return;
+        _error = null;
+        if (string.IsNullOrWhiteSpace(_title)) { _error = "Give it a name."; return; }
+        var copy = JsonNode.Parse(_row.ToJsonString())!.AsObject();
+        copy["isVisible"] = _visible;
+        copy["displayOrder"] = _order;
+        if (Kind == PropertyKind.Field)
+        {
+            var rules = BuildRules(out var rulesError);
+            if (rulesError != null) { _error = rulesError; return; }
+            if (NodePropertiesClient.CheckJson(_options) is { } optionsError) { _error = "Options: " + optionsError; return; }
+            copy["fieldName"] = _title.Trim(); copy["fieldType"] = _type;
+            copy["entityFieldName"] = Nn(_entityField); copy["placeholder"] = Nn(_placeholder); copy["tooltip"] = Nn(_tooltip);
+            copy["value"] = Nn(_value); copy["isRequired"] = _required; copy["isReadOnly"] = _readOnly;
+            if (_width > 0) copy["width"] = Math.Clamp(_width, 1, 12);
+            copy["optionsJson"] = Nn(_options); copy["validationRulesJson"] = rules; copy["renderConditionExpression"] = Nn(_condition);
+        }
+        else
+        {
+            if (NodePropertiesClient.CheckJson(_saveConfig) is { } e1) { _error = "Save settings: " + e1; return; }
+            if (NodePropertiesClient.CheckJson(_workflow) is { } e2) { _error = "Workflow: " + e2; return; }
+            copy["pageTitle"] = _title.Trim(); copy["description"] = Nn(_description);
+            copy["saveConfigJson"] = Nn(_saveConfig); copy["workflowJson"] = Nn(_workflow);
+            if (Kind == PropertyKind.Page) { copy["slug"] = Nn(_slug); copy["showInMenu"] = _showInMenu; }
+        }
+        _busy = true;
+        var result = await Client.SaveAsync(Kind, copy);
+        _busy = false;
+        if (!result.Ok) { _error = result.Error; return; }
+        await OnSaved.InvokeAsync();
+        await OnClose.InvokeAsync();
+    }
+
+    private static string? Nn(string s) => string.IsNullOrWhiteSpace(s) ? null : s.Trim();
+    private Task Close() => OnClose.InvokeAsync();
+}
